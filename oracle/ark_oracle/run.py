@@ -22,6 +22,10 @@ Outputs in runs/<run_id>/:
   SPEC-AMBIGUITY: the §8.3/§8.5 checks run at every metrics row (n_check = n_obs).
   ledger.csv       every §8.3/§8.5 check (step, U, U_booked, error, tol, ok, atoms_ok, bonds_ok)
   frames/          PNG frames (if render_every > 0), sample.gif, sample.mp4 (ffmpeg)
+  snapshots/       if snapshot_every > 0, at step 0 and every multiple of snapshot_every:
+                   pos_<step>.f32 (float32 [N,2], little-endian, atom-id order) and
+                   bonds_<step>.i32 (int32 [N,4], ascending partners, −1 padded): the
+                   engine's snapshot format (engine/README.md "Run directory contract")
   final_state.npz  full state for replay/inspection (+ checkpoint.npz if enabled)
 """
 from __future__ import annotations
@@ -188,6 +192,14 @@ class Runner:
         img.save(p)
         self.frames.append(str(p))
 
+    def snapshot(self):
+        """Engine-format snapshot (read-only on the state, law 6)."""
+        sd = self.dir / "snapshots"
+        sd.mkdir(exist_ok=True)
+        s = int(self.sim.step)
+        np.ascontiguousarray(self.sim.pos, dtype="<f4").tofile(sd / f"pos_{s}.f32")
+        np.ascontiguousarray(self.sim.bonds, dtype="<i4").tofile(sd / f"bonds_{s}.i32")
+
     def _load_ledger(self, step):
         path = self.dir / "ledger.csv"
         if not path.exists():
@@ -229,6 +241,8 @@ class Runner:
                 self.append_metrics(row)
                 if cfg.render_every:
                     self.render()
+                if cfg.snapshot_every:
+                    self.snapshot()
                 for ob in self.observers:
                     ob(sim)
             last_write = time.time()
@@ -240,6 +254,8 @@ class Runner:
                     targets.append(_next_mult(sim.step, cfg.render_every))
                 if cfg.checkpoint_every:
                     targets.append(_next_mult(sim.step, cfg.checkpoint_every))
+                if cfg.snapshot_every:
+                    targets.append(_next_mult(sim.step, cfg.snapshot_every))
                 for ob in self.observers:
                     targets.append(_next_mult(sim.step, ob.every))
                 n = min(min(targets) - sim.step, max_chunk)
@@ -263,6 +279,8 @@ class Runner:
                         raise AssertionError(f"invariant violated at step {s}: {chk}")
                 if cfg.render_every and s % cfg.render_every == 0:
                     self.render()
+                if cfg.snapshot_every and s % cfg.snapshot_every == 0:
+                    self.snapshot()
                 for ob in self.observers:
                     if s % ob.every == 0:
                         ob(sim)
@@ -316,13 +334,14 @@ def main(argv=None):
     ap.add_argument("--n-obs", type=int)
     ap.add_argument("--threads", type=int)
     ap.add_argument("--checkpoint-every", type=int)
+    ap.add_argument("--snapshot-every", type=int, help="engine-format pos/bonds snapshots every k steps (0 = off)")
     ap.add_argument("--run-id")
     ap.add_argument("--experiment")
     ap.add_argument("--out", help="runs root (default: <repo>/runs)")
     a = ap.parse_args(argv)
     cfg = RunConfig.from_json(a.config) if a.config else RunConfig()
     for k in ["N", "steps", "run_seed", "density", "dt", "integrator", "render_every", "render_size", "n_obs", "threads",
-              "checkpoint_every", "run_id", "experiment"]:
+              "checkpoint_every", "snapshot_every", "run_id", "experiment"]:
         v = getattr(a, k)
         if v is not None:
             setattr(cfg, k, v)

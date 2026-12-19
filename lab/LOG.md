@@ -99,3 +99,8 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Compartment detector (Opus agent): numba, read-only, torus-aware, 8-connected space with supercover walls, tracking. 109 tests. The 0.5σ spec grid seals some 1σ gaps, so 0.25σ is the default (ADR-0016).
 - Scan of 36 final states (exp-002 plus the first exp-003 runs): **one real compartment**, exp-003-c1004-D. A closed 64-atom ring inside a 225-atom branched molecule encloses about 31σ² (0.25σ grid; about 39σ² to the wall centre line), with 14 atoms inside (types 0, 3, 5; G-test p = 0.002, unreliable at this size). No crossing bonds on its boundary. All other runs: none.
 - Single snapshot: no lifetime yet. Preregistered exp-004 (chemistry 1004, D/E × 4 seeds, oracle CPU, bond snapshots) to test repeatability and persistence. My prediction (H2) is that it is transient.
+
+## 2026-12-19 10:10 — exp-004 ready, launch waiting for the owner
+- Oracle bond/position snapshots (`--snapshot-every`, engine layout); 150 tests pass. The exp-004 runner and analysis are built and pipeline-tested on synthetic planted rings.
+- Analysis choices recorded as Amendment A1 before any run.
+- The automated permission check blocked the agent's detached launch. Not worked around; waiting for the owner to run it (command in handoffs/CURRENT.md).

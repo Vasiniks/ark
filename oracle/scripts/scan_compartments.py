@@ -5,9 +5,9 @@
 
 Reads, per run directory:
   oracle runs  final_state.npz (pos, types, bonds, L, step)
-  engine runs  final_state/ (ark-export-v1: meta.json, pos.f64, types.i32, bonds.i32) and, if
-               present, snapshots/pos_<step>.f32 + snapshots/bonds_<step>.i32 (atom-id order;
-               types from final_state/). Snapshot files without a bonds partner are skipped.
+  engine runs  final_state/ (ark-export-v1: meta.json, pos.f64, types.i32, bonds.i32)
+  both         if present, snapshots/pos_<step>.f32 + snapshots/bonds_<step>.i32 (atom-id
+               order; types from the final state). Files without a bonds partner are skipped.
 Runs without a final state (still running) are skipped.
 
 Per snapshot it runs four detectors (ark_oracle.compartments):
@@ -44,38 +44,45 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from ark_oracle.compartments import detect, detect_both, to_json, track  # noqa: E402
 
 
+def _snapshots(d: pathlib.Path, N: int):
+    """Engine-format snapshots (also written by the oracle's --snapshot-every)."""
+    frames = []
+    sd = d / "snapshots"
+    if sd.is_dir():
+        for p in sorted(sd.glob("pos_*.f32"), key=lambda q: int(re.findall(r"\d+", q.name)[0])):
+            step = int(re.findall(r"\d+", p.name)[0])
+            b = sd / f"bonds_{step}.i32"
+            if not b.exists():
+                continue
+            frames.append((step, f"snapshots/{p.name}",
+                           np.fromfile(p, dtype="<f4").reshape(N, 2).astype(np.float64),
+                           np.fromfile(b, dtype="<i4").reshape(N, 4)))
+    return frames
+
+
 def load_run(d: pathlib.Path, snapshots=True):
-    """Returns (info, frames) with frames = [(step, source, pos, bonds)], or (None, reason)."""
+    """Returns (info, frames) with frames = [(step, source, pos, bonds)] in step order, or
+    (None, reason). The final state is appended unless a snapshot has the same step."""
     if (d / "final_state.npz").exists():
         z = np.load(d / "final_state.npz")
+        N = int(z["pos"].shape[0])
         K = int(len(z["valence"])) if "valence" in z.files else int(z["types"].max()) + 1
-        info = {"format": "oracle", "N": int(z["pos"].shape[0]), "L": float(z["L"]), "K": K,
-                "types": np.array(z["types"])}
-        return info, [(int(z["step"]), "final_state.npz", np.array(z["pos"]), np.array(z["bonds"]))]
-    fs = d / "final_state"
-    if (fs / "meta.json").exists():
+        info = {"format": "oracle", "N": N, "L": float(z["L"]), "K": K, "types": np.array(z["types"])}
+        final = (int(z["step"]), "final_state.npz", np.array(z["pos"]), np.array(z["bonds"]))
+    elif (d / "final_state" / "meta.json").exists():
+        fs = d / "final_state"
         meta = json.loads((fs / "meta.json").read_text())
         N = int(meta["n"])
         info = {"format": "engine", "N": N, "L": float(meta["l"]), "K": int(meta["k"]),
                 "types": np.fromfile(fs / "types.i32", dtype="<i4")}
-        frames = []
-        sd = d / "snapshots"
-        if snapshots and sd.is_dir():
-            for p in sorted(sd.glob("pos_*.f32"), key=lambda q: int(re.findall(r"\d+", q.name)[0])):
-                step = int(re.findall(r"\d+", p.name)[0])
-                b = sd / f"bonds_{step}.i32"
-                if not b.exists():
-                    continue
-                frames.append((step, f"snapshots/{p.name}",
-                               np.fromfile(p, dtype="<f4").reshape(N, 2).astype(np.float64),
-                               np.fromfile(b, dtype="<i4").reshape(N, 4)))
-        step = int(meta["step"])
-        if not frames or frames[-1][0] != step:
-            frames.append((step, "final_state/",
-                           np.fromfile(fs / "pos.f64", dtype="<f8").reshape(N, 2),
-                           np.fromfile(fs / "bonds.i32", dtype="<i4").reshape(N, 4)))
-        return info, frames
-    return None, "no final state (running or not a run dir)"
+        final = (int(meta["step"]), "final_state/", np.fromfile(fs / "pos.f64", dtype="<f8").reshape(N, 2),
+                 np.fromfile(fs / "bonds.i32", dtype="<i4").reshape(N, 4))
+    else:
+        return None, "no final state (running or not a run dir)"
+    frames = _snapshots(d, N) if snapshots else []
+    if not frames or frames[-1][0] != final[0]:
+        frames.append(final)
+    return info, frames
 
 
 def scan(d: pathlib.Path, a) -> dict:

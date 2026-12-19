@@ -129,6 +129,7 @@ class RunConfig:
     render_size: int = 640
     threads: int = 0               # numba threads; 0 = numba default
     checkpoint_every: int = 0      # 0 = no checkpoints
+    snapshot_every: int = 0        # 0 = off; else snapshots/pos_<step>.f32 + bonds_<step>.i32 (engine format)
     physics_overrides: dict = field(default_factory=dict)  # tests only; recorded
     notes: str = ""
 

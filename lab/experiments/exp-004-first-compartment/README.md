@@ -22,5 +22,13 @@ Per snapshot: compartments (bond walls, 0.25σ), areas, interior composition, bo
 - **Hard checks:** invariants hold in all runs; the detector is read-only.
 - **H1–H3** are predictions. Report exact numbers. If H1 fails (no repeats), the exp-003 compartment is recorded as a rare event, not as a property of the chemistry.
 
+## Amendment A1 — 2026-12-19, before any exp-004 run
+Interpretation choices fixed before results exist:
+- **Lifetime** = number of consecutive snapshots × 5 τ; the true value lies within ±5 τ. Events shorter than 5 τ aren't resolved. H2 uses the Kaplan–Meier median over all tracks, with a split or merge ending a track; KM with splits and merges censored, and the plain median, are also reported.
+- **H3 held** if D > E in at least 3 of 4 seed pairs; pooled sums are reported too.
+- **Crossing check** counts bond pairs with at least one end on the compartment boundary, so other molecules' bonds crossing the wall are included.
+- **Timing:** about 55–65 min per oracle run, not the 20–30 min estimated; all 8 run in parallel.
+- **Launch:** an automated permission check blocked the agent's detached launch. The runs are waiting for the owner to start them.
+
 ## Deviations
 (none yet)

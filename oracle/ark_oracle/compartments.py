@@ -624,14 +624,14 @@ def detect_both(pos, types, bonds, L, atoms_mode=True, **kw) -> dict:
 
 def match(prev: dict, cur: dict, jaccard=DEFAULT_JACCARD):
     """Pairs (i, j, J) of compartments of `prev` and `cur` with Jaccard(cells) ≥ jaccard."""
+    ma = len(prev["compartments"])
+    mb = len(cur["compartments"])
+    if ma == 0 or mb == 0:
+        return []                   # (results without compartments may drop their grids)
     ga = prev["_comp_grid"]
     gb = cur["_comp_grid"]
     if ga.shape != gb.shape:
         raise ValueError("snapshots on different grids (L changed?)")
-    ma = len(prev["compartments"])
-    mb = len(cur["compartments"])
-    if ma == 0 or mb == 0:
-        return []
     both = (ga >= 0) & (gb >= 0)
     inter = np.bincount(ga[both].astype(np.int64) * mb + gb[both], minlength=ma * mb).reshape(ma, mb)
     na = np.array([c["n_cells"] for c in prev["compartments"]])
