@@ -193,3 +193,83 @@ def initial_state(type_counts, L: float, run_seed: int):
         pos[i, 1] = y % L
     bonds = -np.ones((N, MAXV), dtype=np.int32)
     return pos, types, bonds
+
+
+def initial_molecules(template_types, n_mol: int, L: float, run_seed: int, bond_length: float = 1.0,
+                      min_dist: float = 1.0, max_attempts: int = 100000):
+    """Track A initial state of prebuilt linear molecules (exp-007; RunConfig.init kind "linear").
+
+    SPEC-AMBIGUITY (initial states are not in the spec): n_mol copies of a straight chain
+    template_types[0]–template_types[1]–…, consecutive atoms bonded at `bond_length` (all bond
+    angles π). Atom id = m·len(template) + k (molecule-major). Molecules are placed one after
+    another by random sequential addition: attempt a of molecule m draws, with Philox key
+    (run_seed, INIT), counter (2, m, a, 0) -> centre (L·u53(w0, w1), L·u53(w2, w3)) and counter
+    (3, m, a, 0) -> orientation 2π·u53(w0, w1); the attempt is accepted iff every new atom is at
+    minimum-image distance ≥ min_dist from every atom already placed (min_dist = σ: no core
+    overlap, U_rep = 0). Raises if a molecule needs more than max_attempts attempts.
+    The lattice initial state (groups 0 and 1 of the same stream) is untouched.
+    """
+    tt = [int(t) for t in template_types]
+    nt = len(tt)
+    N = n_mol * nt
+    key = derive_key(run_seed, PURPOSE_INIT)
+    pos = np.zeros((N, 2), dtype=np.float64)
+    types = np.tile(np.asarray(tt, dtype=np.int32), n_mol)
+    bonds = -np.ones((N, MAXV), dtype=np.int32)
+    nc = max(1, int(math.floor(L / min_dist)))
+    cs = L / nc
+    grid: dict = {}
+    off = (np.arange(nt) - 0.5 * (nt - 1)) * bond_length
+    md2 = min_dist * min_dist
+
+    def u53(a, b):
+        return ((a >> 5) * 67108864.0 + (b >> 6)) / 9007199254740992.0
+
+    def cell(x, y):
+        return (int(x / cs) % nc, int(y / cs) % nc)
+
+    for m in range(n_mol):
+        for a in range(max_attempts):
+            w = philox_py([2, m, a, 0], key)
+            cx, cy = L * u53(w[0], w[1]), L * u53(w[2], w[3])
+            w2 = philox_py([3, m, a, 0], key)
+            ang = 2.0 * math.pi * u53(w2[0], w2[1])
+            c, s = math.cos(ang), math.sin(ang)
+            new = [((cx + o * c) % L, (cy + o * s) % L) for o in off]
+            ok = True
+            for x, y in new:
+                gx, gy = cell(x, y)
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        for j in grid.get(((gx + dx) % nc, (gy + dy) % nc), ()):
+                            ddx = x - pos[j, 0]
+                            ddy = y - pos[j, 1]
+                            ddx -= L * round(ddx / L)
+                            ddy -= L * round(ddy / L)
+                            if ddx * ddx + ddy * ddy < md2:
+                                ok = False
+                                break
+                        if not ok:
+                            break
+                    if not ok:
+                        break
+                if not ok:
+                    break
+            if ok:
+                break
+        else:
+            raise RuntimeError(f"initial_molecules: molecule {m} not placed in {max_attempts} attempts")
+        for k, (x, y) in enumerate(new):
+            i = m * nt + k
+            pos[i, 0] = x if x < L else 0.0
+            pos[i, 1] = y if y < L else 0.0
+            grid.setdefault(cell(x, y), []).append(i)
+        for k in range(nt - 1):
+            i = m * nt + k
+            bonds[i, list(bonds[i]).index(-1)] = i + 1
+            bonds[i + 1, list(bonds[i + 1]).index(-1)] = i
+    for i in range(N):                       # rows ascending (−1 padding last)
+        row = sorted(int(x) for x in bonds[i] if x >= 0)
+        bonds[i, :] = -1
+        bonds[i, :len(row)] = row
+    return pos, types, bonds

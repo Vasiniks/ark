@@ -1,0 +1,11667 @@
+{
+ "experiment": "exp-007",
+ "title": "Can v0.2.3 physics hold a bilayer vesicle at all?",
+ "track": "A (designed, labelled existence proof)",
+ "analysed": "2026-12-19T14:46:04-0500",
+ "spec_version": "v0.2.3",
+ "git_commit": "2cb750b698118abdf9ae30747b7bab4979cb45b4",
+ "setup": {
+  "chemistry": {
+   "designed": {
+    "valence": [
+     1,
+     2
+    ],
+    "counts": [
+     1000,
+     2000
+    ],
+    "traits": {
+     "theta": [
+      1.5707963267948966,
+      0.0
+     ],
+     "phi": [
+      0.0,
+      0.0
+     ],
+     "psi": [
+      0.0,
+      0.0
+     ]
+    },
+    "kappa": [
+     0.0,
+     10.0
+    ],
+    "psi0": [
+     3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "exp-007 Cooke-like amphiphile: H (theta = pi/2), T (theta = 0); H-T-T trimers"
+   }
+  },
+  "n_trimers": 1000,
+  "N": 3000,
+  "densities": [
+   0.2,
+   0.4
+  ],
+  "bending_on": {
+   "kappa_T": 10.0,
+   "psi0": "pi",
+   "A_s": 0.0
+  },
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "steps": 500000,
+  "dt": 0.001,
+  "snapshot_window_tau": [
+   250.0,
+   500.0
+  ],
+  "p_att": 0.0,
+  "eps_table": [
+   [
+    -1.5,
+    9.184850993605148e-17
+   ],
+   [
+    9.184850993605148e-17,
+    1.5
+   ]
+  ]
+ },
+ "checks": {
+  "invariants": {
+   "pass": true,
+   "detail": "6012 ledger checks, 0 violations"
+  },
+  "no_reactions": {
+   "pass": true
+  },
+  "read_only": {
+   "pass": true,
+   "detail": "sha256 around 3012 detector/order/cluster calls and of every snapshot file"
+  },
+  "snapshots_per_run": [
+   251
+  ]
+ },
+ "arms": {
+  "d0.2-bendoff": {
+   "density": 0.2,
+   "bending": "off",
+   "existence_shown": false,
+   "runs_with_vesicle_track_ge50tau": 0,
+   "of": 3,
+   "longest_vesicle_tau_per_run": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "vesicle_tracks_per_run": [
+    0,
+    0,
+    0
+   ],
+   "runs_with_any_vesicle_snapshot": 0,
+   "vesicle_snapshots_per_run": [
+    0,
+    0,
+    0
+   ],
+   "longest_enclosed_tau_per_run": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "enclosed_snapshots_per_run": [
+    0,
+    0,
+    0
+   ],
+   "bilayer_order_mean_per_run": [
+    0.0905,
+    0.0895,
+    0.0894
+   ],
+   "bilayer_order_final_per_run": [
+    0.098,
+    0.088,
+    0.075
+   ],
+   "cluster_fraction_mean": {
+    "micelle": 0.3634,
+    "strip": 0.3045,
+    "aggregate": 0.0,
+    "closed": 0.0,
+    "free": 0.332
+   },
+   "final_clusters_per_run": [
+    {
+     "micelle": 87,
+     "strip": 61,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 313,
+     "largest": 11,
+     "wrapping": 0
+    },
+    {
+     "micelle": 88,
+     "strip": 59,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 326,
+     "largest": 14,
+     "wrapping": 0
+    },
+    {
+     "micelle": 79,
+     "strip": 71,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 300,
+     "largest": 13,
+     "wrapping": 0
+    }
+   ],
+   "exterior_percolates_fraction": 1.0,
+   "R_per_tau_per_atom_per_run": [
+    0.0014514606453272247,
+    0.0016768897391756857,
+    0.001801056750050229
+   ],
+   "U_250_and_final_per_run": [
+    [
+     -8721.876296877384,
+     -8810.189539808805
+    ],
+    [
+     -8825.145315301252,
+     -8796.29725343918
+    ],
+    [
+     -8887.9476403274,
+     -8858.360040123993
+    ]
+   ]
+  },
+  "d0.2-bendon": {
+   "density": 0.2,
+   "bending": "on",
+   "existence_shown": false,
+   "runs_with_vesicle_track_ge50tau": 0,
+   "of": 3,
+   "longest_vesicle_tau_per_run": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "vesicle_tracks_per_run": [
+    0,
+    0,
+    0
+   ],
+   "runs_with_any_vesicle_snapshot": 0,
+   "vesicle_snapshots_per_run": [
+    0,
+    0,
+    0
+   ],
+   "longest_enclosed_tau_per_run": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "enclosed_snapshots_per_run": [
+    0,
+    0,
+    0
+   ],
+   "bilayer_order_mean_per_run": [
+    0.1443,
+    0.1425,
+    0.1415
+   ],
+   "bilayer_order_final_per_run": [
+    0.141,
+    0.131,
+    0.137
+   ],
+   "cluster_fraction_mean": {
+    "micelle": 0.3957,
+    "strip": 0.2868,
+    "aggregate": 0.0,
+    "closed": 0.0,
+    "free": 0.3175
+   },
+   "final_clusters_per_run": [
+    {
+     "micelle": 85,
+     "strip": 54,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 299,
+     "largest": 13,
+     "wrapping": 0
+    },
+    {
+     "micelle": 93,
+     "strip": 56,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 285,
+     "largest": 12,
+     "wrapping": 0
+    },
+    {
+     "micelle": 79,
+     "strip": 55,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 323,
+     "largest": 15,
+     "wrapping": 0
+    }
+   ],
+   "exterior_percolates_fraction": 1.0,
+   "R_per_tau_per_atom_per_run": [
+    0.0023658009561980556,
+    0.0021076484718894014,
+    0.002180639855527313
+   ],
+   "U_250_and_final_per_run": [
+    [
+     -8510.770151293342,
+     -8582.846491167595
+    ],
+    [
+     -8561.21636667562,
+     -8615.911955363195
+    ],
+    [
+     -8561.461929382893,
+     -8551.61126736917
+    ]
+   ]
+  },
+  "d0.4-bendoff": {
+   "density": 0.4,
+   "bending": "off",
+   "existence_shown": false,
+   "runs_with_vesicle_track_ge50tau": 0,
+   "of": 3,
+   "longest_vesicle_tau_per_run": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "vesicle_tracks_per_run": [
+    0,
+    0,
+    0
+   ],
+   "runs_with_any_vesicle_snapshot": 0,
+   "vesicle_snapshots_per_run": [
+    0,
+    0,
+    0
+   ],
+   "longest_enclosed_tau_per_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "enclosed_snapshots_per_run": [
+    11,
+    10,
+    8
+   ],
+   "bilayer_order_mean_per_run": [
+    0.0899,
+    0.0892,
+    0.0899
+   ],
+   "bilayer_order_final_per_run": [
+    0.115,
+    0.081,
+    0.083
+   ],
+   "cluster_fraction_mean": {
+    "micelle": 0.4037,
+    "strip": 0.473,
+    "aggregate": 0.0092,
+    "closed": 0.0,
+    "free": 0.114
+   },
+   "final_clusters_per_run": [
+    {
+     "micelle": 55,
+     "strip": 67,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 109,
+     "largest": 45,
+     "wrapping": 0
+    },
+    {
+     "micelle": 56,
+     "strip": 61,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 117,
+     "largest": 27,
+     "wrapping": 0
+    },
+    {
+     "micelle": 54,
+     "strip": 62,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 107,
+     "largest": 39,
+     "wrapping": 0
+    }
+   ],
+   "exterior_percolates_fraction": 1.0,
+   "R_per_tau_per_atom_per_run": [
+    0.0030047736806193812,
+    0.0029998836932416625,
+    0.003294954298318819
+   ],
+   "U_250_and_final_per_run": [
+    [
+     -9405.579954752613,
+     -9520.059692939061
+    ],
+    [
+     -9415.567135821471,
+     -9461.146602225052
+    ],
+    [
+     -9363.482208023932,
+     -9383.678703472859
+    ]
+   ]
+  },
+  "d0.4-bendon": {
+   "density": 0.4,
+   "bending": "on",
+   "existence_shown": false,
+   "runs_with_vesicle_track_ge50tau": 0,
+   "of": 3,
+   "longest_vesicle_tau_per_run": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "vesicle_tracks_per_run": [
+    0,
+    0,
+    0
+   ],
+   "runs_with_any_vesicle_snapshot": 0,
+   "vesicle_snapshots_per_run": [
+    0,
+    0,
+    0
+   ],
+   "longest_enclosed_tau_per_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "enclosed_snapshots_per_run": [
+    7,
+    1,
+    12
+   ],
+   "bilayer_order_mean_per_run": [
+    0.1704,
+    0.1663,
+    0.1675
+   ],
+   "bilayer_order_final_per_run": [
+    0.17,
+    0.161,
+    0.168
+   ],
+   "cluster_fraction_mean": {
+    "micelle": 0.4551,
+    "strip": 0.4378,
+    "aggregate": 0.0051,
+    "closed": 0.0,
+    "free": 0.102
+   },
+   "final_clusters_per_run": [
+    {
+     "micelle": 70,
+     "strip": 54,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 90,
+     "largest": 30,
+     "wrapping": 0
+    },
+    {
+     "micelle": 57,
+     "strip": 66,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 90,
+     "largest": 25,
+     "wrapping": 0
+    },
+    {
+     "micelle": 67,
+     "strip": 53,
+     "closed": 0,
+     "aggregate": 0,
+     "free_trimers": 81,
+     "largest": 27,
+     "wrapping": 0
+    }
+   ],
+   "exterior_percolates_fraction": 1.0,
+   "R_per_tau_per_atom_per_run": [
+    0.003830874082466008,
+    0.0035923059490922254,
+    0.0038966051563310788
+   ],
+   "U_250_and_final_per_run": [
+    [
+     -9196.614567166895,
+     -9361.22140887003
+    ],
+    [
+     -9123.81825516242,
+     -9121.65674367629
+    ],
+    [
+     -9311.662661903187,
+     -9222.477344197401
+    ]
+   ]
+  }
+ },
+ "predictions": {
+  "bending_off_vesicles_le_1_of_6": {
+   "runs": 0,
+   "of": 6
+  },
+  "bending_on_vesicles_ge_1": {
+   "runs": 0,
+   "of": 6
+  }
+ },
+ "longest_vesicle_zoom": null,
+ "renders": {
+  "exp-007-d0.2-bendoff-s1": "final_d0.2-bendoff-s1.png",
+  "exp-007-d0.2-bendoff-s2": "final_d0.2-bendoff-s2.png",
+  "exp-007-d0.2-bendoff-s3": "final_d0.2-bendoff-s3.png",
+  "exp-007-d0.2-bendon-s1": "final_d0.2-bendon-s1.png",
+  "exp-007-d0.2-bendon-s2": "final_d0.2-bendon-s2.png",
+  "exp-007-d0.2-bendon-s3": "final_d0.2-bendon-s3.png",
+  "exp-007-d0.4-bendoff-s1": "final_d0.4-bendoff-s1.png",
+  "exp-007-d0.4-bendoff-s2": "final_d0.4-bendoff-s2.png",
+  "exp-007-d0.4-bendoff-s3": "final_d0.4-bendoff-s3.png",
+  "exp-007-d0.4-bendon-s1": "final_d0.4-bendon-s1.png",
+  "exp-007-d0.4-bendon-s2": "final_d0.4-bendon-s2.png",
+  "exp-007-d0.4-bendon-s3": "final_d0.4-bendon-s3.png"
+ },
+ "per_run": {
+  "exp-007-d0.2-bendoff-s1": {
+   "id": "exp-007-d0.2-bendoff-s1",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 2177.190967990837,
+   "U_final": -8810.189539808805,
+   "U_250": -8721.876296877384,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 0.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.233219491878384,
+    "bilayer_order": 0.098,
+    "n_clusters": {
+     "micelle": 87,
+     "strip": 61,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 397,
+     "strip": 290,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 313,
+    "largest_cluster": 11,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      4,
+      0.326,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.247,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.408,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.703,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.441,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.664,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.602,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.438,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.842,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.347,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.466,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.18,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.315,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.335,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.246,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.176,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.542,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.253,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.77,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.498,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.201,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.226,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.197,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.551,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.425,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.394,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.557,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.625,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.572,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.391,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.501,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.334,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.555,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.356,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.157,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.792,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.803,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.779,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.678,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.149,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.778,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.413,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.325,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.573,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.765,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.53,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.641,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.475,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.313,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.378,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.238,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.496,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.657,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.506,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.369,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.369,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.341,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.707,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.651,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.016,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.342,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.436,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.17,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.414,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.334,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.249,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.543,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.726,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.617,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.386,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.392,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.204,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.552,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.436,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.335,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.164,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.83,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.401,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.374,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.519,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.562,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.174,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.231,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.22,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.39,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.29,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.199,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.784,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.385,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.635,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.155,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.247,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.669,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.707,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.833,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.483,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.655,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.688,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.559,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.475,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.684,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.708,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.354,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.258,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.52,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.47,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.539,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.411,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.499,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.474,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.853,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.763,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.115,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.74,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.234,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.112,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.186,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.615,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.682,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.253,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.652,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.674,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.499,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.353,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.408,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.326,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.469,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.14,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.553,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.38,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.497,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.374,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.654,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.306,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.524,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.257,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.782,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.589,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.676,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.503,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.512,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.581,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.658,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.47,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.426,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.07,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.2-bendoff-s2": {
+   "id": "exp-007-d0.2-bendoff-s2",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 2515.3346087635286,
+   "U_final": -8796.29725343918,
+   "U_250": -8825.145315301252,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 0.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.2336234902124115,
+    "bilayer_order": 0.088,
+    "n_clusters": {
+     "micelle": 88,
+     "strip": 59,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 393,
+     "strip": 281,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 326,
+    "largest_cluster": 14,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      3,
+      0.427,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.151,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.663,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.469,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.774,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.54,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.563,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.233,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.676,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.601,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.634,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.702,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.271,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.529,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.766,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.594,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.209,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.304,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.577,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.727,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.55,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.436,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.454,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.347,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.297,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.182,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.162,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.844,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.459,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.332,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.482,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.593,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.495,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.65,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.353,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.571,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.443,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.33,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.155,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.534,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.501,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.425,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.421,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.72,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.46,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.461,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.41,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.375,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.468,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.1,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.545,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.693,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.431,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.498,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.548,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.622,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.05,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.171,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.301,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.435,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.725,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.269,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.325,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.273,
+      "micelle",
+      false
+     ],
+     [
+      14,
+      0.566,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.493,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.871,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.277,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.845,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.243,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.128,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.568,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.193,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.336,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.243,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.328,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.793,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.798,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.146,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.604,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.292,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.362,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.588,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.431,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.425,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.135,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.391,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.106,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.551,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.637,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.448,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.428,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.46,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.227,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.301,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.156,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.439,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.629,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.014,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.695,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.636,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.582,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.449,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.791,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.187,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.371,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.392,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.738,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.529,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.483,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.314,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.671,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.591,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.447,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.329,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.282,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.095,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.324,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.467,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.641,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.408,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.364,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.733,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.147,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.564,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.38,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.664,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.466,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.218,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.489,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.3,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.454,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.518,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.362,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.314,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.753,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.737,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.734,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.563,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.694,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.217,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.534,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.38,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.624,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.68,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.609,
+      "strip",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.2-bendoff-s3": {
+   "id": "exp-007-d0.2-bendoff-s3",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 2701.5851250753435,
+   "U_final": -8858.360040123993,
+   "U_250": -8887.9476403274,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 0.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.23347355268638068,
+    "bilayer_order": 0.075,
+    "n_clusters": {
+     "micelle": 79,
+     "strip": 71,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 357,
+     "strip": 343,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 300,
+    "largest_cluster": 13,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      3,
+      0.168,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.438,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.586,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.267,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.287,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.51,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.652,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.576,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.595,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.081,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.682,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.657,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.308,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.096,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.539,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.248,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.458,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.724,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.146,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.151,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.567,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.497,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.474,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.327,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.545,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.562,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.496,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.61,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.584,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.447,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.026,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.481,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.316,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.441,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.557,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.652,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.629,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.581,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.375,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.909,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.456,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.386,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.376,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.521,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.626,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.545,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.285,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.421,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.808,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.776,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.627,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.547,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.695,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.079,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.383,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.492,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.149,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.38,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.28,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.508,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.808,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.491,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.55,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.543,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.211,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.535,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.628,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.171,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.209,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.54,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.579,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.686,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.563,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.281,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.518,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.553,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.199,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.301,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.762,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.623,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.437,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.778,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.376,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.236,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.705,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.532,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.299,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.527,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.42,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.146,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.373,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.575,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.278,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.747,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.723,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.633,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.445,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.512,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.097,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.506,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.219,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.339,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.273,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.551,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.242,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.113,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.694,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.275,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.498,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.318,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.254,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.572,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.523,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.221,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.639,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.26,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.762,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.567,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.174,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.789,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.524,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.306,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.692,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.774,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.623,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.389,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.056,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.22,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.409,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.731,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.563,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.125,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.337,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.586,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.578,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.707,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.513,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.056,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.322,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.367,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.297,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.459,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.581,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.4,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.38,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.109,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.608,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.414,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.2-bendon-s1": {
+   "id": "exp-007-d0.2-bendon-s1",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 3548.7014342970833,
+   "U_final": -8582.846491167595,
+   "U_250": -8510.770151293342,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 0.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.23218242399000416,
+    "bilayer_order": 0.141,
+    "n_clusters": {
+     "micelle": 85,
+     "strip": 54,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 433,
+     "strip": 268,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 299,
+    "largest_cluster": 13,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      10,
+      0.512,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.695,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.566,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.283,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.568,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.009,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.383,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.715,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.154,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.513,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.256,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.553,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.418,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.347,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.345,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.43,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.824,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.159,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.545,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.057,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.637,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.622,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.437,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.329,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.354,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.572,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.368,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.641,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.465,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.534,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.386,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.377,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.06,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.353,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.488,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.722,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.538,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.586,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.662,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.633,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.639,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.349,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.409,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.332,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.706,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.59,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.344,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.357,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.569,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.14,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.312,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.166,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.409,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.406,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.286,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.509,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.52,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.505,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.579,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.179,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.493,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.209,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.194,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.307,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.703,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.255,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.21,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.561,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.388,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.371,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.415,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.396,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.436,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.397,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.573,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.489,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.671,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.323,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.501,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.621,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.518,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.359,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.32,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.35,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.4,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.56,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.138,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.155,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.614,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.202,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.462,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.416,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.117,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.276,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.415,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.745,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.054,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.198,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.57,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.462,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.74,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.616,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.268,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.335,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.256,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.609,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.663,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.233,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.22,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.645,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.841,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.156,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.458,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.364,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.768,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.211,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.706,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.339,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.31,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.747,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.325,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.478,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.766,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.479,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.162,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.197,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.71,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.415,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.178,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.616,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.491,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.672,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.287,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.735,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.473,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.206,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.674,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.597,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.291,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.2-bendon-s2": {
+   "id": "exp-007-d0.2-bendon-s2",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 3161.472707834102,
+   "U_final": -8615.911955363195,
+   "U_250": -8561.21636667562,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 0.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.2325072886297376,
+    "bilayer_order": 0.131,
+    "n_clusters": {
+     "micelle": 93,
+     "strip": 56,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 428,
+     "strip": 287,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 285,
+    "largest_cluster": 12,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      10,
+      0.825,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.602,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.736,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.155,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.429,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.35,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.164,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.436,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.215,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.56,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.199,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.714,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.381,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.251,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.503,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.625,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.331,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.196,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.343,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.527,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.643,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.655,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.858,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.704,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.488,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.358,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.526,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.788,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.625,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.211,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.146,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.22,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.462,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.296,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.35,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.583,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.399,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.362,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.548,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.294,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.452,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.323,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.608,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.427,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.21,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.268,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.364,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.408,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.708,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.621,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.458,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.576,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.456,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.293,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.626,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.232,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.181,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.778,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.75,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.371,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.193,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.556,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.593,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.25,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.757,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.649,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.432,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.305,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.231,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.557,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.292,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.031,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.268,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.271,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.264,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.571,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.598,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.829,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.643,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.381,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.145,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.177,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.797,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.298,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.64,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.675,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.192,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.339,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.48,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.303,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.613,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.287,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.556,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.179,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.411,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.613,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.536,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.806,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.64,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.661,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.713,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.116,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.55,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.572,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.538,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.193,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.125,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.448,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.452,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.327,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.062,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.562,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.423,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.482,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.201,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.132,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.232,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.169,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.417,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.438,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.25,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.245,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.396,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.407,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.266,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.808,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.134,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.723,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.623,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.148,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.258,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.44,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.441,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.138,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.215,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.384,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.572,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.2,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.547,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.424,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.518,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.425,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.394,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.753,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.595,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.212,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.401,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.2-bendon-s3": {
+   "id": "exp-007-d0.2-bendon-s3",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 3270.9597832909694,
+   "U_final": -8551.61126736917,
+   "U_250": -8561.461929382893,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 0.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.23220741357767596,
+    "bilayer_order": 0.137,
+    "n_clusters": {
+     "micelle": 79,
+     "strip": 55,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 382,
+     "strip": 295,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 323,
+    "largest_cluster": 15,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      3,
+      0.617,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.602,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.591,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.685,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.335,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.542,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.094,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.666,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.491,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.501,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.279,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.346,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.42,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.753,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.365,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.297,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.558,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.704,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.258,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.271,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.293,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.487,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.834,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.609,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.321,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.19,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.226,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.689,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.361,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.718,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.4,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.496,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.408,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.562,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.379,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.278,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.25,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.288,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.7,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.326,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.264,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.225,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.396,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.775,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.195,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.332,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.49,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.354,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.781,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.483,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.865,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.465,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.258,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.623,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.746,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.555,
+      "strip",
+      false
+     ],
+     [
+      15,
+      0.745,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.496,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.15,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.372,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.361,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.594,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.674,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.319,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.327,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.815,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.394,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.378,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.438,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.768,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.175,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.372,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.149,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.308,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.463,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.239,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.535,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.532,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.415,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.676,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.116,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.603,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.338,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.099,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.357,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.385,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.541,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.758,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.285,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.621,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.147,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.478,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.583,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.474,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.751,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.251,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.444,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.025,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.724,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.417,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.592,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.199,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.63,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.766,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.309,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.614,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.169,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.828,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.684,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.57,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.075,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.679,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.685,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.844,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.779,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.577,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.404,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.571,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.367,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.36,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.361,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.284,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.392,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.5,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.473,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.19,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.209,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.552,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.716,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.54,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.346,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.181,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.637,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.489,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.4-bendoff-s1": {
+   "id": "exp-007-d0.4-bendoff-s1",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 4507.160520929072,
+   "U_final": -9520.059692939061,
+   "U_250": -9405.579954752613,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [
+    {
+     "first_step": 262000,
+     "last_step": 262000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 41.3590346236577,
+     "area_max": 41.3590346236577
+    },
+    {
+     "first_step": 279000,
+     "last_step": 279000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 40.2378559742212,
+     "area_max": 40.2378559742212
+    },
+    {
+     "first_step": 313000,
+     "last_step": 313000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 39.55269124401,
+     "area_max": 39.55269124401
+    },
+    {
+     "first_step": 359000,
+     "last_step": 359000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 38.99210191929175,
+     "area_max": 38.99210191929175
+    },
+    {
+     "first_step": 362000,
+     "last_step": 362000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 31.20613907598269,
+     "area_max": 31.20613907598269
+    },
+    {
+     "first_step": 364000,
+     "last_step": 364000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 32.14045461717978,
+     "area_max": 32.14045461717978
+    },
+    {
+     "first_step": 368000,
+     "last_step": 368000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 45.09629678844605,
+     "area_max": 45.09629678844605
+    },
+    {
+     "first_step": 378000,
+     "last_step": 378000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 49.76787449443148,
+     "area_max": 49.76787449443148
+    },
+    {
+     "first_step": 413000,
+     "last_step": 413000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 44.224268949995434,
+     "area_max": 44.224268949995434
+    },
+    {
+     "first_step": 446000,
+     "last_step": 446000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 56.619521796543445,
+     "area_max": 56.619521796543445
+    },
+    {
+     "first_step": 500000,
+     "last_step": 500000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "censored",
+     "censored_start": false,
+     "censored_end": true,
+     "area_median": 30.64554975126444,
+     "area_max": 30.64554975126444
+    }
+   ],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 1.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 1,
+    "head_fractions": [
+     0.372
+    ],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.45049788637062016,
+    "bilayer_order": 0.115,
+    "n_clusters": {
+     "micelle": 55,
+     "strip": 67,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 323,
+     "strip": 568,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 109,
+    "largest_cluster": 45,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      7,
+      0.744,
+      "strip",
+      false
+     ],
+     [
+      18,
+      0.77,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.427,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.334,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.784,
+      "strip",
+      false
+     ],
+     [
+      23,
+      0.36,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.56,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.293,
+      "micelle",
+      false
+     ],
+     [
+      17,
+      0.86,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.548,
+      "strip",
+      false
+     ],
+     [
+      45,
+      0.56,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.741,
+      "strip",
+      false
+     ],
+     [
+      23,
+      0.723,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.277,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.366,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.368,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.119,
+      "micelle",
+      false
+     ],
+     [
+      27,
+      0.782,
+      "strip",
+      false
+     ],
+     [
+      14,
+      0.536,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.518,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.448,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.414,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.238,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.223,
+      "micelle",
+      false
+     ],
+     [
+      25,
+      0.865,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.615,
+      "strip",
+      false
+     ],
+     [
+      14,
+      0.671,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.295,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.537,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.2,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.56,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.695,
+      "strip",
+      false
+     ],
+     [
+      19,
+      0.5,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.473,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.403,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.668,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.82,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.392,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.483,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.408,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.592,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.239,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.333,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.247,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.574,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.604,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.481,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.563,
+      "strip",
+      false
+     ],
+     [
+      15,
+      0.624,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.503,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.627,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.501,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.825,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.774,
+      "strip",
+      false
+     ],
+     [
+      20,
+      0.526,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.523,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.372,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.727,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.657,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.345,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.78,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.082,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.444,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.732,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.07,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.182,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.508,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.674,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.677,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.49,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.668,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.668,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.516,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.33,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.718,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.54,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.159,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.696,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.374,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.727,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.116,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.525,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.144,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.594,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.105,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.508,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.478,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.313,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.251,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.554,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.521,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.503,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.05,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.121,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.529,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.43,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.707,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.354,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.166,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.737,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.815,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.709,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.543,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.323,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.451,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.813,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.441,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.354,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.141,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.744,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.823,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.533,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.585,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.431,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.772,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.403,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.482,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.528,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.717,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.514,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.08,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.267,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.4-bendoff-s2": {
+   "id": "exp-007-d0.4-bendoff-s2",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 4499.825539862494,
+   "U_final": -9461.146602225052,
+   "U_250": -9415.567135821471,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [
+    {
+     "first_step": 253000,
+     "last_step": 253000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 36.562881512179324,
+     "area_max": 36.562881512179324
+    },
+    {
+     "first_step": 263000,
+     "last_step": 263000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 64.90378626182428,
+     "area_max": 64.90378626182428
+    },
+    {
+     "first_step": 280000,
+     "last_step": 280000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 44.099693544502486,
+     "area_max": 44.099693544502486
+    },
+    {
+     "first_step": 284000,
+     "last_step": 284000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 31.268426778729165,
+     "area_max": 31.268426778729165
+    },
+    {
+     "first_step": 316000,
+     "last_step": 316000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 32.7633316446445,
+     "area_max": 32.7633316446445
+    },
+    {
+     "first_step": 378000,
+     "last_step": 378000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 52.13480719879743,
+     "area_max": 52.13480719879743
+    },
+    {
+     "first_step": 379000,
+     "last_step": 379000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 42.23106246210831,
+     "area_max": 42.23106246210831
+    },
+    {
+     "first_step": 400000,
+     "last_step": 400000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 60.23220855583885,
+     "area_max": 60.23220855583885
+    },
+    {
+     "first_step": 462000,
+     "last_step": 462000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 71.4439950502039,
+     "area_max": 71.4439950502039
+    },
+    {
+     "first_step": 469000,
+     "last_step": 469000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 41.67047313739006,
+     "area_max": 41.67047313739006
+    }
+   ],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 1.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.453172105075202,
+    "bilayer_order": 0.081,
+    "n_clusters": {
+     "micelle": 56,
+     "strip": 61,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 359,
+     "strip": 524,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 117,
+    "largest_cluster": 27,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      9,
+      0.409,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.589,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.784,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.686,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.515,
+      "strip",
+      false
+     ],
+     [
+      17,
+      0.833,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.526,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.65,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.644,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.691,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.301,
+      "micelle",
+      false
+     ],
+     [
+      19,
+      0.238,
+      "micelle",
+      false
+     ],
+     [
+      17,
+      0.2,
+      "micelle",
+      false
+     ],
+     [
+      15,
+      0.741,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.5,
+      "micelle",
+      false
+     ],
+     [
+      19,
+      0.769,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.765,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.549,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.069,
+      "micelle",
+      false
+     ],
+     [
+      27,
+      0.602,
+      "strip",
+      false
+     ],
+     [
+      16,
+      0.406,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.764,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.61,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.795,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.202,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.282,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.634,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.66,
+      "strip",
+      false
+     ],
+     [
+      18,
+      0.661,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.258,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.421,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.617,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.569,
+      "strip",
+      false
+     ],
+     [
+      19,
+      0.702,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.123,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.428,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.637,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.563,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.337,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.58,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.272,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.187,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.352,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.335,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.273,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.491,
+      "micelle",
+      false
+     ],
+     [
+      18,
+      0.481,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.673,
+      "strip",
+      false
+     ],
+     [
+      15,
+      0.618,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.817,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.219,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.721,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.33,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.573,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.547,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.229,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.562,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.183,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.505,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.269,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.627,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.58,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.707,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.567,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.262,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.173,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.831,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.385,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.303,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.838,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.526,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.226,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.179,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.455,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.474,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.889,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.656,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.292,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.585,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.743,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.561,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.426,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.527,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.157,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.544,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.582,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.505,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.429,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.603,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.313,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.802,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.475,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.78,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.479,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.158,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.733,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.439,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.777,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.539,
+      "strip",
+      false
+     ],
+     [
+      15,
+      0.576,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.54,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.456,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.369,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.378,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.143,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.231,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.488,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.717,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.476,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.352,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.441,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.518,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.634,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.392,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.113,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.315,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.466,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.4-bendoff-s3": {
+   "id": "exp-007-d0.4-bendoff-s3",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 4942.431447478229,
+   "U_final": -9383.678703472859,
+   "U_250": -9363.482208023932,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [
+    {
+     "first_step": 263000,
+     "last_step": 263000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 31.019275967743276,
+     "area_max": 31.019275967743276
+    },
+    {
+     "first_step": 270000,
+     "last_step": 270000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 56.99324801302228,
+     "area_max": 56.99324801302228
+    },
+    {
+     "first_step": 319000,
+     "last_step": 319000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 36.06457989020754,
+     "area_max": 36.06457989020754
+    },
+    {
+     "first_step": 324000,
+     "last_step": 324000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 44.535707463727796,
+     "area_max": 44.535707463727796
+    },
+    {
+     "first_step": 401000,
+     "last_step": 401000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 40.30014367696767,
+     "area_max": 40.30014367696767
+    },
+    {
+     "first_step": 415000,
+     "last_step": 415000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 36.6251692149258,
+     "area_max": 36.6251692149258
+    },
+    {
+     "first_step": 445000,
+     "last_step": 445000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 54.62631530865633,
+     "area_max": 54.62631530865633
+    },
+    {
+     "first_step": 451000,
+     "last_step": 451000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 35.56627826823576,
+     "area_max": 35.56627826823576
+    }
+   ],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 1.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.4549161607521032,
+    "bilayer_order": 0.083,
+    "n_clusters": {
+     "micelle": 54,
+     "strip": 62,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 334,
+     "strip": 559,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 107,
+    "largest_cluster": 39,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      10,
+      0.52,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.457,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.539,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.621,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.702,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.387,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.119,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.168,
+      "micelle",
+      false
+     ],
+     [
+      14,
+      0.784,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.769,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.538,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.432,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.305,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.743,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.534,
+      "strip",
+      false
+     ],
+     [
+      19,
+      0.507,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.57,
+      "strip",
+      false
+     ],
+     [
+      22,
+      0.709,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.202,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.66,
+      "strip",
+      false
+     ],
+     [
+      14,
+      0.672,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.753,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.43,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.645,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.398,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.474,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.104,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.583,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.421,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.72,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.674,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.288,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.739,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.592,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.33,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.564,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.686,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.718,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.367,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.787,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.749,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.579,
+      "strip",
+      false
+     ],
+     [
+      14,
+      0.572,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.389,
+      "micelle",
+      false
+     ],
+     [
+      39,
+      0.662,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.734,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.731,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.675,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.42,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.606,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.814,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.229,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.609,
+      "strip",
+      false
+     ],
+     [
+      18,
+      0.709,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.434,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.256,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.084,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.756,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.533,
+      "strip",
+      false
+     ],
+     [
+      21,
+      0.561,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.437,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.683,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.206,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.305,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.584,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.708,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.196,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.777,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.564,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.525,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.529,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.81,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.204,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.357,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.129,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.25,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.552,
+      "strip",
+      false
+     ],
+     [
+      20,
+      0.847,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.194,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.774,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.356,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.835,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.512,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.378,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.615,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.299,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.475,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.41,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.714,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.353,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.604,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.297,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.401,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.462,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.409,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.603,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.402,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.706,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.207,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.286,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.48,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.677,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.294,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.448,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.411,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.267,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.44,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.73,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.8,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.661,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.389,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.485,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.488,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.447,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.65,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.173,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.4-bendon-s1": {
+   "id": "exp-007-d0.4-bendon-s1",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 5746.311123699013,
+   "U_final": -9361.22140887003,
+   "U_250": -9196.614567166895,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [
+    {
+     "first_step": 276000,
+     "last_step": 276000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 37.559484756122885,
+     "area_max": 37.559484756122885
+    },
+    {
+     "first_step": 390000,
+     "last_step": 390000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 32.7633316446445,
+     "area_max": 32.7633316446445
+    },
+    {
+     "first_step": 392000,
+     "last_step": 392000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 51.38735476583976,
+     "area_max": 51.38735476583976
+    },
+    {
+     "first_step": 401000,
+     "last_step": 401000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 44.41113205823485,
+     "area_max": 44.41113205823485
+    },
+    {
+     "first_step": 401000,
+     "last_step": 401000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 36.06457989020754,
+     "area_max": 36.06457989020754
+    },
+    {
+     "first_step": 401000,
+     "last_step": 401000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 31.829016103447415,
+     "area_max": 31.829016103447415
+    },
+    {
+     "first_step": 413000,
+     "last_step": 413000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 43.975118139009545,
+     "area_max": 43.975118139009545
+    },
+    {
+     "first_step": 459000,
+     "last_step": 459000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 31.019275967743276,
+     "area_max": 31.019275967743276
+    },
+    {
+     "first_step": 483000,
+     "last_step": 483000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 33.75993488858806,
+     "area_max": 33.75993488858806
+    }
+   ],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 1.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.45190974096620684,
+    "bilayer_order": 0.17,
+    "n_clusters": {
+     "micelle": 70,
+     "strip": 54,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 459,
+     "strip": 451,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 90,
+    "largest_cluster": 30,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      12,
+      0.435,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.404,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.264,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.338,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.492,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.576,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.73,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.496,
+      "micelle",
+      false
+     ],
+     [
+      14,
+      0.524,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.373,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.431,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.166,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.256,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.46,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.189,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.188,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.127,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.126,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.112,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.223,
+      "micelle",
+      false
+     ],
+     [
+      30,
+      0.508,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.424,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.242,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.231,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.217,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.317,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.499,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.36,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.297,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.613,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.629,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.161,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.592,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.724,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.522,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.552,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.818,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.315,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.232,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.415,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.407,
+      "micelle",
+      false
+     ],
+     [
+      27,
+      0.774,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.698,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.219,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.593,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.078,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.608,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.084,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.688,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.464,
+      "micelle",
+      false
+     ],
+     [
+      14,
+      0.577,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.452,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.224,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.28,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.659,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.711,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.397,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.23,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.519,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.652,
+      "strip",
+      false
+     ],
+     [
+      12,
+      0.706,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.647,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.048,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.534,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.509,
+      "strip",
+      false
+     ],
+     [
+      16,
+      0.535,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.405,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.831,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.367,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.321,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.711,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.503,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.441,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.51,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.676,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.668,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.647,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.794,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.371,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.291,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.308,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.36,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.655,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.266,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.27,
+      "micelle",
+      false
+     ],
+     [
+      17,
+      0.143,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.155,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.364,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.47,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.662,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.319,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.201,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.432,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.737,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.674,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.131,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.531,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.346,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.574,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.626,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.158,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.712,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.122,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.403,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.533,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.612,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.78,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.836,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.326,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.356,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.396,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.632,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.653,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.492,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.741,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.397,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.547,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.599,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.371,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.427,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.629,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.672,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.548,
+      "strip",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.4-bendon-s2": {
+   "id": "exp-007-d0.4-bendon-s2",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 5388.458923638338,
+   "U_final": -9121.65674367629,
+   "U_250": -9123.81825516242,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [
+    {
+     "first_step": 391000,
+     "last_step": 391000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 30.08496042654619,
+     "area_max": 30.08496042654619
+    }
+   ],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 1.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.45229177220971856,
+    "bilayer_order": 0.161,
+    "n_clusters": {
+     "micelle": 57,
+     "strip": 66,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 356,
+     "strip": 554,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 90,
+    "largest_cluster": 25,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      5,
+      0.367,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.607,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.591,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.725,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.621,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.364,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.497,
+      "micelle",
+      false
+     ],
+     [
+      16,
+      0.642,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.316,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.585,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.627,
+      "strip",
+      false
+     ],
+     [
+      25,
+      0.437,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.529,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.621,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.482,
+      "micelle",
+      false
+     ],
+     [
+      15,
+      0.712,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.7,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.591,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.466,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.295,
+      "micelle",
+      false
+     ],
+     [
+      14,
+      0.669,
+      "strip",
+      false
+     ],
+     [
+      18,
+      0.845,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.269,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.306,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.521,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.546,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.673,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.575,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.596,
+      "strip",
+      false
+     ],
+     [
+      17,
+      0.562,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.547,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.157,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.828,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.607,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.499,
+      "micelle",
+      false
+     ],
+     [
+      18,
+      0.518,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.649,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.616,
+      "strip",
+      false
+     ],
+     [
+      15,
+      0.824,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.621,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.318,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.377,
+      "micelle",
+      false
+     ],
+     [
+      18,
+      0.68,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.175,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.53,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.4,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.665,
+      "strip",
+      false
+     ],
+     [
+      15,
+      0.581,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.325,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.058,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.234,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.372,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.667,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.303,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.523,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.276,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.799,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.645,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.455,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.489,
+      "micelle",
+      false
+     ],
+     [
+      14,
+      0.685,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.261,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.325,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.327,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.501,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.514,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.092,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.365,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.411,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.621,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.349,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.238,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.565,
+      "strip",
+      false
+     ],
+     [
+      15,
+      0.55,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.332,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.151,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.817,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.615,
+      "strip",
+      false
+     ],
+     [
+      16,
+      0.767,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.55,
+      "strip",
+      false
+     ],
+     [
+      14,
+      0.586,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.646,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.585,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.471,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.451,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.801,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.353,
+      "micelle",
+      false
+     ],
+     [
+      13,
+      0.77,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.338,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.615,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.476,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.292,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.564,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.427,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.809,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.593,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.436,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.441,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.283,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.74,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.161,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.418,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.655,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.021,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.45,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.549,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.541,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.377,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.66,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.475,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.126,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.469,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.651,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.338,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.687,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.628,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.566,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.538,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.26,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.615,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.316,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.187,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.306,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  },
+  "exp-007-d0.4-bendon-s3": {
+   "id": "exp-007-d0.4-bendon-s3",
+   "ok": true,
+   "snapshots": 251,
+   "read_only_failures": [],
+   "ledger_checks": 501,
+   "ledger_violations": 0,
+   "complete": true,
+   "bonds_unchanged": true,
+   "reaction_events": {
+    "form_events": 0,
+    "break_events": 0,
+    "swap_events": 0
+   },
+   "R_final": 5844.907734496618,
+   "U_final": -9222.477344197401,
+   "U_250": -9311.662661903187,
+   "vesicle_tracks": [],
+   "enclosed_tracks": [
+    {
+     "first_step": 257000,
+     "last_step": 257000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 36.81203232316521,
+     "area_max": 36.81203232316521
+    },
+    {
+     "first_step": 260000,
+     "last_step": 260000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 47.151790979079635,
+     "area_max": 47.151790979079635
+    },
+    {
+     "first_step": 291000,
+     "last_step": 291000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 32.63875623915156,
+     "area_max": 32.63875623915156
+    },
+    {
+     "first_step": 296000,
+     "last_step": 296000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 37.18575853964405,
+     "area_max": 37.18575853964405
+    },
+    {
+     "first_step": 322000,
+     "last_step": 322000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 38.8675265137988,
+     "area_max": 38.8675265137988
+    },
+    {
+     "first_step": 326000,
+     "last_step": 326000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 32.3273177254192,
+     "area_max": 32.3273177254192
+    },
+    {
+     "first_step": 329000,
+     "last_step": 329000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 31.455289886968583,
+     "area_max": 31.455289886968583
+    },
+    {
+     "first_step": 359000,
+     "last_step": 359000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 49.33186057520617,
+     "area_max": 49.33186057520617
+    },
+    {
+     "first_step": 365000,
+     "last_step": 365000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 41.67047313739006,
+     "area_max": 41.67047313739006
+    },
+    {
+     "first_step": 418000,
+     "last_step": 418000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 60.29449625858532,
+     "area_max": 60.29449625858532
+    },
+    {
+     "first_step": 492000,
+     "last_step": 492000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 37.99549867534819,
+     "area_max": 37.99549867534819
+    },
+    {
+     "first_step": 496000,
+     "last_step": 496000,
+     "n_snapshots": 1,
+     "lifetime_tau": 1.0,
+     "start": "birth",
+     "end": "death",
+     "censored_start": false,
+     "censored_end": false,
+     "area_median": 41.10988381267181,
+     "area_max": 41.10988381267181
+    }
+   ],
+   "longest_vesicle_tau": 0.0,
+   "longest_enclosed_tau": 1.0,
+   "vesicle_ge50": false,
+   "final_snapshot": {
+    "step": 500000,
+    "n_vesicles": 0,
+    "n_enclosed_ge30": 0,
+    "head_fractions": [],
+    "vesicle_areas": [],
+    "exterior_percolates": true,
+    "wall_fraction": 0.451901435939174,
+    "bilayer_order": 0.168,
+    "n_clusters": {
+     "micelle": 67,
+     "strip": 53,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "trimers_in": {
+     "micelle": 441,
+     "strip": 478,
+     "closed": 0,
+     "aggregate": 0
+    },
+    "free_trimers": 81,
+    "largest_cluster": 27,
+    "n_wrapping_clusters": 0,
+    "clusters": [
+     [
+      8,
+      0.739,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.675,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.615,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.77,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.733,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.314,
+      "micelle",
+      false
+     ],
+     [
+      14,
+      0.568,
+      "strip",
+      false
+     ],
+     [
+      27,
+      0.774,
+      "strip",
+      false
+     ],
+     [
+      17,
+      0.393,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.732,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.186,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.453,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.36,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.697,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.784,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.492,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.373,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.353,
+      "micelle",
+      false
+     ],
+     [
+      22,
+      0.111,
+      "micelle",
+      false
+     ],
+     [
+      14,
+      0.655,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.396,
+      "micelle",
+      false
+     ],
+     [
+      21,
+      0.736,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.391,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.515,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.462,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.585,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.307,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.074,
+      "micelle",
+      false
+     ],
+     [
+      19,
+      0.691,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.387,
+      "micelle",
+      false
+     ],
+     [
+      11,
+      0.387,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.775,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.392,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.217,
+      "micelle",
+      false
+     ],
+     [
+      16,
+      0.742,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.424,
+      "micelle",
+      false
+     ],
+     [
+      9,
+      0.226,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.471,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.683,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.77,
+      "strip",
+      false
+     ],
+     [
+      13,
+      0.722,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.618,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.375,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.641,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.37,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.068,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.507,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.658,
+      "strip",
+      false
+     ],
+     [
+      8,
+      0.244,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.341,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.407,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.551,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.191,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.102,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.708,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.507,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.723,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.216,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.511,
+      "strip",
+      false
+     ],
+     [
+      10,
+      0.49,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.576,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.386,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.14,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.261,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.406,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.35,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.088,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.247,
+      "micelle",
+      false
+     ],
+     [
+      12,
+      0.603,
+      "strip",
+      false
+     ],
+     [
+      15,
+      0.811,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.391,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.333,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.268,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.765,
+      "strip",
+      false
+     ],
+     [
+      7,
+      0.297,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.318,
+      "micelle",
+      false
+     ],
+     [
+      16,
+      0.606,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.2,
+      "micelle",
+      false
+     ],
+     [
+      10,
+      0.449,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.474,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.323,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.4,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.627,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.408,
+      "micelle",
+      false
+     ],
+     [
+      19,
+      0.824,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.405,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.437,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.489,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.751,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.415,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.343,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.709,
+      "strip",
+      false
+     ],
+     [
+      9,
+      0.599,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.43,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.507,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.708,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.412,
+      "micelle",
+      false
+     ],
+     [
+      6,
+      0.478,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.439,
+      "micelle",
+      false
+     ],
+     [
+      8,
+      0.541,
+      "strip",
+      false
+     ],
+     [
+      6,
+      0.316,
+      "micelle",
+      false
+     ],
+     [
+      7,
+      0.519,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.602,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.698,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.515,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.842,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.368,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.12,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.723,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.219,
+      "micelle",
+      false
+     ],
+     [
+      5,
+      0.417,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.676,
+      "strip",
+      false
+     ],
+     [
+      5,
+      0.501,
+      "strip",
+      false
+     ],
+     [
+      3,
+      0.635,
+      "strip",
+      false
+     ],
+     [
+      11,
+      0.719,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.417,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.317,
+      "micelle",
+      false
+     ],
+     [
+      3,
+      0.874,
+      "strip",
+      false
+     ],
+     [
+      4,
+      0.083,
+      "micelle",
+      false
+     ],
+     [
+      4,
+      0.32,
+      "micelle",
+      false
+     ]
+    ]
+   }
+  }
+ },
+ "media": [
+  "enclosed_region_zoom.png",
+  "final_d0.2-bendoff-s1.png",
+  "final_d0.2-bendoff-s2.png",
+  "final_d0.2-bendoff-s3.png",
+  "final_d0.2-bendon-s1.png",
+  "final_d0.2-bendon-s2.png",
+  "final_d0.2-bendon-s3.png",
+  "final_d0.4-bendoff-s1.png",
+  "final_d0.4-bendoff-s2.png",
+  "final_d0.4-bendoff-s3.png",
+  "final_d0.4-bendon-s1.png",
+  "final_d0.4-bendon-s2.png",
+  "final_d0.4-bendon-s3.png",
+  "largest_cluster_zoom.png",
+  "summary.png"
+ ],
+ "post_hoc_diagnostics": {
+  "note": "added after the analysis, not preregistered; descriptive only",
+  "enclosed_regions_ge30_density_0.4": {
+   "n_region_snapshots": 51,
+   "head_fraction_min_median_max": [
+    0.257,
+    0.353,
+    0.425
+   ],
+   "area_max": 71.4,
+   "each_lasted_snapshots": 1,
+   "list_run_step_area_headfraction_nfacing": [
+    [
+     "exp-007-d0.4-bendoff-s1",
+     262000,
+     41.4,
+     0.355,
+     62
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     279000,
+     40.2,
+     0.309,
+     55
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     313000,
+     39.6,
+     0.347,
+     49
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     359000,
+     39.0,
+     0.37,
+     54
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     362000,
+     31.2,
+     0.39,
+     41
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     364000,
+     32.1,
+     0.382,
+     34
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     368000,
+     45.1,
+     0.377,
+     61
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     378000,
+     49.8,
+     0.375,
+     48
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     413000,
+     44.2,
+     0.328,
+     61
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     446000,
+     56.6,
+     0.345,
+     55
+    ],
+    [
+     "exp-007-d0.4-bendoff-s1",
+     500000,
+     30.6,
+     0.372,
+     43
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     253000,
+     36.6,
+     0.326,
+     46
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     263000,
+     64.9,
+     0.37,
+     54
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     280000,
+     44.1,
+     0.328,
+     58
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     284000,
+     31.3,
+     0.326,
+     43
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     316000,
+     32.8,
+     0.314,
+     51
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     378000,
+     52.1,
+     0.322,
+     59
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     379000,
+     42.2,
+     0.356,
+     45
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     400000,
+     60.2,
+     0.359,
+     64
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     462000,
+     71.4,
+     0.377,
+     77
+    ],
+    [
+     "exp-007-d0.4-bendoff-s2",
+     469000,
+     41.7,
+     0.306,
+     49
+    ],
+    [
+     "exp-007-d0.4-bendoff-s3",
+     263000,
+     31.0,
+     0.425,
+     40
+    ],
+    [
+     "exp-007-d0.4-bendoff-s3",
+     270000,
+     57.0,
+     0.353,
+     68
+    ],
+    [
+     "exp-007-d0.4-bendoff-s3",
+     319000,
+     36.1,
+     0.388,
+     49
+    ],
+    [
+     "exp-007-d0.4-bendoff-s3",
+     324000,
+     44.5,
+     0.377,
+     61
+    ],
+    [
+     "exp-007-d0.4-bendoff-s3",
+     401000,
+     40.3,
+     0.38,
+     50
+    ],
+    [
+     "exp-007-d0.4-bendoff-s3",
+     415000,
+     36.6,
+     0.373,
+     51
+    ],
+    [
+     "exp-007-d0.4-bendoff-s3",
+     445000,
+     54.6,
+     0.307,
+     75
+    ],
+    [
+     "exp-007-d0.4-bendoff-s3",
+     451000,
+     35.6,
+     0.373,
+     51
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     276000,
+     37.6,
+     0.315,
+     54
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     390000,
+     32.8,
+     0.379,
+     58
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     392000,
+     51.4,
+     0.317,
+     60
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     401000,
+     44.4,
+     0.347,
+     49
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     401000,
+     36.1,
+     0.354,
+     48
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     401000,
+     31.8,
+     0.35,
+     40
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     413000,
+     44.0,
+     0.382,
+     55
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     459000,
+     31.0,
+     0.388,
+     49
+    ],
+    [
+     "exp-007-d0.4-bendon-s1",
+     483000,
+     33.8,
+     0.333,
+     57
+    ],
+    [
+     "exp-007-d0.4-bendon-s2",
+     391000,
+     30.1,
+     0.333,
+     42
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     257000,
+     36.8,
+     0.4,
+     45
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     260000,
+     47.2,
+     0.321,
+     53
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     291000,
+     32.6,
+     0.371,
+     35
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     296000,
+     37.2,
+     0.396,
+     48
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     322000,
+     38.9,
+     0.372,
+     43
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     326000,
+     32.3,
+     0.341,
+     41
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     329000,
+     31.5,
+     0.316,
+     38
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     359000,
+     49.3,
+     0.321,
+     56
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     365000,
+     41.7,
+     0.257,
+     35
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     418000,
+     60.3,
+     0.328,
+     64
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     492000,
+     38.0,
+     0.333,
+     45
+    ],
+    [
+     "exp-007-d0.4-bendon-s3",
+     496000,
+     41.1,
+     0.312,
+     48
+    ]
+   ]
+  },
+  "enclosed_regions_ge30_density_0.2": 0,
+  "media": {
+   "largest_cluster_zoom.png": "exp-007-d0.4-bendoff-s1 at 500 tau, its largest cluster (45 trimers)",
+   "enclosed_region_zoom.png": "the highest-head-fraction enclosed region of the experiment (0.42, 31 sigma^2, d0.4-bendoff-s3 at 263 tau)"
+  }
+ }
+}

@@ -154,3 +154,10 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Doubling bond energy multiplies ring tracks 6–7× and gives every ring of ≥ 10 τ. Removing contact affinity *reduces* rings. Ring ends are real bond breaks (88–98%), not tracker artefacts.
 - Random chemistries build branched polycyclic molecules mixing strong and weak bonds, so rings form often but break. The exp-005 long rings came from a single uniform valence-2 type at B = −8, which the prior can't reproduce.
 - Preregistered consequence: no prior-revision ADR. The amphiphile/orientation route (research rank #2) is the next law candidate.
+
+## 2026-12-19 14:48 — exp-007: Cooke-like trimers make micelles, not vesicles
+- 12 runs clean (6,012 checks; reactions truly off; 181 tests pass). Every arm is a fluid of small 2D micelles (3–15 trimers). There are no bilayer sheets and no head-lined lumens; enclosed regions are momentary voids between touching micelles.
+- Bending (κ = 10, ψ₀ = π) raises order 0.09 → 0.15 but does not change the morphology.
+- Predictions: bending-off held (0 vesicles); bending-on failed (predicted ≥ 1).
+- Diagnosis (agent, plausible physics): θ_H = π/2 gives head–head repulsion out to 2σ, so the trimers are cone-shaped and favour micelles. One design point is falsified, not the route.
+- Before writing an orientation-law ADR: exp-007b preregistered (neutral heads θ_H = 3π/4, plus a pre-assembled vesicle stability test).

@@ -33,7 +33,7 @@ from .ledger import bonds_consistent, booked_U, entropy_production, ledger_toler
 from .reactions import N_TOTALS, kahan_add, n_rbins, reaction_keys, sweep
 from .rng import PURPOSE_MOVE, derive_key
 from .temperature import bath_classes, vents_array
-from .world import CellList, build_cells, initial_state, min_image
+from .world import CellList, build_cells, initial_molecules, initial_state, min_image
 
 
 @njit(cache=True)
@@ -76,7 +76,23 @@ class Simulation:
         self.L = float(cfg.box)
         self.chem = chem if chem is not None else Chemistry.from_config(cfg.chemistry, self.phys)
         counts = self.chem.counts(cfg.N)
-        self.pos, self.types, self.bonds = initial_state(counts, self.L, cfg.run_seed)
+        if cfg.init:
+            ini = dict(cfg.init)
+            if ini.get("kind") != "linear":
+                raise ValueError(f"unknown init kind {ini.get('kind')!r}")
+            tpl = [int(t) for t in ini["template"]]
+            if int(ini["n_mol"]) * len(tpl) != cfg.N:
+                raise ValueError("init: n_mol·len(template) must equal N")
+            self.pos, self.types, self.bonds = initial_molecules(
+                tpl, int(ini["n_mol"]), self.L, cfg.run_seed, float(ini.get("bond_length", 1.0)),
+                float(ini.get("min_dist", 1.0)))
+            if not np.array_equal(np.bincount(self.types, minlength=self.chem.K), counts):
+                raise ValueError("init: template type counts differ from the chemistry's counts")
+            deg = (self.bonds >= 0).sum(axis=1)
+            if np.any(deg > self.chem.valence[self.types]):
+                raise ValueError("init: a prebuilt atom exceeds its valence (§2.3)")
+        else:
+            self.pos, self.types, self.bonds = initial_state(counts, self.L, cfg.run_seed)
         self.N = self.pos.shape[0]
         K = self.chem.K
         self.valence = self.chem.valence.astype(np.int64)

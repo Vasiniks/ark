@@ -152,6 +152,11 @@ class RunConfig:
     scale_eps: float = 1.0
     # snapshots (snapshot_every > 0) are written only at steps ≥ snapshot_start (0 = from step 0)
     snapshot_start: int = 0
+    # initial state: {} = the §-unspecified default lattice of free atoms (world.initial_state);
+    # {"kind": "linear", "template": [t0, t1, ...], "n_mol": int, "bond_length": 1.0, "min_dist": 1.0}
+    # = prebuilt straight molecules (Track A, exp-007; world.initial_molecules). N must equal
+    # n_mol·len(template) and the chemistry's counts must match the template's.
+    init: dict = field(default_factory=dict)
     notes: str = ""
 
     @property

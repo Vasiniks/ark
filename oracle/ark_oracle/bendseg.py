@@ -374,7 +374,7 @@ def extra_forces(pos, types, bonds, L, kap, bc0, bs0, P, F, E):
     nb = bi.shape[0]
     fb = np.zeros((nb, 4))
     eb = np.zeros(nb)
-    if nb > 0:
+    if nb > 0 and As != 0.0:          # A_s = 0: every segment term is exactly zero (skipped)
         mids, lens, nc, cell_of, cell_start, cell_ids = _mid_cells(pos, bi, bj, L, sigs)
         _seg_per_bond(pos, bi, bj, mids, lens, nc, cell_of, cell_start, cell_ids, L, As, sigs, fb, eb)
     _gather(pos, types, bonds, L, kap, bc0, bs0, bi, slot, fb, eb, F, E)
@@ -402,7 +402,7 @@ def extra_energy(pos, types, bonds, L, kap, bc0, bs0, P):
     Us = 0.0
     bi, bj, slot = bond_table(bonds)
     nb = bi.shape[0]
-    if nb > 0:
+    if nb > 0 and As != 0.0:
         mids, lens, nc, cell_of, cell_start, cell_ids = _mid_cells(pos, bi, bj, L, sigs)
         nvis = 9 if nc >= 3 else 1
         for b1 in range(nb):
@@ -520,7 +520,9 @@ def bond_extra(i, j, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cel
             Utot += U
             if sign != 0.0:
                 _apply_angle(ctr, a, b, sign, U, gax, gay, gbx, gby, F, E)
-    # segment pairs with every bond that shares no atom with lo–hi
+    # segment pairs with every bond that shares no atom with lo–hi (none when A_s = 0)
+    if As == 0.0:
+        return Utot
     mx, my, l1 = seg_mid_len(lo, hi, pos, L)
     R = 0.5 * l1 + sigs + 0.5 * lmax + 1e-9
     R2 = R * R
