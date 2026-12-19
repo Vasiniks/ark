@@ -104,3 +104,8 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Oracle bond/position snapshots (`--snapshot-every`, engine layout); 150 tests pass. The exp-004 runner and analysis are built and pipeline-tested on synthetic planted rings.
 - Analysis choices recorded as Amendment A1 before any run.
 - The automated permission check blocked the agent's detached launch. Not worked around; waiting for the owner to run it (command in handoffs/CURRENT.md).
+
+## 2026-12-19 03:59 — Timestamp correction; heartbeat
+- **Correction:** the headings dated 2026-12-19 04:15, 05:00, 06:30, 07:20, 08:00, 08:40, 09:30 and 10:10 carry estimated times, not clock times. All of those events happened between about 01:00 and 03:50 EST on 2026-12-19, in the order listed. Authoritative times are in git commit timestamps. From now on, entries use the system clock.
+- exp-003: 32/240 runs done, 0 failures, 31 runs/h, ETA about 10:35 EST. Dashboard up; 19 GB disk free.
+- exp-004: still waiting for the owner to approve the launch.
