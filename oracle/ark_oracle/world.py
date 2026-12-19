@@ -1,0 +1,187 @@
+"""World state (§1, §2) and the cell list.
+
+State arrays:
+  pos    float64[N, 2]  positions in [0, L)² (§1.2 periodic torus)
+  types  int32[N]       atom types, never change (§2.2)
+  bonds  int32[N, 4]    bond partners, ascending, padded with −1 (max valence 4, §2.3)
+
+Bond rows are kept sorted ascending with −1 padding at the end. This makes
+"uniform random bonded partner" (§6.2) canonical: partner = row[floor(u·deg)].
+
+Cell list: square cells of side L/nc with nc = floor(L / cut), cut =
+max(r_c, r_react, r_cat). If nc < 3 we fall back to one cell (all-pairs), so the
+3×3 stencil never double-counts. Atoms are counting-sorted by cell, ascending
+atom index within a cell. Stencil visit order: v = 0..8, (ox, oy) =
+(v % 3 − 1, v // 3 − 1).
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+from numba import njit
+
+from .rng import PURPOSE_INIT, derive_key, philox_py
+
+MAXV = 4
+
+
+@njit(cache=True, inline="always")
+def wrap(x, L):
+    """§5.1 wrap a coordinate into [0, L)."""
+    x = x - L * np.floor(x / L)
+    if x >= L:
+        x -= L
+    if x < 0.0:
+        x = 0.0
+    return x
+
+
+@njit(cache=True, inline="always")
+def min_image(d, L):
+    return d - L * np.rint(d / L)
+
+
+@njit(cache=True, inline="always")
+def is_bonded(bonds, i, j):
+    for s in range(4):
+        if bonds[i, s] == j:
+            return True
+    return False
+
+
+@njit(cache=True, inline="always")
+def degree(bonds, i):
+    n = 0
+    for s in range(4):
+        if bonds[i, s] >= 0:
+            n += 1
+    return n
+
+
+@njit(cache=True)
+def add_bond_row(bonds, i, j):
+    """Insert j into i's sorted row."""
+    n = degree(bonds, i)
+    k = n
+    while k > 0 and bonds[i, k - 1] > j:
+        bonds[i, k] = bonds[i, k - 1]
+        k -= 1
+    bonds[i, k] = j
+
+
+@njit(cache=True)
+def remove_bond_row(bonds, i, j):
+    n = degree(bonds, i)
+    k = 0
+    while k < n and bonds[i, k] != j:
+        k += 1
+    while k < n - 1:
+        bonds[i, k] = bonds[i, k + 1]
+        k += 1
+    bonds[i, n - 1] = -1
+
+
+def n_cells_for(L: float, cut: float) -> int:
+    nc = int(math.floor(L / cut))
+    return nc if nc >= 3 else 1
+
+
+@njit(cache=True)
+def build_cells(pos, L, nc, cell_of, cell_start, cell_atoms, cell_fill):
+    """Counting sort of atoms into cells (stable: ascending index within cell)."""
+    N = pos.shape[0]
+    cs = L / nc
+    ncell = nc * nc
+    for c in range(ncell + 1):
+        cell_start[c] = 0
+    for i in range(N):
+        cx = int(pos[i, 0] / cs)
+        cy = int(pos[i, 1] / cs)
+        if cx >= nc:
+            cx = nc - 1
+        if cy >= nc:
+            cy = nc - 1
+        c = cy * nc + cx
+        cell_of[i] = c
+        cell_start[c + 1] += 1
+    for c in range(ncell):
+        cell_start[c + 1] += cell_start[c]
+    for c in range(ncell):
+        cell_fill[c] = cell_start[c]
+    for i in range(N):
+        c = cell_of[i]
+        cell_atoms[cell_fill[c]] = i
+        cell_fill[c] += 1
+
+
+@njit(cache=True, inline="always")
+def stencil_cell(c, v, nc):
+    """v-th cell (0..8) of the 3×3 stencil around cell c; nc==1 -> cell 0."""
+    if nc < 3:
+        return 0
+    cx = c % nc
+    cy = c // nc
+    ox = v % 3 - 1
+    oy = v // 3 - 1
+    return ((cy + oy) % nc) * nc + (cx + ox) % nc
+
+
+@njit(cache=True, inline="always")
+def cell_of_point(x, y, L, nc):
+    cs = L / nc
+    cx = int(x / cs)
+    cy = int(y / cs)
+    if cx >= nc:
+        cx = nc - 1
+    if cy >= nc:
+        cy = nc - 1
+    return cy * nc + cx
+
+
+class CellList:
+    def __init__(self, N: int, L: float, cut: float):
+        self.nc = n_cells_for(L, cut)
+        ncell = self.nc * self.nc
+        self.cell_of = np.zeros(N, dtype=np.int64)
+        self.cell_start = np.zeros(ncell + 1, dtype=np.int64)
+        self.cell_atoms = np.zeros(N, dtype=np.int64)
+        self.cell_fill = np.zeros(ncell, dtype=np.int64)
+
+    def build(self, pos, L):
+        build_cells(pos, L, self.nc, self.cell_of, self.cell_start, self.cell_atoms, self.cell_fill)
+
+
+def initial_state(type_counts, L: float, run_seed: int):
+    """Initial positions: jittered square lattice, random site assignment.
+
+    SPEC-AMBIGUITY: the spec does not define the initial state. We use: no
+    bonds; m = ceil(sqrt(N)) lattice of spacing a = L/m; site permutation by
+    sorting Philox keys (key(run_seed, INIT), counter (0, site, 0, 0)) as
+    (w0<<32|w1, site); atom i (types in blocks: first counts[0] atoms are type 0,
+    ...) goes to the i-th site of that order, plus jitter (u − 0.5)·0.2a per
+    axis from counter (1, i, 0, 0) (u53 of words (0,1) and (2,3)).
+    """
+    counts = np.asarray(type_counts, dtype=np.int64)
+    N = int(counts.sum())
+    types = np.repeat(np.arange(len(counts), dtype=np.int32), counts)
+    key = derive_key(run_seed, PURPOSE_INIT)
+    m = int(math.ceil(math.sqrt(N)))
+    a = L / m
+    keys = []
+    for s in range(m * m):
+        w = philox_py([0, s, 0, 0], key)
+        keys.append(((w[0] << 32) | w[1], s))
+    keys.sort()
+    pos = np.zeros((N, 2), dtype=np.float64)
+    for i in range(N):
+        s = keys[i][1]
+        w = philox_py([1, i, 0, 0], key)
+        ux = ((w[0] >> 5) * 67108864.0 + (w[1] >> 6)) / 9007199254740992.0
+        uy = ((w[2] >> 5) * 67108864.0 + (w[3] >> 6)) / 9007199254740992.0
+        x = ((s % m) + 0.5) * a + (ux - 0.5) * 0.2 * a
+        y = ((s // m) + 0.5) * a + (uy - 0.5) * 0.2 * a
+        pos[i, 0] = x % L
+        pos[i, 1] = y % L
+    bonds = -np.ones((N, MAXV), dtype=np.int32)
+    return pos, types, bonds

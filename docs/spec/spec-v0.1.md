@@ -1,6 +1,6 @@
 # ARK spec v0.1: the laws
 
-- Status: draft for review · 2026-12-18 · Decisions behind this spec: ADR-0001, ADR-0003, ADR-0004, ADR-0005
+- Status: SUPERSEDED by spec-v0.2.md (ADR-0010) · 2026-12-18 · Decisions behind this spec: ADR-0001, ADR-0003, ADR-0004, ADR-0005
 - Section numbers (§) are cited by code and tests.
 
 ARK v0.1 is deliberately minimal (ADR-0005): typed atoms, pair forces, bonds, three reaction moves, generic catalysis, and a temperature landscape as the only energy source. Anything not written here does not exist in the simulation.

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ARK dashboard</title>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="top">
+  <div class="headline">
+    <h1>ARK</h1>
+    <span id="conn" class="dim">loading…</span>
+  </div>
+  <div id="head"></div>
+</header>
+
+<nav id="toc" aria-label="Sections"></nav>
+
+<main>
+  <section id="milestones"><h2>Milestones</h2><div id="milestones-body"></div></section>
+  <section id="runs"><h2>Live runs</h2><div id="runs-body"></div></section>
+  <section id="experiments"><h2>Experiments</h2><div id="experiments-body"></div></section>
+  <section id="samples"><h2>Samples</h2><div id="samples-body"></div></section>
+  <section id="tests"><h2>Tests</h2><div id="tests-body"></div></section>
+  <section id="decisions"><h2>Decisions</h2><div id="decisions-body"></div></section>
+  <section id="handoff"><h2>Handoff</h2><div id="handoff-body"></div></section>
+  <section id="log"><h2>Lab log</h2><div id="log-body"></div></section>
+  <section id="commits"><h2>Recent commits</h2><div id="commits-body"></div></section>
+</main>
+
+<footer id="foot" class="dim"></footer>
+
+<div id="doc" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Document">
+    <div class="panel-head">
+      <span id="doc-path" class="mono dim"></span>
+      <button type="button" data-close>Close</button>
+    </div>
+    <div id="doc-body" class="md"></div>
+  </div>
+</div>
+
+<div id="light" class="overlay dark" hidden>
+  <div id="light-media"></div>
+  <div class="light-foot"><span id="light-cap"></span> <button type="button" data-close>Close</button></div>
+</div>
+
+<noscript>This page needs JavaScript to read the dashboard API.</noscript>
+<script src="app.js"></script>
+</body>
+</html>

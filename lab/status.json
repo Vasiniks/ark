@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-18T23:45:00-05:00",
-  "current_focus": "M1: spec v0.1 review; M2: building the Python oracle",
+  "updated": "2026-12-19T00:40:00-05:00",
+  "current_focus": "M2: Python oracle implementing spec v0.2 (Opus agent). Then exp-001 (dead universe) and first hot-vent samples.",
   "milestones": [
-    {"id": "M0", "name": "Setup", "status": "done", "note": "Repo, CLAUDE.md, ADRs 0001-0009, log, handoff"},
-    {"id": "M1", "name": "Spec v0.1", "status": "active", "note": "Drafted; adversarial review running"},
-    {"id": "M2", "name": "Oracle + dead-universe test", "status": "todo", "note": "exp-001 preregistered"},
+    {"id": "M0", "name": "Setup", "status": "done", "note": "Repo, CLAUDE.md, ADRs, log, handoff, dashboard"},
+    {"id": "M1", "name": "Spec", "status": "done", "note": "v0.1 failed review (2 blockers) → v0.2 (ADR-0010)"},
+    {"id": "M2", "name": "Oracle + dead-universe test", "status": "active", "note": "Oracle being built; exp-001 amended (A1) before any run"},
     {"id": "M3", "name": "Compartments benchmark", "status": "todo", "note": ""},
     {"id": "M4", "name": "Rust/wgpu engine", "status": "todo", "note": ""}
   ],
-  "next_steps": ["Spec review", "Oracle implementation", "Run exp-001", "First driven samples"],
+  "next_steps": ["Oracle tests green", "Run exp-001", "Preregister exp-002 (first driven runs, samples)", "Run exp-002"],
   "alerts": []
 }

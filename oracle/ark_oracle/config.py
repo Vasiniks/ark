@@ -1,0 +1,139 @@
+"""Constants of the spec (§9) and the run configuration.
+
+All physical constants live here and nowhere else. If the spec is revised,
+edit `Physics` (and bump SPEC_VERSION); kernels read the constants through the
+flat float64 array built by `Physics.as_array()` (indices `P_*` below), so no
+kernel hard-codes a number from the spec.
+"""
+from __future__ import annotations
+
+import dataclasses
+import json
+import math
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+
+SPEC_VERSION = "v0.2"
+
+
+@dataclass(frozen=True)
+class Physics:
+    """§9 default physical constants (v0.2), plus §1 units."""
+
+    # §1.1 units
+    sigma: float = 1.0          # atom diameter
+    mu: float = 1.0             # mobility
+    T0: float = 1.0             # background temperature (k_B T0 = 1)
+    # §4.1 non-bonded. v0.2 core: U_rep = A_r((σ/r)^6 − 1)^2 for r < σ
+    A: float = 1.0              # A_r, core strength (v0.1 soft core A=25 removed)
+    r_c: float = 2.0            # contact cut-off
+    eps0: float = 1.5           # §3.2 ε_ab = ε0 cos(θ_a + θ_b)
+    # §3.3 / §4.2 bonds: B_ab = −B1 cos(φ_a + φ_b)
+    B1: float = 4.0
+    k_s: float = 40.0
+    r0: float = 1.0
+    # §6 reactions
+    r_react: float = 1.5
+    r_cat: float = 2.0
+    kappa0: float = 3.0         # §3.4 λ_c(a,b) = κ0 max(0, cos(ψ_c − φ_a − φ_b))^n_cat
+    n_cat: int = 8
+    G0: float = 4.0             # §6.3 Form/Break barrier
+    G0s: float = 3.0            # §6.3 Swap barrier
+    p_att: float = 0.1          # §6.2
+    n_r: int = 1                # sweep every n_r motion steps
+    # §5 integrator
+    dt: float = 0.001
+    density: float = 0.4
+    # §8.1 bath-class threshold: "hot" when T > T0 + hot_threshold
+    hot_threshold: float = 0.05
+    # §8.2 ledger tolerance (relative, float64)
+    ledger_rtol: float = 1e-9
+
+    def as_array(self) -> np.ndarray:
+        p = np.zeros(N_PARAMS, dtype=np.float64)
+        p[P_A] = self.A
+        p[P_RC] = self.r_c
+        p[P_KS] = self.k_s
+        p[P_R0] = self.r0
+        p[P_RREACT] = self.r_react
+        p[P_RCAT] = self.r_cat
+        p[P_G0] = self.G0
+        p[P_G0S] = self.G0s
+        p[P_PATT] = self.p_att
+        p[P_DT] = self.dt
+        p[P_T0] = self.T0
+        p[P_MU] = self.mu
+        p[P_HOT] = self.hot_threshold
+        p[P_SIGMA] = self.sigma
+        p[P_NR] = float(self.n_r)
+        return p
+
+    def replace(self, **kw) -> "Physics":
+        return dataclasses.replace(self, **kw)
+
+    def to_dict(self) -> dict:
+        return dataclasses.asdict(self)
+
+
+# Indices into the flat parameter array passed to numba kernels.
+P_A, P_RC, P_KS, P_R0, P_RREACT, P_RCAT, P_G0, P_G0S, P_PATT, P_DT, P_T0, P_MU, P_HOT, P_SIGMA, P_NR = range(15)
+N_PARAMS = 15
+
+DEFAULT_PHYSICS = Physics()
+
+
+@dataclass
+class RunConfig:
+    """Everything needed to replay a run (ADR-0003: spec version + chemistry
+    seed + run seed + git commit)."""
+
+    run_id: str = ""
+    experiment: str = ""
+    N: int = 2000
+    density: float = 0.4           # §9: L = sqrt(N / density) unless L given
+    L: float | None = None
+    steps: int = 1000
+    run_seed: int = 1
+    # {"seed": int} for Track B (§3.5) or {"designed": {...}} for Track A.
+    chemistry: dict = field(default_factory=lambda: {"seed": 1})
+    # §7.1 vents: list of {"x","y","R","T"} in absolute units (σ).
+    vents: list = field(default_factory=list)
+    dt: float | None = None        # None -> Physics.dt
+    n_obs: int = 100               # §11.2 observation interval (steps)
+    n_check: int = 100             # §8.2/§8.4 ledger + atom check interval
+    render_every: int = 0          # 0 = no rendering
+    render_size: int = 640
+    threads: int = 0               # numba threads; 0 = numba default
+    checkpoint_every: int = 0      # 0 = no checkpoints
+    physics_overrides: dict = field(default_factory=dict)  # tests only; recorded
+    notes: str = ""
+
+    @property
+    def box(self) -> float:
+        if self.L is not None:
+            return float(self.L)
+        return math.sqrt(self.N / self.density)
+
+    def physics(self) -> Physics:
+        p = DEFAULT_PHYSICS
+        kw = dict(self.physics_overrides)
+        if self.dt is not None:
+            kw["dt"] = float(self.dt)
+        return p.replace(**kw) if kw else p
+
+    def to_dict(self) -> dict[str, Any]:
+        d = dataclasses.asdict(self)
+        d["L"] = self.box
+        return d
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "RunConfig":
+        names = {f.name for f in dataclasses.fields(cls)}
+        return cls(**{k: v for k, v in d.items() if k in names})
+
+    @classmethod
+    def from_json(cls, path: str) -> "RunConfig":
+        with open(path) as f:
+            return cls.from_dict(json.load(f))

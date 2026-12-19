@@ -25,5 +25,22 @@ If the oracle implements spec v0.1 correctly, there is no net flux in any reacti
 
 **Pass** = all seven. A failure means a bug in the code or the spec, not a discovery. It is fixed and the experiment rerun, with the failure recorded under Deviations.
 
+## Amendment A1 — 2026-12-19, before any run or any code result
+
+Reason: the adversarial review of spec v0.1 (ADR-0010) found that the v0.1 potential collapses, that random chemistries freeze, and that measurements 4 and 5 are tautological. The experiment now targets **spec v0.2**. The original text above is kept for the record; where it conflicts, this amendment governs.
+
+**Setup**
+- Set A: one type, valence 1, Track A table with ε = 0 and B = −1.04 (about half the atoms bonded at density 0.1). N = 2,000; 3 seeds; Δt ∈ {0.002, 0.001, 0.0005}; 2×10⁵ steps of equilibration, then 2×10⁵ steps of measurement.
+- Set B: 3 random chemistries (chemistry seeds 1, 2, 3; §3.5 v0.2 prior); N = 4,000; density 0.4; 2 run seeds; Δt = 0.001; 2×10⁵ steps of equilibration, then 2×10⁵ steps of measurement.
+
+**Checks (all must pass)**
+1. **Atom conservation**: exact.
+2. **Ledger closure** (§8.3): within tolerance at every check.
+3. **P(bonded | r)** (set A), for pairs within r_react where neither atom is bonded to a third atom: fit the deviation from 1/(1 + exp(U_b(r) − U_nb(r))) against Δt and extrapolate to Δt → 0. Pass if the extrapolated χ²/dof < 2 and the logit error at each Δt is ≤ 30·Δt.
+4. **Distance-binned flux balance**: per type pair and r-bin (width 0.1σ), Form vs Break counts; for Swap, each (broken pair, formed pair, r-bin) channel vs its reverse. Use one aggregate χ² over all channels with ≥ 20 events, with block-bootstrap variance (20 blocks). Pass if p > 0.001.
+5. **No collapse**: the maximum number of atoms within 1σ of any atom stays ≤ 8 throughout. (Replaces the v0.1 entropy check, which is tautological at uniform T.)
+6. **Determinism**: same seeds → bit-identical state after 10⁴ steps.
+7. **Stationarity**: in the measurement window, U, bond count, largest molecule and distinct hashes show no linear trend beyond 3 block-bootstrap standard errors. A chemistry where some type-pair channel with bonds has < 100 Break events in the window is reported "not equilibrated" for that channel (inconclusive, not fail), and the count of such channels is reported.
+
 ## Deviations
 (none yet)

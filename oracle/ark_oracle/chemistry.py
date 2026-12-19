@@ -1,0 +1,181 @@
+"""§3 Chemistry: traits -> interaction tables (spec v0.2: traits are angles).
+
+A chemistry is K, valences, type fractions and per-type traits (§3.1). Each type
+t has three angles θ_t (contact), φ_t (bond), ψ_t (catalysis). All interaction
+constants come from traits by fixed formulas:
+  eps[a, b]     §3.2 ε_ab = ε0 cos(θ_a + θ_b)
+  B[a, b]       §3.3 B_ab = −B1 cos(φ_a + φ_b)            (bonds in [−B1, +B1])
+  lam[c, a, b]  §3.4 λ_c(a, b) = κ0 max(0, cos(ψ_c − φ_a − φ_b))^n_cat
+  valence[t]    §2.3
+Track B chemistries are drawn from the §3.5 prior with Philox keyed by
+(chemistry_seed, CHEM). Track A ("designed", always labelled) may give traits or
+explicit tables (overriding the traits-derived ones).
+
+§3.5 draw layout (counter = (group, t, sub, 0), key = derive_key(seed, CHEM)):
+  K:          group 0, t = 0, sub 0 -> u53(w0, w1); K = 3 + floor(6 u)
+  angles:     group 1, t, sub 0 -> θ_t = 2π u53(w0, w1), φ_t = 2π u53(w2, w3);
+              group 1, t, sub 1 -> ψ_t = 2π u53(w0, w1)
+  valence:    group 2, t, 0 -> u53(w0, w1); categorical {1:.2, 2:.4, 3:.3, 4:.1}
+              by cumulative thresholds (u < .2 -> 1, < .6 -> 2, < .9 -> 3, else 4)
+  Dirichlet:  group 3, t, 0 -> u53(w0, w1); g_t = −ln(1 − u) (Gamma(1) = Exp(1));
+              fractions f_t = g_t / Σ g
+  counts:     largest-remainder rounding of f_t · N, ties by type index.
+SPEC-AMBIGUITY: the word-to-draw assignment above is ours unless the spec fixes it.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .config import DEFAULT_PHYSICS, Physics
+from .rng import PURPOSE_CHEM, derive_key, philox_py
+
+VALENCE_CUM = (0.2, 0.6, 0.9, 1.0)  # §3.5 categorical over valence 1..4
+
+
+def _u53(w0: int, w1: int) -> float:
+    return ((w0 >> 5) * 67108864.0 + (w1 >> 6)) * (1.0 / 9007199254740992.0)
+
+
+TWO_PI = 6.283185307179586
+
+
+def round_counts(fractions: np.ndarray, N: int) -> np.ndarray:
+    """§3.5 counts sum to N: largest remainder — floor(f·N), then +1 to the
+    types with the largest fractional parts, ties by lower type index (v0.2).
+    A type may get 0 atoms."""
+    f = np.asarray(fractions, dtype=np.float64)
+    raw = f * N
+    base = np.floor(raw).astype(np.int64)
+    rem = int(N - base.sum())
+    frac = raw - base
+    order = sorted(range(len(f)), key=lambda t: (-frac[t], t))
+    for t in order[:rem]:
+        base[t] += 1
+    return base
+
+
+@dataclass
+class Chemistry:
+    K: int
+    valence: np.ndarray            # int32[K]
+    fractions: np.ndarray          # float64[K]
+    eps: np.ndarray                # float64[K, K]
+    B: np.ndarray                  # float64[K, K]
+    lam: np.ndarray                # float64[K, K, K]  lam[c, a, b]
+    track: str = "B"               # "B" random prior, "A" designed (labelled)
+    seed: int | None = None
+    traits: dict | None = None     # {"theta": [...], "phi": [...], "psi": [...]}
+    label: str = ""
+    counts_override: list | None = field(default=None)
+
+    # ---------------------------------------------------------------- tables
+    @staticmethod
+    def tables_from_traits(theta, phi, psi, phys: Physics = DEFAULT_PHYSICS):
+        """§3.2–§3.4 fixed formulas (v0.2 angle traits)."""
+        th = np.asarray(theta, dtype=np.float64)
+        ph = np.asarray(phi, dtype=np.float64)
+        ps = np.asarray(psi, dtype=np.float64)
+        eps = phys.eps0 * np.cos(th[:, None] + th[None, :])                 # §3.2
+        B = -phys.B1 * np.cos(ph[:, None] + ph[None, :])                    # §3.3
+        arg = ps[:, None, None] - ph[None, :, None] - ph[None, None, :]     # [c, a, b]
+        lam = phys.kappa0 * np.maximum(0.0, np.cos(arg)) ** phys.n_cat     # §3.4
+        return eps, B, lam
+
+    # ---------------------------------------------------------------- Track B
+    @classmethod
+    def from_seed(cls, seed: int, phys: Physics = DEFAULT_PHYSICS) -> "Chemistry":
+        """§3.5 random prior (draw layout in the module docstring)."""
+        key = derive_key(seed, PURPOSE_CHEM)
+        w = philox_py([0, 0, 0, 0], key)
+        K = 3 + int(np.floor(6.0 * _u53(w[0], w[1])))
+        th = np.zeros(K)
+        ph = np.zeros(K)
+        ps = np.zeros(K)
+        val = np.zeros(K, dtype=np.int32)
+        g = np.zeros(K)
+        for t in range(K):
+            w = philox_py([1, t, 0, 0], key)
+            th[t] = TWO_PI * _u53(w[0], w[1])
+            ph[t] = TWO_PI * _u53(w[2], w[3])
+            w = philox_py([1, t, 1, 0], key)
+            ps[t] = TWO_PI * _u53(w[0], w[1])
+            wv = philox_py([2, t, 0, 0], key)
+            uv = _u53(wv[0], wv[1])
+            val[t] = 1 + next(i for i, c in enumerate(VALENCE_CUM) if uv < c or i == 3)
+            wd = philox_py([3, t, 0, 0], key)
+            g[t] = -np.log(1.0 - _u53(wd[0], wd[1]))
+        fr = g / g.sum()
+        eps, B, lam = cls.tables_from_traits(th, ph, ps, phys)
+        return cls(K=K, valence=val, fractions=fr, eps=eps, B=B, lam=lam, track="B",
+                   seed=int(seed), traits={"theta": th.tolist(), "phi": ph.tolist(), "psi": ps.tolist()},
+                   label=f"random chemistry seed {seed}")
+
+    # ---------------------------------------------------------------- Track A
+    @classmethod
+    def designed(cls, valence, fractions=None, counts=None, *, traits=None, eps=None, B=None,
+                 lam=None, label="designed", phys: Physics = DEFAULT_PHYSICS) -> "Chemistry":
+        """Track A designed chemistry (always labelled as designed).
+
+        Give either `traits` = {"theta","phi","psi"} (tables via §3.2–3.4) or explicit
+        tables eps[K,K], B[K,K], lam[K,K,K] (missing ones default to 0). Give
+        `fractions` (rounded per §3.5) or exact `counts`.
+        """
+        val = np.asarray(valence, dtype=np.int32)
+        K = len(val)
+        if traits is not None:
+            e2, b2, l2 = cls.tables_from_traits(traits["theta"], traits["phi"], traits["psi"], phys)
+            eps = e2 if eps is None else eps
+            B = b2 if B is None else B
+            lam = l2 if lam is None else lam
+        eps = np.zeros((K, K)) if eps is None else np.asarray(eps, dtype=np.float64).reshape(K, K)
+        B = np.zeros((K, K)) if B is None else np.asarray(B, dtype=np.float64).reshape(K, K)
+        lam = np.zeros((K, K, K)) if lam is None else np.asarray(lam, dtype=np.float64).reshape(K, K, K)
+        if counts is not None:
+            c = np.asarray(counts, dtype=np.float64)
+            fr = c / c.sum()
+        else:
+            fr = np.asarray(fractions if fractions is not None else np.ones(K) / K, dtype=np.float64)
+            fr = fr / fr.sum()
+        assert np.allclose(eps, eps.T) and np.allclose(B, B.T), "§3: tables must be symmetric"
+        assert np.allclose(lam, lam.transpose(0, 2, 1)), "§3.4: λ_c(a,b) must be symmetric in a,b"
+        assert np.all(lam >= 0), "§3.4: catalytic lowering is non-negative"
+        assert np.all((val >= 1) & (val <= 4)), "§2.3: valence in 1..4"
+        return cls(K=K, valence=val, fractions=fr, eps=eps, B=B, lam=lam, track="A", seed=None,
+                   traits=traits, label=f"[Track A, designed] {label}",
+                   counts_override=None if counts is None else [int(x) for x in counts])
+
+    # ---------------------------------------------------------------- misc
+    def counts(self, N: int) -> np.ndarray:
+        if self.counts_override is not None:
+            c = np.asarray(self.counts_override, dtype=np.int64)
+            assert c.sum() == N, "designed counts must sum to N"
+            return c
+        return round_counts(self.fractions, N)
+
+    def to_dict(self) -> dict:
+        d = {"track": self.track, "label": self.label, "K": self.K}
+        if self.track == "B":
+            d["seed"] = self.seed
+            return d
+        d["designed"] = {
+            "valence": self.valence.tolist(),
+            "fractions": self.fractions.tolist(),
+            "counts": self.counts_override,
+            "eps": self.eps.tolist(), "B": self.B.tolist(), "lam": self.lam.tolist(),
+            "traits": self.traits, "label": self.label,
+        }
+        return d
+
+    @classmethod
+    def from_config(cls, spec: dict, phys: Physics = DEFAULT_PHYSICS) -> "Chemistry":
+        """Build from a run config's "chemistry" entry."""
+        if "designed" in spec:
+            d = spec["designed"]
+            lab = d.get("label", "designed")
+            lab = lab.replace("[Track A, designed] ", "")
+            return cls.designed(d["valence"], fractions=d.get("fractions"), counts=d.get("counts"),
+                                traits=d.get("traits"), eps=d.get("eps"), B=d.get("B"),
+                                lam=d.get("lam"), label=lab, phys=phys)
+        return cls.from_seed(int(spec["seed"]), phys)

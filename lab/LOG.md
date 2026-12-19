@@ -14,3 +14,12 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Wrote spec v0.1 (docs/spec/spec-v0.1.md): minimal laws. Key choices: hot vents as the only energy source (ADR-0009); Swap move for energy transfer; transition-state kinetics with exact detailed balance.
 - Preregistered exp-001 (dead universe) before any code exists.
 - Dashboard build delegated to Fable.
+
+## 2026-12-19 00:30 — Spec review → v0.2
+- Adversarial review (Opus) found 2 blockers in v0.1: (1) the soft core plus attraction collapses (not H-stable); (2) the random prior freezes universes into gels. Also: Gram-form traits made complementary pairing impossible (a hidden anti-biology prior), and two exp-001 checks were tautological.
+- Wrote spec v0.2 (ADR-0010): unbounded core; each type = 3 angles with cos(sum) forms; B ∈ [−4, 4]; specific catalysis (cos⁸); explicit proposal and null rules; Sekimoto heat; Philox key scheme; int64 ledger plan for Metal.
+- Amended exp-001 before any run (amendment A1); the original text is kept.
+- Told the oracle agent to implement v0.2.
+
+## 2026-12-19 00:40 — Dashboard live
+- Master dashboard (Fable) in tools/dashboard: standard-library Python server plus a plain page; read-only; 72 server checks and 28 client checks passed in the agent's tests. Running on http://127.0.0.1:8420. It needs the sandbox disabled to bind a port.
