@@ -65,3 +65,18 @@ Under the preregistered rule ("if Part A fails: debug before Part B; not a rejec
 - **Pass bar unchanged:** at least 1 track ≥ 50 τ with the law on.
 - **If A1 fails:** ADR-0017 is recorded as *not demonstrated at mechanism level*, Part B is not run, and the next candidate (orientation/amphiphile, research rank #2) goes to a new ADR.
 - **Known artifact, left alone on purpose:** the bending cusp at 180° inflates R (0.5–0.7 kT/τ per atom). It does not affect lifetime measurements, so the law form is not changed mid-experiment (ADR-0017 open point).
+
+## Result, Part A1 — 2026-12-19 12:49 EST: FAIL (no compartment and no closed ring with the law on); result-partA1.json, media/partA1_*.png
+- **Setup per Amendment A1:** ψ0 = 165°, G0s = 8, otherwise as D1. Runs exp-005-A1-on and exp-005-A1-off.
+- **Hard checks:** 201 ledger checks per run, 0 violations (max error 8.9e-11); the detector stayed read-only.
+- **Law on:** 0 compartment tracks and 0 compartment-snapshots. **No closed ring of any size formed in 200 τ** (rings ever: 0).
+  - The system is stiff, nearly straight chains in aligned (nematic-like) domains: 1,862 bonds, 136 molecules, largest 51 atoms.
+  - Swaps are suppressed as intended: 33 over the run (4,519 in Part A). There were 2,626 forms and 764 breaks.
+  - Crossing bond pairs in the whole box: 0 at every snapshot.
+- **Exploratory law-off twin:** 28 tracks, lifetimes 32, 30, 18, 15, 12, 7, 7, … τ (KM median 2 τ), none ≥ 50 τ; boundary rings of 10–47 atoms.
+  - About 32% of atoms sit in rings, mostly triangles and small loops. Ten small rings lasted the whole run.
+  - Two large rings (≥ 18 atoms) lasted 111 and 97 snapshots as rings, but their compartments split into tracks shorter than 50 τ (area dropping below 20σ², or Jaccard < 0.3).
+  - Crossing bond pairs: mean 0.21 per snapshot; 0 on compartment boundaries.
+- **Integrator residual:** R grows at +1.69 kT/τ per atom with the law on (Part A: 0.73), vs +0.0006 off.
+- **Interpretation:** with κ = 20 the chains are too stiff to close into large rings by diffusion of their ends in 200 τ. ψ0 = 150° gave small rings; ψ0 = 165° gives none. The geometry the law favours is never reached kinetically from a random start.
+- **Outcome under A1:** this rerun is final for Part A. ADR-0017 is recorded as **not demonstrated at mechanism level**; Part B is not run.

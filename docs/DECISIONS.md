@@ -18,4 +18,4 @@ Every important decision, newest last. Each links to its full record (context, d
 - [ADR-0014](adr/0014-reproducibility-scope.md) — 2026-12-19 — Bit-exact replay holds per device (fast-math on Metal); the CPU oracle is the cross-platform bit-exact reference; the engine must agree statistically; precision rules added to spec §10.
 - [ADR-0015](adr/0015-reaction-rate-per-time.md) — 2026-12-19 — Spec v0.2.3: exp-002 showed reaction speed scaled with 1/Δt; attempts now defined per unit time (k_att = 100/τ, p_att = k_att·Δt). Identical at Δt 0.001.
 - [ADR-0016](adr/0016-compartment-detector.md) — 2026-12-19 — Compartment detector: 0.25σ grid, 8-connected space with supercover walls, torus exterior rule; atoms-as-walls only as a leading indicator.
-- [ADR-0017](adr/0017-v03-candidate-bending-noncrossing.md) — 2026-12-19 — PROPOSED v0.3 law: drawn bond bending stiffness + soft non-crossing bond segments; decided by exp-005.
+- [ADR-0017](adr/0017-v03-candidate-bending-noncrossing.md) — 2026-12-19 — REJECTED (not demonstrated, exp-005 A/A1): bending stiffness + non-crossing bonds hinder ring closure; spec stays v0.2.3.

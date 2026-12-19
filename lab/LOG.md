@@ -142,3 +142,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Bending cusp at 180° inflates the integrator residual R 10–100×; booked; open point in ADR-0017.
 - Amendment A1: one corrected Part A rerun (ψ₀ = 165°, G0s = 8). If it fails, ADR-0017 is not demonstrated and Part B is skipped.
 - Throughput for a possible Part B: about 3.5–5 h on 8 CPU workers.
+
+## 2026-12-19 12:50 — exp-005 Part A1 FAIL → ADR-0017 rejected; exp-006 preregistered
+- A1 (ψ₀ = 165°, swaps slowed): no closed ring ever formed with the law on; stiff chains aligned into nematic bundles. R rose to 1.7 kT/τ per atom (cusp).
+- Law-off twin: rings of ≥ 18 atoms stayed closed for about 100 τ (strong bonds B = −8, ε = 0), though the area-based tracker lost them.
+- ADR-0017 → rejected (not demonstrated). Code kept behind a flag, default off. Spec stays v0.2.3.
+- New lead, no new law: ring persistence may be a regime effect. exp-006 preregistered (24 chemistries × {s_B 1, 2} × {s_ε 1, 0}, area-free ring tracking).

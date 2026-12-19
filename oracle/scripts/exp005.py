@@ -4,6 +4,8 @@ lab/experiments/exp-005-bending-noncrossing/README.md (choices fixed in its Devi
     python scripts/exp005.py parta-run [--quick]      # the Part A run + the exploratory flag-off twin
     python scripts/exp005.py parta-status
     python scripts/exp005.py parta-analyze [--quick]  # result-partA.json + media/partA_*.png
+    python scripts/exp005.py parta-run --variant A1   # Amendment A1 rerun: ψ0 = 165°, G0s = 8
+    python scripts/exp005.py parta-analyze --variant A1  # result-partA1.json + media/partA1_*.png
 
 Setup (README Part A + D1): Track A, labelled hand-designed. One type, valence 2, κ = 20 kT,
 ψ0 = 150°, B = −8 (bond energy, 2× the §3.5 prior maximum B₁ = 4), ε = 0 (no contact
@@ -49,13 +51,31 @@ CHEM_A = {"designed": {"valence": [2], "eps": [[0.0]], "B": [[-8.0]], "lam": [[[
                        "label": "exp-005 Part A: valence 2, kappa 20, psi0 150 deg, B -8, eps 0"}}
 
 
+# Amendment A1 (README): one corrected rerun, ψ0 = 165° (24-rings), G0s = 8 (slow ring–chain Swaps).
+VARIANTS = {
+    "A": {"psi0_deg": 150.0, "phys": {}, "tag": "partA", "prefix": "exp-005-A"},
+    "A1": {"psi0_deg": 165.0, "phys": {"G0s": 8.0}, "tag": "partA1", "prefix": "exp-005-A1"},
+}
+
+
+def chem_for(variant):
+    d = json.loads(json.dumps(CHEM_A))
+    v = VARIANTS[variant]
+    d["designed"]["psi0"] = [math.radians(v["psi0_deg"])]
+    d["designed"]["label"] = (f"exp-005 Part {variant}: valence 2, kappa 20, psi0 {v['psi0_deg']:g} deg, B -8, eps 0"
+                              + (", G0s 8" if v["phys"].get("G0s") else ""))
+    return d
+
+
 class Plan:
-    def __init__(self, quick=False):
+    def __init__(self, quick=False, variant="A"):
         self.quick = quick
+        self.variant = variant
+        self.tag = VARIANTS[variant]["tag"]
         self.N = 2000
         self.steps = 6000 if quick else 200_000
         self.snap = 1000
-        self.prefix = "exp-005-quick-A" if quick else "exp-005-A"
+        self.prefix = ("exp-005-quick-" + variant) if quick else VARIANTS[variant]["prefix"]
 
     def runs(self):
         return [{"id": f"{self.prefix}-on", "law": True}, {"id": f"{self.prefix}-off", "law": False}]
@@ -63,8 +83,9 @@ class Plan:
 
 def cfg_for(plan: Plan, r: dict):
     from ark_oracle.config import RunConfig
-    return RunConfig(run_id=r["id"], experiment="exp-005-partA" + ("-quick" if plan.quick else ""), N=plan.N,
-                     density=0.4, steps=plan.steps, run_seed=1, chemistry=CHEM_A, vents=[], dt=DT,
+    return RunConfig(run_id=r["id"], experiment="exp-005-" + plan.tag + ("-quick" if plan.quick else ""), N=plan.N,
+                     density=0.4, steps=plan.steps, run_seed=1, chemistry=chem_for(plan.variant), vents=[], dt=DT,
+                     physics_overrides=dict(VARIANTS[plan.variant]["phys"]),
                      integrator="lm", n_obs=1000, n_check=1000, snapshot_every=plan.snap,
                      checkpoint_every=20_000, threads=4, law_bend_noncross=r["law"],
                      notes="[Track A, designed] exp-005 Part A mechanism check (ADR-0017 candidate law "
@@ -319,7 +340,7 @@ def summarize(A, label):
     }
 
 
-def plots(A_on, A_off, out):
+def plots(A_on, A_off, out, tag="partA"):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -339,7 +360,7 @@ def plots(A_on, A_off, out):
         a.set_xlabel("time (τ)")
     ax[0].legend(frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(out / "partA_timeseries.png", dpi=110)
+    fig.savefig(out / f"{tag}_timeseries.png", dpi=110)
     plt.close(fig)
     # track timeline
     fig, ax = plt.subplots(figsize=(8, 3.6))
@@ -350,9 +371,9 @@ def plots(A_on, A_off, out):
     ax.axvline(0, color="k", lw=0.5)
     ax.set_xlabel("time (τ)")
     ax.set_ylabel("compartment track")
-    ax.set_title("exp-005 Part A (law on): compartment tracks (orange: ≥ 50 τ)")
+    ax.set_title(f"exp-005 {tag} (law on): compartment tracks (orange: ≥ 50 τ)")
     fig.tight_layout()
-    fig.savefig(out / "partA_tracks.png", dpi=110)
+    fig.savefig(out / f"{tag}_tracks.png", dpi=110)
     plt.close(fig)
     # ring sizes
     fig, ax = plt.subplots(figsize=(6, 3.4))
@@ -369,11 +390,11 @@ def plots(A_on, A_off, out):
     ax.set_title("closed rings (all snapshots)")
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(out / "partA_ring_sizes.png", dpi=110)
+    fig.savefig(out / f"{tag}_ring_sizes.png", dpi=110)
     plt.close(fig)
 
 
-def render_frames(A, out, tag):
+def render_frames(A, out, tag, prefix="partA"):
     """Full frame with compartments outlined at the middle of the longest track, and a zoom."""
     import numpy as np
     from exp004 import _render_outlined, _render_zoom
@@ -389,9 +410,9 @@ def render_frames(A, out, tag):
     idx = next(k for k, f in enumerate(A["frames"]) if f[0] == mid)
     step, src, pos, bonds = A["frames"][idx]
     comps = A["light"][idx][1]["compartments"]
-    lab = f"exp-005 Part A ({tag}) t = {step * DT:.0f} tau, {len(comps)} compartments (red)"
+    lab = f"exp-005 {prefix} ({tag}) t = {step * DT:.0f} tau, {len(comps)} compartments (red)"
     img = _render_outlined(pos, A["types"], bonds, L, None, comps, n, size=1000, label=lab)
-    img.save(out / f"partA_frame_{tag}.png")
+    img.save(out / f"{prefix}_frame_{tag}.png")
     if comps:
         # zoom on the compartment of the longest track (largest at that snapshot as fallback)
         c = max(comps, key=lambda c: c["area"])
@@ -402,7 +423,7 @@ def render_frames(A, out, tag):
                 c = min(comps, key=lambda c: abs(c["area"] - areas[k]))
         z = _render_zoom(pos, A["types"], bonds, L, c["centroid"], 22.0, comps, n, size=600,
                          label=f"zoom t = {step * DT:.0f} tau, area {c['area']:.1f} sigma^2")
-        z.save(out / f"partA_zoom_{tag}.png")
+        z.save(out / f"{prefix}_zoom_{tag}.png")
     return {"frame_step": int(step), "longest_track": None if best is None else
             {k: best[k] for k in ("track", "first_step", "last_step", "n_snapshots", "lifetime_tau", "span_tau",
                                   "start", "end")}}
@@ -448,21 +469,21 @@ def cmd_analyze(plan: Plan):
     A_on, A_off = R[on_id], R[off_id]
     S_on = summarize(A_on, "law on (Part A run)")
     S_off = summarize(A_off, "law off (exploratory control)") if A_off else None
-    plots(A_on, A_off, media)
-    fr_on = render_frames(A_on, media, "on")
-    fr_off = render_frames(A_off, media, "off") if A_off else None
+    plots(A_on, A_off, media, plan.tag)
+    fr_on = render_frames(A_on, media, "on", plan.tag)
+    fr_off = render_frames(A_off, media, "off", plan.tag) if A_off else None
     cfg = json.loads((RUNS / on_id / "config.json").read_text())
     passed = S_on["tracks_ge_50tau"] >= 1
     res = {
-        "experiment": "exp-005", "part": "A", "title": "Track A mechanism check of the ADR-0017 candidate law",
+        "experiment": "exp-005", "part": plan.variant, "title": "Track A mechanism check of the ADR-0017 candidate law",
         "track": "A (labelled, hand-designed)",
         "analysed": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "spec_version": SPEC_VERSION, "candidate_law": "ADR-0017 (proposed): bending + non-crossing, flag law_bend_noncross",
         "git_commit_base": cfg.get("git_commit"), "note_uncommitted": "implementation not yet committed at run time",
         "setup": {"N": cfg["N"], "L": cfg["L"], "density": cfg["density"], "steps": cfg["steps"], "dt": cfg["dt"],
                   "tau": cfg["steps"] * DT, "run_seed": cfg["run_seed"], "condition": "E (no vents, uniform T = 1)",
-                  "snapshot_every_tau": plan.snap * DT, "chemistry": CHEM_A["designed"],
-                  "psi0_deg": 150.0, "physics": cfg["physics"], "bend_params": cfg.get("bend_params")},
+                  "snapshot_every_tau": plan.snap * DT, "chemistry": chem_for(plan.variant)["designed"],
+                  "psi0_deg": VARIANTS[plan.variant]["psi0_deg"], "physics_overrides": VARIANTS[plan.variant]["phys"], "physics": cfg["physics"], "bend_params": cfg.get("bend_params")},
         "detector": {"name": "ADR-0016", "walls": "bonds", "spacing": 0.25, "connectivity": 8, "min_area": 20.0,
                      "tracking_jaccard": 0.3, "lifetime": "n_snapshots x 1 tau (exp-004 A1); span also given"},
         "criterion": "pass iff >= 1 compartment track with lifetime >= 50 tau in the law-on run",
@@ -475,10 +496,10 @@ def cmd_analyze(plan: Plan):
         "tracks_on": [{k: t[k] for k in ("track", "first_step", "last_step", "n_snapshots", "lifetime_tau", "span_tau",
                                          "start", "end", "parents", "children")} | {"area_median": float(np.median(t["areas"]))}
                       for t in A_on["lineage"]["tracks"]],
-        "media": sorted(p.name for p in media.glob("partA_*.png")),
+        "media": sorted(p.name for p in media.glob(plan.tag + "_*.png")),
     }
     from ark_oracle.compartments import to_json
-    (out / "result-partA.json").write_text(json.dumps(to_json(res), indent=1, default=float))
+    (out / f"result-{plan.tag}.json").write_text(json.dumps(to_json(res), indent=1, default=float))
     print(json.dumps({"pass": passed, "longest_track_tau": S_on["longest_track_tau"],
                       "tracks_ge_50tau": S_on["tracks_ge_50tau"], "tracks": S_on["tracks"],
                       "control_longest": S_off["longest_track_tau"] if S_off else None}, indent=1))
@@ -488,8 +509,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["parta-run", "parta-status", "parta-analyze"])
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--variant", choices=sorted(VARIANTS), default="A")
     a = ap.parse_args(argv)
-    plan = Plan(a.quick)
+    plan = Plan(a.quick, a.variant)
     {"parta-run": cmd_run, "parta-status": cmd_status, "parta-analyze": cmd_analyze}[a.cmd](plan)
 
 

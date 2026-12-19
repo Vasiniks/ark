@@ -1,0 +1,476 @@
+{
+ "experiment": "exp-005",
+ "part": "A1",
+ "title": "Track A mechanism check of the ADR-0017 candidate law",
+ "track": "A (labelled, hand-designed)",
+ "analysed": "2026-12-19T12:48:56-0500",
+ "spec_version": "v0.2.3",
+ "candidate_law": "ADR-0017 (proposed): bending + non-crossing, flag law_bend_noncross",
+ "git_commit_base": "d3bb02d138ac0f0e55d1561a72e31f74e7556805",
+ "note_uncommitted": "implementation not yet committed at run time",
+ "setup": {
+  "N": 2000,
+  "L": 70.71067811865476,
+  "density": 0.4,
+  "steps": 200000,
+  "dt": 0.001,
+  "tau": 200.0,
+  "run_seed": 1,
+  "condition": "E (no vents, uniform T = 1)",
+  "snapshot_every_tau": 1.0,
+  "chemistry": {
+   "valence": [
+    2
+   ],
+   "eps": [
+    [
+     0.0
+    ]
+   ],
+   "B": [
+    [
+     -8.0
+    ]
+   ],
+   "lam": [
+    [
+     [
+      0.0
+     ]
+    ]
+   ],
+   "kappa": [
+    20.0
+   ],
+   "psi0": [
+    2.8797932657906435
+   ],
+   "label": "exp-005 Part A1: valence 2, kappa 20, psi0 165 deg, B -8, eps 0, G0s 8"
+  },
+  "psi0_deg": 165.0,
+  "physics_overrides": {
+   "G0s": 8.0
+  },
+  "physics": {
+   "sigma": 1.0,
+   "mu": 1.0,
+   "T0": 1.0,
+   "A": 100.0,
+   "r_c": 2.0,
+   "eps0": 1.5,
+   "B1": 4.0,
+   "k_s": 40.0,
+   "r0": 1.0,
+   "r_react": 1.5,
+   "r_cat": 2.0,
+   "kappa0": 3.0,
+   "n_cat": 8,
+   "G0": 4.0,
+   "G0s": 8.0,
+   "k_att": 100.0,
+   "p_att": null,
+   "dt": 0.001,
+   "density": 0.4,
+   "hot_threshold": 0.05,
+   "ledger_rtol": 1e-09,
+   "A_s": 100.0,
+   "sigma_s": 0.5,
+   "kappa_max": 20.0,
+   "psi0_min": 2.0943951023931953,
+   "psi0_max": 3.141592653589793,
+   "p_att_effective": 0.1
+  },
+  "bend_params": {
+   "kappa": [
+    20.0
+   ],
+   "psi0": [
+    2.8797932657906435
+   ],
+   "A_s": 100.0,
+   "sigma_s": 0.5
+  }
+ },
+ "detector": {
+  "name": "ADR-0016",
+  "walls": "bonds",
+  "spacing": 0.25,
+  "connectivity": 8,
+  "min_area": 20.0,
+  "tracking_jaccard": 0.3,
+  "lifetime": "n_snapshots x 1 tau (exp-004 A1); span also given"
+ },
+ "criterion": "pass iff >= 1 compartment track with lifetime >= 50 tau in the law-on run",
+ "pass": false,
+ "result": {
+  "label": "law on (Part A run)",
+  "snapshots": 201,
+  "snapshots_with_compartment": 0,
+  "compartment_snapshots": 0,
+  "max_simultaneous": 0,
+  "areas": {
+   "median": null,
+   "max": 0.0
+  },
+  "tracks": 0,
+  "births": 0,
+  "deaths": 0,
+  "splits": 0,
+  "merges": 0,
+  "lifetimes_tau_sorted": [],
+  "longest_track_tau": 0.0,
+  "longest_track_span_tau": 0.0,
+  "tracks_ge_50tau": 0,
+  "tracks_ge_20tau": 0,
+  "km_median_lifetime_tau": null,
+  "median_lifetime_tau": null,
+  "censored_tracks": 0,
+  "boundary_ring_sizes": [],
+  "crossing": {
+   "compartment_snapshots_with_crossing": 0,
+   "total_crossing_pairs_on_boundaries": 0,
+   "with_bonded_cycle": 0,
+   "global_crossing_pairs_mean": 0.0,
+   "global_crossing_pairs_mean_second_half": 0.0,
+   "global_crossing_pairs_final": 0
+  },
+  "bonds": {
+   "final": 1862,
+   "bonded_atom_fraction_final": 0.999,
+   "mean_second_half": 1856.7425742574258
+  },
+  "rings": {
+   "ring_size_histogram_all_snapshots": {},
+   "rings_final": 0,
+   "ring_sizes_final": [],
+   "atoms_in_rings_final": 0,
+   "atoms_in_rings_mean_second_half": 0.0,
+   "ring_persistence_snapshots_top10": [],
+   "ring_persistence_ge18_atoms_top10": [],
+   "rings_ever": 0,
+   "how_rings_ge18_ended": {}
+  }
+ },
+ "control_law_off_exploratory": {
+  "label": "law off (exploratory control)",
+  "snapshots": 201,
+  "snapshots_with_compartment": 107,
+  "compartment_snapshots": 162,
+  "max_simultaneous": 3,
+  "areas": {
+   "median": 27.3445791556893,
+   "max": 56.49964414588771
+  },
+  "tracks": 28,
+  "births": 28,
+  "deaths": 27,
+  "splits": 0,
+  "merges": 0,
+  "lifetimes_tau_sorted": [
+   32.0,
+   30.0,
+   18.0,
+   15.0,
+   12.0,
+   7.0,
+   7.0,
+   6.0,
+   6.0,
+   4.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "longest_track_tau": 32.0,
+  "longest_track_span_tau": 31.0,
+  "tracks_ge_50tau": 0,
+  "tracks_ge_20tau": 2,
+  "km_median_lifetime_tau": 2.0,
+  "median_lifetime_tau": 2.0,
+  "censored_tracks": 1,
+  "boundary_ring_sizes": [
+   10,
+   27,
+   33,
+   47
+  ],
+  "crossing": {
+   "compartment_snapshots_with_crossing": 0,
+   "total_crossing_pairs_on_boundaries": 0,
+   "with_bonded_cycle": 162,
+   "global_crossing_pairs_mean": 0.208955223880597,
+   "global_crossing_pairs_mean_second_half": 0.25742574257425743,
+   "global_crossing_pairs_final": 0
+  },
+  "bonds": {
+   "final": 1970,
+   "bonded_atom_fraction_final": 0.999,
+   "mean_second_half": 1970.2970297029703
+  },
+  "rings": {
+   "ring_size_histogram_all_snapshots": {
+    "3": 15828,
+    "4": 2996,
+    "5": 2894,
+    "6": 772,
+    "7": 603,
+    "8": 582,
+    "9": 1003,
+    "10": 435,
+    "11": 197,
+    "13": 107,
+    "17": 101,
+    "27": 97,
+    "33": 111,
+    "47": 62
+   },
+   "rings_final": 137,
+   "ring_sizes_final": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    6,
+    6,
+    7,
+    7,
+    8,
+    8,
+    8,
+    9,
+    9,
+    9,
+    9,
+    9,
+    10,
+    10,
+    11,
+    13,
+    13,
+    13,
+    17,
+    17,
+    27,
+    33
+   ],
+   "atoms_in_rings_final": 657,
+   "atoms_in_rings_mean_second_half": 634.3366336633663,
+   "ring_persistence_snapshots_top10": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "ring_persistence_ge18_atoms_top10": [
+    111,
+    97,
+    32,
+    30
+   ],
+   "rings_ever": 180,
+   "how_rings_ge18_ended": {
+    "opened": 2
+   }
+  }
+ },
+ "ledger": {
+  "on": {
+   "ledger_checks": 201,
+   "violations": 0,
+   "max_ledger_error": 8.913048077374697e-11,
+   "R_integrator_final": 643846.8360465904,
+   "R_per_tau_second_half": 3386.144912168697,
+   "R_per_tau_per_atom_second_half": 1.6930724560843484,
+   "U_final": -13354.947957182456,
+   "steps_per_sec_final": 964.89,
+   "events_total": {
+    "form_events": 2626,
+    "break_events": 764,
+    "swap_events": 33
+   },
+   "n_molecules_final": 136,
+   "largest_molecule_final": 51
+  },
+  "off": {
+   "ledger_checks": 201,
+   "violations": 0,
+   "max_ledger_error": 4.729372449219227e-11,
+   "R_integrator_final": 282.85173495015994,
+   "R_per_tau_second_half": 1.1660250285840341,
+   "R_per_tau_per_atom_second_half": 0.000583012514292017,
+   "U_final": -14692.663969647649,
+   "steps_per_sec_final": 1415.34,
+   "events_total": {
+    "form_events": 2128,
+    "break_events": 158,
+    "swap_events": 53
+   },
+   "n_molecules_final": 165,
+   "largest_molecule_final": 179
+  }
+ },
+ "detector_read_only": {
+  "pass": true,
+  "failures": []
+ },
+ "frames": {
+  "on": {
+   "frame_step": 200000,
+   "longest_track": null
+  },
+  "off": {
+   "frame_step": 129000,
+   "longest_track": {
+    "track": 4,
+    "first_step": 114000,
+    "last_step": 145000,
+    "n_snapshots": 32,
+    "lifetime_tau": 32.0,
+    "span_tau": 31.0,
+    "start": "birth",
+    "end": "death"
+   }
+  }
+ },
+ "tracks_on": [],
+ "media": [
+  "partA1_frame_off.png",
+  "partA1_frame_on.png",
+  "partA1_ring_sizes.png",
+  "partA1_timeseries.png",
+  "partA1_tracks.png",
+  "partA1_zoom_off.png"
+ ]
+}
