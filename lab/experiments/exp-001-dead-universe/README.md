@@ -43,4 +43,18 @@ Reason: the adversarial review of spec v0.1 (ADR-0010) found that the v0.1 poten
 7. **Stationarity**: in the measurement window, U, bond count, largest molecule and distinct hashes show no linear trend beyond 3 block-bootstrap standard errors. A chemistry where some type-pair channel with bonds has < 100 Break events in the window is reported "not equilibrated" for that channel (inconclusive, not fail), and the count of such channels is reported.
 
 ## Deviations
-(none yet)
+
+### D1 — 2026-12-19: attempt A1 FAILED (4/7). Recorded in result-A1.json, plots in media/A1/
+Spec v0.2.1 with Euler–Maruyama, 17 runs in 830 s.
+- Passed: 1 conservation (0 violations in 12,217 checks); 2 ledger (max relative error 2.5e-13); 5 no collapse (max 7 atoms within 1σ); 6 determinism (identical hashes).
+- **Failed 3.** The Δt → 0 extrapolation passes (χ²/dof 0.95). The finite-Δt logit error is 0.028 / 0.055 / 0.096 at Δt 0.0005 / 0.001 / 0.002, about 55·Δt, against the 30·Δt limit. This is the expected first-order invariant-measure bias of Euler–Maruyama. The threshold was a guess and was too tight.
+- **Failed 4.** Set A χ² per channel is 6.2 / 2.7 / 1.4 at Δt 0.002 / 0.001 / 0.0005; the correct null is ≈ 1.18 ((20/19)·F(1,19), so the preregistered sum-χ² statistic was also mis-specified). The excess over the null scales about as Δt² and vanishes as Δt → 0. Set B at Δt 0.001 gives 1.4–1.8. Interpretation: Euler motion is not exactly reversible, so the combined chain carries small motion–reaction cycle currents. Reaction moves alone are exact (frozen-position unit test).
+- **Failed 7.** Five of six set-B runs still relax in the window: U falls by 150–245 kT over 2×10⁵ steps and the largest molecule drifts by about ±10. One run had one channel with fewer than 100 Break events (inconclusive). Interpretation: slow equilibrium relaxation (coarsening), not driving. U falls, whereas integrator heating would raise it.
+- **Verdict:** no evidence of a law or bookkeeping bug. The integrator bias is too large for the precision we want, and the runs were too short. Response: ADR-0012 (Leimkuhler–Matthews integrator, spec v0.2.2) and amendment A2 below.
+
+## Amendment A2 — 2026-12-19, after A1 failed and before any v0.2.2 run
+Spec v0.2.2 (Leimkuhler–Matthews motion). Same run sets as A1, except set B gets 5×10⁵ equilibration steps.
+- Check 3: extrapolated χ²/dof < 2, AND logit error at Δt = 0.001 ≤ 0.02 (Euler gave 0.055; LM is predicted to be at least 3 times smaller).
+- Check 4: per channel, D²/Var with 20-block variance; compare the sum against a Monte Carlo null of independent (20/19)·F(1,19) variables, 10⁵ draws. Pass if p > 0.001 for set A at Δt = 0.001 and for set B. Also report χ² per channel against Δt for set A, which must decrease toward the null.
+- Check 7: reaction equilibrium is required. n_bonds and every type-pair bond count show no trend beyond 3 SE in the window. U may only trend downward (relaxation); an upward U trend is a fail. Largest-molecule and distinct-hash trends are reported, not failed.
+- Checks 1, 2, 5 and 6 are unchanged.

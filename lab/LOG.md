@@ -38,3 +38,12 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Smoke run with a hot vent: ledger closes to 1e-12; vent visibly depleted (thermophoresis, as predicted in §5.2). Sample in lab/samples/.
 - The agent's trial runs predict exp-001 fails check 3 (logit error about 50·Δt against a 30·Δt threshold; the extrapolation to Δt → 0 passes with χ²/dof 0.77) and check 4 (aggregate χ² statistic mis-specified). Running it exactly as preregistered anyway.
 - Owner set the project to run autonomously for several days; self-paced loop active.
+
+## 2026-12-19 02:30 — exp-001 attempt A1 FAILED (4/7) → integrator change
+- 17 runs in 830 s. Passed: conservation, ledger (2.5e-13), no collapse, determinism.
+- Failed:
+  - Check 3: Euler bias, about 55·Δt; the Δt → 0 limit is exact.
+  - Check 4: motion–reaction cycle currents that vanish about as Δt²; the statistic was also mis-specified.
+  - Check 7: slow relaxation (coarsening) in 200-τ windows.
+- No evidence of a law or bookkeeping bug. Details are in exp-001 deviation D1.
+- Decision ADR-0012: Leimkuhler–Matthews integrator (spec v0.2.2): same cost, second-order invariant measure. Amendment A2 written before any v0.2.2 run. An Opus agent is implementing it and will launch the full A2 run.

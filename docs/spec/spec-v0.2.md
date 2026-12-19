@@ -1,6 +1,6 @@
 # ARK spec v0.2: the laws
 
-- Status: current, **v0.2.1** · 2026-12-19 · Supersedes v0.1 (ADR-0010). v0.2.1 replaces the v0.2 core (ADR-0011).
+- Status: current, **v0.2.2** · 2026-12-19 · Supersedes v0.1 (ADR-0010). v0.2.1 replaces the v0.2 core (ADR-0011). v0.2.2 replaces the motion integrator (ADR-0012).
 - Decisions behind this spec: ADR-0001, ADR-0003, ADR-0004, ADR-0005, ADR-0009, ADR-0010
 - Section numbers (§) are cited by code and tests.
 
@@ -54,9 +54,9 @@ U = Σ_{non-bonded pairs} U_nb + Σ_{bonds} U_b.
 
 ## §5 Motion
 
-Overdamped Langevin, Euler–Maruyama, Itô convention (correct for constant friction):
+Overdamped Langevin, Leimkuhler–Matthews scheme (v0.2.2, ADR-0012); noise amplitude taken at the start position (Itô-like):
 
-**x**ᵢ ← **x**ᵢ + μ **F**ᵢ Δt + √(2 μ k_B T(**x**ᵢ) Δt) · **ξ**ᵢ, with **ξ**ᵢ ~ N(0, I₂) from Philox, purpose MOVE.
+**x**ᵢ ← **x**ᵢ + μ **F**ᵢ Δt + √(2 μ k_B T(**x**ᵢ) Δt) · (**ξ**ᵢ⁽ⁿ⁾ + **ξ**ᵢ⁽ⁿ⁺¹⁾)/2, with **ξ**ᵢ⁽ᵏ⁾ ~ N(0, I₂) = Philox(run_seed, MOVE, counter = (k, i)). Step n uses its own noise and the next step's noise.
 
 - §5.1 Positions wrap after the move.
 - §5.2 Known consequence: with position-dependent T, the stationary density without interactions is ∝ 1/T, so vents are depleted (thermophoresis). This is real physics, and it is the null baseline for any claim about structure near vents: always compare with a run with reactions off.

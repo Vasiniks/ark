@@ -1,0 +1,752 @@
+{
+ "id": "exp-001",
+ "title": "Dead universe",
+ "status": "failed",
+ "summary": "4/7 checks passed; failed: 3 P(bonded|r) vs Boltzmann, extrapolated to dt -> 0, 4 distance-binned flux balance, 7 stationarity. Spec v0.2.1, 17 runs.",
+ "metrics": {
+  "ledger_max_rel_error": 2.5466254277382924e-13,
+  "ledger_checks": 12217,
+  "integrator_R_per_step": {
+   "exp-001-B-c1-s1": 1.0959961965177432,
+   "exp-001-B-c1-s2": 1.0999282419029954,
+   "exp-001-B-c2-s1": 0.5392233865719265,
+   "exp-001-B-c2-s2": 0.5358959113332395,
+   "exp-001-B-c3-s1": 0.9300476834942425,
+   "exp-001-B-c3-s2": 0.9257352062190715,
+   "exp-001-A-dt0.002-s1": 0.5162110043128803,
+   "exp-001-A-dt0.002-s2": 0.5167773136116693,
+   "exp-001-A-dt0.002-s3": 0.5193008141840298,
+   "exp-001-A-dt0.001-s1": 0.08149045479843939,
+   "exp-001-A-dt0.001-s2": 0.08175975754095421,
+   "exp-001-A-dt0.001-s3": 0.08253021037020897,
+   "exp-001-A-dt0.0005-s1": 0.01339538711401735,
+   "exp-001-A-dt0.0005-s2": 0.013015754676312611,
+   "exp-001-A-dt0.0005-s3": 0.013323974228041133,
+   "exp-001-D-c1-s1-copy1": 0.914593216743687,
+   "exp-001-D-c1-s1-copy2": 0.914593216743687
+  },
+  "check3": {
+   "chi2_per_dof_extrapolated": 0.9500544366203574,
+   "bins": [
+    0.65,
+    0.75,
+    0.8500000000000001,
+    0.9500000000000001,
+    1.05,
+    1.1500000000000001,
+    1.25,
+    1.35,
+    1.4500000000000002
+   ],
+   "delta0": [
+    -0.06371516313588277,
+    -0.018247230943467696,
+    -0.010146760478394301,
+    0.003631503972567285,
+    -0.00792695980113714,
+    -0.0015619088033331785,
+    0.0032943148975145,
+    0.0043395842396729,
+    0.0014932408526611152
+   ],
+   "delta0_se": [
+    0.04969202726877367,
+    0.013621768567513876,
+    0.007278953941906759,
+    0.0059615536795795685,
+    0.005532144242294804,
+    0.005042054095620575,
+    0.006258528749090178,
+    0.007285751394828169,
+    0.011528458970908557
+   ],
+   "per_dt": {
+    "0.0005": {
+     "logit_err_wrms": 0.027900492106458608,
+     "limit_30dt": 0.015,
+     "chi2_per_dof_at_dt": 21.53725285913234,
+     "max_abs_delta": 0.3002525758658745
+    },
+    "0.001": {
+     "logit_err_wrms": 0.05486783163055642,
+     "limit_30dt": 0.03,
+     "chi2_per_dof_at_dt": 81.75203704201152,
+     "max_abs_delta": 0.3709782783305946
+    },
+    "0.002": {
+     "logit_err_wrms": 0.09554212669710904,
+     "limit_30dt": 0.06,
+     "chi2_per_dof_at_dt": 413.05644408985984,
+     "max_abs_delta": 0.8018779204207971
+    }
+   }
+  },
+  "setA_bonded_fraction": {
+   "0.0005": 0.3347141666666667,
+   "0.001": 0.33339083333333336,
+   "0.002": 0.3319675
+  },
+  "check4": {
+   "chi2": 11022.046484208062,
+   "dof": 6556,
+   "p": 6.498529167146507e-233,
+   "p_F_reference": 0.0,
+   "per_run": {
+    "exp-001-B-c1-s1": {
+     "channels": 827,
+     "chi2": 1179.8140322787654,
+     "p": 7.053645310658151e-15,
+     "chi2_per_channel": 1.4266191442306715
+    },
+    "exp-001-B-c1-s2": {
+     "channels": 821,
+     "chi2": 1320.4927356392855,
+     "p": 5.838217734912729e-26,
+     "chi2_per_channel": 1.6083955367104572
+    },
+    "exp-001-B-c2-s1": {
+     "channels": 1192,
+     "chi2": 2143.077694361666,
+     "p": 4.200497786898034e-57,
+     "chi2_per_channel": 1.7978839717799213
+    },
+    "exp-001-B-c2-s2": {
+     "channels": 1200,
+     "chi2": 2095.6926975262,
+     "p": 1.3401884018922487e-51,
+     "chi2_per_channel": 1.7464105812718334
+    },
+    "exp-001-B-c3-s1": {
+     "channels": 1108,
+     "chi2": 1635.36614861919,
+     "p": 4.990167595179906e-23,
+     "chi2_per_channel": 1.4759622279956588
+    },
+    "exp-001-B-c3-s2": {
+     "channels": 1090,
+     "chi2": 1543.1193335227379,
+     "p": 3.1204293810955187e-18,
+     "chi2_per_channel": 1.4157058105713192
+    },
+    "exp-001-A-dt0.002-s1": {
+     "channels": 36,
+     "chi2": 172.3813486438351,
+     "p": 1.0316857807225907e-19,
+     "chi2_per_channel": 4.788370795662086
+    },
+    "exp-001-A-dt0.002-s2": {
+     "channels": 36,
+     "chi2": 219.36669685068534,
+     "p": 3.7046894314068924e-28,
+     "chi2_per_channel": 6.093519356963482
+    },
+    "exp-001-A-dt0.002-s3": {
+     "channels": 36,
+     "chi2": 281.85426703111716,
+     "p": 6.8127095359554085e-40,
+     "chi2_per_channel": 7.82928519530881
+    },
+    "exp-001-A-dt0.001-s1": {
+     "channels": 35,
+     "chi2": 102.188902535577,
+     "p": 1.6956557919650397e-08,
+     "chi2_per_channel": 2.919682929587914
+    },
+    "exp-001-A-dt0.001-s2": {
+     "channels": 35,
+     "chi2": 93.90333011615519,
+     "p": 2.7528092118787076e-07,
+     "chi2_per_channel": 2.6829522890330053
+    },
+    "exp-001-A-dt0.001-s3": {
+     "channels": 36,
+     "chi2": 85.93270614387787,
+     "p": 5.768781522856491e-06,
+     "chi2_per_channel": 2.3870196151077185
+    },
+    "exp-001-A-dt0.0005-s1": {
+     "channels": 34,
+     "chi2": 43.52637099656236,
+     "p": 0.12685796576467667,
+     "chi2_per_channel": 1.2801873822518341
+    },
+    "exp-001-A-dt0.0005-s2": {
+     "channels": 35,
+     "chi2": 58.06835525773192,
+     "p": 0.008449972434822097,
+     "chi2_per_channel": 1.6590958645066263
+    },
+    "exp-001-A-dt0.0005-s3": {
+     "channels": 35,
+     "chi2": 47.261864684675345,
+     "p": 0.08070448143954526,
+     "chi2_per_channel": 1.3503389909907242
+    }
+   }
+  },
+  "max_local_density": 7,
+  "check7": {
+   "exp-001-B-c1-s1": {
+    "trends": [
+     "U",
+     "largest_molecule"
+    ],
+    "not_equilibrated_channels": [],
+    "status": "fail",
+    "tests": {
+     "U": {
+      "slope": -0.0012233341388873077,
+      "se": 0.00016339342132440143,
+      "trend": true,
+      "trend_over_window": -244.66682777746152
+     },
+     "n_bonds": {
+      "slope": -7.105461201453573e-06,
+      "se": 2.6603342362030055e-05,
+      "trend": false,
+      "trend_over_window": -1.4210922402907145
+     },
+     "largest_molecule": {
+      "slope": -2.7404883697134078e-05,
+      "se": 8.779098657800747e-06,
+      "trend": true,
+      "trend_over_window": -5.480976739426816
+     },
+     "n_distinct": {
+      "slope": -7.042128854860639e-06,
+      "se": 1.0931742001739723e-05,
+      "trend": false,
+      "trend_over_window": -1.408425770972128
+     }
+    }
+   },
+   "exp-001-B-c1-s2": {
+    "trends": [
+     "largest_molecule"
+    ],
+    "not_equilibrated_channels": [],
+    "status": "fail",
+    "tests": {
+     "U": {
+      "slope": 0.0003650341738735242,
+      "se": 0.00026442116309485905,
+      "trend": false,
+      "trend_over_window": 73.00683477470484
+     },
+     "n_bonds": {
+      "slope": -2.5019944617616057e-05,
+      "se": 2.4437032465982116e-05,
+      "trend": false,
+      "trend_over_window": -5.003988923523211
+     },
+     "largest_molecule": {
+      "slope": 4.7291894821220544e-05,
+      "se": 1.1740551189071992e-05,
+      "trend": true,
+      "trend_over_window": 9.458378964244108
+     },
+     "n_distinct": {
+      "slope": 5.584229515375803e-06,
+      "se": 1.2741967774485967e-05,
+      "trend": false,
+      "trend_over_window": 1.1168459030751607
+     }
+    }
+   },
+   "exp-001-B-c2-s1": {
+    "trends": [
+     "U",
+     "largest_molecule",
+     "n_distinct"
+    ],
+    "not_equilibrated_channels": [],
+    "status": "fail",
+    "tests": {
+     "U": {
+      "slope": -0.0007536655240636299,
+      "se": 0.00015377553726970443,
+      "trend": true,
+      "trend_over_window": -150.73310481272597
+     },
+     "n_bonds": {
+      "slope": 7.221895742352804e-05,
+      "se": 3.932736649989132e-05,
+      "trend": false,
+      "trend_over_window": 14.443791484705608
+     },
+     "largest_molecule": {
+      "slope": 5.8181082581874143e-05,
+      "se": 1.802177248141549e-05,
+      "trend": true,
+      "trend_over_window": 11.636216516374828
+     },
+     "n_distinct": {
+      "slope": -7.099659004837344e-05,
+      "se": 1.2867402563391661e-05,
+      "trend": true,
+      "trend_over_window": -14.199318009674688
+     }
+    }
+   },
+   "exp-001-B-c2-s2": {
+    "trends": [
+     "U",
+     "n_bonds",
+     "n_distinct"
+    ],
+    "not_equilibrated_channels": [
+     [
+      5,
+      5
+     ]
+    ],
+    "status": "inconclusive",
+    "tests": {
+     "U": {
+      "slope": -0.0007988202250443137,
+      "se": 0.00017519638362343857,
+      "trend": true,
+      "trend_over_window": -159.76404500886275
+     },
+     "n_bonds": {
+      "slope": 0.00017984517244614063,
+      "se": 2.635680690732194e-05,
+      "trend": true,
+      "trend_over_window": 35.96903448922813
+     },
+     "largest_molecule": {
+      "slope": 1.8990674005501513e-05,
+      "se": 3.5904985510468155e-05,
+      "trend": false,
+      "trend_over_window": 3.7981348011003027
+     },
+     "n_distinct": {
+      "slope": -6.875371996923462e-05,
+      "se": 1.406368024969069e-05,
+      "trend": true,
+      "trend_over_window": -13.750743993846923
+     }
+    }
+   },
+   "exp-001-B-c3-s1": {
+    "trends": [
+     "U"
+    ],
+    "not_equilibrated_channels": [],
+    "status": "fail",
+    "tests": {
+     "U": {
+      "slope": -0.0011167780271254702,
+      "se": 0.000158697862036582,
+      "trend": true,
+      "trend_over_window": -223.35560542509404
+     },
+     "n_bonds": {
+      "slope": 4.147909443899188e-05,
+      "se": 3.233687062047568e-05,
+      "trend": false,
+      "trend_over_window": 8.295818887798376
+     },
+     "largest_molecule": {
+      "slope": -5.002088564037381e-07,
+      "se": 5.219393434311724e-07,
+      "trend": false,
+      "trend_over_window": -0.10004177128074762
+     },
+     "n_distinct": {
+      "slope": -2.778123242458447e-06,
+      "se": 1.6151547362680187e-06,
+      "trend": false,
+      "trend_over_window": -0.5556246484916894
+     }
+    }
+   },
+   "exp-001-B-c3-s2": {
+    "trends": [
+     "U",
+     "n_bonds"
+    ],
+    "not_equilibrated_channels": [],
+    "status": "fail",
+    "tests": {
+     "U": {
+      "slope": -0.0006101994025053828,
+      "se": 0.00012558690586510693,
+      "trend": true,
+      "trend_over_window": -122.03988050107657
+     },
+     "n_bonds": {
+      "slope": 5.0465767076862125e-05,
+      "se": 1.5671137760039337e-05,
+      "trend": true,
+      "trend_over_window": 10.093153415372425
+     },
+     "largest_molecule": {
+      "slope": -4.1422890452994306e-07,
+      "se": 4.878550253299507e-07,
+      "trend": false,
+      "trend_over_window": -0.08284578090598861
+     },
+     "n_distinct": {
+      "slope": -1.9674507802946425e-06,
+      "se": 9.786246188033476e-07,
+      "trend": false,
+      "trend_over_window": -0.3934901560589285
+     }
+    }
+   },
+   "exp-001-A-dt0.002-s1": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": 1.0161422292199967e-05,
+      "se": 1.3783245878210648e-05,
+      "trend": false,
+      "trend_over_window": 2.0322844584399933
+     },
+     "n_bonds": {
+      "slope": -7.620717924659831e-06,
+      "se": 1.279836763507473e-05,
+      "trend": false,
+      "trend_over_window": -1.5241435849319662
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   },
+   "exp-001-A-dt0.002-s2": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": -2.653584749715995e-05,
+      "se": 1.8029400711340496e-05,
+      "trend": false,
+      "trend_over_window": -5.30716949943199
+     },
+     "n_bonds": {
+      "slope": 1.9926228064439657e-05,
+      "se": 1.6348559530893362e-05,
+      "trend": false,
+      "trend_over_window": 3.9852456128879314
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   },
+   "exp-001-A-dt0.002-s3": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": 2.7845451130943107e-05,
+      "se": 1.8050745890807914e-05,
+      "trend": false,
+      "trend_over_window": 5.569090226188622
+     },
+     "n_bonds": {
+      "slope": -1.4464233452946462e-05,
+      "se": 1.4681547180788602e-05,
+      "trend": false,
+      "trend_over_window": -2.8928466905892924
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   },
+   "exp-001-A-dt0.001-s1": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": -6.4780506305150245e-06,
+      "se": 1.8444693261519367e-05,
+      "trend": false,
+      "trend_over_window": -1.2956101261030049
+     },
+     "n_bonds": {
+      "slope": -1.2534389593672918e-06,
+      "se": 2.1111716741915457e-05,
+      "trend": false,
+      "trend_over_window": -0.25068779187345835
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   },
+   "exp-001-A-dt0.001-s2": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": 1.9799313411277472e-05,
+      "se": 1.7967184184384073e-05,
+      "trend": false,
+      "trend_over_window": 3.9598626822554945
+     },
+     "n_bonds": {
+      "slope": 1.2426733414848024e-05,
+      "se": 2.3030024705338074e-05,
+      "trend": false,
+      "trend_over_window": 2.4853466829696047
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   },
+   "exp-001-A-dt0.001-s3": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": 1.5830252704156233e-06,
+      "se": 1.4592334560831697e-05,
+      "trend": false,
+      "trend_over_window": 0.31660505408312467
+     },
+     "n_bonds": {
+      "slope": -8.146713029588343e-06,
+      "se": 1.3920819916778912e-05,
+      "trend": false,
+      "trend_over_window": -1.6293426059176686
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   },
+   "exp-001-A-dt0.0005-s1": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": 1.0306179976075961e-05,
+      "se": 2.122836558259247e-05,
+      "trend": false,
+      "trend_over_window": 2.0612359952151924
+     },
+     "n_bonds": {
+      "slope": -2.3695314181173935e-05,
+      "se": 2.1381187505227088e-05,
+      "trend": false,
+      "trend_over_window": -4.739062836234787
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   },
+   "exp-001-A-dt0.0005-s2": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": 1.4043080229339556e-05,
+      "se": 2.101657854987722e-05,
+      "trend": false,
+      "trend_over_window": 2.808616045867911
+     },
+     "n_bonds": {
+      "slope": 2.614159678618145e-05,
+      "se": 2.6057489419803e-05,
+      "trend": false,
+      "trend_over_window": 5.22831935723629
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   },
+   "exp-001-A-dt0.0005-s3": {
+    "trends": [],
+    "not_equilibrated_channels": [],
+    "status": "pass",
+    "tests": {
+     "U": {
+      "slope": -6.91473041209998e-06,
+      "se": 1.547444716479388e-05,
+      "trend": false,
+      "trend_over_window": -1.382946082419996
+     },
+     "n_bonds": {
+      "slope": 4.1669176452011955e-05,
+      "se": 1.9277613929657527e-05,
+      "trend": false,
+      "trend_over_window": 8.33383529040239
+     },
+     "largest_molecule": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     },
+     "n_distinct": {
+      "slope": 0.0,
+      "se": 0.0,
+      "trend": false,
+      "trend_over_window": 0.0
+     }
+    }
+   }
+  },
+  "not_equilibrated_channels": 1
+ },
+ "checks": [
+  {
+   "name": "1 atom conservation",
+   "pass": true,
+   "detail": "12217 checks over 17 runs; violations: 0",
+   "status": "pass"
+  },
+  {
+   "name": "2 ledger closure",
+   "pass": true,
+   "detail": "max |U - U_booked|/max(1,|U|) = 2.55e-13 (tol 1e-9); violations: 0",
+   "status": "pass"
+  },
+  {
+   "name": "3 P(bonded|r) vs Boltzmann, extrapolated to dt -> 0",
+   "pass": false,
+   "detail": "bins used 9 (r centres [0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25, 1.35, 1.45]); extrapolated chi2/dof = 0.95 (< 2); logit error per dt: dt=0.0005: 0.0279 (limit 0.015); dt=0.001: 0.0549 (limit 0.030); dt=0.002: 0.0955 (limit 0.060)",
+   "status": "fail"
+  },
+  {
+   "name": "4 distance-binned flux balance",
+   "pass": false,
+   "detail": "aggregate chi2 = 11022.0 over 6556 channels (>= 20 events), p = 6.5e-233 (> 0.001). Reported only: p vs the F(1,19)-based null (variance estimated from blocks) = 0",
+   "status": "fail"
+  },
+  {
+   "name": "5 no collapse",
+   "pass": true,
+   "detail": "max atoms within 1\u03c3 of any atom, over all runs and observations: 7 (<= 8)",
+   "status": "pass"
+  },
+  {
+   "name": "6 determinism",
+   "pass": true,
+   "detail": "state sha256 after 10000 steps: 33698ecd423a4a61 vs 33698ecd423a4a61",
+   "status": "pass"
+  },
+  {
+   "name": "7 stationarity",
+   "pass": false,
+   "status": "fail",
+   "detail": "runs with trend: failed ['exp-001-B-c1-s1', 'exp-001-B-c1-s2', 'exp-001-B-c2-s1', 'exp-001-B-c3-s1', 'exp-001-B-c3-s2'], inconclusive (not equilibrated) ['exp-001-B-c2-s2']; not-equilibrated channels (bonds present, < 100 Break events): 1"
+  }
+ ],
+ "media": [
+  "media/exp001_pbond.png",
+  "media/exp001_flux.png",
+  "media/exp001_timeseries.png",
+  "media/exp001_ledger.png"
+ ],
+ "runs": [
+  "exp-001-B-c1-s1",
+  "exp-001-B-c1-s2",
+  "exp-001-B-c2-s1",
+  "exp-001-B-c2-s2",
+  "exp-001-B-c3-s1",
+  "exp-001-B-c3-s2",
+  "exp-001-A-dt0.002-s1",
+  "exp-001-A-dt0.002-s2",
+  "exp-001-A-dt0.002-s3",
+  "exp-001-A-dt0.001-s1",
+  "exp-001-A-dt0.001-s2",
+  "exp-001-A-dt0.001-s3",
+  "exp-001-A-dt0.0005-s1",
+  "exp-001-A-dt0.0005-s2",
+  "exp-001-A-dt0.0005-s3",
+  "exp-001-D-c1-s1-copy1",
+  "exp-001-D-c1-s1-copy2"
+ ],
+ "quick": false,
+ "git_commit": "7641e52ad2377a4367dd2dbe07a87e27822f00df",
+ "spec_version": "v0.2.1"
+}
