@@ -117,3 +117,8 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 
 ## 2026-12-19 08:09 — exp-004 launched (owner approved); 24 h autonomy
 - The owner said "continue, 24 hour autonomy". exp-004 is launched: 8 oracle runs, chemistry 1004, D/E × seeds 1–4, CPU, running alongside exp-003 on the GPU.
+
+## 2026-12-19 09:28 — exp-004 result: compartments are common but momentary floc pockets
+- Chemistry 1004, 8 runs: 209 compartment tracks across D and E, median lifetime 5 τ (one snapshot, the resolution limit), no longer track. Driving doesn't help (D > E in 1/4 pairs).
+- They are voids inside dense bonded flocs, enclosed by one large branched molecule; not vesicles. The exp-003 sighting is this phenomenon.
+- Next: compartment census over all exp-003 final states (once it finishes), then decide on a stricter compartment criterion and on v0.3 law candidates (ADR-0005: only with experimental evidence).

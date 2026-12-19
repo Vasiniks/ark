@@ -32,3 +32,17 @@ Interpretation choices fixed before results exist:
 
 ## Deviations
 (none yet)
+
+## Result — 2026-12-19 09:28: hard checks pass; H1 held, H2 held, H3 did not hold (result.json)
+- **Hard checks:** 5,608 ledger checks with 0 violations; the detector stayed read-only over 1,128 calls (sha256 checks).
+- **H1 held:** compartments (bond walls, 0.25σ, ≥ 20σ²) appear in 4/4 D runs and also in 4/4 E runs.
+  - D runs: 14–29 of 141 snapshots contain one.
+  - E runs: 15–29.
+  - Median area about 24σ² (about 30σ² to the wall centre line); max 38σ² in s1-D.
+- **H2 held, strongly:** 209 tracks, Kaplan–Meier median lifetime 5.0 τ. That is one snapshot interval, the detector's resolution limit, so the true lifetimes are probably shorter. The longest track lasted one snapshot in every D run checked. Only 2 tracks were censored at a run end.
+- **H3 did not hold:** D > E in only 1 of 4 seed pairs; pooled compartment-time is D 10,384 vs E 12,052 σ²·τ. Driving does not increase compartments.
+- **What they are (frames inspected):** transient voids inside dense, bonded multi-type flocs. Each is enclosed by one large branched molecule (88–232 atoms) whose cycles close briefly. They are not membrane-bounded vesicles.
+  - Interior composition differs from the exterior (types 1 and 2 are absent inside; pooled G-test p ≈ 1e-19). The test pools non-independent snapshots, and the difference most likely reflects the composition of floc interiors, not selective enclosure.
+  - Crossing bonds occur on 6 of 20 compartment boundaries in s1-D, so some closures rely on v0.2's crossable bonds.
+- **Interpretation:** the single compartment found in exp-003 is the same phenomenon: a common, momentary pocket in a dense floc, equilibrium in origin (the E twins have as many). Spec v0.2.3 has not produced persistent compartments here, as §12 predicted.
+- **Detector follow-up (not decided):** the current definition counts floc pockets. A stricter compartment criterion (e.g. a dilute interior relative to the wall, or persistence ≥ k snapshots) should be considered before the M3 benchmark.

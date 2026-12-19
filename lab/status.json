@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T08:09:10-0500",
-  "current_focus": "exp-003 (GPU map pilot) ~half done, ETA ~11:40 EST; exp-004 (chemistry 1004 compartment repeatability) running on CPU",
+  "updated": "2026-12-19T09:28:22-0500",
+  "current_focus": "exp-003 (GPU map pilot) ~170/240, ETA ~12:10 EST. exp-004 done: compartments are momentary floc pockets (median \u22645 \u03c4), not vesicles",
   "milestones": [
     {
       "id": "M0",
@@ -24,7 +24,7 @@
       "id": "M3",
       "name": "Compartments benchmark",
       "status": "active",
-      "note": "Detector built (ADR-0016). First compartment sighted in exp-003-c1004-D; exp-004 tests repeatability"
+      "note": "Detector built (ADR-0016). exp-004: compartments common but momentary (\u22645 \u03c4), equilibrium floc pockets; no vesicles yet"
     },
     {
       "id": "M4",
@@ -40,9 +40,9 @@
     }
   ],
   "next_steps": [
-    "exp-004 result (compartment repeatability/lifetime)",
-    "exp-003 analysis (~11:00)",
-    "Full compartment census of exp-003",
+    "exp-003 analysis (~12:10 EST)",
+    "Compartment census of all exp-003 runs",
+    "Decide stricter compartment criterion + v0.3 candidates",
     "Engine: cargo test + DB fixtures at p_att \u2264 0.2 after exp-003"
   ],
   "alerts": [

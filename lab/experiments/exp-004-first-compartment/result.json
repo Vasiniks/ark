@@ -1,0 +1,3425 @@
+{
+ "id": "exp-004",
+ "title": "Is chemistry 1004's compartment real, repeatable and persistent?",
+ "status": "passed",
+ "summary": "Hard checks pass. H1 held; H2 held; H3 did not hold. Compartments (bond walls, 0.25\u03c3) in 4/4 D runs and 4/4 E runs; 209 tracks. Spec v0.2.3, oracle, 8 runs.",
+ "metrics": {
+  "per_run": {
+   "exp-004-c1004-s1-D": {
+    "seed": 1,
+    "cond": "D",
+    "snapshots": 141,
+    "snapshots_with_compartment": 14,
+    "first_compartment_time": 245.0,
+    "compartment_snapshots": 20,
+    "max_simultaneous": 3,
+    "areas": {
+     "median": 23.74035523300727,
+     "max": 37.56029921227432,
+     "median_area_est": 30.05759824836072
+    },
+    "compartment_time_second_half": 2400.2403832162677,
+    "tracks": 20,
+    "splits": 0,
+    "merges": 0,
+    "births": 20,
+    "deaths": 20,
+    "censored_at_end": 0,
+    "lifetimes_tau": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "longest_track": 5.0,
+    "crossing": {
+     "compartment_snapshots_with_crossing": 6,
+     "with_bonded_cycle": 20,
+     "total_crossing_pairs": 7
+    },
+    "interior_composition": {
+     "interior_counts": [
+      20,
+      0,
+      0,
+      54,
+      8,
+      77,
+      46,
+      51
+     ],
+     "exterior_counts_same_snapshots": [
+      7940,
+      13419,
+      2861,
+      14780,
+      1593,
+      19859,
+      15951,
+      16479
+     ],
+     "g_test": {
+      "G": 104.81480791243561,
+      "dof": 7,
+      "p": 1.0901048354626764e-19
+     },
+     "note": "pooled over compartment-snapshots (not independent)"
+    },
+    "boundary_molecules_top": [
+     {
+      "hash": "acbf83fa11b4ba3f",
+      "size": 232,
+      "compartment_snapshots": 2
+     },
+     {
+      "hash": "b005bc27ae09d5b9",
+      "size": 88,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "3ec0417e3730611a",
+      "size": 118,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "22ec3b08141f605f",
+      "size": 136,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "317128252ad5a373",
+      "size": 119,
+      "compartment_snapshots": 1
+     }
+    ],
+    "boundary_molecules_per_compartment_median": 1.0,
+    "atoms_as_walls": {
+     "mean_per_snapshot": 0.07801418439716312,
+     "max": 1,
+     "near_closed_mean": 0.07801418439716312,
+     "snapshots_not_percolating": 0
+    },
+    "largest_enclosed_area_max": 37.56029921227432
+   },
+   "exp-004-c1004-s1-E": {
+    "seed": 1,
+    "cond": "E",
+    "snapshots": 141,
+    "snapshots_with_compartment": 29,
+    "first_compartment_time": 180.0,
+    "compartment_snapshots": 38,
+    "max_simultaneous": 3,
+    "areas": {
+     "median": 22.89805616429348,
+     "max": 40.55514034547892,
+     "median_area_est": 29.184102917842715
+    },
+    "compartment_time_second_half": 4392.433662033409,
+    "tracks": 38,
+    "splits": 0,
+    "merges": 0,
+    "births": 38,
+    "deaths": 38,
+    "censored_at_end": 0,
+    "lifetimes_tau": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "longest_track": 5.0,
+    "crossing": {
+     "compartment_snapshots_with_crossing": 12,
+     "with_bonded_cycle": 38,
+     "total_crossing_pairs": 15
+    },
+    "interior_composition": {
+     "interior_counts": [
+      47,
+      0,
+      2,
+      97,
+      16,
+      139,
+      79,
+      100
+     ],
+     "exterior_counts_same_snapshots": [
+      16428,
+      27893,
+      5968,
+      30590,
+      3264,
+      41144,
+      33860,
+      34766
+     ],
+     "g_test": {
+      "G": 182.3940812344186,
+      "dof": 7,
+      "p": 6.080522067063702e-36
+     },
+     "note": "pooled over compartment-snapshots (not independent)"
+    },
+    "boundary_molecules_top": [
+     {
+      "hash": "42cd8e2af42763fb",
+      "size": 71,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "7d18aaf59c1bba9c",
+      "size": 87,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "9653ae596f0a3312",
+      "size": 165,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "a826c20999c9be76",
+      "size": 78,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "7691bb2524610312",
+      "size": 122,
+      "compartment_snapshots": 1
+     }
+    ],
+    "boundary_molecules_per_compartment_median": 1.0,
+    "atoms_as_walls": {
+     "mean_per_snapshot": 0.0070921985815602835,
+     "max": 1,
+     "near_closed_mean": 0.0070921985815602835,
+     "snapshots_not_percolating": 0
+    },
+    "largest_enclosed_area_max": 40.55514034547892
+   },
+   "exp-004-c1004-s2-D": {
+    "seed": 2,
+    "cond": "D",
+    "snapshots": 141,
+    "snapshots_with_compartment": 19,
+    "first_compartment_time": 180.0,
+    "compartment_snapshots": 22,
+    "max_simultaneous": 3,
+    "areas": {
+     "median": 22.149345880992332,
+     "max": 40.11839268021991,
+     "median_area_est": 28.232616932814167
+    },
+    "compartment_time_second_half": 1986.2659890743405,
+    "tracks": 22,
+    "splits": 0,
+    "merges": 0,
+    "births": 22,
+    "deaths": 22,
+    "censored_at_end": 0,
+    "lifetimes_tau": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "longest_track": 5.0,
+    "crossing": {
+     "compartment_snapshots_with_crossing": 7,
+     "with_bonded_cycle": 22,
+     "total_crossing_pairs": 8
+    },
+    "interior_composition": {
+     "interior_counts": [
+      32,
+      1,
+      0,
+      49,
+      4,
+      90,
+      38,
+      46
+     ],
+     "exterior_counts_same_snapshots": [
+      10773,
+      18313,
+      3902,
+      20067,
+      2196,
+      26977,
+      22459,
+      23029
+     ],
+     "g_test": {
+      "G": 106.83471707514786,
+      "dof": 7,
+      "p": 4.1608297758640663e-20
+     },
+     "note": "pooled over compartment-snapshots (not independent)"
+    },
+    "boundary_molecules_top": [
+     {
+      "hash": "7ae7f2b4ae85c0d5",
+      "size": 91,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "7a10ffc0c71db916",
+      "size": 109,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "11755ad2c156f6d6",
+      "size": 138,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "910bbefb4e5a0116",
+      "size": 114,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "b9b06449286664ce",
+      "size": 91,
+      "compartment_snapshots": 1
+     }
+    ],
+    "boundary_molecules_per_compartment_median": 1.0,
+    "atoms_as_walls": {
+     "mean_per_snapshot": 0.09929078014184398,
+     "max": 2,
+     "near_closed_mean": 0.09929078014184398,
+     "snapshots_not_percolating": 0
+    },
+    "largest_enclosed_area_max": 40.11839268021991
+   },
+   "exp-004-c1004-s2-E": {
+    "seed": 2,
+    "cond": "E",
+    "snapshots": 141,
+    "snapshots_with_compartment": 23,
+    "first_compartment_time": 125.0,
+    "compartment_snapshots": 26,
+    "max_simultaneous": 3,
+    "areas": {
+     "median": 23.74035523300727,
+     "max": 34.191102937419146,
+     "median_area_est": 30.75951413895555
+    },
+    "compartment_time_second_half": 2321.3138408516047,
+    "tracks": 25,
+    "splits": 0,
+    "merges": 0,
+    "births": 25,
+    "deaths": 24,
+    "censored_at_end": 1,
+    "lifetimes_tau": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     10.0
+    ],
+    "longest_track": 10.0,
+    "crossing": {
+     "compartment_snapshots_with_crossing": 15,
+     "with_bonded_cycle": 26,
+     "total_crossing_pairs": 21
+    },
+    "interior_composition": {
+     "interior_counts": [
+      35,
+      0,
+      0,
+      67,
+      8,
+      90,
+      44,
+      57
+     ],
+     "exterior_counts_same_snapshots": [
+      13024,
+      22030,
+      4741,
+      24266,
+      2584,
+      32605,
+      26781,
+      27581
+     ],
+     "g_test": {
+      "G": 127.47621413398478,
+      "dof": 7,
+      "p": 2.1154893416718613e-24
+     },
+     "note": "pooled over compartment-snapshots (not independent)"
+    },
+    "boundary_molecules_top": [
+     {
+      "hash": "e3eba5b8e2fb606a",
+      "size": 84,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "eeb8266d4cb9759c",
+      "size": 74,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "b899738784618b1a",
+      "size": 80,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "e6f898c1016a866f",
+      "size": 174,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "a5f7f57eb2c1f21a",
+      "size": 142,
+      "compartment_snapshots": 1
+     }
+    ],
+    "boundary_molecules_per_compartment_median": 1.0,
+    "atoms_as_walls": {
+     "mean_per_snapshot": 0.02127659574468085,
+     "max": 1,
+     "near_closed_mean": 0.02127659574468085,
+     "snapshots_not_percolating": 0
+    },
+    "largest_enclosed_area_max": 34.191102937419146
+   },
+   "exp-004-c1004-s3-D": {
+    "seed": 3,
+    "cond": "D",
+    "snapshots": 141,
+    "snapshots_with_compartment": 20,
+    "first_compartment_time": 90.0,
+    "compartment_snapshots": 22,
+    "max_simultaneous": 2,
+    "areas": {
+     "median": 23.178822520531412,
+     "max": 49.165308603442135,
+     "median_area_est": 30.104392641067044
+    },
+    "compartment_time_second_half": 2084.8461763756586,
+    "tracks": 22,
+    "splits": 0,
+    "merges": 0,
+    "births": 22,
+    "deaths": 22,
+    "censored_at_end": 0,
+    "lifetimes_tau": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "longest_track": 5.0,
+    "crossing": {
+     "compartment_snapshots_with_crossing": 9,
+     "with_bonded_cycle": 22,
+     "total_crossing_pairs": 14
+    },
+    "interior_composition": {
+     "interior_counts": [
+      23,
+      0,
+      0,
+      60,
+      2,
+      73,
+      50,
+      50
+     ],
+     "exterior_counts_same_snapshots": [
+      11298,
+      19232,
+      4108,
+      21089,
+      2304,
+      28377,
+      23343,
+      24212
+     ],
+     "g_test": {
+      "G": 105.9430601947193,
+      "dof": 7,
+      "p": 6.366101584602315e-20
+     },
+     "note": "pooled over compartment-snapshots (not independent)"
+    },
+    "boundary_molecules_top": [
+     {
+      "hash": "b5d7d2665666a4d4",
+      "size": 106,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "745079ea47a874cd",
+      "size": 113,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "3833aab0e938e428",
+      "size": 75,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "82494c52fafd71fa",
+      "size": 122,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "4e935948b38605e9",
+      "size": 123,
+      "compartment_snapshots": 1
+     }
+    ],
+    "boundary_molecules_per_compartment_median": 1.0,
+    "atoms_as_walls": {
+     "mean_per_snapshot": 0.0425531914893617,
+     "max": 2,
+     "near_closed_mean": 0.0425531914893617,
+     "snapshots_not_percolating": 0
+    },
+    "largest_enclosed_area_max": 49.165308603442135
+   },
+   "exp-004-c1004-s3-E": {
+    "seed": 3,
+    "cond": "E",
+    "snapshots": 141,
+    "snapshots_with_compartment": 27,
+    "first_compartment_time": 275.0,
+    "compartment_snapshots": 33,
+    "max_simultaneous": 2,
+    "areas": {
+     "median": 23.147626258727197,
+     "max": 58.83614976274865,
+     "median_area_est": 30.197981426479686
+    },
+    "compartment_time_second_half": 3994.9932866477156,
+    "tracks": 33,
+    "splits": 0,
+    "merges": 0,
+    "births": 33,
+    "deaths": 33,
+    "censored_at_end": 0,
+    "lifetimes_tau": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "longest_track": 5.0,
+    "crossing": {
+     "compartment_snapshots_with_crossing": 12,
+     "with_bonded_cycle": 33,
+     "total_crossing_pairs": 18
+    },
+    "interior_composition": {
+     "interior_counts": [
+      45,
+      0,
+      0,
+      83,
+      8,
+      133,
+      53,
+      80
+     ],
+     "exterior_counts_same_snapshots": [
+      15281,
+      25875,
+      5563,
+      28452,
+      3115,
+      38276,
+      30692,
+      31818
+     ],
+     "g_test": {
+      "G": 176.34210930098,
+      "dof": 7,
+      "p": 1.153144756294935e-34
+     },
+     "note": "pooled over compartment-snapshots (not independent)"
+    },
+    "boundary_molecules_top": [
+     {
+      "hash": "e359b46100ea4fa3",
+      "size": 94,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "4099692d103e87c2",
+      "size": 79,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "3e25c044ea5cd972",
+      "size": 116,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "ed61701930abf9d3",
+      "size": 3,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "5547e6024314c428",
+      "size": 127,
+      "compartment_snapshots": 1
+     }
+    ],
+    "boundary_molecules_per_compartment_median": 1.0,
+    "atoms_as_walls": {
+     "mean_per_snapshot": 0.07801418439716312,
+     "max": 1,
+     "near_closed_mean": 0.07801418439716312,
+     "snapshots_not_percolating": 0
+    },
+    "largest_enclosed_area_max": 58.83614976274865
+   },
+   "exp-004-c1004-s4-D": {
+    "seed": 4,
+    "cond": "D",
+    "snapshots": 141,
+    "snapshots_with_compartment": 29,
+    "first_compartment_time": 150.0,
+    "compartment_snapshots": 33,
+    "max_simultaneous": 3,
+    "areas": {
+     "median": 23.833944018419917,
+     "max": 47.667888036839834,
+     "median_area_est": 30.946691709780836
+    },
+    "compartment_time_second_half": 3912.635155484589,
+    "tracks": 33,
+    "splits": 0,
+    "merges": 0,
+    "births": 33,
+    "deaths": 33,
+    "censored_at_end": 0,
+    "lifetimes_tau": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "longest_track": 5.0,
+    "crossing": {
+     "compartment_snapshots_with_crossing": 16,
+     "with_bonded_cycle": 33,
+     "total_crossing_pairs": 22
+    },
+    "interior_composition": {
+     "interior_counts": [
+      47,
+      0,
+      1,
+      90,
+      9,
+      118,
+      75,
+      93
+     ],
+     "exterior_counts_same_snapshots": [
+      16432,
+      27878,
+      5958,
+      30576,
+      3257,
+      41133,
+      33397,
+      34413
+     ],
+     "g_test": {
+      "G": 163.0386439769126,
+      "dof": 7,
+      "p": 7.354298589081605e-32
+     },
+     "note": "pooled over compartment-snapshots (not independent)"
+    },
+    "boundary_molecules_top": [
+     {
+      "hash": "682720b288cdc6a7",
+      "size": 220,
+      "compartment_snapshots": 2
+     },
+     {
+      "hash": "86bda35221148d64",
+      "size": 90,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "af405ea89535b068",
+      "size": 129,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "6d320cdfd7e4eb6b",
+      "size": 136,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "03b3292586905a1d",
+      "size": 178,
+      "compartment_snapshots": 1
+     }
+    ],
+    "boundary_molecules_per_compartment_median": 1.0,
+    "atoms_as_walls": {
+     "mean_per_snapshot": 0.0425531914893617,
+     "max": 1,
+     "near_closed_mean": 0.0425531914893617,
+     "snapshots_not_percolating": 0
+    },
+    "largest_enclosed_area_max": 47.667888036839834
+   },
+   "exp-004-c1004-s4-E": {
+    "seed": 4,
+    "cond": "E",
+    "snapshots": 141,
+    "snapshots_with_compartment": 15,
+    "first_compartment_time": 205.0,
+    "compartment_snapshots": 16,
+    "max_simultaneous": 2,
+    "areas": {
+     "median": 24.832224396154785,
+     "max": 38.93293473165976,
+     "median_area_est": 31.757794516690414
+    },
+    "compartment_time_second_half": 1343.6229959075208,
+    "tracks": 16,
+    "splits": 0,
+    "merges": 0,
+    "births": 16,
+    "deaths": 15,
+    "censored_at_end": 1,
+    "lifetimes_tau": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "longest_track": 5.0,
+    "crossing": {
+     "compartment_snapshots_with_crossing": 5,
+     "with_bonded_cycle": 16,
+     "total_crossing_pairs": 7
+    },
+    "interior_composition": {
+     "interior_counts": [
+      25,
+      0,
+      0,
+      48,
+      10,
+      61,
+      39,
+      39
+     ],
+     "exterior_counts_same_snapshots": [
+      8507,
+      14407,
+      3102,
+      15817,
+      1681,
+      21269,
+      17407,
+      17892
+     ],
+     "g_test": {
+      "G": 94.51384964007558,
+      "dof": 7,
+      "p": 1.4596648156988506e-17
+     },
+     "note": "pooled over compartment-snapshots (not independent)"
+    },
+    "boundary_molecules_top": [
+     {
+      "hash": "3da19abbfcaaae53",
+      "size": 97,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "aea8768c21079372",
+      "size": 115,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "688a43ba1f14b919",
+      "size": 103,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "1d324d894fa3ae4f",
+      "size": 97,
+      "compartment_snapshots": 1
+     },
+     {
+      "hash": "34e63eff517e8f7a",
+      "size": 223,
+      "compartment_snapshots": 1
+     }
+    ],
+    "boundary_molecules_per_compartment_median": 1.0,
+    "atoms_as_walls": {
+     "mean_per_snapshot": 0.03546099290780142,
+     "max": 1,
+     "near_closed_mean": 0.03546099290780142,
+     "snapshots_not_percolating": 0
+    },
+    "largest_enclosed_area_max": 38.93293473165976
+   }
+  },
+  "tracks": [
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 0,
+    "first_step": 245000,
+    "last_step": 245000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 1,
+    "first_step": 375000,
+    "last_step": 375000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 2,
+    "first_step": 390000,
+    "last_step": 390000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 3,
+    "first_step": 415000,
+    "last_step": 415000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 4,
+    "first_step": 450000,
+    "last_step": 450000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 5,
+    "first_step": 475000,
+    "last_step": 475000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 6,
+    "first_step": 475000,
+    "last_step": 475000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 7,
+    "first_step": 475000,
+    "last_step": 475000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 8,
+    "first_step": 555000,
+    "last_step": 555000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 9,
+    "first_step": 555000,
+    "last_step": 555000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 10,
+    "first_step": 575000,
+    "last_step": 575000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 11,
+    "first_step": 575000,
+    "last_step": 575000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 12,
+    "first_step": 630000,
+    "last_step": 630000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 13,
+    "first_step": 630000,
+    "last_step": 630000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 14,
+    "first_step": 635000,
+    "last_step": 635000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 15,
+    "first_step": 645000,
+    "last_step": 645000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 16,
+    "first_step": 650000,
+    "last_step": 650000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 17,
+    "first_step": 685000,
+    "last_step": 685000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 18,
+    "first_step": 690000,
+    "last_step": 690000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-D",
+    "cond": "D",
+    "track": 19,
+    "first_step": 690000,
+    "last_step": 690000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 0,
+    "first_step": 180000,
+    "last_step": 180000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 1,
+    "first_step": 265000,
+    "last_step": 265000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 2,
+    "first_step": 290000,
+    "last_step": 290000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 3,
+    "first_step": 370000,
+    "last_step": 370000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 4,
+    "first_step": 370000,
+    "last_step": 370000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 5,
+    "first_step": 380000,
+    "last_step": 380000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 6,
+    "first_step": 380000,
+    "last_step": 380000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 7,
+    "first_step": 410000,
+    "last_step": 410000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 8,
+    "first_step": 430000,
+    "last_step": 430000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 9,
+    "first_step": 460000,
+    "last_step": 460000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 10,
+    "first_step": 460000,
+    "last_step": 460000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 11,
+    "first_step": 470000,
+    "last_step": 470000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 12,
+    "first_step": 475000,
+    "last_step": 475000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 13,
+    "first_step": 475000,
+    "last_step": 475000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 14,
+    "first_step": 485000,
+    "last_step": 485000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 15,
+    "first_step": 490000,
+    "last_step": 490000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 16,
+    "first_step": 495000,
+    "last_step": 495000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 17,
+    "first_step": 500000,
+    "last_step": 500000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 18,
+    "first_step": 515000,
+    "last_step": 515000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 19,
+    "first_step": 535000,
+    "last_step": 535000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 20,
+    "first_step": 545000,
+    "last_step": 545000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 21,
+    "first_step": 550000,
+    "last_step": 550000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 22,
+    "first_step": 580000,
+    "last_step": 580000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 23,
+    "first_step": 580000,
+    "last_step": 580000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 24,
+    "first_step": 580000,
+    "last_step": 580000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 25,
+    "first_step": 585000,
+    "last_step": 585000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 26,
+    "first_step": 585000,
+    "last_step": 585000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 27,
+    "first_step": 605000,
+    "last_step": 605000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 28,
+    "first_step": 610000,
+    "last_step": 610000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 29,
+    "first_step": 620000,
+    "last_step": 620000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 30,
+    "first_step": 630000,
+    "last_step": 630000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 31,
+    "first_step": 650000,
+    "last_step": 650000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 32,
+    "first_step": 660000,
+    "last_step": 660000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 33,
+    "first_step": 665000,
+    "last_step": 665000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 34,
+    "first_step": 670000,
+    "last_step": 670000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 35,
+    "first_step": 695000,
+    "last_step": 695000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 36,
+    "first_step": 695000,
+    "last_step": 695000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s1-E",
+    "cond": "E",
+    "track": 37,
+    "first_step": 695000,
+    "last_step": 695000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 0,
+    "first_step": 180000,
+    "last_step": 180000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 1,
+    "first_step": 210000,
+    "last_step": 210000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 2,
+    "first_step": 210000,
+    "last_step": 210000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 3,
+    "first_step": 260000,
+    "last_step": 260000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 4,
+    "first_step": 345000,
+    "last_step": 345000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 5,
+    "first_step": 360000,
+    "last_step": 360000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 6,
+    "first_step": 410000,
+    "last_step": 410000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 7,
+    "first_step": 430000,
+    "last_step": 430000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 8,
+    "first_step": 445000,
+    "last_step": 445000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 9,
+    "first_step": 455000,
+    "last_step": 455000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 10,
+    "first_step": 510000,
+    "last_step": 510000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 11,
+    "first_step": 585000,
+    "last_step": 585000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 12,
+    "first_step": 590000,
+    "last_step": 590000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 13,
+    "first_step": 590000,
+    "last_step": 590000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 14,
+    "first_step": 590000,
+    "last_step": 590000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 15,
+    "first_step": 600000,
+    "last_step": 600000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 16,
+    "first_step": 610000,
+    "last_step": 610000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 17,
+    "first_step": 615000,
+    "last_step": 615000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 18,
+    "first_step": 620000,
+    "last_step": 620000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 19,
+    "first_step": 635000,
+    "last_step": 635000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 20,
+    "first_step": 685000,
+    "last_step": 685000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-D",
+    "cond": "D",
+    "track": 21,
+    "first_step": 690000,
+    "last_step": 690000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 0,
+    "first_step": 125000,
+    "last_step": 125000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 1,
+    "first_step": 165000,
+    "last_step": 165000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 2,
+    "first_step": 260000,
+    "last_step": 260000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 3,
+    "first_step": 280000,
+    "last_step": 280000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 4,
+    "first_step": 320000,
+    "last_step": 320000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 5,
+    "first_step": 325000,
+    "last_step": 325000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 6,
+    "first_step": 350000,
+    "last_step": 350000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 7,
+    "first_step": 375000,
+    "last_step": 375000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 8,
+    "first_step": 380000,
+    "last_step": 380000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 9,
+    "first_step": 390000,
+    "last_step": 390000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 10,
+    "first_step": 400000,
+    "last_step": 400000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 11,
+    "first_step": 405000,
+    "last_step": 405000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 12,
+    "first_step": 430000,
+    "last_step": 430000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 13,
+    "first_step": 435000,
+    "last_step": 435000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 14,
+    "first_step": 485000,
+    "last_step": 485000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 15,
+    "first_step": 525000,
+    "last_step": 525000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 16,
+    "first_step": 525000,
+    "last_step": 525000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 17,
+    "first_step": 540000,
+    "last_step": 540000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 18,
+    "first_step": 560000,
+    "last_step": 560000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 19,
+    "first_step": 575000,
+    "last_step": 575000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 20,
+    "first_step": 635000,
+    "last_step": 635000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 21,
+    "first_step": 685000,
+    "last_step": 685000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 22,
+    "first_step": 695000,
+    "last_step": 695000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 23,
+    "first_step": 695000,
+    "last_step": 695000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s2-E",
+    "cond": "E",
+    "track": 24,
+    "first_step": 695000,
+    "last_step": 700000,
+    "n_snapshots": 2,
+    "lifetime_tau": 10.0,
+    "start": "birth",
+    "end": "censored"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 0,
+    "first_step": 90000,
+    "last_step": 90000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 1,
+    "first_step": 250000,
+    "last_step": 250000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 2,
+    "first_step": 265000,
+    "last_step": 265000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 3,
+    "first_step": 275000,
+    "last_step": 275000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 4,
+    "first_step": 310000,
+    "last_step": 310000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 5,
+    "first_step": 340000,
+    "last_step": 340000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 6,
+    "first_step": 390000,
+    "last_step": 390000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 7,
+    "first_step": 415000,
+    "last_step": 415000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 8,
+    "first_step": 435000,
+    "last_step": 435000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 9,
+    "first_step": 445000,
+    "last_step": 445000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 10,
+    "first_step": 450000,
+    "last_step": 450000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 11,
+    "first_step": 475000,
+    "last_step": 475000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 12,
+    "first_step": 520000,
+    "last_step": 520000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 13,
+    "first_step": 535000,
+    "last_step": 535000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 14,
+    "first_step": 545000,
+    "last_step": 545000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 15,
+    "first_step": 545000,
+    "last_step": 545000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 16,
+    "first_step": 550000,
+    "last_step": 550000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 17,
+    "first_step": 550000,
+    "last_step": 550000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 18,
+    "first_step": 580000,
+    "last_step": 580000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 19,
+    "first_step": 650000,
+    "last_step": 650000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 20,
+    "first_step": 655000,
+    "last_step": 655000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-D",
+    "cond": "D",
+    "track": 21,
+    "first_step": 670000,
+    "last_step": 670000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 0,
+    "first_step": 275000,
+    "last_step": 275000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 1,
+    "first_step": 340000,
+    "last_step": 340000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 2,
+    "first_step": 400000,
+    "last_step": 400000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 3,
+    "first_step": 405000,
+    "last_step": 405000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 4,
+    "first_step": 430000,
+    "last_step": 430000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 5,
+    "first_step": 445000,
+    "last_step": 445000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 6,
+    "first_step": 450000,
+    "last_step": 450000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 7,
+    "first_step": 470000,
+    "last_step": 470000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 8,
+    "first_step": 475000,
+    "last_step": 475000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 9,
+    "first_step": 475000,
+    "last_step": 475000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 10,
+    "first_step": 495000,
+    "last_step": 495000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 11,
+    "first_step": 515000,
+    "last_step": 515000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 12,
+    "first_step": 535000,
+    "last_step": 535000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 13,
+    "first_step": 535000,
+    "last_step": 535000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 14,
+    "first_step": 540000,
+    "last_step": 540000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 15,
+    "first_step": 545000,
+    "last_step": 545000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 16,
+    "first_step": 555000,
+    "last_step": 555000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 17,
+    "first_step": 555000,
+    "last_step": 555000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 18,
+    "first_step": 560000,
+    "last_step": 560000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 19,
+    "first_step": 595000,
+    "last_step": 595000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 20,
+    "first_step": 600000,
+    "last_step": 600000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 21,
+    "first_step": 610000,
+    "last_step": 610000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 22,
+    "first_step": 630000,
+    "last_step": 630000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 23,
+    "first_step": 635000,
+    "last_step": 635000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 24,
+    "first_step": 640000,
+    "last_step": 640000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 25,
+    "first_step": 640000,
+    "last_step": 640000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 26,
+    "first_step": 645000,
+    "last_step": 645000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 27,
+    "first_step": 660000,
+    "last_step": 660000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 28,
+    "first_step": 660000,
+    "last_step": 660000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 29,
+    "first_step": 665000,
+    "last_step": 665000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 30,
+    "first_step": 680000,
+    "last_step": 680000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 31,
+    "first_step": 690000,
+    "last_step": 690000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s3-E",
+    "cond": "E",
+    "track": 32,
+    "first_step": 690000,
+    "last_step": 690000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 0,
+    "first_step": 150000,
+    "last_step": 150000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 1,
+    "first_step": 240000,
+    "last_step": 240000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 2,
+    "first_step": 280000,
+    "last_step": 280000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 3,
+    "first_step": 360000,
+    "last_step": 360000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 4,
+    "first_step": 365000,
+    "last_step": 365000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 5,
+    "first_step": 370000,
+    "last_step": 370000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 6,
+    "first_step": 425000,
+    "last_step": 425000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 7,
+    "first_step": 430000,
+    "last_step": 430000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 8,
+    "first_step": 440000,
+    "last_step": 440000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 9,
+    "first_step": 445000,
+    "last_step": 445000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 10,
+    "first_step": 490000,
+    "last_step": 490000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 11,
+    "first_step": 500000,
+    "last_step": 500000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 12,
+    "first_step": 505000,
+    "last_step": 505000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 13,
+    "first_step": 515000,
+    "last_step": 515000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 14,
+    "first_step": 545000,
+    "last_step": 545000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 15,
+    "first_step": 545000,
+    "last_step": 545000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 16,
+    "first_step": 545000,
+    "last_step": 545000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 17,
+    "first_step": 555000,
+    "last_step": 555000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 18,
+    "first_step": 560000,
+    "last_step": 560000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 19,
+    "first_step": 565000,
+    "last_step": 565000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 20,
+    "first_step": 565000,
+    "last_step": 565000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 21,
+    "first_step": 575000,
+    "last_step": 575000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 22,
+    "first_step": 580000,
+    "last_step": 580000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 23,
+    "first_step": 600000,
+    "last_step": 600000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 24,
+    "first_step": 605000,
+    "last_step": 605000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 25,
+    "first_step": 615000,
+    "last_step": 615000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 26,
+    "first_step": 620000,
+    "last_step": 620000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 27,
+    "first_step": 620000,
+    "last_step": 620000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 28,
+    "first_step": 640000,
+    "last_step": 640000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 29,
+    "first_step": 650000,
+    "last_step": 650000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 30,
+    "first_step": 665000,
+    "last_step": 665000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 31,
+    "first_step": 675000,
+    "last_step": 675000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-D",
+    "cond": "D",
+    "track": 32,
+    "first_step": 680000,
+    "last_step": 680000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 0,
+    "first_step": 205000,
+    "last_step": 205000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 1,
+    "first_step": 285000,
+    "last_step": 285000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 2,
+    "first_step": 300000,
+    "last_step": 300000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 3,
+    "first_step": 310000,
+    "last_step": 310000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 4,
+    "first_step": 310000,
+    "last_step": 310000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 5,
+    "first_step": 350000,
+    "last_step": 350000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 6,
+    "first_step": 360000,
+    "last_step": 360000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 7,
+    "first_step": 465000,
+    "last_step": 465000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 8,
+    "first_step": 480000,
+    "last_step": 480000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 9,
+    "first_step": 495000,
+    "last_step": 495000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 10,
+    "first_step": 520000,
+    "last_step": 520000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 11,
+    "first_step": 525000,
+    "last_step": 525000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 12,
+    "first_step": 535000,
+    "last_step": 535000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 13,
+    "first_step": 660000,
+    "last_step": 660000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 14,
+    "first_step": 685000,
+    "last_step": 685000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "death"
+   },
+   {
+    "run": "exp-004-c1004-s4-E",
+    "cond": "E",
+    "track": 15,
+    "first_step": 700000,
+    "last_step": 700000,
+    "n_snapshots": 1,
+    "lifetime_tau": 5.0,
+    "start": "birth",
+    "end": "censored"
+   }
+  ],
+  "lifetime": {
+   "km_median_tau": 5.0,
+   "km_median_tau_split_merge_censored": 5.0,
+   "plain_median_tau": 5.0,
+   "n_tracks": 209,
+   "n_censored": 2,
+   "definition": "n snapshots \u00d7 5 \u03c4"
+  },
+  "compartment_time_pairs": [
+   {
+    "seed": 1,
+    "D": 2400.2403832162677,
+    "E": 4392.433662033409,
+    "D_gt_E": false
+   },
+   {
+    "seed": 2,
+    "D": 1986.2659890743405,
+    "E": 2321.3138408516047,
+    "D_gt_E": false
+   },
+   {
+    "seed": 3,
+    "D": 2084.8461763756586,
+    "E": 3994.9932866477156,
+    "D_gt_E": false
+   },
+   {
+    "seed": 4,
+    "D": 3912.635155484589,
+    "E": 1343.6229959075208,
+    "D_gt_E": true
+   }
+  ],
+  "zoom_movie": null,
+  "detector": {
+   "walls": "bonds",
+   "spacing": 0.25,
+   "connectivity": 8,
+   "min_area": 20.0,
+   "jaccard": 0.3,
+   "adr": "ADR-0016",
+   "atoms_as_walls": {
+    "radius": 0.5,
+    "spacing": 0.25
+   }
+  },
+  "setup": {
+   "chem_seed": 1004,
+   "N": 10000,
+   "L": 158.11387634277344,
+   "density": 0.4,
+   "dt": 0.001,
+   "steps": 700000,
+   "snapshot_every": 5000,
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "initial_state": "engine/runs/exp003-init/c1004-{D,E} (verified identical to oracle code)",
+   "vents_D": [
+    {
+     "x": 39.52846908569336,
+     "y": 39.52846908569336,
+     "R": 8.0,
+     "T": 3.0
+    },
+    {
+     "x": 118.58540725708008,
+     "y": 39.52846908569336,
+     "R": 8.0,
+     "T": 3.0
+    },
+    {
+     "x": 39.52846908569336,
+     "y": 118.58540725708008,
+     "R": 8.0,
+     "T": 3.0
+    },
+    {
+     "x": 118.58540725708008,
+     "y": 118.58540725708008,
+     "R": 8.0,
+     "T": 3.0
+    }
+   ],
+   "vents_E": [
+    {
+     "x": 39.52846908569336,
+     "y": 39.52846908569336,
+     "R": 8.0,
+     "T": 1.0
+    },
+    {
+     "x": 118.58540725708008,
+     "y": 39.52846908569336,
+     "R": 8.0,
+     "T": 1.0
+    },
+    {
+     "x": 39.52846908569336,
+     "y": 118.58540725708008,
+     "R": 8.0,
+     "T": 1.0
+    },
+    {
+     "x": 118.58540725708008,
+     "y": 118.58540725708008,
+     "R": 8.0,
+     "T": 1.0
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "invariants (\u00a72.2 atoms, \u00a72.3 bonds, \u00a78.3 ledger) in every run",
+   "pass": true,
+   "detail": "5608 ledger checks over 8 runs; violations: 0 []",
+   "status": "pass"
+  },
+  {
+   "name": "detector read-only (\u00a711.4)",
+   "pass": true,
+   "detail": "sha256 of inputs unchanged after 1128 detector calls and of every snapshot file; failures: []",
+   "status": "pass"
+  }
+ ],
+ "predictions": [
+  {
+   "name": "H1 compartments appear at some snapshot in \u2265 2 of 4 driven seeds",
+   "held": true,
+   "detail": "4 of 4 D runs; per D run snapshots with a compartment: s1 14, s2 19, s3 20, s4 29; E runs: s1 29, s2 23, s3 27, s4 15"
+  },
+  {
+   "name": "H2 median compartment lifetime < 20 \u03c4",
+   "held": true,
+   "detail": "209 tracks (207 ended, 2 censored at run end); Kaplan\u2013Meier median 5.0 \u03c4 (split/merge as end; 5.0 \u03c4 with split/merge censored); plain median 5.0 \u03c4; lifetime = n snapshots \u00d7 5 \u03c4"
+  },
+  {
+   "name": "H3 driven runs have more compartment-time (second half) than their equilibrium twins",
+   "held": false,
+   "detail": "D > E in 1 of 4 seed pairs; pooled D 10384 vs E 12052 \u03c3\u00b2\u00b7\u03c4; s1: D 2400, E 4392; s2: D 1986, E 2321; s3: D 2085, E 3995; s4: D 3913, E 1344"
+  }
+ ],
+ "media": [
+  "media/exp004_count.png",
+  "media/exp004_lifetimes.png",
+  "media/exp004_frame_s1.png",
+  "media/exp004_frame_s2.png",
+  "media/exp004_frame_s3.png",
+  "media/exp004_frame_s4.png"
+ ],
+ "runs": [
+  "exp-004-c1004-s1-D",
+  "exp-004-c1004-s1-E",
+  "exp-004-c1004-s2-D",
+  "exp-004-c1004-s2-E",
+  "exp-004-c1004-s3-D",
+  "exp-004-c1004-s3-E",
+  "exp-004-c1004-s4-D",
+  "exp-004-c1004-s4-E"
+ ],
+ "quick": false,
+ "git_commit": "36952ad2832f117734ff6335c258c72c44db9944",
+ "spec_version": "v0.2.3",
+ "integrator": "lm",
+ "amendments_applied": []
+}
