@@ -327,3 +327,35 @@ def vesicle_ring(centre, lumen_radius: float = 6.0, spacing: float = 1.0, bond_l
             "spacing_outer_heads": 2 * math.pi * (r1 + 5 * bond_length) / n_out,
             "outer_radius": r1 + 5 * bond_length + 0.5}
     return np.array(rows), info
+
+
+def initial_rings(n_ring: int, ring_size: int, L: float, run_seed: int, bond_length: float = 1.0,
+                  atom_type: int = 0):
+    """exp-008 Track A initial state: n_ring closed regular polygons (ring_size atoms, side
+    bond_length, so circumradius R = bond_length / (2 sin(π/ring_size))) on a regular grid of
+    cols = ceil(√n_ring) × rows = ceil(n_ring / cols) sites, ring r at site (r % cols, r // cols),
+    centre ((c + ½)·L/cols, (row + ½)·L/rows). Each ring is rotated by 2π·u53(w0, w1) of Philox
+    (run_seed, INIT), counter (4, r, 0, 0). Atom id = r·ring_size + k, bonds k–(k+1 mod n).
+    SPEC-AMBIGUITY: initial states are not in the spec."""
+    n = int(ring_size)
+    N = n_ring * n
+    key = derive_key(run_seed, PURPOSE_INIT)
+    cols = int(math.ceil(math.sqrt(n_ring)))
+    rows = int(math.ceil(n_ring / cols))
+    R = bond_length / (2.0 * math.sin(math.pi / n))
+    pos = np.zeros((N, 2), dtype=np.float64)
+    bonds = -np.ones((N, MAXV), dtype=np.int32)
+    for r in range(n_ring):
+        cx = ((r % cols) + 0.5) * L / cols
+        cy = ((r // cols) + 0.5) * L / rows
+        w = philox_py([4, r, 0, 0], key)
+        phi = 2.0 * math.pi * (((w[0] >> 5) * 67108864.0 + (w[1] >> 6)) / 9007199254740992.0)
+        for k in range(n):
+            a = phi + 2.0 * math.pi * k / n
+            i = r * n + k
+            pos[i, 0] = (cx + R * math.cos(a)) % L
+            pos[i, 1] = (cy + R * math.sin(a)) % L
+            nb = sorted([r * n + (k - 1) % n, r * n + (k + 1) % n])
+            bonds[i, 0], bonds[i, 1] = nb[0], nb[1]
+    types = np.full(N, atom_type, dtype=np.int32)
+    return pos, types, bonds

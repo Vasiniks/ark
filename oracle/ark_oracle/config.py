@@ -159,6 +159,8 @@ class RunConfig:
     # {"kind": "vesicle", "template": [H, T, T], "n_mol": int, "lumen_radius": 6.0, "spacing": 1.0, ...}
     # = a pre-built bilayer ring at the box centre (world.vesicle_ring; molecules 0..n_membrane−1)
     # plus random straight molecules outside it (Track A, exp-007b).
+    # {"kind": "rings", "n_ring": int, "ring_size": int, "bond_length": 1.0} = closed regular
+    # polygons of one type on a grid (world.initial_rings; Track A, exp-008).
     init: dict = field(default_factory=dict)
     notes: str = ""
 

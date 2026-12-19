@@ -20,3 +20,4 @@ Every important decision, newest last. Each links to its full record (context, d
 - [ADR-0016](adr/0016-compartment-detector.md) — 2026-12-19 — Compartment detector: 0.25σ grid, 8-connected space with supercover walls, torus exterior rule; atoms-as-walls only as a leading indicator.
 - [ADR-0017](adr/0017-v03-candidate-bending-noncrossing.md) — 2026-12-19 — REJECTED (not demonstrated, exp-005 A/A1): bending stiffness + non-crossing bonds hinder ring closure; spec stays v0.2.3.
 - [ADR-0018](adr/0018-2d-compartment-strategy.md) — 2026-12-19 — 2D compartment strategy: amphiphile vesicles are geometrically disfavoured in 2D; pursue covalent rings (kinetic scaling test, then possible prior change) and strictly defined condensates; orientation law deferred.
+- [ADR-0019](adr/0019-prior-bond-scale.md) — 2026-12-19 — PROPOSED: raise B₁ and/or G₀ so random chemistries can hold covalent rings (exp-008 design rule); decided by exp-009.

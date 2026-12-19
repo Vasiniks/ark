@@ -180,3 +180,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - (1) covalent rings, governed by τ_ring ≈ e^{|B_min|+G₀}/(k n); the current prior gives about 6 τ for n = 20, which explains exp-006;
   - (2) condensates, under a strict anti-goalpost rule (interior chemistry must differ and persist).
 - exp-008 tests the ring-lifetime scaling law before any prior change.
+
+## 2026-12-19 16:16 — exp-008 PASS: ring lifetime τ ≈ e^{|B|+G₀}/(2 k n)
+- 12 conditions × 40 pre-built rings: slope 1.003 ± 0.041 (prediction 1). Doubling n halves τ (geometric-mean ratio 2.20). k ≈ 38 per bond per τ.
+- The factor-2 prefactor is explained post hoc by released spring strain (parameter-free prediction inside the 95% CI in 10/12 conditions).
+- Design rule: n = 20 needs |B_min| + G₀ ≳ 12 kT for 100 τ, ≳ 14 kT for 1000 τ. The §3.5 prior caps |B| at 4 (so ≤ 8 kT with G₀ = 4), which explains exp-006.
+- 183 tests pass; 4,812 checks, 0 violations.

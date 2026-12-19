@@ -193,3 +193,28 @@ def test_prebuilt_vesicle_init_geometry_and_detection():
     p1, _, _ = initial_molecules([0, 1, 1], 200, 40.0, 5)
     p2, _, _ = initial_molecules([0, 1, 1], 200, 40.0, 5, fixed=None, exclude=None)
     assert np.array_equal(p1, p2)
+
+
+def test_prebuilt_rings_init():
+    """exp-008: 40 regular rings of one type, bond length 1, far apart; ledger closes."""
+    for n in (12, 24):
+        N = 40 * n
+        chem = {"designed": {"valence": [2], "counts": [N], "eps": [[0.0]], "B": [[-4.0]], "lam": [[[0.0]]],
+                             "label": "rings"}}
+        cfg = RunConfig(N=N, density=0.1, run_seed=1, chemistry=chem, physics_overrides={"G0": 4.0, "G0s": 8.0},
+                        init={"kind": "rings", "n_ring": 40, "ring_size": n, "bond_length": 1.0})
+        sim = Simulation(cfg)
+        L = sim.L
+        i = np.arange(N)
+        j = (i // n) * n + (i % n + 1) % n
+        assert np.allclose(np.linalg.norm(_mi(sim.pos[i] - sim.pos[j], L), axis=1), 1.0)
+        assert np.all((sim.bonds >= 0).sum(1) == 2) and all(j_ in sim.bonds[i_] for i_, j_ in zip(i, j))
+        d = np.sqrt((_mi(sim.pos[:, None, :] - sim.pos[None, :, :], L) ** 2).sum(-1))
+        same = (i[:, None] // n) == (i[None, :] // n)
+        assert d[~same].min() > 5.0                                      # rings far apart
+        R = 1.0 / (2 * math.sin(math.pi / n))
+        c = sim.pos[:n].mean(0)
+        assert np.allclose(np.linalg.norm(sim.pos[:n] - c, axis=1), R)
+    sim.advance(1000)
+    chk = sim.ledger_check()
+    assert chk["ledger_ok"] and chk["atoms_ok"] and chk["bonds_ok"]
