@@ -28,6 +28,16 @@ ARK does not reproduce Earth biochemistry. It defines its own internally consist
 | 8 | Artificial evolution | Sustained population-level evolution |
 | 9 | Multicellularity | Persistent cooperation and specialization |
 
+## Where to look
+
+- [Master plan](docs/MASTER_PLAN.md) · [Decisions](docs/DECISIONS.md) · [Spec v0.1: the laws](docs/spec/spec-v0.1.md)
+- [Lab log](lab/LOG.md) · [Current state](handoffs/CURRENT.md) · [Related work](docs/research/related-work.md)
+- Progress dashboard: `python3 tools/dashboard/server.py`, then open http://127.0.0.1:8420
+
 ## Status
 
-Phase 0: specifying the laws.
+Spec v0.1 drafted; Python reference oracle in progress. See [current state](handoffs/CURRENT.md).
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

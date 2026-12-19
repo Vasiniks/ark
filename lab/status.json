@@ -1,0 +1,13 @@
+{
+  "updated": "2026-12-18T23:45:00-05:00",
+  "current_focus": "M1: spec v0.1 review; M2: building the Python oracle",
+  "milestones": [
+    {"id": "M0", "name": "Setup", "status": "done", "note": "Repo, CLAUDE.md, ADRs 0001-0009, log, handoff"},
+    {"id": "M1", "name": "Spec v0.1", "status": "active", "note": "Drafted; adversarial review running"},
+    {"id": "M2", "name": "Oracle + dead-universe test", "status": "todo", "note": "exp-001 preregistered"},
+    {"id": "M3", "name": "Compartments benchmark", "status": "todo", "note": ""},
+    {"id": "M4", "name": "Rust/wgpu engine", "status": "todo", "note": ""}
+  ],
+  "next_steps": ["Spec review", "Oracle implementation", "Run exp-001", "First driven samples"],
+  "alerts": []
+}

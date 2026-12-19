@@ -1,0 +1,13 @@
+# Decisions
+
+Every important decision, newest last. Each links to its full record (context, decision, consequences).
+
+- [ADR-0001](adr/0001-physics-model.md) — 2026-12-18 — Atoms are particles; molecules are implicit bonded clusters; no per-species fields.
+- [ADR-0002](adr/0002-compute-stack.md) — 2026-12-18 — Python oracle + Rust/wgpu engine; M2 Pro (Metal) first, RTX 5070 via Vulkan later.
+- [ADR-0003](adr/0003-determinism.md) — 2026-12-18 — Bit-reproducible runs: Philox counter RNG, no float atomics, fixed reaction order.
+- [ADR-0004](adr/0004-random-chemistry.md) — 2026-12-18 — Headline result = map of ~1,000 random chemistries; designed chemistry only as labelled existence proof.
+- [ADR-0005](adr/0005-minimal-laws.md) — 2026-12-18 — Minimal laws; complexity from combinatorics; laws added only when an experiment shows the need.
+- [ADR-0006](adr/0006-license.md) — 2026-12-18 — Apache-2.0 license.
+- [ADR-0007](adr/0007-project-conventions.md) — 2026-12-18 — Lab log, handoffs, ADRs, preregistered experiments, local master dashboard.
+- [ADR-0008](adr/0008-skills-and-tools.md) — 2026-12-18 — No new skills yet; graphify deferred; subagent model routing.
+- [ADR-0009](adr/0009-energy-source-and-moves.md) — 2026-12-18 — v0.1 driven only by hot vents (temperature landscape); moves are Form, Break, Swap; transition-state kinetics.
