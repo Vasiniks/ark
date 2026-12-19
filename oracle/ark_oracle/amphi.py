@@ -166,10 +166,11 @@ def bilayer_order(pos, head, mid, end, tail_atoms, L, r_nb=R_NB, s2_min=S2_MIN):
 
 # ------------------------------------------------------------------ 3. clusters
 
-def clusters(pos, head, mid, end, L, facing_vesicle=None, r_link=R_LINK):
+def clusters(pos, head, mid, end, L, facing_vesicle=None, r_link=R_LINK, return_labels=False):
     """Trimer clusters and shape classes (module docstring). facing_vesicle: bool[N] (atoms
     facing a vesicle region in this snapshot) or None. Returns a list of clusters
-    {n_trimers, wraps, asphericity, cls} (≥ 3 trimers) and the number of free trimers."""
+    {n_trimers, wraps, asphericity, cls} (≥ 3 trimers) and the number of free trimers; with
+    return_labels also int[M]: the index of each trimer's cluster in that list, −1 if free."""
     L = float(L)
     pos = _ro(pos, np.float64)
     head, mid, end = (_ro(a, np.int64) for a in (head, mid, end))
@@ -190,6 +191,7 @@ def clusters(pos, head, mid, end, L, facing_vesicle=None, r_link=R_LINK):
     lift = np.zeros((M, 2))
     out = []
     nfree = 0
+    labels = np.full(M, -1, dtype=np.int64)
     xm = pos[mid]
     for s in range(M):
         if seen[s] >= 0:
@@ -214,6 +216,7 @@ def clusters(pos, head, mid, end, L, facing_vesicle=None, r_link=R_LINK):
             nfree += len(comp)
             continue
         cm = np.array(comp)
+        labels[cm] = len(out)
         pts = np.concatenate([lift[cm], lift[cm] + _mi(pos[head[cm]] - xm[cm], L),
                               lift[cm] + _mi(pos[end[cm]] - xm[cm], L)])
         g = np.cov(pts.T, bias=True)
@@ -231,4 +234,6 @@ def clusters(pos, head, mid, end, L, facing_vesicle=None, r_link=R_LINK):
         else:
             cls = "aggregate"
         out.append({"n_trimers": int(len(comp)), "wraps": bool(wraps), "asphericity": A, "cls": cls})
+    if return_labels:
+        return out, int(nfree), labels
     return out, int(nfree)

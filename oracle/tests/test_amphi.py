@@ -154,3 +154,42 @@ def test_bilayer_order_flat_bilayer_micelle_and_gas():
     h, m_, e = _ids(300)
     f, *_ = bilayer_order(g, h, m_, e, np.sort(np.concatenate([m_, e])), 40.0)
     assert f < 0.1
+
+
+def test_prebuilt_vesicle_init_geometry_and_detection():
+    from ark_oracle.world import vesicle_ring
+    chem = {"designed": dict(CHEM["designed"], counts=[1000, 2000],
+                             traits={"theta": [3 * math.pi / 4, 0.0], "phi": [0.0, 0.0], "psi": [0.0, 0.0]})}
+    cfg = RunConfig(N=3000, density=0.4, run_seed=1, chemistry=chem,
+                    init={"kind": "vesicle", "template": [0, 1, 1], "n_mol": 1000, "lumen_radius": 6.0, "spacing": 1.0})
+    sim = Simulation(cfg)
+    info = sim.init_info
+    assert info["n_inner"] == 40 and info["n_outer"] == 59
+    L = sim.L
+    c = np.array([L / 2, L / 2])
+    ring, _ = vesicle_ring(c)
+    nm = info["n_membrane"]
+    assert np.allclose(sim.pos[:3 * nm], ring % L)
+    r = np.linalg.norm(_mi(sim.pos - c, L), axis=1)
+    assert np.all(r[3 * nm:] > info["outer_radius"] + 1.0)              # random trimers outside
+    assert np.all(r > 6.0)                                               # empty lumen
+    # inner leaflet: heads innermost; outer leaflet: heads outermost
+    m_in = np.arange(info["n_inner"])
+    assert np.allclose(r[3 * m_in], 6.5) and np.allclose(r[3 * m_in + 2], 8.5)
+    m_out = np.arange(info["n_inner"], nm)
+    assert np.allclose(r[3 * m_out], 11.5) and np.allclose(r[3 * m_out + 2], 9.5)
+    d = np.sqrt((_mi(sim.pos[:, None, :] - sim.pos[None, :, :], L) ** 2).sum(-1))
+    np.fill_diagonal(d, 9.0)
+    assert d.min() >= 1.0 - 1e-9
+    v = vesicles(sim.pos, sim.types, sim.bonds, L)
+    assert len(v["vesicle_idx"]) == 1
+    cc = v["det"]["compartments"][v["vesicle_idx"][0]]
+    assert cc["head_fraction"] == 1.0 and 100.0 < cc["area"] < 113.1
+    # clusters with labels: the 99 membrane trimers form one cluster
+    head, mid, end = _ids(3000)
+    cl, nfree, lab = clusters(sim.pos, head, mid, end, L, return_labels=True)
+    assert len(set(lab[:nm].tolist())) == 1 and lab[0] >= 0 and cl[lab[0]]["n_trimers"] >= nm
+    # linear init unchanged by the new optional arguments
+    p1, _, _ = initial_molecules([0, 1, 1], 200, 40.0, 5)
+    p2, _, _ = initial_molecules([0, 1, 1], 200, 40.0, 5, fixed=None, exclude=None)
+    assert np.array_equal(p1, p2)

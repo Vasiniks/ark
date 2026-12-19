@@ -156,6 +156,9 @@ class RunConfig:
     # {"kind": "linear", "template": [t0, t1, ...], "n_mol": int, "bond_length": 1.0, "min_dist": 1.0}
     # = prebuilt straight molecules (Track A, exp-007; world.initial_molecules). N must equal
     # n_mol·len(template) and the chemistry's counts must match the template's.
+    # {"kind": "vesicle", "template": [H, T, T], "n_mol": int, "lumen_radius": 6.0, "spacing": 1.0, ...}
+    # = a pre-built bilayer ring at the box centre (world.vesicle_ring; molecules 0..n_membrane−1)
+    # plus random straight molecules outside it (Track A, exp-007b).
     init: dict = field(default_factory=dict)
     notes: str = ""
 

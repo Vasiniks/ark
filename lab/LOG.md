@@ -161,3 +161,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Predictions: bending-off held (0 vesicles); bending-on failed (predicted ≥ 1).
 - Diagnosis (agent, plausible physics): θ_H = π/2 gives head–head repulsion out to 2σ, so the trimers are cone-shaped and favour micelles. One design point is falsified, not the route.
 - Before writing an orientation-law ADR: exp-007b preregistered (neutral heads θ_H = 3π/4, plus a pre-assembled vesicle stability test).
+
+## 2026-12-19 15:25 — exp-007b: v0.2.3 cannot even hold a pre-built vesicle
+- 8 pre-built bilayer vesicles (θ_H = π/2 or 3π/4, bending off/on) lost their head-lined lumen at once (survival 0 τ). The ring dissolved into micelles within about 10 τ.
+- Neutral-head random starts: micelles only, no bilayer fragments. 182 tests pass; 6,012 checks, 0 violations.
+- The exp-007 "cone shape" diagnosis is overturned. The new hypothesis is that the attraction is too weak: ε ≤ 1.5 kT can't keep two ordered leaflets at T = 1. That is a §9 constant (ε₀), not a missing law.
+- **Decision (recorded as a deviation from exp-007b's "next ADR" consequence):** run a cheaper discriminating test first. exp-007c: the same pre-built vesicle at s_ε = 2 and 3. Reason: ADR-0005 favours a constant over a new law, and an orientation law with ε ≤ 1.5 kT could fail for the same reason.

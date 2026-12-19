@@ -33,7 +33,7 @@ from .ledger import bonds_consistent, booked_U, entropy_production, ledger_toler
 from .reactions import N_TOTALS, kahan_add, n_rbins, reaction_keys, sweep
 from .rng import PURPOSE_MOVE, derive_key
 from .temperature import bath_classes, vents_array
-from .world import CellList, build_cells, initial_molecules, initial_state, min_image
+from .world import CellList, build_cells, initial_molecules, initial_state, min_image, vesicle_ring
 
 
 @njit(cache=True)
@@ -78,14 +78,22 @@ class Simulation:
         counts = self.chem.counts(cfg.N)
         if cfg.init:
             ini = dict(cfg.init)
-            if ini.get("kind") != "linear":
+            if ini.get("kind") not in ("linear", "vesicle"):
                 raise ValueError(f"unknown init kind {ini.get('kind')!r}")
             tpl = [int(t) for t in ini["template"]]
             if int(ini["n_mol"]) * len(tpl) != cfg.N:
                 raise ValueError("init: n_mol·len(template) must equal N")
+            fixed = exclude = None
+            if ini["kind"] == "vesicle":       # exp-007b: pre-built bilayer ring at the box centre
+                if len(tpl) != 3:
+                    raise ValueError("init vesicle: template must be a trimer (head first)")
+                c = (0.5 * self.L, 0.5 * self.L)
+                fixed, self.init_info = vesicle_ring(c, float(ini.get("lumen_radius", 6.0)),
+                                                     float(ini.get("spacing", 1.0)), float(ini.get("bond_length", 1.0)))
+                exclude = (c[0], c[1], self.init_info["outer_radius"] + float(ini.get("min_dist", 1.0)))
             self.pos, self.types, self.bonds = initial_molecules(
                 tpl, int(ini["n_mol"]), self.L, cfg.run_seed, float(ini.get("bond_length", 1.0)),
-                float(ini.get("min_dist", 1.0)))
+                float(ini.get("min_dist", 1.0)), fixed=fixed, exclude=exclude)
             if not np.array_equal(np.bincount(self.types, minlength=self.chem.K), counts):
                 raise ValueError("init: template type counts differ from the chemistry's counts")
             deg = (self.bonds >= 0).sum(axis=1)

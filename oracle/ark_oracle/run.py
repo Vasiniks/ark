@@ -137,6 +137,8 @@ class Runner:
             d["energy_scaling"] = {"scale_B": float(self.cfg.scale_B), "scale_eps": float(self.cfg.scale_eps),
                                    "note": "Track A′: B_ab and ε_ab tables multiplied after drawing",
                                    "eps_used": self.sim.eps.tolist(), "B_used": self.sim.Btab.tolist()}
+        if getattr(self.sim, "init_info", None) is not None:
+            d["init_info"] = self.sim.init_info
         if self.sim.bn:
             d["candidate_laws"] = ["ADR-0017 (proposed): bond bending stiffness + non-crossing bond segments"]
             d["bend_params"] = {"kappa": self.sim.kappa.tolist(), "psi0": self.sim.psi0.tolist(),

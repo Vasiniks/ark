@@ -196,7 +196,7 @@ def initial_state(type_counts, L: float, run_seed: int):
 
 
 def initial_molecules(template_types, n_mol: int, L: float, run_seed: int, bond_length: float = 1.0,
-                      min_dist: float = 1.0, max_attempts: int = 100000):
+                      min_dist: float = 1.0, max_attempts: int = 100000, fixed=None, exclude=None):
     """Track A initial state of prebuilt linear molecules (exp-007; RunConfig.init kind "linear").
 
     SPEC-AMBIGUITY (initial states are not in the spec): n_mol copies of a straight chain
@@ -208,6 +208,10 @@ def initial_molecules(template_types, n_mol: int, L: float, run_seed: int, bond_
     minimum-image distance ≥ min_dist from every atom already placed (min_dist = σ: no core
     overlap, U_rep = 0). Raises if a molecule needs more than max_attempts attempts.
     The lattice initial state (groups 0 and 1 of the same stream) is untouched.
+    fixed (exp-007b): positions float[k·len(template), 2] of the first k molecules, placed as
+    given (no draws, no checks); random molecules m ≥ k use the counters above with their own m.
+    exclude (exp-007b): (cx, cy, R) — random atoms must also be at minimum-image distance > R
+    from (cx, cy). Both None = the exp-007 behaviour exactly.
     """
     tt = [int(t) for t in template_types]
     nt = len(tt)
@@ -228,8 +232,14 @@ def initial_molecules(template_types, n_mol: int, L: float, run_seed: int, bond_
     def cell(x, y):
         return (int(x / cs) % nc, int(y / cs) % nc)
 
+    nfix = 0 if fixed is None else len(fixed) // len(tt)
+    if fixed is not None:
+        assert len(fixed) == nfix * len(tt) and nfix <= n_mol
     for m in range(n_mol):
-        for a in range(max_attempts):
+        if m < nfix:
+            new = [(float(fixed[m * nt + k][0]) % L, float(fixed[m * nt + k][1]) % L) for k in range(nt)]
+            a = 0
+        for a in range(0 if m < nfix else max_attempts):
             w = philox_py([2, m, a, 0], key)
             cx, cy = L * u53(w[0], w[1]), L * u53(w[2], w[3])
             w2 = philox_py([3, m, a, 0], key)
@@ -237,7 +247,16 @@ def initial_molecules(template_types, n_mol: int, L: float, run_seed: int, bond_
             c, s = math.cos(ang), math.sin(ang)
             new = [((cx + o * c) % L, (cy + o * s) % L) for o in off]
             ok = True
-            for x, y in new:
+            if exclude is not None:
+                for x, y in new:
+                    ex = x - exclude[0]
+                    ey = y - exclude[1]
+                    ex -= L * round(ex / L)
+                    ey -= L * round(ey / L)
+                    if ex * ex + ey * ey <= exclude[2] * exclude[2]:
+                        ok = False
+                        break
+            for x, y in (new if ok else ()):
                 gx, gy = cell(x, y)
                 for dx in (-1, 0, 1):
                     for dy in (-1, 0, 1):
@@ -258,7 +277,8 @@ def initial_molecules(template_types, n_mol: int, L: float, run_seed: int, bond_
             if ok:
                 break
         else:
-            raise RuntimeError(f"initial_molecules: molecule {m} not placed in {max_attempts} attempts")
+            if m >= nfix:
+                raise RuntimeError(f"initial_molecules: molecule {m} not placed in {max_attempts} attempts")
         for k, (x, y) in enumerate(new):
             i = m * nt + k
             pos[i, 0] = x if x < L else 0.0
@@ -273,3 +293,37 @@ def initial_molecules(template_types, n_mol: int, L: float, run_seed: int, bond_
         bonds[i, :] = -1
         bonds[i, :len(row)] = row
     return pos, types, bonds
+
+
+def vesicle_ring(centre, lumen_radius: float = 6.0, spacing: float = 1.0, bond_length: float = 1.0):
+    """exp-007b Track A pre-built 2D bilayer ring of H–T–T trimers (template order H, T, T).
+
+    Head centres of the inner leaflet sit at r1 = lumen_radius + σ/2 (the lumen edge is the
+    heads' surface), its tails at r1 + 1, r1 + 2 (bond length 1); the outer leaflet's tails at
+    r1 + 3, r1 + 4 and its heads at r1 + 5, so tail ends of the two leaflets meet 1σ apart at
+    the mid-line r1 + 2.5. Each leaflet has n = floor(2π r_min / spacing) radial trimers at
+    angles 2π k / n (inner) and 2π (k + ½) / n (outer), r_min its innermost bead radius
+    (inner: r1, outer: r1 + 3), so the tightest row is spaced ≥ `spacing` and no two atoms
+    overlap. Returns (positions float[3·(n_in + n_out), 2] inner leaflet first, info dict)."""
+    r1 = lumen_radius + 0.5
+    rows = []
+    n_in = int(math.floor(2 * math.pi * r1 / spacing))
+    n_out = int(math.floor(2 * math.pi * (r1 + 3 * bond_length) / spacing))
+    for k in range(n_in):
+        a = 2 * math.pi * k / n_in
+        u = (math.cos(a), math.sin(a))
+        for r in (r1, r1 + bond_length, r1 + 2 * bond_length):
+            rows.append((centre[0] + r * u[0], centre[1] + r * u[1]))
+    for k in range(n_out):
+        a = 2 * math.pi * (k + 0.5) / n_out
+        u = (math.cos(a), math.sin(a))
+        for r in (r1 + 5 * bond_length, r1 + 4 * bond_length, r1 + 3 * bond_length):
+            rows.append((centre[0] + r * u[0], centre[1] + r * u[1]))
+    info = {"n_inner": n_in, "n_outer": n_out, "n_membrane": n_in + n_out,
+            "r_inner_heads": r1, "r_inner_tails": [r1 + bond_length, r1 + 2 * bond_length],
+            "r_outer_tails": [r1 + 3 * bond_length, r1 + 4 * bond_length], "r_outer_heads": r1 + 5 * bond_length,
+            "spacing_inner_heads": 2 * math.pi * r1 / n_in,
+            "spacing_outer_innermost_tail": 2 * math.pi * (r1 + 3 * bond_length) / n_out,
+            "spacing_outer_heads": 2 * math.pi * (r1 + 5 * bond_length) / n_out,
+            "outer_radius": r1 + 5 * bond_length + 0.5}
+    return np.array(rows), info
