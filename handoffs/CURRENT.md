@@ -1,26 +1,24 @@
-# Current state — 2026-12-19 11:57
+# Current state — 2026-12-19 15:55
 
 ## Where we are
-- **Spec v0.2.3** (ADR-0010…0015). Oracle (CPU) and engine (Metal GPU) are validated against each other; the engine enforces p_att ≤ 0.2 everywhere.
-- **Results so far:**
-  - exp-001: FAIL 6/7 (slow relaxation).
-  - exp-002: found the Δt-kinetics flaw → v0.2.3.
-  - exp-002b: PASS.
-  - **exp-003 (120 random chemistries, GPU):** the drive is thermodynamically real in 120/120 but organisationally weak. 10% gas / 90% clusters / 0% gel, unchanged by the drive. No persistent structure.
-  - **exp-004:** compartments are common but momentary floc pockets (median lifetime ≤ 5 τ); the drive doesn't help.
-- **ADR-0016:** compartment detector defaults.
-- **ADR-0017 (PROPOSED):** v0.3 candidate law = drawn bond bending stiffness + soft non-crossing bond segments. Basis: research note docs/research/2026-12-19-compartment-ingredients.md (citations partly unverified).
-- **In progress:** an Opus agent is implementing the ADR-0017 terms in the oracle behind a flag (default off) and running exp-005 Part A (Track A mechanism check).
-- **Dashboard:** http://127.0.0.1:8420. The owner granted 24 h autonomy on 2026-12-19 at about 08:00 EST.
+- **Spec v0.2.3** is unchanged all day. ADRs up to 0018.
+- **Track B map (exp-003):** the drive is real but organisationally weak; 90% of random chemistries form clusters.
+- **The compartment hunt (M3):**
+  - exp-004/006: rings and pockets break within ≤ 35 τ.
+  - exp-005 → ADR-0017 rejected: bending stiffness hinders ring closure.
+  - exp-007/007b/007c: amphiphiles make 2D micelles; even pre-built vesicles open, because 2D closure saves only two end caps.
+- **ADR-0018 strategy:**
+  - covalent rings, with lifetime ≈ e^{|B_min|+G₀}/(k n); the current prior gives about 6 τ for n = 20;
+  - strict condensates (interior chemistry must differ and persist);
+  - orientation law deferred.
+- **In progress:** exp-008 (ring-lifetime scaling law) by the Opus agent.
+- **Owner:** granted 24 h autonomy on 2026-12-19 at about 08:00 EST. Dashboard: http://127.0.0.1:8420.
 
 ## Next
-1. Review the ADR-0017 implementation (flag-off bit-identity, detailed-balance enumeration, stability at Δt 0.001). Commit it. Record the Part A result.
-2. If Part A passes, run exp-005 Part B (120 chemistries × on/off, N = 2000, 300 τ). Choose the platform from the measured throughput; porting the terms to the engine is an option.
-3. Accept or reject ADR-0017 by the preregistered criterion → spec v0.3 or a negative result.
-4. Later:
-   - a stricter compartment criterion (dilute interior, persistence);
-   - why the prior is 90% clusters (a §3.5 prior review);
-   - exp-001b relaxation bracket.
+1. exp-008 result. If it passes, write an ADR proposing prior constants (B₁ and/or G₀) for persistent rings, weighed against turnover, then a Track B sweep.
+2. Condensate detector, using the strict criterion in ADR-0018.
+3. Re-verify UNVERIFIED citations in docs/research before any paper use.
+4. Engine: port the ring tracker and energy scalings if Track B sweeps need GPU throughput.
 
 ## Traps
 - `.git` writes, port binding, Metal access and detached runs all need the sandbox disabled.

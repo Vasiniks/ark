@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T14:09:01-0500",
-  "current_focus": "Compartment route: bending+non-crossing rejected (exp-005), strong-bond regime insufficient (exp-006). Next law candidate: amphiphile/orientation (ADR to draft)",
+  "updated": "2026-12-19T15:55:17-0500",
+  "current_focus": "M3 in 2D: amphiphile vesicles geometrically disfavoured (exp-007/b/c). Strategy ADR-0018: covalent rings (exp-008 scaling test running) + strict condensates",
   "milestones": [
     {
       "id": "M0",
@@ -24,7 +24,7 @@
       "id": "M3",
       "name": "Compartments benchmark",
       "status": "active",
-      "note": "Detector + ring tracker built. No persistent compartments in v0.2.3 (exp-003/004/006) or with bending+non-crossing (exp-005). Next: amphiphile candidate"
+      "note": "No persistent compartments yet. Rejected: bending law (ADR-0017). 2D amphiphile vesicles unstable (exp-007c). Pursuing covalent rings (ADR-0018)"
     },
     {
       "id": "M4",
@@ -40,9 +40,10 @@
     }
   ],
   "next_steps": [
-    "Draft ADR-0018: minimal orientation/amphiphile law + preregister mechanism check",
-    "Verify research citations for the amphiphile route",
-    "\u00a73.5 prior review (90% clusters)"
+    "exp-008 ring-lifetime scaling",
+    "Prior-constant ADR for persistent rings (if exp-008 passes)",
+    "Strict condensate detector",
+    "Verify UNVERIFIED citations"
   ],
   "alerts": [
     "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
