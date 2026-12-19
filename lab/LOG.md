@@ -173,3 +173,10 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - 4,008 checks, 0 violations.
 - **Hypothesis (to verify): a 2D geometric limit.** A 2D bilayer has only point edges (two end caps), so closing a ring saves almost nothing while costing bending energy. Micelles win for short amphiphiles at any usable ε. If true, an orientation (Janus) law would not change this, so the preregistered "orientation ADR next" is put on hold pending a literature check.
 - **Strongest lead so far for 2D compartments:** covalent rings (exp-005 law-off twins; single-type valence-2, strong bonds, rings closed about 100 τ). That is a chemistry and prior question, not a new law.
+
+## 2026-12-19 15:54 — ADR-0018: 2D compartment strategy; exp-008 preregistered
+- Literature: 2D strip edge = two caps (O(1)) vs bending O(1/R), so 2D amphiphile vesicles are not downhill. This matches exp-007/b/c. The orientation law is deferred.
+- Routes without new laws:
+  - (1) covalent rings, governed by τ_ring ≈ e^{|B_min|+G₀}/(k n); the current prior gives about 6 τ for n = 20, which explains exp-006;
+  - (2) condensates, under a strict anti-goalpost rule (interior chemistry must differ and persist).
+- exp-008 tests the ring-lifetime scaling law before any prior change.
