@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T07:30:00-05:00",
-  "current_focus": "Engine done (phases 1-2). Launching exp-003: random-chemistry map pilot (120 chemistries \u00d7 twins) on the GPU; exp-002b \u0394t re-test on the oracle",
+  "updated": "2026-12-19T09:30:00-05:00",
+  "current_focus": "exp-003 (GPU map pilot) running, ETA ~11:00; exp-004 (does chemistry 1004 make compartments repeatably?) running on CPU",
   "milestones": [
     {
       "id": "M0",
@@ -23,8 +23,8 @@
     {
       "id": "M3",
       "name": "Compartments benchmark",
-      "status": "todo",
-      "note": ""
+      "status": "active",
+      "note": "Detector built (ADR-0016). First compartment sighted in exp-003-c1004-D; exp-004 tests repeatability"
     },
     {
       "id": "M4",
@@ -40,10 +40,10 @@
     }
   ],
   "next_steps": [
-    "exp-003 run + analysis (many hours)",
-    "exp-002b result",
-    "M3: compartment detector (\u00a711.3) + Cabaret benchmark",
-    "Handoff refresh"
+    "exp-004 result (compartment repeatability/lifetime)",
+    "exp-003 analysis (~11:00)",
+    "Full compartment census of exp-003",
+    "Engine: cargo test + DB fixtures at p_att \u2264 0.2 after exp-003"
   ],
   "alerts": [
     "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
