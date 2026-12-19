@@ -5,17 +5,15 @@ T(x) = T0 + Σ_v (T_v − T0) s(|x − c_v| / R_v)   (§7.1, minimum-image dista
 s(q) = 1 for q ≤ 0.8, 0 for q ≥ 1.2, cubic Hermite in between:
        t = (q − 0.8)/0.4,  s = 1 − (3t² − 2t³).
 
-Bath classes (§8.1): class 0 = "cold" (background T0). Each distinct vent
+Bath classes (display only in v0.2, §8.4): class 0 = "cold" (background T0). Each distinct vent
 temperature gets its own class (1, 2, ...), with class temperature T_v.
 A point belongs to class 0 if |T(x) − T0| ≤ hot_threshold, otherwise to the
 class of the vent with the largest |(T_v − T0) s_v(x)| (lowest vent index on ties).
 
-SPEC-AMBIGUITY (§8.1): the spec says "hot when T > T0 + 0.05"; we use |T − T0|
-so that a vent colder than T0 also gets its own class. Identical for hot vents.
-SPEC-AMBIGUITY (§8.3): points in the smoothstep ramp have T between T0 and T_v,
-but the class temperature is T_v. We report the spec's Σ_env = −Σ Q_c / T_c
-(class temperatures) and additionally an exact local version −Σ ΔE / T(x)
-booked per event ("entropy_prod_local"). They coincide at uniform T.
+Threshold |T − T0| > 0.05 (so a vent colder than T0 also gets its own class).
+Entropy production (§8.4) never uses class temperatures: it is accumulated per
+booking with the local T. The class split only labels where heat flowed.
+s(q): SPEC-AMBIGUITY "cubic smoothstep" read as 1 − (3t² − 2t³), t = (q − 0.8)/0.4.
 """
 from __future__ import annotations
 
@@ -68,7 +66,7 @@ def temp_and_class(x, y, vents, vent_class, T0, hot_thr, L):
     for v in range(vents.shape[0]):
         dx = x - vents[v, 0]
         dy = y - vents[v, 1]
-        dx -= L * np.rint(dx / L)
+        dx -= L * np.rint(dx / L)   # vent centres may lie outside [0, L)
         dy -= L * np.rint(dy / L)
         q = np.sqrt(dx * dx + dy * dy) / vents[v, 2]
         c = (vents[v, 3] - T0) * smoothstep(q)

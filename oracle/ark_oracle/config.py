@@ -15,19 +15,19 @@ from typing import Any
 
 import numpy as np
 
-SPEC_VERSION = "v0.2"
+SPEC_VERSION = "v0.2.1"
 
 
 @dataclass(frozen=True)
 class Physics:
-    """§9 default physical constants (v0.2), plus §1 units."""
+    """§9 default physical constants (v0.2.1, ADR-0011), plus §1 units."""
 
     # §1.1 units
     sigma: float = 1.0          # atom diameter
     mu: float = 1.0             # mobility
     T0: float = 1.0             # background temperature (k_B T0 = 1)
-    # §4.1 non-bonded. v0.2 core: U_rep = A_r((σ/r)^6 − 1)^2 for r < σ
-    A: float = 1.0              # A_r, core strength (v0.1 soft core A=25 removed)
+    # §4.1 non-bonded. v0.2.1 core: U_rep = (A_r/2)(1 − r/σ)² for r < σ
+    A: float = 100.0            # A_r, core stiffness
     r_c: float = 2.0            # contact cut-off
     eps0: float = 1.5           # §3.2 ε_ab = ε0 cos(θ_a + θ_b)
     # §3.3 / §4.2 bonds: B_ab = −B1 cos(φ_a + φ_b)
@@ -41,8 +41,7 @@ class Physics:
     n_cat: int = 8
     G0: float = 4.0             # §6.3 Form/Break barrier
     G0s: float = 3.0            # §6.3 Swap barrier
-    p_att: float = 0.1          # §6.2
-    n_r: int = 1                # sweep every n_r motion steps
+    p_att: float = 0.1          # §6.2 (one sweep after every motion step)
     # §5 integrator
     dt: float = 0.001
     density: float = 0.4
@@ -67,7 +66,6 @@ class Physics:
         p[P_MU] = self.mu
         p[P_HOT] = self.hot_threshold
         p[P_SIGMA] = self.sigma
-        p[P_NR] = float(self.n_r)
         return p
 
     def replace(self, **kw) -> "Physics":
@@ -78,8 +76,8 @@ class Physics:
 
 
 # Indices into the flat parameter array passed to numba kernels.
-P_A, P_RC, P_KS, P_R0, P_RREACT, P_RCAT, P_G0, P_G0S, P_PATT, P_DT, P_T0, P_MU, P_HOT, P_SIGMA, P_NR = range(15)
-N_PARAMS = 15
+P_A, P_RC, P_KS, P_R0, P_RREACT, P_RCAT, P_G0, P_G0S, P_PATT, P_DT, P_T0, P_MU, P_HOT, P_SIGMA = range(14)
+N_PARAMS = 14
 
 DEFAULT_PHYSICS = Physics()
 

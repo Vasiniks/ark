@@ -8,3 +8,5 @@ __pycache__/
 .pytest_cache/
 target/
 runs/
+lab/samples/*.mp4
+lab/samples/*.gif

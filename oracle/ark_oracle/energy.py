@@ -2,7 +2,7 @@
 
 U = Σ_{non-bonded pairs} U_nb + Σ_{bonds} U_b
   §4.1 U_nb(r) = U_rep + U_con
-       U_rep = A_r((σ/r)^6 − 1)² for r < σ, else 0   (v0.2 core; A_r = P[P_A])
+       U_rep = (A_r/2)(1 − r/σ)² for r < σ, else 0   (v0.2.1 core, ADR-0011; A_r = P[P_A])
        U_con = −ε_ab φ(r); φ = 1 (r ≤ σ), (1 − ((r − σ)/(r_c − σ))²)² (σ < r < r_c), 0 beyond
   §4.2 U_b(r) = B_ab + (k_s/2)(r − r0)²   (bonded pairs have no U_nb)
   §4.3 F = −∇U.
@@ -24,15 +24,13 @@ from .world import is_bonded, min_image, stencil_cell
 
 @njit(cache=True, inline="always")
 def u_nb(r, eps_ab, A, rc, sigma):
-    """§4.1: returns (U_nb, dU_nb/dr). Core diverges at r -> 0 (v0.2)."""
+    """§4.1 (v0.2.1): returns (U_nb, dU_nb/dr)."""
     U = 0.0
     dU = 0.0
     if r < sigma:
-        s2 = (sigma / r) * (sigma / r)
-        s6 = s2 * s2 * s2
-        t = s6 - 1.0
-        U = A * t * t - eps_ab
-        dU = A * 2.0 * t * (-6.0 * s6 / r)
+        t = 1.0 - r / sigma
+        U = 0.5 * A * t * t - eps_ab
+        dU = -A * t / sigma
     elif r < rc:
         q = (r - sigma) / (rc - sigma)
         g = 1.0 - q * q

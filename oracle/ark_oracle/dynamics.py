@@ -1,15 +1,12 @@
 """§5 Motion: overdamped Langevin, Euler–Maruyama, Itô.
 
 x_i <- x_i + μ F_i Δt + sqrt(2 μ k_B T(x_i) Δt) ξ_i,  ξ_i ~ N(0, I₂)
-ξ_i = normals2(key(run_seed, MOVE), counter (step, i, 0, 0)) -> (ξx, ξy).
+ξ_i = normals2(key(run_seed, MOVE), counter (step, i, 0, 0)) -> (ξx, ξy)
+(Box–Muller on the four words of one counter, §10.1).
 T is evaluated at the pre-move position (Itô). §5.1 positions wrap.
 
-§5.2/§8.1 heat booking of a move step: the per-atom energy change
-ΔE_i = E_i(new) − E_i(old) (E_i = ½ Σ_j U_pair, i.e. each pair term's change is
-split equally between its two atoms) is booked to the bath class of atom i's
-position *before* the move (the same point whose T drove the noise).
-SPEC-AMBIGUITY: §8.1 says "booked at that atom's position" without saying
-before or after the move; we use before (Itô-consistent).
+This kernel also records T(x_i) and the display bath class at the pre-move
+position, which is where §8.1 books the atom's Sekimoto heat (see simulation.py).
 """
 from __future__ import annotations
 

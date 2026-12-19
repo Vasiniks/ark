@@ -39,7 +39,15 @@ def wrap(x, L):
 
 @njit(cache=True, inline="always")
 def min_image(d, L):
-    return d - L * np.rint(d / L)
+    """§1.2 minimum image for a coordinate difference of two points in [0, L)
+    (so |d| < L). Shifts by ±L only when |d| > L/2 strictly (identical to
+    d − L·rint(d/L) with round-half-even for that input range)."""
+    h = 0.5 * L
+    if d > h:
+        return d - L
+    if d < -h:
+        return d + L
+    return d
 
 
 @njit(cache=True, inline="always")

@@ -1,50 +1,51 @@
-"""§6 Reactions: Form, Break, Swap with transition-state acceptance and catalysis.
+"""§6 Reactions (spec v0.2): Form, Break, Swap with transition-state acceptance
+and catalysis. Reactions change bonds only; positions are frozen during a sweep.
 
-Reactions change bonds only; positions are frozen during a sweep.
+Sweep at step s (exact order, for engine reproduction). All draws use counter
+(s, b, 0, 0) with the key of the named §10.1 purpose (seed = run seed):
+ 1. Visit order: atoms sorted ascending by word 0 (u32) of ORDER(s, i), ties by
+    atom index.
+ 2. Visited atom b proposes iff u53(w0, w1) of PROPOSE(s, b) < p_att.
+    Implementation note (bit-identical result): the coin depends only on (s, b),
+    so we flip all coins first and sort only the proposing atoms; the sorted
+    subsequence equals the full visit order restricted to proposers.
+ 3. Kind: pair move iff u53(w0, w1) of KIND(s, b) < ½, else Swap.
+    SPEC-AMBIGUITY: §6.2 says "a fair coin (purpose KIND)"; the u53 < ½ reading is ours.
+    Picks: idx = (w0 · n) >> 32 with w0 = word 0 of PICK1(s, b) (j, or a from D_b)
+    and of PICK2(s, b) (c from N_b). Acceptance: u = u53(w0, w1) of ACCEPT(s, b).
+    N_b = atoms j ≠ b with r_bj < r_react (bonded included), ascending index.
+    D_b = b's bond row (kept ascending).
+    Null rule: empty list or invalid pick -> rejection (no redraw, no fallback).
+    Accepted moves are applied immediately (sequential, §10.2).
 
-Sweep at step s (exact order, for engine reproduction):
- 1. Attempting atoms (§6.2 "with probability p_att a visited atom proposes"):
-    for b = 0..N−1: (w0..w3) = philox(key(run_seed, REACT), (s, b, 0, 0));
-    b attempts iff u53(w0, w1) < p_att.
-    SPEC-AMBIGUITY (equivalent in distribution): instead of visiting all atoms in
-    random order and then flipping the p_att coin, we flip each atom's coin first
-    (it depends only on (s, b)) and then order only the attempting atoms.
- 2. Visit order: attempting atoms sorted ascending by
-    key64 = philox(key(run_seed, ORDER), (s, b, 0, 0)) as (w0 << 32 | w1), ties by b.
- 3. For each attempting b in that order (sequential; each accepted move is applied
-    before the next proposal is made):
-      u_kind = u53(w2, w3) of the step-1 call;
-      (u1, u2) = uniforms2(REACT, (s, b, 1));  u_acc = first of uniforms2(REACT, (s, b, 2)).
-      Neighbours of b = atoms j ≠ b with r_bj < r_react, sorted ascending by index.
-      u_kind < ½ -> pair move: j = nb[floor(u1·n_b)]; Break if bonded else Form.
-      else       -> Swap: a = bonds[b][floor(u1·deg_b)] (row is ascending),
-                    c = nb[floor(u2·n_b)].
-      Accept iff u_acc < P_acc (§6.4).
+Barrier (§6.3): Λ(i, j) = Σ λ_{t_c}(t_i, t_j) over atoms c with |x_c − m_ij| < r_cat,
+m_ij the minimum-image midpoint, computed canonically as m = x_lo + ½·minimg(x_hi − x_lo)
+with lo < hi (forward and reverse use the bit-identical point). Participants are
+excluded: {i, j} for Form/Break, {a, b, c} for both halves of a Swap.
+Summation order: 3×3 cell stencil around the centre point, stencil order,
+ascending index within a cell.
 
-Barrier (§6.3): Λ(i, j) = Σ λ_{t_c}(t_i, t_j) over atoms c ∉ {i, j} with
-|x_c − m| < r_cat, m = bond midpoint, computed as m = x_lo + ½·minimg(x_hi − x_lo)
-with lo < hi (canonical, so forward and reverse use the bit-identical point).
-Swap: G‡ = max(0, G0s − (Λ_b(a, b) + Λ_b(b, c))/2), where Λ_b sums over atoms
-within r_cat of atom b ("distances measured from atom b").
-SPEC-AMBIGUITY: for Swap, Λ(a, b) excludes only a and b (so c may catalyse the
-a–b part and a the b–c part), following the literal §6.3 definition of Λ.
-Either reading is symmetric under forward/reverse.
+Acceptance (§6.4): P = exp(−(max(0, ΔE) + G‡)/T); T at the pair midpoint or,
+for Swap, at the centroid of a, b, c (computed as x_b + (Δ_ba + Δ_bc)/3 with
+minimum-image Δ). ΔE (§6.5) from the changing terms only; booked as heat at that
+point (§8.2).
 
-Acceptance (§6.4): P = exp(−(max(0, ΔE) + G‡)/T), T at the midpoint (pair) or the
-centroid of a, b, c computed relative to b (Swap). ΔE (§6.5) from the changing
-pair terms only; booked as heat to the bath class of that point (§8.1).
-
-Summation orders for Λ: 3×3 stencil around the cell of the centre point, in
-stencil order, ascending index within a cell.
+Event logging (§11.2): by move, direction and distance bin (width 0.1σ):
+  form_cnt[ta, tb, bin(r_ab)], break_cnt[ta, tb, bin(r_ab)] with ta ≤ tb;
+  swap_cnt[t_a, t_b, t_c, bin(r_ab), bin(r_bc)] for a–b + c -> a + b–c
+  (broken pair (a, b), formed pair (b, c)); its reverse channel is
+  swap_cnt[t_c, t_b, t_a, bin(r_bc), bin(r_ab)].
+  SPEC-AMBIGUITY: "r-bin" for Swap read as the pair (bin of broken-bond
+  distance, bin of formed-bond distance).
 """
 from __future__ import annotations
 
 import numpy as np
-from numba import njit
+from numba import njit, prange
 
 from .config import P_A, P_G0, P_G0S, P_HOT, P_KS, P_PATT, P_R0, P_RC, P_RCAT, P_RREACT, P_SIGMA, P_T0
 from .energy import u_b, u_nb
-from .rng import key64, philox4x32_10, u53, uniforms2
+from .rng import Purpose, derive_key, philox4x32_10, pick_index, u53
 from .temperature import temp_and_class
 from .world import (add_bond_row, cell_of_point, degree, is_bonded, min_image, remove_bond_row,
                     stencil_cell, wrap)
@@ -53,10 +54,33 @@ from .world import (add_bond_row, cell_of_point, degree, is_bonded, min_image, r
 T_ATTEMPTS, T_FORM, T_BREAK, T_SWAP, T_PAIR_PROP, T_SWAP_PROP, T_INVALID, T_REJECT = range(8)
 N_TOTALS = 8
 
+# rows of the reaction key table
+K_ORDER, K_PROPOSE, K_KIND, K_PICK1, K_PICK2, K_ACCEPT = range(6)
+_KEY_PURPOSES = (Purpose.ORDER, Purpose.PROPOSE, Purpose.KIND, Purpose.PICK1, Purpose.PICK2, Purpose.ACCEPT)
+
+BIN_WIDTH = 0.1
+
+
+def reaction_keys(run_seed: int) -> np.ndarray:
+    k = np.zeros((6, 2), dtype=np.uint64)
+    for row, p in enumerate(_KEY_PURPOSES):
+        k[row] = derive_key(run_seed, int(p))
+    return k
+
+
+def n_rbins(r_react: float) -> int:
+    return int(np.ceil(r_react / BIN_WIDTH - 1e-9))
+
+
+@njit(cache=True, inline="always")
+def rbin(r, nb):
+    b = int(r / 0.1)
+    return b if b < nb else nb - 1
+
 
 @njit(cache=True, inline="always")
 def kahan_add(Q, Qc, c, x):
-    """Compensated (Kahan) accumulation of booked heat into class c (fixed order)."""
+    """Compensated (Kahan) accumulation into Q[c] (fixed order, §8.3)."""
     y = x - Qc[c]
     t = Q[c] + y
     Qc[c] = (t - Q[c]) - y
@@ -65,7 +89,7 @@ def kahan_add(Q, Qc, c, x):
 
 @njit(cache=True)
 def gather_neighbors(b, pos, L, nc, cell_of, cell_start, cell_atoms, rreact, buf):
-    """Atoms j ≠ b with r_bj < r_react, ascending index. Returns count."""
+    """N_b: atoms j ≠ b with r_bj < r_react, ascending index. Returns |N_b|."""
     n = 0
     xb = pos[b, 0]
     yb = pos[b, 1]
@@ -85,8 +109,7 @@ def gather_neighbors(b, pos, L, nc, cell_of, cell_start, cell_atoms, rreact, buf
                     raise RuntimeError("neighbour buffer overflow")
                 buf[n] = j
                 n += 1
-    # insertion sort (n is small)
-    for p in range(1, n):
+    for p in range(1, n):   # insertion sort (n is small)
         x = buf[p]
         q = p - 1
         while q >= 0 and buf[q] > x:
@@ -106,8 +129,8 @@ def pair_midpoint(i, j, pos, L):
 
 
 @njit(cache=True)
-def catalysis_pair(i, j, pos, types, lam, L, nc, cell_start, cell_atoms, rcat):
-    """§6.3 Λ(i, j): catalysts c ∉ {i, j} within r_cat of the bond midpoint."""
+def catalysis_pair(i, j, pos, types, lam, L, nc, cell_start, cell_atoms, rcat, excl):
+    """§6.3 Λ(i, j) about the i–j midpoint; catalysts c ∉ {i, j, excl}."""
     mx, my = pair_midpoint(i, j, pos, L)
     ti = types[i]
     tj = types[j]
@@ -119,7 +142,7 @@ def catalysis_pair(i, j, pos, types, lam, L, nc, cell_start, cell_atoms, rcat):
         cc = stencil_cell(cm, v, nc)
         for k in range(cell_start[cc], cell_start[cc + 1]):
             c = cell_atoms[k]
-            if c == i or c == j:
+            if c == i or c == j or c == excl:
                 continue
             dx = min_image(pos[c, 0] - mx, L)
             dy = min_image(pos[c, 1] - my, L)
@@ -129,32 +152,10 @@ def catalysis_pair(i, j, pos, types, lam, L, nc, cell_start, cell_atoms, rcat):
 
 
 @njit(cache=True)
-def catalysis_swap(a, b, c, pos, types, lam, L, nc, cell_of, cell_start, cell_atoms, rcat):
-    """§6.3 Swap: (Λ_b(a, b) + Λ_b(b, c)) / 2 with distances measured from atom b."""
-    xb = pos[b, 0]
-    yb = pos[b, 1]
-    ta = types[a]
-    tb = types[b]
-    tc = types[c]
-    r2max = rcat * rcat
-    cb = cell_of[b]
-    nvis = 9 if nc >= 3 else 1
-    Lab = 0.0
-    Lbc = 0.0
-    for v in range(nvis):
-        cc = stencil_cell(cb, v, nc)
-        for k in range(cell_start[cc], cell_start[cc + 1]):
-            d = cell_atoms[k]
-            if d == b:
-                continue
-            dx = min_image(pos[d, 0] - xb, L)
-            dy = min_image(pos[d, 1] - yb, L)
-            if dx * dx + dy * dy < r2max:
-                td = types[d]
-                if d != a:
-                    Lab += lam[td, ta, tb]
-                if d != c:
-                    Lbc += lam[td, tb, tc]
+def swap_lambda(a, b, c, pos, types, lam, L, nc, cell_start, cell_atoms, rcat):
+    """§6.3 Swap: (Λ(a, b) + Λ(b, c)) / 2, each about its own midpoint, excluding a, b, c."""
+    Lab = catalysis_pair(a, b, pos, types, lam, L, nc, cell_start, cell_atoms, rcat, c)
+    Lbc = catalysis_pair(b, c, pos, types, lam, L, nc, cell_start, cell_atoms, rcat, a)
     return 0.5 * (Lab + Lbc)
 
 
@@ -174,22 +175,31 @@ def form_delta(r, ta, tb, eps, Btab, P):
 
 @njit(cache=True)
 def swap_delta(a, b, c, pos, types, eps, Btab, P, L):
-    """§6.5 ΔE of Swap a–b + c -> a + b–c: break (a, b) and form (b, c)."""
+    """§6.5 ΔE of Swap: [U_nb(r_ab) − U_b(r_ab)] + [U_b(r_bc) − U_nb(r_bc)]."""
     rab = pair_dist(a, b, pos, L)[2]
     rbc = pair_dist(b, c, pos, L)[2]
     return (-form_delta(rab, types[a], types[b], eps, Btab, P)) + form_delta(rbc, types[b], types[c], eps, Btab, P)
 
 
+@njit(cache=True)
+def swap_centroid(a, b, c, pos, L):
+    xb = pos[b, 0]
+    yb = pos[b, 1]
+    cx = wrap(xb + (min_image(pos[a, 0] - xb, L) + min_image(pos[c, 0] - xb, L)) / 3.0, L)
+    cy = wrap(yb + (min_image(pos[a, 1] - yb, L) + min_image(pos[c, 1] - yb, L)) / 3.0, L)
+    return cx, cy
+
+
 @njit(cache=True, inline="always")
 def acceptance(dE, G, T):
-    """§6.4 transition-state rule: exp(−[max(E_i, E_f) + G‡ − E_i]/k_B T)."""
+    """§6.4: exp(−[max(E_i, E_f) + G‡ − E_i]/k_B T)."""
     return np.exp(-(max(0.0, dE) + G) / T)
 
 
 @njit(cache=True)
 def patch_pair(i, j, now_bonded, pos, types, eps, Btab, P, L, F, E):
-    """After pair (i, j) switched bond state at fixed positions, update the
-    cached forces and per-atom energies (exact up to rounding)."""
+    """After pair (i, j) switched bond state at fixed positions, update the cached
+    forces and per-atom energies (exact up to rounding)."""
     dx, dy, r = pair_dist(i, j, pos, L)
     ti = types[i]
     tj = types[j]
@@ -212,11 +222,18 @@ def patch_pair(i, j, now_bonded, pos, types, eps, Btab, P, L, F, E):
     E[j] += 0.5 * dE
 
 
+@njit(cache=True, parallel=True)
+def propose_flags(step, N, k0, k1, p_att, flags):
+    """§6.2 p_att coins for all atoms (independent per atom; parallel and exact)."""
+    for b in prange(N):
+        w0, w1, w2, w3 = philox4x32_10(step, b, 0, 0, k0, k1)
+        flags[b] = 1 if u53(w0, w1) < p_att else 0
+
+
 @njit(cache=True)
 def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms,
-          vents, vent_class, class_T, rk0, rk1, ok0, ok1, F, E, Q, Qc, S_loc, S_c,
-          form_cnt, break_cnt, swap_cnt, totals, buf):
-    """One §6 reaction sweep at step `step` (see module docstring for the exact order)."""
+          vents, vent_class, keys, F, E, Q, Qc, S, Sc, form_cnt, break_cnt, swap_cnt, totals, buf):
+    """One §6 reaction sweep at step `step` (exact order in the module docstring)."""
     N = pos.shape[0]
     p_att = P[P_PATT]
     rreact = P[P_RREACT]
@@ -225,37 +242,39 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
     G0s = P[P_G0S]
     T0 = P[P_T0]
     hot = P[P_HOT]
-    # 1. attempting atoms
+    nb = form_cnt.shape[2]
+    # 1-2. proposers and their visit order
+    flags = np.empty(N, dtype=np.uint8)
+    propose_flags(step, N, keys[K_PROPOSE, 0], keys[K_PROPOSE, 1], p_att, flags)
     nat = 0
     att = np.empty(N, dtype=np.int64)
     for b in range(N):
-        w0, w1, w2, w3 = philox4x32_10(step, b, 0, 0, rk0, rk1)
-        if u53(w0, w1) < p_att:
+        if flags[b]:
             att[nat] = b
             nat += 1
     att = att[:nat]
-    # 2. visit order
-    keys = np.empty(nat, dtype=np.uint64)
+    okey = np.empty(nat, dtype=np.uint64)
     for q in range(nat):
-        keys[q] = key64(ok0, ok1, step, att[q], 0)
-    order = np.argsort(keys, kind="mergesort")
+        okey[q] = philox4x32_10(step, att[q], 0, 0, keys[K_ORDER, 0], keys[K_ORDER, 1])[0]
+    order = np.argsort(okey, kind="mergesort")   # stable -> ties by atom index
     # 3. proposals, applied sequentially
     for q in range(nat):
         b = att[order[q]]
         totals[T_ATTEMPTS] += 1
-        w0, w1, w2, w3 = philox4x32_10(step, b, 0, 0, rk0, rk1)
-        u_kind = u53(w2, w3)
-        u1, u2 = uniforms2(rk0, rk1, step, b, 1)
-        u_acc = uniforms2(rk0, rk1, step, b, 2)[0]
+        w0, w1, w2, w3 = philox4x32_10(step, b, 0, 0, keys[K_KIND, 0], keys[K_KIND, 1])
+        pair_move = u53(w0, w1) < 0.5
+        p1 = philox4x32_10(step, b, 0, 0, keys[K_PICK1, 0], keys[K_PICK1, 1])[0]
+        w0, w1, w2, w3 = philox4x32_10(step, b, 0, 0, keys[K_ACCEPT, 0], keys[K_ACCEPT, 1])
+        u_acc = u53(w0, w1)
         n = gather_neighbors(b, pos, L, nc, cell_of, cell_start, cell_atoms, rreact, buf)
         tb = types[b]
-        if u_kind < 0.5:
-            # ---------------- pair move: Form or Break (§6.1)
+        if pair_move:
+            # ---------------- Form / Break (§6.1)
             totals[T_PAIR_PROP] += 1
             if n == 0:
                 totals[T_INVALID] += 1
                 continue
-            j = buf[int(u1 * n)]
+            j = buf[pick_index(p1, n)]
             tj = types[j]
             bonded = is_bonded(bonds, b, j)
             r = pair_dist(b, j, pos, L)[2]
@@ -266,26 +285,26 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
                     totals[T_INVALID] += 1
                     continue
                 dE = form_delta(r, tb, tj, eps, Btab, P)
-            Lam = catalysis_pair(b, j, pos, types, lam, L, nc, cell_start, cell_atoms, rcat)
-            G = max(0.0, G0 - Lam)
+            G = max(0.0, G0 - catalysis_pair(b, j, pos, types, lam, L, nc, cell_start, cell_atoms, rcat, -1))
             mx, my = pair_midpoint(b, j, pos, L)
             T, cls = temp_and_class(mx, my, vents, vent_class, T0, hot, L)
             if u_acc < acceptance(dE, G, T):
                 lo = min(tb, tj)
                 hi = max(tb, tj)
+                rb = rbin(r, nb)
                 if bonded:
                     remove_bond_row(bonds, b, j)
                     remove_bond_row(bonds, j, b)
-                    break_cnt[lo, hi] += 1
+                    break_cnt[lo, hi, rb] += 1
                     totals[T_BREAK] += 1
                 else:
                     add_bond_row(bonds, b, j)
                     add_bond_row(bonds, j, b)
-                    form_cnt[lo, hi] += 1
+                    form_cnt[lo, hi, rb] += 1
                     totals[T_FORM] += 1
                 patch_pair(b, j, not bonded, pos, types, eps, Btab, P, L, F, E)
-                kahan_add(Q, Qc, cls, dE)
-                kahan_add(S_loc, S_c, 0, -dE / T)
+                kahan_add(Q, Qc, cls, dE)                 # §8.2
+                kahan_add(S, Sc, 0, -dE / T)              # §8.4
             else:
                 totals[T_REJECT] += 1
         else:
@@ -295,24 +314,21 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
             if deg == 0 or n == 0:
                 totals[T_INVALID] += 1
                 continue
-            a = bonds[b, int(u1 * deg)]
-            c = buf[int(u2 * n)]
+            p2 = philox4x32_10(step, b, 0, 0, keys[K_PICK2, 0], keys[K_PICK2, 1])[0]
+            a = bonds[b, pick_index(p1, deg)]
+            c = buf[pick_index(p2, n)]
             tc = types[c]
             if c == a or is_bonded(bonds, b, c) or degree(bonds, c) >= valence[tc]:
                 totals[T_INVALID] += 1
                 continue
-            dxa, dya, rab = pair_dist(a, b, pos, L)
+            rab = pair_dist(a, b, pos, L)[2]
             if rab >= rreact:
                 totals[T_INVALID] += 1
                 continue
+            rbc = pair_dist(b, c, pos, L)[2]
             dE = swap_delta(a, b, c, pos, types, eps, Btab, P, L)
-            G = max(0.0, G0s - catalysis_swap(a, b, c, pos, types, lam, L, nc, cell_of, cell_start,
-                                              cell_atoms, rcat))
-            # centroid of a, b, c relative to b
-            xb = pos[b, 0]
-            yb = pos[b, 1]
-            cx = wrap(xb + (min_image(pos[a, 0] - xb, L) + min_image(pos[c, 0] - xb, L)) / 3.0, L)
-            cy = wrap(yb + (min_image(pos[a, 1] - yb, L) + min_image(pos[c, 1] - yb, L)) / 3.0, L)
+            G = max(0.0, G0s - swap_lambda(a, b, c, pos, types, lam, L, nc, cell_start, cell_atoms, rcat))
+            cx, cy = swap_centroid(a, b, c, pos, L)
             T, cls = temp_and_class(cx, cy, vents, vent_class, T0, hot, L)
             if u_acc < acceptance(dE, G, T):
                 remove_bond_row(bonds, a, b)
@@ -321,9 +337,9 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
                 add_bond_row(bonds, c, b)
                 patch_pair(a, b, False, pos, types, eps, Btab, P, L, F, E)
                 patch_pair(b, c, True, pos, types, eps, Btab, P, L, F, E)
-                swap_cnt[types[a], tb, tc] += 1
+                swap_cnt[types[a], tb, tc, rbin(rab, nb), rbin(rbc, nb)] += 1
                 totals[T_SWAP] += 1
                 kahan_add(Q, Qc, cls, dE)
-                kahan_add(S_loc, S_c, 0, -dE / T)
+                kahan_add(S, Sc, 0, -dE / T)
             else:
                 totals[T_REJECT] += 1

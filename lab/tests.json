@@ -1,0 +1,149 @@
+{
+ "time": "2026-12-19T00:32:11-05:00",
+ "passed": 28,
+ "failed": 0,
+ "skipped": 0,
+ "suite": "oracle",
+ "tests": [
+  {
+   "name": "tests/test_chemistry.py::test_prior_ranges_and_determinism",
+   "outcome": "passed",
+   "detail": "0.26s"
+  },
+  {
+   "name": "tests/test_chemistry.py::test_formulas_match_spec",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_chemistry.py::test_largest_remainder_rounding",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_chemistry.py::test_designed_track_a_labelled",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[1.0]",
+   "outcome": "passed",
+   "detail": "24.84s"
+  },
+  {
+   "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[2.5]",
+   "outcome": "passed",
+   "detail": "15.03s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_same_seeds_bit_identical",
+   "outcome": "passed",
+   "detail": "0.81s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_different_seeds_differ",
+   "outcome": "passed",
+   "detail": "0.20s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_threads_and_chunking_invariant",
+   "outcome": "passed",
+   "detail": "0.62s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical",
+   "outcome": "passed",
+   "detail": "0.40s"
+  },
+  {
+   "name": "tests/test_energy.py::test_forces_are_minus_gradient",
+   "outcome": "passed",
+   "detail": "0.17s"
+  },
+  {
+   "name": "tests/test_energy.py::test_per_atom_energies_sum_to_U",
+   "outcome": "passed",
+   "detail": "0.08s"
+  },
+  {
+   "name": "tests/test_energy.py::test_pair_terms_c1_at_cutoffs",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_energy.py::test_forces_bounded_by_core",
+   "outcome": "passed",
+   "detail": "0.87s"
+  },
+  {
+   "name": "tests/test_invariants.py::test_ledger_closure_and_conservation_uniform_T",
+   "outcome": "passed",
+   "detail": "1.91s"
+  },
+  {
+   "name": "tests/test_invariants.py::test_ledger_closure_with_hot_vent",
+   "outcome": "passed",
+   "detail": "2.04s"
+  },
+  {
+   "name": "tests/test_invariants.py::test_valence_never_exceeded_and_bonds_sane",
+   "outcome": "passed",
+   "detail": "6.66s"
+  },
+  {
+   "name": "tests/test_invariants.py::test_no_bond_forms_beyond_r_react",
+   "outcome": "passed",
+   "detail": "0.66s"
+  },
+  {
+   "name": "tests/test_observe.py::test_observe_does_not_mutate_state",
+   "outcome": "passed",
+   "detail": "2.94s"
+  },
+  {
+   "name": "tests/test_observe.py::test_wl_hash_isomorphism",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_rng.py::test_philox_known_answers",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_rng.py::test_reproducible_and_counter_sensitive",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_rng.py::test_key_scheme_v02",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_rng.py::test_uniforms_and_picks",
+   "outcome": "passed",
+   "detail": "0.11s"
+  },
+  {
+   "name": "tests/test_run_cli.py::test_run_writes_contract",
+   "outcome": "passed",
+   "detail": "0.37s"
+  },
+  {
+   "name": "tests/test_swap_catalysis.py::test_catalysis_symmetric",
+   "outcome": "passed",
+   "detail": "0.43s"
+  },
+  {
+   "name": "tests/test_swap_catalysis.py::test_catalysis_changes_rates_not_equilibria",
+   "outcome": "passed",
+   "detail": "0.02s"
+  },
+  {
+   "name": "tests/test_swap_catalysis.py::test_swap_reversible",
+   "outcome": "passed",
+   "detail": "1.12s"
+  }
+ ]
+}

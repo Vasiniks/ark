@@ -1,0 +1,338 @@
+"""Run a simulation and write the run-directory contract used by the dashboard.
+
+    python -m ark_oracle.run --config path.json
+    python -m ark_oracle.run --N 2000 --steps 5000 --chem-seed 1 --run-seed 1 \
+        --vent c,c,12,3 --render-every 50
+
+Outputs in runs/<run_id>/:
+  config.json      everything needed to replay (spec version, chemistry, seeds,
+                   N, L, vents, Δt, steps, physics constants, git commit)
+  progress.json    rewritten atomically (~every 2 s): run_id, experiment, status
+                   (running|done|failed), step, total_steps, started, updated,
+                   atoms, steps_per_sec, latest{metric: number}
+  metrics.csv      one row every n_obs steps. Columns:
+                   step, time (τ), U (recomputed), U_booked, Q_cold, Q_hot,
+                   [Q_<class> for extra vent classes], R_integrator,
+                   ledger_error (|U − U_booked| at this row), entropy_prod (Σ_env §8.4),
+                   n_bonds, n_molecules (size ≥ 2), n_distinct (distinct WL hashes,
+                   size ≥ 2), largest_molecule, max_local_density, form_events,
+                   break_events, swap_events, steps_per_sec.
+                   Q_*, R_integrator, entropy_prod and *_events are CUMULATIVE since
+                   step 0; the others are instantaneous.
+  SPEC-AMBIGUITY: the §8.3/§8.5 checks run at every metrics row (n_check = n_obs).
+  ledger.csv       every §8.3/§8.5 check (step, U, U_booked, error, tol, ok, atoms_ok, bonds_ok)
+  frames/          PNG frames (if render_every > 0), sample.gif, sample.mp4 (ffmpeg)
+  final_state.npz  full state for replay/inspection (+ checkpoint.npz if enabled)
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as _dt
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import time
+import traceback
+
+import numpy as np
+
+from .config import SPEC_VERSION, RunConfig
+from .observe import event_totals, summary
+from .render import draw_frame, write_gif, write_mp4
+from .simulation import Simulation
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+DEFAULT_RUNS = REPO_ROOT / "runs"
+
+
+def now_iso() -> str:
+    return _dt.datetime.now(_dt.timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
+def git_commit() -> str | None:
+    try:
+        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, timeout=5)
+        return out.stdout.strip() or None
+    except Exception:
+        return None
+
+
+def _json_default(o):
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(type(o))
+
+
+def atomic_json(path: pathlib.Path, obj):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=1, default=_json_default)
+    os.replace(tmp, path)
+
+
+def default_run_id(cfg: RunConfig) -> str:
+    ts = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    ch = "A" if "designed" in cfg.chemistry else cfg.chemistry.get("seed")
+    return f"{cfg.experiment or 'run'}-{ts}-c{ch}-s{cfg.run_seed}"
+
+
+def _next_mult(s, k):
+    return (s // k + 1) * k
+
+
+def _fmt(v):
+    return repr(v) if isinstance(v, float) else v
+
+
+class Runner:
+    """Drives a Simulation, writes outputs, calls optional observers.
+
+    observers: objects with attribute `every` (steps) and `__call__(sim)`; they
+    must treat `sim` as read-only (law 6).
+    """
+
+    def __init__(self, cfg: RunConfig, out_root=None, observers=(), quiet=False):
+        if not cfg.run_id:
+            cfg.run_id = default_run_id(cfg)
+        self.cfg = cfg
+        self.dir = pathlib.Path(out_root or DEFAULT_RUNS) / cfg.run_id
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.observers = list(observers)
+        self.quiet = quiet
+        if cfg.threads:
+            import numba
+            numba.set_num_threads(int(cfg.threads))
+        self.sim = Simulation(cfg)
+        self.started = now_iso()
+        self.latest: dict = {}
+        self.frames: list[str] = []
+        self.sps = 0.0
+        self.metric_cols = None
+        self.ledger_rows = []
+
+    # ------------------------------------------------------------------ io
+    def write_config(self):
+        d = self.cfg.to_dict()
+        d.update({
+            "spec_version": SPEC_VERSION,
+            "git_commit": git_commit(),
+            "chemistry_resolved": self.sim.chem.to_dict(),
+            "type_counts": self.sim.initial_counts.tolist(),
+            "physics": self.sim.phys.to_dict(),
+            "bath_classes": {"names": self.sim.class_names, "T": self.sim.class_T.tolist()},
+            "created": self.started,
+        })
+        atomic_json(self.dir / "config.json", d)
+
+    def write_progress(self, status, error=None):
+        p = {"run_id": self.cfg.run_id, "experiment": self.cfg.experiment, "status": status,
+             "step": int(self.sim.step), "total_steps": int(self.cfg.steps), "started": self.started,
+             "updated": now_iso(), "atoms": int(self.sim.N), "steps_per_sec": round(self.sps, 2),
+             "latest": {k: v for k, v in self.latest.items()
+                        if isinstance(v, (int, float)) and not k.startswith("_")}}
+        if error:
+            p["error"] = error
+        atomic_json(self.dir / "progress.json", p)
+
+    def metrics_row(self):
+        sim = self.sim
+        chk = sim.ledger_check()
+        self.ledger_rows.append(chk)
+        st = summary(sim.pos, sim.types, sim.bonds, sim.L, sim.chem.K)
+        row = {"step": sim.step, "time": sim.step * sim.phys.dt, "U": chk["U"], "U_booked": chk["U_booked"],
+               "Q_cold": float(sim.Q[0]), "Q_hot": float(sim.Q[1:].sum()) if len(sim.Q) > 1 else 0.0}
+        if len(sim.class_names) > 2:
+            for n, q in zip(sim.class_names[1:], sim.Q[1:]):
+                row[f"Q_{n}"] = float(q)
+        row.update({"R_integrator": float(sim.R[0]), "ledger_error": chk["ledger_error"],
+                    "entropy_prod": sim.entropy_prod()})
+        for k in ["n_bonds", "n_molecules", "n_distinct", "largest_molecule", "max_local_density"]:
+            row[k] = st[k]
+        row.update(event_totals(sim.form_cnt, sim.break_cnt, sim.swap_cnt))
+        row["steps_per_sec"] = round(self.sps, 2)
+        if not (chk["ledger_ok"] and chk["atoms_ok"] and chk["bonds_ok"]):
+            row["_invariant_violation"] = 1
+        return row, chk
+
+    def append_metrics(self, row):
+        path = self.dir / "metrics.csv"
+        if self.metric_cols is None:
+            self.metric_cols = [k for k in row if not k.startswith("_")]
+            with open(path, "w", newline="") as f:
+                csv.writer(f).writerow(self.metric_cols)
+        with open(path, "a", newline="") as f:
+            csv.writer(f).writerow([_fmt(row.get(k, "")) for k in self.metric_cols])
+
+    def write_ledger(self):
+        with open(self.dir / "ledger.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["step", "U", "U_booked", "ledger_error", "ledger_tol", "ledger_ok", "atoms_ok", "bonds_ok"])
+            for r in self.ledger_rows:
+                w.writerow([r["step"], _fmt(r["U"]), _fmt(r["U_booked"]), _fmt(r["ledger_error"]),
+                            _fmt(r["ledger_tol"]), int(r["ledger_ok"]), int(r["atoms_ok"]), int(r["bonds_ok"])])
+
+    def render(self):
+        fd = self.dir / "frames"
+        fd.mkdir(exist_ok=True)
+        sim = self.sim
+        img = draw_frame(sim.pos, sim.types, sim.bonds, sim.L, sim.vents, self.cfg.render_size,
+                         label=f"step {sim.step}  t={sim.step * sim.phys.dt:.2f}")
+        p = fd / f"frame_{len(self.frames):06d}.png"
+        img.save(p)
+        self.frames.append(str(p))
+
+    def _load_ledger(self, step):
+        path = self.dir / "ledger.csv"
+        if not path.exists():
+            return
+        for r in csv.DictReader(open(path)):
+            if int(r["step"]) <= step:
+                self.ledger_rows.append({"step": int(r["step"]), "U": float(r["U"]), "U_booked": float(r["U_booked"]),
+                                         "ledger_error": float(r["ledger_error"]), "ledger_tol": float(r["ledger_tol"]),
+                                         "ledger_ok": r["ledger_ok"] == "1", "atoms_ok": r["atoms_ok"] == "1",
+                                         "bonds_ok": r["bonds_ok"] == "1"})
+
+    def _trim_metrics(self, step):
+        path = self.dir / "metrics.csv"
+        if not path.exists():
+            return
+        with open(path) as f:
+            rows = list(csv.reader(f))
+        self.metric_cols = rows[0]
+        keep = [r for r in rows[1:] if int(float(r[0])) <= step]
+        with open(path, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(rows[0])
+            w.writerows(keep)
+
+    # ------------------------------------------------------------------ run
+    def run(self):
+        cfg, sim = self.cfg, self.sim
+        self.write_config()
+        ck = self.dir / "checkpoint.npz"
+        if cfg.checkpoint_every and ck.exists():
+            sim.load(str(ck))
+            self._trim_metrics(sim.step)
+            self._load_ledger(sim.step)
+        self.write_progress("running")
+        try:
+            if sim.step == 0:
+                row, _ = self.metrics_row()
+                self.latest = row
+                self.append_metrics(row)
+                if cfg.render_every:
+                    self.render()
+                for ob in self.observers:
+                    ob(sim)
+            last_write = time.time()
+            t_rate, s_rate = time.time(), sim.step
+            max_chunk = 50
+            while sim.step < cfg.steps:
+                targets = [cfg.steps, _next_mult(sim.step, cfg.n_obs)]
+                if cfg.render_every:
+                    targets.append(_next_mult(sim.step, cfg.render_every))
+                if cfg.checkpoint_every:
+                    targets.append(_next_mult(sim.step, cfg.checkpoint_every))
+                for ob in self.observers:
+                    targets.append(_next_mult(sim.step, ob.every))
+                n = min(min(targets) - sim.step, max_chunk)
+                t0 = time.time()
+                sim.advance(n)
+                el = time.time() - t0
+                if el > 0:
+                    max_chunk = int(min(10000, max(1, n * 0.5 / el)))
+                s = sim.step
+                if s % cfg.n_obs == 0 or s == cfg.steps:
+                    now = time.time()
+                    if now > t_rate:
+                        self.sps = (s - s_rate) / (now - t_rate)
+                    t_rate, s_rate = now, s
+                    if not np.all(np.isfinite(sim.F)):
+                        raise FloatingPointError(f"numerical blow-up (non-finite forces) by step {s}")
+                    row, chk = self.metrics_row()
+                    self.latest = row
+                    self.append_metrics(row)
+                    if "_invariant_violation" in row:
+                        raise AssertionError(f"invariant violated at step {s}: {chk}")
+                if cfg.render_every and s % cfg.render_every == 0:
+                    self.render()
+                for ob in self.observers:
+                    if s % ob.every == 0:
+                        ob(sim)
+                if cfg.checkpoint_every and s % cfg.checkpoint_every == 0:
+                    sim.save(str(ck))
+                    self.write_ledger()
+                if time.time() - last_write > 2.0:
+                    self.write_progress("running")
+                    last_write = time.time()
+                    if not self.quiet:
+                        print(f"[{cfg.run_id}] step {s}/{cfg.steps}  {self.sps:.0f} steps/s", flush=True)
+            sim.save(str(self.dir / "final_state.npz"),
+                     extra={"config_json": np.array(json.dumps(cfg.to_dict(), default=_json_default))})
+            self.write_ledger()
+            if self.frames:
+                write_gif(self.frames, str(self.dir / "sample.gif"))
+                write_mp4(str(self.dir / "frames"), str(self.dir / "sample.mp4"))
+            self.write_progress("done")
+        except BaseException as e:
+            self.write_ledger()
+            self.write_progress("failed", error=f"{type(e).__name__}: {e}")
+            if not self.quiet:
+                traceback.print_exc()
+            raise
+        return self.dir
+
+
+def execute(cfg: RunConfig, out_root=None, observers=(), quiet=False):
+    return Runner(cfg, out_root, observers, quiet).run()
+
+
+def parse_vent(s: str, L: float) -> dict:
+    x, y, R, T = s.split(",")
+    return {"x": L / 2 if x == "c" else float(x), "y": L / 2 if y == "c" else float(y),
+            "R": float(R), "T": float(T)}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="ARK oracle run")
+    ap.add_argument("--config", help="RunConfig JSON; flags override it")
+    ap.add_argument("--N", type=int)
+    ap.add_argument("--steps", type=int)
+    ap.add_argument("--chem-seed", type=int)
+    ap.add_argument("--run-seed", type=int)
+    ap.add_argument("--density", type=float)
+    ap.add_argument("--dt", type=float)
+    ap.add_argument("--vent", action="append", default=[], help="x,y,R,T  (x or y = 'c' for the box centre)")
+    ap.add_argument("--render-every", type=int)
+    ap.add_argument("--render-size", type=int)
+    ap.add_argument("--n-obs", type=int)
+    ap.add_argument("--threads", type=int)
+    ap.add_argument("--checkpoint-every", type=int)
+    ap.add_argument("--run-id")
+    ap.add_argument("--experiment")
+    ap.add_argument("--out", help="runs root (default: <repo>/runs)")
+    a = ap.parse_args(argv)
+    cfg = RunConfig.from_json(a.config) if a.config else RunConfig()
+    for k in ["N", "steps", "run_seed", "density", "dt", "render_every", "render_size", "n_obs", "threads",
+              "checkpoint_every", "run_id", "experiment"]:
+        v = getattr(a, k)
+        if v is not None:
+            setattr(cfg, k, v)
+    if a.n_obs is not None:
+        cfg.n_check = a.n_obs
+    if a.chem_seed is not None:
+        cfg.chemistry = {"seed": a.chem_seed}
+    if a.vent:
+        cfg.vents = [parse_vent(v, cfg.box) for v in a.vent]
+    print(execute(cfg, a.out))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

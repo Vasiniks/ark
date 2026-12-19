@@ -79,7 +79,8 @@ class Chemistry:
         ps = np.asarray(psi, dtype=np.float64)
         eps = phys.eps0 * np.cos(th[:, None] + th[None, :])                 # §3.2
         B = -phys.B1 * np.cos(ph[:, None] + ph[None, :])                    # §3.3
-        arg = ps[:, None, None] - ph[None, :, None] - ph[None, None, :]     # [c, a, b]
+        # ψ_c − (φ_a + φ_b): the sum first, so the table is bit-symmetric in (a, b)
+        arg = ps[:, None, None] - (ph[None, :, None] + ph[None, None, :])   # [c, a, b]
         lam = phys.kappa0 * np.maximum(0.0, np.cos(arg)) ** phys.n_cat     # §3.4
         return eps, B, lam
 
@@ -139,6 +140,10 @@ class Chemistry:
             fr = np.asarray(fractions if fractions is not None else np.ones(K) / K, dtype=np.float64)
             fr = fr / fr.sum()
         assert np.allclose(eps, eps.T) and np.allclose(B, B.T), "§3: tables must be symmetric"
+        # make the symmetry exact to the bit (forward/reverse moves must see identical numbers)
+        eps = 0.5 * (eps + eps.T)
+        B = 0.5 * (B + B.T)
+        lam = 0.5 * (lam + lam.transpose(0, 2, 1))
         assert np.allclose(lam, lam.transpose(0, 2, 1)), "§3.4: λ_c(a,b) must be symmetric in a,b"
         assert np.all(lam >= 0), "§3.4: catalytic lowering is non-negative"
         assert np.all((val >= 1) & (val <= 4)), "§2.3: valence in 1..4"

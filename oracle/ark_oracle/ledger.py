@@ -1,24 +1,25 @@
-"""§8 Energy ledger, entropy production, atom conservation.
+"""§8 Energy ledger, entropy production, atom conservation (spec v0.2).
 
-Sign convention: Q_class is energy the *system* took from that bath, so
-§8.2  U(t) − U(0) = Σ_class Q_class(t)
-§8.3  Σ_env = −Σ_class Q_class / T_class  (entropy produced in the baths)
-Heat is accumulated with Kahan compensation in a fixed order (deterministic).
+Sign convention: Q is energy the *system* took from the bath.
+§8.3  U(t) − U(0) = Q_total(t) + R_total(t), R = integrator residual line.
+§8.4  Σ_env = −Σ_bookings ΔQ / T_local (accumulated per booking in the kernels).
+The class split (cold / hot / ...) of Q is for display only.
+All accumulators use Kahan compensation in a fixed order (deterministic).
 """
 from __future__ import annotations
 
 import numpy as np
 
 
-def booked_U(U0: float, Q: np.ndarray) -> float:
+def booked_U(U0: float, Q: np.ndarray, R: float = 0.0) -> float:
     s = 0.0
     for q in Q:          # fixed class order
         s += float(q)
-    return U0 + s
+    return U0 + s + R
 
 
 def entropy_production(Q: np.ndarray, class_T: np.ndarray) -> float:
-    """§8.3 with class temperatures."""
+    """Display-only class version: −Σ_class Q_class / T_class."""
     s = 0.0
     for q, T in zip(Q, class_T):
         s -= float(q) / float(T)
@@ -26,9 +27,7 @@ def entropy_production(Q: np.ndarray, class_T: np.ndarray) -> float:
 
 
 def ledger_tolerance(U: float, rtol: float) -> float:
-    """§8.2 tolerance 1e-9·|U|; we use max(1, |U|) (as in exp-001 check 2) so
-    that |U| ≈ 0 does not make the check impossible.
-    SPEC-AMBIGUITY: §8.2 says 10⁻⁹·|U|; exp-001 says 10⁻⁹·max(1, |U|)."""
+    """§8.3 tolerance 10⁻⁹·max(1, |U|)."""
     return rtol * max(1.0, abs(U))
 
 

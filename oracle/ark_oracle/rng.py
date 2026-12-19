@@ -11,12 +11,13 @@ Exact contract (a GPU engine must reproduce this bit-for-bit):
   (enum `Purpose` below), ``key = (s & 0xFFFFFFFF, (s >> 32) ^ p)``.
 * Counter layout for a draw: ``(step, index, extra, 0)`` with all words taken
   mod 2^32. ``step`` is the 0-based global step, ``index`` the atom id (or other
-  index given per call site), ``extra`` the sub-draw number. Purpose is in the
-  key, never in the counter.
+  index given per call site), ``extra`` the sub-draw number (0 unless stated).
+  Purpose is in the key, never in the counter.
 * Uniforms: ``u53(w0, w1) = ((w0 >> 5) * 2^26 + (w1 >> 6)) * 2^-53`` in [0, 1)
   (exact in float64). ``u24(w) = (w >> 8) * 2^-24`` (float32 engines).
   One Philox call yields two u53 values: (w0, w1) and (w2, w3).
-* Normals (Box–Muller): with ``u1 = u53(w0, w1)``, ``u2 = u53(w2, w3)``,
+* SPEC-AMBIGUITY (§10.1 "Box–Muller on the four words"), our word assignment —
+  Normals (Box–Muller): with ``u1 = u53(w0, w1)``, ``u2 = u53(w2, w3)``,
   ``rad = sqrt(-2 ln(1 - u1))``, ``z0 = rad cos(2π u2)``, ``z1 = rad sin(2π u2)``.
   Philox words and uniforms are bit-exact everywhere; normals additionally
   depend on the libm used for log/cos/sin (agree to ~1 ulp).
@@ -40,19 +41,21 @@ SH8 = np.uint64(8)
 
 
 class Purpose(IntEnum):
-    """Purpose ids (part of the key). Never reuse an id for a new purpose."""
-    CHEM = 1    # §3.5 chemistry draws (keyed by chemistry seed)
-    INIT = 2    # initial placement (keyed by run seed)
-    MOVE = 3    # §5 Brownian noise
-    ORDER = 4   # §6.2 visit order
-    REACT = 5   # §6.2 proposals and §6.4 acceptance
+    """§10.1 purpose ids (part of the key). Never reuse an id for a new purpose."""
+    CHEM = 1     # §3.5 chemistry draws (keyed by chemistry seed)
+    INIT = 2     # initial placement (keyed by run seed)
+    MOVE = 3     # §5 Brownian noise
+    ORDER = 4    # §6.2 visit order
+    PROPOSE = 5  # §6.2 p_att coin
+    KIND = 6     # §6.2 pair move vs Swap coin
+    PICK1 = 7    # §6.2 first pick (j, or a for Swap)
+    PICK2 = 8    # §6.2 second pick (c for Swap)
+    ACCEPT = 9   # §6.4 acceptance uniform
 
 
 PURPOSE_CHEM = int(Purpose.CHEM)
 PURPOSE_INIT = int(Purpose.INIT)
 PURPOSE_MOVE = int(Purpose.MOVE)
-PURPOSE_ORDER = int(Purpose.ORDER)
-PURPOSE_REACT = int(Purpose.REACT)
 
 TWO_PI = 6.283185307179586
 INV_2_53 = 1.0 / 9007199254740992.0
