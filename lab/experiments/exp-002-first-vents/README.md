@@ -1,0 +1,35 @@
+# exp-002: First driven universes (pilot)
+
+- Preregistered: 2026-12-19, before any driven run · Spec version: v0.2 · Track: B (random chemistries), pilot
+- Runs only after exp-001 passes. If exp-001 fails, this waits.
+
+## Question
+When hot vents drive random v0.2 chemistries, does anything differ from the same chemistry at equilibrium beyond what thermophoresis alone explains? And what do driven universes look like? This also produces the first visual samples.
+
+## Hypothesis (honest predictions)
+- H1 (physics check): every driven run has positive mean entropy production; every equilibrium twin is consistent with zero.
+- H2: most chemistries show no qualitative difference between driven and equilibrium runs beyond vent depletion and more bond turnover near vents.
+- H3: a minority (1 to 3 of 12) show a measurable driven difference in molecular organisation (distinct molecule count, largest-molecule size or mean molecule size outside the 3-SE band of the equilibrium twin).
+- No compartments are expected in v0.2 (see spec §12).
+
+## Setup
+- Chemistries: random, chemistry seeds 101–112 (12 chemistries, §3.5 prior).
+- N = 4,000, density 0.4, Δt = 0.001, 3×10⁵ steps (300 τ), run seed 1.
+- Three conditions per chemistry:
+  - (D) driven: two vents, T_v = 3, R_v = 8, at (L/4, L/4) and (3L/4, 3L/4).
+  - (E) equilibrium twin: same, with T_v = 1.
+  - (M) motion-only control: driven, with reactions off (p_att = 0).
+- Observables every 1,000 steps (§11.2). Render frames every 2,000 steps for the D runs; GIF samples.
+
+## Measurements
+1. Mean entropy production rate over the second half (block-bootstrap SE).
+2. Over the second half, compare D against E: molecule size distribution, distinct molecule hashes, largest molecule, bonds by type pair, and Break events per unit time.
+3. Density profile against distance from the vent centre: D vs M, to separate thermophoresis from chemistry.
+4. Preliminary outcome label per D run: gas (mean molecule size < 1.5), gel (largest molecule > 50% of atoms), clusters (between). Also note anything visibly persistent and non-equilibrium.
+
+## Pass / fail
+- H1 is a hard physics check: a driven run with mean entropy production ≤ 0 beyond 3 SE, or an equilibrium twin away from zero beyond 3 SE, is a bug.
+- H2 and H3 are predictions; the result records which held.
+
+## Deviations
+(none yet)
