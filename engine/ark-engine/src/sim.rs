@@ -1040,6 +1040,30 @@ impl GpuSim {
         (ids, bytemuck::cast_slice(&b).to_vec(), bytemuck::cast_slice(&s).to_vec())
     }
 
+    /// §2.2 atom conservation (the oracle's atoms_ok): the slot→id map is a permutation
+    /// of 0..N, and every atom keeps its type. Returns a reason on failure.
+    pub fn check_atoms(&self, initial_types: &[u32]) -> std::result::Result<(), String> {
+        let n = self.params.n as usize;
+        let ids = self.read_ids();
+        let mut seen = vec![false; n];
+        for &a in &ids {
+            let a = a as usize;
+            if a >= n || seen[a] {
+                return Err(format!("slot map is not a permutation (id {a})"));
+            }
+            seen[a] = true;
+        }
+        let tb = self.read_bytes(&self.types_buf, n as u64 * 4);
+        let types = self.by_id(bytemuck::cast_slice::<u8, u32>(&tb));
+        if types.len() != initial_types.len() {
+            return Err("atom count changed".into());
+        }
+        if let Some(i) = (0..n).find(|&i| types[i] != initial_types[i]) {
+            return Err(format!("atom {i} changed type {} -> {}", initial_types[i], types[i]));
+        }
+        Ok(())
+    }
+
     /// Current positions, indexed by atom id.
     pub fn read_positions(&self) -> Vec<[f32; 2]> {
         let b = self.read_bytes(&self.pos[self.parity], self.params.n as u64 * 8);

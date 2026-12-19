@@ -18,4 +18,5 @@
 ## Traps
 - `.git` writes, port binding, Metal access and detached runs all need the sandbox disabled.
 - Commit with explicit paths while agents are editing other folders.
+- Do NOT cargo build/test in engine/ while exp-003 runs (runner uses target/release/ark-engine). After it finishes: cargo test, regenerate DB fixtures at p_att ≤ 0.2.
 - numba's cache is keyed by a source hash. Engine replay is bit-exact per device only.

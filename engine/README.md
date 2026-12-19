@@ -107,6 +107,20 @@ metrics.csv has the oracle's columns, in the oracle's order:
 
 `--run-seed S` overrides the export's run seed and re-derives the MOVE key.
 
+### exp-003 runner
+
+`tools/exp003.py` runs the preregistered exp-003 pilot
+(`lab/experiments/exp-003-chemistry-map-pilot/README.md`) on the engine. Its commands
+are `init`, `throughput`, `run --jobs K` (resumable), `status` and `analyze`; the file's
+docstring documents the measurements. Two run options exist for it:
+- `--molecules-log`: one JSON line per metrics row with the size histogram and bonds by
+  type pair.
+- `--prune-frames`: keep only the last PNG once the mp4 is written.
+
+ledger.csv's `atoms_ok` and `bonds_ok` are real checks at every metrics row, the same
+ones the oracle makes. `atoms_ok` checks that the slot map is a permutation and every
+atom keeps its type. `bonds_ok` checks the §2.3 bond table. A violation stops the run.
+
 ## Design
 
 Files:

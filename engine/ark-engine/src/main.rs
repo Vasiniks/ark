@@ -91,6 +91,13 @@ enum Cmd {
         /// Skip the molecule observables (avoids a bond readback per row; columns = -1).
         #[arg(long)]
         no_molecules: bool,
+        /// Also write molecules.jsonl: per metrics row, the component count, the molecule
+        /// size histogram (size -> count, monomers included) and bonds by type pair.
+        #[arg(long)]
+        molecules_log: bool,
+        /// Keep only the last PNG frame after the mp4 has been written.
+        #[arg(long)]
+        prune_frames: bool,
         #[command(flatten)]
         sim: SimArgs,
     },
@@ -202,6 +209,8 @@ fn main() -> Result<()> {
             cpu_check,
             no_density,
             no_molecules,
+            molecules_log,
+            prune_frames,
             sim,
         } => cmd_run(RunArgs {
             state,
@@ -216,6 +225,8 @@ fn main() -> Result<()> {
             cpu_check,
             no_density,
             no_molecules,
+            molecules_log,
+            prune_frames,
             sim,
         }),
         Cmd::Sample { state, seeds, burn, steps, every, pair_hist, out, sim } => {
@@ -275,6 +286,8 @@ struct RunArgs {
     cpu_check: bool,
     no_density: bool,
     no_molecules: bool,
+    molecules_log: bool,
+    prune_frames: bool,
     sim: SimArgs,
 }
 
@@ -375,7 +388,8 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                     bail!("numerical blow-up or capacity overflow: {} bad values by step {step}", led.bad());
                 }
                 let need_pos = is_snap || is_frame || (is_row && (!a.no_density || a.cpu_check));
-                let need_bonds = is_snap || is_frame || (is_row && (!a.no_molecules || a.cpu_check));
+                // bonds are read at every row for the §2.3 consistency check (bonds_ok)
+                let need_bonds = is_snap || is_frame || is_row;
                 let pos = if need_pos { Some(sim.read_positions()) } else { None };
                 let bonds = if need_bonds { Some(sim.read_bonds()) } else { None };
                 if is_snap {
@@ -457,6 +471,28 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                         row.push(("U_cpu_f64".into(), Cell::F(total_energy_f64(&st, &to_f64(p), b))));
                     }
                     rd.append_metrics(&row)?;
+                    if a.molecules_log {
+                        if let Some(s) = &ms {
+                            let hist: serde_json::Map<String, serde_json::Value> = s
+                                .size_hist
+                                .iter()
+                                .enumerate()
+                                .filter(|(_, &c)| c > 0)
+                                .map(|(k, &c)| (k.to_string(), json!(c)))
+                                .collect();
+                            let n_comp: u64 = s.size_hist.iter().sum();
+                            let line = json!({"step": step, "n_comp": n_comp, "size_hist": hist,
+                                              "bonds_by_pair": s.bonds_by_pair});
+                            use std::io::Write;
+                            let mut f = std::fs::OpenOptions::new()
+                                .create(true)
+                                .append(true)
+                                .open(rd.dir.join("molecules.jsonl"))?;
+                            writeln!(f, "{line}")?;
+                        }
+                    }
+                    let atoms = sim.check_atoms(&st.types);
+                    let bcons = ark_engine::observe::bonds_consistent(bonds.as_ref().unwrap(), &st.types, &m.valence);
                     let ok = err <= tol;
                     ledger_rows.push(vec![
                         Cell::I(step as i64),
@@ -465,12 +501,21 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                         Cell::F(err),
                         Cell::F(tol),
                         Cell::I(ok as i64),
-                        Cell::I(1),
-                        Cell::I(1),
+                        Cell::I(atoms.is_ok() as i64),
+                        Cell::I(bcons.is_ok() as i64),
                     ]);
                     latest = row;
                     if !ok {
+                        rd.write_ledger(&ledger_rows)?;
                         bail!("§8.3 ledger identity violated at step {step}: |U - U_booked| = {err}");
+                    }
+                    if let Err(e) = atoms {
+                        rd.write_ledger(&ledger_rows)?;
+                        bail!("§2.2 atom conservation violated at step {step}: {e}");
+                    }
+                    if let Err(e) = bcons {
+                        rd.write_ledger(&ledger_rows)?;
+                        bail!("§2.3 bond table inconsistent at step {step}: {e}");
                     }
                 }
             }
@@ -507,7 +552,14 @@ fn cmd_run(a: RunArgs) -> Result<()> {
             let media = rd.dir.join("media");
             std::fs::create_dir_all(&media)?;
             match render::write_mp4(&frames_dir, &media.join("run.mp4"), 12) {
-                Some(p) => println!("mp4: {}", p.display()),
+                Some(p) => {
+                    println!("mp4: {}", p.display());
+                    if a.prune_frames {
+                        for k in 0..nframe - 1 {
+                            let _ = std::fs::remove_file(render::frame_path(&frames_dir, k));
+                        }
+                    }
+                }
                 None => println!("mp4: ffmpeg not available or failed; frames in {}", frames_dir.display()),
             }
         }

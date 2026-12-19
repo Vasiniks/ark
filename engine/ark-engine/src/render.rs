@@ -123,7 +123,7 @@ pub fn write_mp4(frames_dir: &Path, out: &Path, fps: u32) -> Option<PathBuf> {
     let ok = std::process::Command::new("ffmpeg")
         .args(["-y", "-loglevel", "error", "-framerate", &fps.to_string(), "-i"])
         .arg(frames_dir.join("frame_%06d.png"))
-        .args(["-pix_fmt", "yuv420p", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"])
+        .args(["-c:v", "libx264", "-crf", "28", "-pix_fmt", "yuv420p", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"])
         .arg(out)
         .status()
         .map(|s| s.success())

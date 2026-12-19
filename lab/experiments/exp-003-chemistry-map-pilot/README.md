@@ -35,5 +35,12 @@ Across random chemistries drawn from the §3.5 prior, what fraction reach each l
 ## Outputs
 result.json; a class-fraction bar chart; scatter plots of D−E effect sizes; a contact sheet of final D frames (120 thumbnails); the 4 most "driven-organised" chemistries as sample mp4s (≤ 3 MB each), also copied to lab/samples/.
 
+## Amendment A1 — 2026-12-19, after launch, before any analysis beyond a 2-chemistry pipeline smoke test
+These are interpretation choices the preregistration left open, fixed now before results exist:
+- **Deciding count:** P2–P4 are decided by the Holm-corrected count (α = 0.01 across 120 chemistries); uncorrected counts are always reported beside it.
+- **P3 family:** within each chemistry, p = min(1, 3·min p) over the three organisation measures (mean molecule size, distinct hashes, largest molecule); then Holm across chemistries.
+- **Drift gate:** p is set to 1 when |Δ| ≤ |E-twin drift over the window|.
+- **Runner:** 4 concurrent engine processes, chosen by a throughput test (not a scientific parameter). Engine ledger rows now check atoms and bonds for real; this had been hard-coded in the phase-2 commit and was fixed before launch.
+
 ## Deviations
 (none yet)

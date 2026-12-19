@@ -87,3 +87,10 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 ## 2026-12-19 08:00 — exp-002b passed; oracle at v0.2.3
 - Δt invariance after ADR-0015: chemistry 101 is essentially exact (4%, 0.1%). Chemistry 102 passes with a real residual (17%, 9%) in this network-forming chemistry. Caveat: claims about network chemistries need a Δt/2 spot check.
 - Oracle → v0.2.3 (k_att, p_att derived, ≤ 0.2 enforced); 40/40 tests; a new test confirms Break events per τ are Δt-invariant.
+
+## 2026-12-19 08:40 — exp-003 running on the GPU
+- 240 runs (120 chemistries × D/E), N = 10⁴, 7×10⁵ steps each, 4 concurrent engines (5.8k aggregate steps/s), ETA about 8 h. Runner status: engine/runs/exp003-runner.json. Analysis: `oracle/.venv/bin/python engine/tools/exp003.py analyze`.
+- First 4 runs clean (ledger error 0). Trial: Σ̇ D−E z 12–14; twin Σ̇ explained by the integrator residual.
+- Fixed before launch: engine ledger atoms_ok/bonds_ok were hard-coded to 1 in the phase-2 code; now real checks. Amendment A1 fixes the analysis interpretation choices before results.
+- Do NOT rebuild the engine (cargo build/test) until exp-003 finishes: the runner launches target/release/ark-engine for every run.
+- Owed after exp-003: run cargo test; regenerate the detailed-balance fixtures at p_att ≤ 0.2 and remove the engine's override exemption.

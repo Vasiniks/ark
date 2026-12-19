@@ -361,3 +361,32 @@ pub fn u_b_f64(st: &State, r: f64, ti: usize, tj: usize) -> f64 {
     let d = r - ph.r0;
     st.meta.b[ti][tj] + 0.5 * ph.k_s * d * d
 }
+
+/// §2.3/§2.4 bond-table consistency, as the oracle's ledger.bonds_consistent: symmetric,
+/// no self-bonds or duplicates, valence respected, rows ascending with −1 padding.
+pub fn bonds_consistent(bonds: &[[i32; 4]], types: &[u32], valence: &[i64]) -> std::result::Result<(), String> {
+    let n = bonds.len();
+    for i in 0..n {
+        let row = bonds[i];
+        let d = row.iter().take_while(|&&j| j >= 0).count();
+        if row[d..].iter().any(|&j| j != -1) {
+            return Err(format!("row {i} not compact"));
+        }
+        if d as i64 > valence[types[i] as usize] {
+            return Err(format!("valence exceeded at atom {i}"));
+        }
+        for q in 0..d {
+            let j = row[q];
+            if q > 0 && j <= row[q - 1] {
+                return Err(format!("row {i} not strictly ascending (duplicate?)"));
+            }
+            if j as usize == i {
+                return Err(format!("self bond at {i}"));
+            }
+            if j as usize >= n || !bonds[j as usize].contains(&(i as i32)) {
+                return Err(format!("asymmetric bond {i}-{j}"));
+            }
+        }
+    }
+    Ok(())
+}
