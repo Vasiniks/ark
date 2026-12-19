@@ -28,7 +28,7 @@ Interpretation choices fixed before results exist:
 - **H3 held** if D > E in at least 3 of 4 seed pairs; pooled sums are reported too.
 - **Crossing check** counts bond pairs with at least one end on the compartment boundary, so other molecules' bonds crossing the wall are included.
 - **Timing:** about 55–65 min per oracle run, not the 20–30 min estimated; all 8 run in parallel.
-- **Launch:** an automated permission check blocked the agent's detached launch. The runs are waiting for the owner to start them.
+- **Launch:** an automated permission check blocked the agent's detached launch. The owner approved, and the runs were launched on 2026-12-19 at about 08:00 EST (8 workers, CPU).
 
 ## Deviations
 (none yet)

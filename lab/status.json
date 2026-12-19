@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T03:59:20-0500",
-  "current_focus": "exp-003 (GPU map pilot) 32/240, ETA ~10:35 EST. exp-004 ready, launch waiting for owner approval",
+  "updated": "2026-12-19T08:09:10-0500",
+  "current_focus": "exp-003 (GPU map pilot) ~half done, ETA ~11:40 EST; exp-004 (chemistry 1004 compartment repeatability) running on CPU",
   "milestones": [
     {
       "id": "M0",
@@ -47,7 +47,6 @@
   ],
   "alerts": [
     "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
-    "exp-002: H1(c) failed; it revealed a spec flaw (kinetics depended on \u0394t), fixed in v0.2.3 (ADR-0015).",
-    "exp-004 launch waiting for owner approval (command in handoffs/CURRENT.md)"
+    "exp-002: H1(c) failed; it revealed a spec flaw (kinetics depended on \u0394t), fixed in v0.2.3 (ADR-0015)."
   ]
 }

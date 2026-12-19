@@ -10,12 +10,8 @@
 - **M3 started:** a compartment detector (§11.3) is being built by an Opus agent in oracle/ark_oracle/compartments.py.
 - **Dashboard:** http://127.0.0.1:8420.
 
-## Waiting for the owner
-exp-004's launch was blocked by the automated permission check. To start it (about 1–1.5 h, CPU only, resumable):
-```
-cd /Users/admin/Documents/GitHub/ark/oracle && mkdir -p ../runs/exp004-logs && NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 nohup .venv/bin/python scripts/exp004.py run --workers 8 > ../runs/exp004-logs/run.log 2>&1 < /dev/null &
-```
-Afterwards: `NUMBA_NUM_THREADS=4 .venv/bin/python scripts/exp004.py analyze`
+## exp-004 running (CPU, launched about 08:00 EST, ~1–1.5 h)
+Progress: `cd oracle && .venv/bin/python scripts/exp004.py status`. Analyse when done: `NUMBA_NUM_THREADS=4 .venv/bin/python scripts/exp004.py analyze`. Resumable.
 
 ## Next
 1. When exp-003 is done: analyse, record honestly, put samples on the dashboard.

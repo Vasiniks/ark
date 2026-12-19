@@ -114,3 +114,6 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - For about 70 min each engine run dropped from ~1,700 to ~65 steps/s (about 26× slower). The engines were waiting on the GPU (100% device utilization). Over the same period macOS background photo analysis (mediaanalysisd, a GPU client) ran at ~50% CPU; it is now idle and speed is back to 1,700 steps/s. The cause is likely, not proven.
 - No effect on results: runs are deterministic, and nothing depends on wall-clock speed. It cost about 1 h of ETA (now ~11:40 EST).
 - Mitigation: `caffeinate -dims -w <runner pid>` holds the Mac awake until the runner exits. Watch for a repeat; if it recurs, the owner can pause Photos library analysis.
+
+## 2026-12-19 08:09 — exp-004 launched (owner approved); 24 h autonomy
+- The owner said "continue, 24 hour autonomy". exp-004 is launched: 8 oracle runs, chemistry 1004, D/E × seeds 1–4, CPU, running alongside exp-003 on the GPU.
