@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T11:57:24-0500",
-  "current_focus": "ADR-0017 (proposed v0.3 law: bending stiffness + non-crossing bonds) being implemented in the oracle; exp-005 Part A mechanism check next",
+  "updated": "2026-12-19T14:09:01-0500",
+  "current_focus": "Compartment route: bending+non-crossing rejected (exp-005), strong-bond regime insufficient (exp-006). Next law candidate: amphiphile/orientation (ADR to draft)",
   "milestones": [
     {
       "id": "M0",
@@ -24,7 +24,7 @@
       "id": "M3",
       "name": "Compartments benchmark",
       "status": "active",
-      "note": "Detector built (ADR-0016). exp-004: compartments common but momentary (\u22645 \u03c4), equilibrium floc pockets; no vesicles yet"
+      "note": "Detector + ring tracker built. No persistent compartments in v0.2.3 (exp-003/004/006) or with bending+non-crossing (exp-005). Next: amphiphile candidate"
     },
     {
       "id": "M4",
@@ -40,9 +40,8 @@
     }
   ],
   "next_steps": [
-    "ADR-0017 implementation review + exp-005 Part A",
-    "exp-005 Part B (120 chemistries on/off) \u2192 accept/reject ADR-0017",
-    "Stricter compartment criterion",
+    "Draft ADR-0018: minimal orientation/amphiphile law + preregister mechanism check",
+    "Verify research citations for the amphiphile route",
     "\u00a73.5 prior review (90% clusters)"
   ],
   "alerts": [

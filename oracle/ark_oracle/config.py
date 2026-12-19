@@ -145,6 +145,13 @@ class RunConfig:
     # ADR-0017 candidate law (PROPOSED, exp-005): bond bending stiffness + soft non-crossing
     # bond segments. False = spec v0.2.3 exactly (bit-identical).
     law_bend_noncross: bool = False
+    # exp-006 (Track A′, labelled prior-edge scan): global energy scalings applied to the drawn or
+    # designed tables: B_ab -> scale_B·B_ab, ε_ab -> scale_eps·ε_ab. 1.0 = spec v0.2.3 exactly
+    # (bit-identical; the multiplication is skipped).
+    scale_B: float = 1.0
+    scale_eps: float = 1.0
+    # snapshots (snapshot_every > 0) are written only at steps ≥ snapshot_start (0 = from step 0)
+    snapshot_start: int = 0
     notes: str = ""
 
     @property

@@ -133,6 +133,10 @@ class Runner:
             "bath_classes": {"names": self.sim.class_names, "T": self.sim.class_T.tolist()},
             "created": self.started,
         })
+        if float(self.cfg.scale_B) != 1.0 or float(self.cfg.scale_eps) != 1.0:
+            d["energy_scaling"] = {"scale_B": float(self.cfg.scale_B), "scale_eps": float(self.cfg.scale_eps),
+                                   "note": "Track A′: B_ab and ε_ab tables multiplied after drawing",
+                                   "eps_used": self.sim.eps.tolist(), "B_used": self.sim.Btab.tolist()}
         if self.sim.bn:
             d["candidate_laws"] = ["ADR-0017 (proposed): bond bending stiffness + non-crossing bond segments"]
             d["bend_params"] = {"kappa": self.sim.kappa.tolist(), "psi0": self.sim.psi0.tolist(),
@@ -245,7 +249,7 @@ class Runner:
                 self.append_metrics(row)
                 if cfg.render_every:
                     self.render()
-                if cfg.snapshot_every:
+                if cfg.snapshot_every and sim.step >= cfg.snapshot_start:
                     self.snapshot()
                 for ob in self.observers:
                     ob(sim)
@@ -259,7 +263,7 @@ class Runner:
                 if cfg.checkpoint_every:
                     targets.append(_next_mult(sim.step, cfg.checkpoint_every))
                 if cfg.snapshot_every:
-                    targets.append(_next_mult(sim.step, cfg.snapshot_every))
+                    targets.append(max(_next_mult(sim.step, cfg.snapshot_every), cfg.snapshot_start))
                 for ob in self.observers:
                     targets.append(_next_mult(sim.step, ob.every))
                 n = min(min(targets) - sim.step, max_chunk)
@@ -283,7 +287,7 @@ class Runner:
                         raise AssertionError(f"invariant violated at step {s}: {chk}")
                 if cfg.render_every and s % cfg.render_every == 0:
                     self.render()
-                if cfg.snapshot_every and s % cfg.snapshot_every == 0:
+                if cfg.snapshot_every and s % cfg.snapshot_every == 0 and s >= cfg.snapshot_start:
                     self.snapshot()
                 for ob in self.observers:
                     if s % ob.every == 0:

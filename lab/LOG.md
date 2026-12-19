@@ -148,3 +148,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Law-off twin: rings of ≥ 18 atoms stayed closed for about 100 τ (strong bonds B = −8, ε = 0), though the area-based tracker lost them.
 - ADR-0017 → rejected (not demonstrated). Code kept behind a flag, default off. Spec stays v0.2.3.
 - New lead, no new law: ring persistence may be a regime effect. exp-006 preregistered (24 chemistries × {s_B 1, 2} × {s_ε 1, 0}, area-free ring tracking).
+
+## 2026-12-19 14:09 — exp-006: strong bonds alone don't make persistent rings (H1 0/24)
+- 96 runs clean (28,896 checks, 0 violations; 176 tests pass). No condition had a ring of ≥ 18 atoms lasting ≥ 50 τ. Longest: 35 τ at s_B = 2, s_ε = 0.
+- Doubling bond energy multiplies ring tracks 6–7× and gives every ring of ≥ 10 τ. Removing contact affinity *reduces* rings. Ring ends are real bond breaks (88–98%), not tracker artefacts.
+- Random chemistries build branched polycyclic molecules mixing strong and weak bonds, so rings form often but break. The exp-005 long rings came from a single uniform valence-2 type at B = −8, which the prior can't reproduce.
+- Preregistered consequence: no prior-revision ADR. The amphiphile/orientation route (research rank #2) is the next law candidate.

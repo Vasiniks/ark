@@ -82,6 +82,11 @@ class Simulation:
         self.valence = self.chem.valence.astype(np.int64)
         self.eps = np.ascontiguousarray(self.chem.eps, dtype=np.float64)
         self.Btab = np.ascontiguousarray(self.chem.B, dtype=np.float64)
+        # exp-006 energy scalings (Track A′); skipped at 1.0 so v0.2.3 stays bit-identical
+        if float(cfg.scale_eps) != 1.0:
+            self.eps = np.ascontiguousarray(self.eps * float(cfg.scale_eps))
+        if float(cfg.scale_B) != 1.0:
+            self.Btab = np.ascontiguousarray(self.Btab * float(cfg.scale_B))
         self.lam = np.ascontiguousarray(self.chem.lam, dtype=np.float64)
         self.vents = vents_array(cfg.vents)
         self.vent_class, self.class_T, self.class_names = bath_classes(self.vents, self.phys.T0)
