@@ -18,3 +18,6 @@ It is the cheapest option: there is no orientation degree of freedom, and the dr
 ## Decision rule
 - Accept as spec v0.3 if exp-005 meets its preregistered criterion.
 - Otherwise record a negative result and consider rank #2 in a new ADR.
+
+## Open point (found during implementation, 2026-12-19)
+With an unsigned angle ψ ∈ [0, π] and ψ₀ < π, U_bend has a ridge (cusp) at ψ = π, where the force flips sign as a chain passes straight. This is stable, but it raises the integrator residual R by 10–100× over v0.2.3 (about +0.5 kT/τ per atom at κ = 20, ψ₀ = 150°). R is booked in the ledger, so entropy-production comparisons must keep using twin differencing. If ADR-0017 is accepted, consider a smooth even form (e.g. built from the signed angle θ with minima at ±ψ₀ and finite stiffness) before v0.3 is frozen.
