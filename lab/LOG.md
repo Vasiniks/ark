@@ -54,3 +54,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Amendment A2.1 (Holm correction for check 7) written before any A2 result. The preregistered 3-SE test would fail true equilibrium about 83% of the time across about 140 tests.
 - Open watch item: the set-A flux excess at Δt 0.0005 (χ²/channel 1.97) is unexplained; check it in the full run.
 - Started M4 phase 1 (Opus): Rust/wgpu engine, motion and forces on Metal, Philox bit-exact with the oracle, statistical validation against the oracle.
+
+## 2026-12-19 04:15 — exp-001 A2: 6/7, stands as a fail; M2 closed with a caveat
+- LM fixed the integrator problem: logit error 0.0097 (Euler 0.055); flux balance p 0.99 (set A), 0.04 (set B); ledger 9e-15.
+- Check 7 failed on 1 of 153 tests: slow relaxation in one random chemistry (U falling 169 kT, one bond count drifting +11).
+- ADR-0013: no more amendments; oracle accepted for equilibrium physics; twins mandatory; trend tests switch to OLS t(n−2) + Holm (the A2.1 bootstrap test proved miscalibrated, FWER 3.5%).
+- exp-002 proceeds (its deviation D1).

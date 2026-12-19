@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T03:30:00-05:00",
-  "current_focus": "exp-001 attempt A2 running (LM integrator, v0.2.2); GPU engine phase 1 being built in parallel",
+  "updated": "2026-12-19T04:15:00-05:00",
+  "current_focus": "exp-002 (first hot-vent universes, 36 runs) being set up; GPU engine phase 1 in progress",
   "milestones": [
     {
       "id": "M0",
@@ -17,8 +17,8 @@
     {
       "id": "M2",
       "name": "Oracle + dead-universe test",
-      "status": "active",
-      "note": "A1 failed (integrator bias). LM trial is 5x more accurate; A2 full run in progress"
+      "status": "done",
+      "note": "exp-001 A2 6/7: all direct law tests pass; stationarity failed on 1 of 153 tests (slow relaxation). ADR-0013"
     },
     {
       "id": "M3",
@@ -34,12 +34,12 @@
     }
   ],
   "next_steps": [
-    "Leimkuhler\u2013Matthews integrator + tests",
-    "exp-001 A2 full run",
-    "exp-002 hot-vent pilot (samples)",
-    "Rust/wgpu engine (M4)"
+    "exp-002 runs + samples",
+    "Engine phase 1 validation",
+    "Engine phase 2: GPU reactions",
+    "exp-003 random-chemistry pilot sweep"
   ],
   "alerts": [
-    "exp-001 attempt A1 failed 4/7. Cause: Euler-Maruyama integrator bias and short runs, not the laws. See exp-001 deviation D1 and ADR-0012."
+    "exp-001 is recorded as a FAIL (6/7). The laws are validated; one chemistry was still relaxing. See ADR-0013."
   ]
 }

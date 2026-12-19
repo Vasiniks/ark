@@ -14,3 +14,4 @@ Every important decision, newest last. Each links to its full record (context, d
 - [ADR-0010](adr/0010-spec-v0.2.md) — 2026-12-19 — Spec v0.2: unbounded core, angle traits with neutral (indefinite) forms, bounded bonds, specific catalysis, explicit proposal rules, Sekimoto heat. Exp-001 amended before any run.
 - [ADR-0011](adr/0011-bounded-stiff-core.md) — 2026-12-19 — Spec v0.2.1: the v0.2 core exploded the integrator; switch to a stiff harmonic core (A=100), Δt stays 0.001.
 - [ADR-0012](adr/0012-integrator.md) — 2026-12-19 — Spec v0.2.2: exp-001 A1 failed on Euler–Maruyama bias; switch motion to the Leimkuhler–Matthews scheme (same cost, second-order invariant measure).
+- [ADR-0013](adr/0013-m2-gate.md) — 2026-12-19 — exp-001 A2 passed 6/7 (all direct law tests) and failed stationarity on 1 test (slow relaxation); stands as a fail. Oracle accepted for equilibrium physics; twins and longer warm-ups mandatory; OLS t-tests for trends.

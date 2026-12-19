@@ -1,5 +1,5 @@
 """exp-001 "Dead universe" — runs and checks exactly as preregistered in
-lab/experiments/exp-001-dead-universe/README.md, Amendment A2 (spec v0.2.2,
+lab/experiments/exp-001-dead-universe/README.md, Amendments A2 and A2.1 (spec v0.2.2,
 Leimkuhler–Matthews motion, ADR-0012). Attempt A1 (Euler, v0.2.1) is kept in
 result-A1.json and media/A1/; its run directories (prefix exp-001-) are not reused.
 
@@ -50,11 +50,15 @@ Checks (A2):
    consistent with the null at p > 0.001), not part of the pass criterion.
  5 no collapse: max atoms within 1σ of any atom ≤ 8 at every observation (all runs).
  6 determinism: the two D runs are bit-identical in all state arrays after 10⁴ steps.
- 7 stationarity in the window (A2), per run of sets A and B: OLS slope of 20 block means,
-   SE by block bootstrap, trend if |slope| > 3 SE. Fail if n_bonds or any type-pair
-   bond count (pairs with bonds at any sampled time in the window) has a trend, or if U
-   has an UPWARD trend. A downward U trend (relaxation), and largest-molecule and
-   distinct-hash trends, are reported, not failed. Type-pair channels with bonds and
+ 7 stationarity in the window (A2 tests, A2.1 statistics), per run of sets A and B: OLS
+   slope of 20 block means, SE by block bootstrap, two-sided p of t = slope/SE from a t
+   distribution with 19 dof (A2.1). Pass/fail tests: n_bonds, every type-pair bond count
+   (pairs with bonds at any sampled time in the window), and upward U (p = two-sided p if
+   the slope is positive, else 1). Holm–Bonferroni at family-wise α = 0.01 per run set
+   (A, B); a rejected test fails its run. Raw and Holm-adjusted p are reported. A
+   downward U trend (relaxation), and largest-molecule and distinct-hash trends, are
+   reported with the A2 3-SE rule, not failed. Diagnostic only: the same Holm procedure
+   with the classical OLS slope SE and t(18). Type-pair channels with bonds and
    < 100 Break events in the window are counted and reported (A1 rule), not exempted.
 """
 from __future__ import annotations
@@ -79,6 +83,8 @@ CHECK3_DT = 0.001           # A2: logit error limit applies at this Δt
 CHECK3_LIMIT = 0.02
 CHECK4_DT = 0.001           # A2: set A flux balance is tested at this Δt
 NULL_DRAWS = 100_000        # A2: Monte Carlo draws for the check-4 null
+TREND_DOF = 19              # A2.1: t distribution dof for the check-7 block t-statistic
+HOLM_ALPHA = 0.01           # A2.1: family-wise α per run set (Holm–Bonferroni)
 EXP_DIR = REPO / "lab" / "experiments" / "exp-001-dead-universe"
 RUNS = REPO / "runs"
 NBLOCKS = 20
@@ -292,8 +298,70 @@ def logit(p):
     return np.log(p) - np.log1p(-p)
 
 
+def betainc_reg(a, b, x):
+    """Regularized incomplete beta I_x(a, b) (Numerical Recipes continued fraction)."""
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    lbt = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x)
+
+    def cf(a, b, x):
+        qab, qap, qam = a + b, a + 1.0, a - 1.0
+        c, d = 1.0, 1.0 - qab * x / qap
+        d = 1e-300 if abs(d) < 1e-300 else d
+        d = 1.0 / d
+        h = d
+        for m in range(1, 10000):
+            m2 = 2 * m
+            aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+            d = 1.0 + aa * d
+            d = 1e-300 if abs(d) < 1e-300 else d
+            c = 1.0 + aa / c
+            c = 1e-300 if abs(c) < 1e-300 else c
+            d = 1.0 / d
+            h *= d * c
+            aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+            d = 1.0 + aa * d
+            d = 1e-300 if abs(d) < 1e-300 else d
+            c = 1.0 + aa / c
+            c = 1e-300 if abs(c) < 1e-300 else c
+            d = 1.0 / d
+            de = d * c
+            h *= de
+            if abs(de - 1.0) < 1e-15:
+                break
+        return h
+
+    if x < (a + 1.0) / (a + b + 2.0):
+        return math.exp(lbt) * cf(a, b, x) / a
+    return 1.0 - math.exp(lbt) * cf(b, a, 1.0 - x) / b
+
+
+def t_two_sided_p(t, dof=TREND_DOF):
+    """Two-sided p-value of a t statistic: P(|T_dof| ≥ |t|) = I_{dof/(dof+t²)}(dof/2, 1/2)."""
+    if not np.isfinite(t):
+        return 0.0
+    return float(betainc_reg(dof / 2.0, 0.5, dof / (dof + t * t)))
+
+
+def holm(pvals, alpha=HOLM_ALPHA):
+    """Holm–Bonferroni step-down. Returns (adjusted p-values, reject flags) in input order."""
+    p = np.asarray(pvals, float)
+    m = len(p)
+    if m == 0:
+        return np.zeros(0), np.zeros(0, bool)
+    order = np.argsort(p, kind="stable")
+    adj_sorted = np.minimum(1.0, np.maximum.accumulate((m - np.arange(m)) * p[order]))
+    adj = np.empty(m)
+    adj[order] = adj_sorted
+    return adj, adj <= alpha
+
+
 def trend_test(t, y, nblocks=NBLOCKS, nboot=2000, seed=0):
-    """OLS slope of block means vs block centre; SE by bootstrap over blocks."""
+    """OLS slope of block means vs block centre; SE by bootstrap over blocks.
+    `trend` is the A2 3-SE rule (used for reported-only trends); `p` is the A2.1
+    two-sided p-value of t = slope/SE against a t distribution with TREND_DOF dof."""
     t = np.asarray(t, float)
     y = np.asarray(y, float)
     idx = np.array_split(np.arange(len(t)), nblocks)
@@ -301,20 +369,30 @@ def trend_test(t, y, nblocks=NBLOCKS, nboot=2000, seed=0):
     tm = np.array([t[i].mean() for i in idx])
     ym = np.array([y[i].mean() for i in idx])
 
-    def slope(tt, yy):
-        tc = tt - tt.mean()
-        den = (tc * tc).sum()
-        return 0.0 if den == 0 else (tc * (yy - yy.mean())).sum() / den
+    def slope(tt, yy):              # rows = bootstrap samples
+        tc = tt - tt.mean(-1, keepdims=True)
+        den = (tc * tc).sum(-1)
+        num = (tc * (yy - yy.mean(-1, keepdims=True))).sum(-1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(den == 0, 0.0, num / np.where(den == 0, 1.0, den))
 
-    s = slope(tm, ym)
+    s = float(slope(tm, ym))
     rng = np.random.default_rng(seed)
-    bs = []
-    for _ in range(nboot):
-        k = rng.integers(0, len(tm), len(tm))
-        bs.append(slope(tm[k], ym[k]))
-    se = float(np.std(bs))
+    k = rng.integers(0, len(tm), (nboot, len(tm)))     # same draws as nboot sequential calls
+    se = float(np.std(slope(tm[k], ym[k])))
     trend = (abs(s) > 3 * se) if se > 0 else (s != 0)
-    return {"slope": float(s), "se": se, "trend": bool(trend), "trend_over_window": float(s * (t[-1] - t[0]))}
+    tstat = s / se if se > 0 else (0.0 if s == 0 else math.copysign(math.inf, s))
+    # Reported only (diagnostic, not A2.1): classical OLS slope SE on the block means,
+    # t distribution with n − 2 dof (exact for independent normal block means).
+    n = len(tm)
+    tc = tm - tm.mean()
+    den = float((tc * tc).sum())
+    res = ym - ym.mean() - s * tc
+    se_ols = math.sqrt(float((res * res).sum()) / (n - 2) / den) if (n > 2 and den > 0) else 0.0
+    t_ols = s / se_ols if se_ols > 0 else (0.0 if s == 0 else math.copysign(math.inf, s))
+    return {"slope": s, "se": se, "t": float(tstat), "p": t_two_sided_p(tstat), "trend": bool(trend),
+            "trend_over_window": float(s * (t[-1] - t[0])),
+            "p_ols_t18": t_two_sided_p(t_ols, n - 2) if n > 2 else float("nan")}
 
 
 def read_csv(path):
@@ -595,10 +673,15 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
                        "detail": "set D not run in this trial"})
 
     # 7 ---------------------------------------------------------------------
+    # A2 tests, A2.1 statistics: per-test two-sided p from the block t-statistic
+    # (t, 19 dof); Holm–Bonferroni at family-wise α = 0.01 per run set (A, B) over the
+    # pass/fail tests (n_bonds, every type-pair bond count with bonds, upward U).
+    # Upward U: p = two-sided p if slope > 0, else 1 (a downward trend cannot fail).
     from ark_oracle.observe import bonds_by_pair
     obs_names = ["U", "n_bonds", "largest_molecule", "n_distinct"]
-    run7, fails7, not_eq_total, n_tests7 = {}, [], 0, 0
+    run7, not_eq_total = {}, 0
     reported7 = {"U_down": [], "largest_molecule": [], "n_distinct": []}
+    fam = {}            # set -> list of (run id, test name, p, p_ols diagnostic)
     fig, axes = plt.subplots(2, 2, figsize=(10, 6))
     for r in runs:
         if r["set"] == "D":
@@ -609,8 +692,11 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
         z = np.load(runs_root / r["id"] / "final_state.npz")
         K = z["break_cnt"].shape[0]
         d = data[r["id"]]
-        # type-pair bond counts in the window (Collector series; falls back to nothing if absent)
-        pair_res, pair_fail = {}, []
+        tests = fam.setdefault(r["set"], [])
+        tests.append((r["id"], "n_bonds", res["n_bonds"]["p"], res["n_bonds"]["p_ols_t18"]))
+        up = res["U"]["slope"] > 0
+        tests.append((r["id"], "U upward", res["U"]["p"] if up else 1.0, res["U"]["p_ols_t18"] if up else 1.0))
+        pair_res = {}
         if "pair_counts" in d and len(d["pair_steps"]):
             ps, pc = d["pair_steps"], d["pair_counts"]
             for a_ in range(K):
@@ -619,34 +705,42 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
                     if y.max() > 0:
                         tr = trend_test(ps, y)
                         pair_res[f"{a_}-{b_}"] = tr
-                        n_tests7 += 1
-                        if tr["trend"]:
-                            pair_fail.append(f"{a_}-{b_}")
+                        tests.append((r["id"], f"bond pair {a_}-{b_}", tr["p"], tr["p_ols_t18"]))
         bbp = bonds_by_pair(z["types"], z["bonds"], K)
         brk = (d["snap_break"][-1] - d["snap_break"][0]).sum(-1) if "snap_break" in d else np.zeros((K, K))
         not_eq = [(int(a_), int(b_)) for a_ in range(K) for b_ in range(a_, K) if bbp[a_, b_] > 0 and brk[a_, b_] < 100]
         not_eq_total += len(not_eq)
-        n_tests7 += 2
-        U_up = res["U"]["trend"] and res["U"]["slope"] > 0
-        fail_reasons = (["n_bonds"] if res["n_bonds"]["trend"] else []) + (["U upward"] if U_up else []) \
-            + [f"bond pair {k}" for k in pair_fail]
         if res["U"]["trend"] and res["U"]["slope"] < 0:
             reported7["U_down"].append(r["id"])
         for o in ("largest_molecule", "n_distinct"):
             if res[o]["trend"]:
                 reported7[o].append(r["id"])
-        st = "fail" if fail_reasons else "pass"
-        run7[r["id"]] = {"status": st, "fail_reasons": fail_reasons,
-                         "reported_trends": [o for o in obs_names if res[o]["trend"]],
+        run7[r["id"]] = {"set": r["set"], "fail_reasons": [],
+                         "reported_trends_3se": [o for o in obs_names if res[o]["trend"]],
                          "not_equilibrated_channels": not_eq, "tests": res, "pair_tests": pair_res}
-        if st == "fail":
-            fails7.append(r["id"])
         for ax, o in zip(axes.flat, obs_names):
             allrows = mrows[r["id"]]
             ax.plot([int(x["step"]) * float(r["dt"]) for x in allrows], [float(x[o]) for x in allrows], lw=0.7,
                     label=r["id"].split("-", 3)[-1])
             ax.set_title(o, fontsize=9)
             ax.set_xlabel("time (τ)", fontsize=8)
+    holm7, fails7, n_tests7, diag7 = {}, [], 0, {}
+    for st_, tests in fam.items():
+        adj, rej = holm([x[2] for x in tests], HOLM_ALPHA)
+        adj_o, rej_o = holm([x[3] for x in tests], HOLM_ALPHA)
+        n_tests7 += len(tests)
+        holm7[st_] = {"m": len(tests), "alpha": HOLM_ALPHA,
+                      "tests": [{"run": rid, "test": nm, "p_raw": float(pr), "p_holm": float(pa), "reject": bool(rj)}
+                                for (rid, nm, pr, _), pa, rj in zip(tests, adj, rej)]}
+        diag7[st_] = {"m": len(tests), "rejected": [f"{x[0]}: {x[1]}" for x, rj in zip(tests, rej_o) if rj],
+                      "min_p_holm": float(adj_o.min()) if len(tests) else None}
+        for (rid, nm, _, _), rj in zip(tests, rej):
+            if rj:
+                run7[rid]["fail_reasons"].append(nm)
+    for rid, v in run7.items():
+        v["status"] = "fail" if v["fail_reasons"] else "pass"
+        if v["fail_reasons"]:
+            fails7.append(rid)
     axes.flat[0].legend(fontsize=5, ncol=2)
     fig.suptitle("exp-001 A2 observables (equilibration + window)")
     fig.tight_layout()
@@ -654,14 +748,22 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
     plt.close(fig)
     media_files.append("media/exp001_timeseries.png")
     st7 = "fail" if fails7 else "pass"
+    min_adj = {k: min((x["p_holm"] for x in v["tests"]), default=None) for k, v in holm7.items()}
+    min_raw = {k: min((x["p_raw"] for x in v["tests"]), default=None) for k, v in holm7.items()}
     checks.append({"name": "7 stationarity (reaction equilibrium)", "pass": st7 == "pass", "status": st7,
-                   "detail": f"failed runs (n_bonds or type-pair bond-count trend, or upward U trend): "
+                   "detail": "A2.1: Holm–Bonferroni, family-wise alpha 0.01 per run set over "
+                             + ", ".join(f"set {k}: {v['m']} tests (min raw p {min_raw[k]:.3g}, min Holm-adjusted p "
+                                         f"{min_adj[k]:.3g})" for k, v in holm7.items())
+                             + "; rejected (fail): "
                              + ("; ".join(f"{k}: {', '.join(run7[k]['fail_reasons'])}" for k in fails7) or "none")
-                             + f" ({n_tests7} failing-eligible trend tests at 3 SE). Reported only: downward U trend "
-                             f"{len(reported7['U_down'])} runs, largest-molecule trend {len(reported7['largest_molecule'])}, "
-                             f"distinct-hash trend {len(reported7['n_distinct'])}; not-equilibrated channels "
-                             f"(bonds present, < 100 Break events): {not_eq_total}"})
+                             + f". Reported only (3 SE rule): downward U trend {len(reported7['U_down'])} runs, "
+                             f"largest-molecule trend {len(reported7['largest_molecule'])}, distinct-hash trend "
+                             f"{len(reported7['n_distinct'])}; not-equilibrated channels (bonds present, < 100 Break "
+                             f"events): {not_eq_total}. Diagnostic (not A2.1): OLS-SE t(18) + Holm rejects "
+                             + ("; ".join(f"set {k}: {len(v['rejected'])}" for k, v in diag7.items()))})
     metrics["check7"] = run7
+    metrics["check7_holm"] = holm7
+    metrics["check7_diagnostic_ols_t18_holm"] = diag7
     metrics["check7_reported"] = reported7
     metrics["check7_n_tests"] = n_tests7
     metrics["not_equilibrated_channels"] = not_eq_total
@@ -699,7 +801,8 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
             "runs": [r["id"] for r in runs], "quick": quick,
             "git_commit": next(iter(cfgs.values())).get("git_commit"),
             "spec_version": next(iter(cfgs.values()))["spec_version"],
-            "integrator": next(iter(cfgs.values())).get("integrator"), "attempt": "A2"}
+            "integrator": next(iter(cfgs.values())).get("integrator"), "attempt": "A2",
+            "amendments_applied": ["A2", "A2.1"]}
 
 
 # ---------------------------------------------------------------------- main

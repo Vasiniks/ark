@@ -41,4 +41,8 @@ The H1 check is now:
 - (c) A spot check on 2 chemistries at Δt = 0.0005 confirms that the D − E difference is stable under halving Δt (within 20%).
 
 ## Deviations
-(none yet)
+
+### D1 — 2026-12-19: proceeding although exp-001 did not pass
+This experiment was gated on exp-001 passing. exp-001 A2 passed 6/7, including both direct detailed-balance tests (3, 4), and failed stationarity on one test (slow relaxation). Per ADR-0013, the oracle's equilibrium physics is accepted as validated and exp-002 proceeds.
+- Its D-versus-E twin design already controls for slow relaxation: both start from the same state and chemistry.
+- Every claim of a driven difference must exceed the E-twin's own second-half drift.

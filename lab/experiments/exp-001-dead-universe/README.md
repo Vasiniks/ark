@@ -63,3 +63,19 @@ Spec v0.2.2 (Leimkuhler–Matthews motion). Same run sets as A1, except set B ge
 Reason: the oracle agent measured the check-7 trend test (3 bootstrap SE, 20 blocks) at a 1.35% false-positive rate per test on independent noise. A2's check 7 runs about 130–150 tests (every type-pair bond count), so true equilibrium would fail with about 83% probability. That is a multiplicity error in the preregistration.
 
 Change: each check-7 trend test gives a two-sided p-value from the block t-statistic (t distribution, 19 dof). The pass/fail tests (n_bonds, every type-pair bond count, upward U) are corrected with Holm–Bonferroni at family-wise α = 0.01 per run set (A, B). Reported-only trends are unchanged. Nothing else changes. The analysis is applied with `--analyze-only` to the A2 runs.
+
+### D2 — 2026-12-19 04:15: attempt A2 (with A2.1) FAILED, 6/7. Recorded in result.json, plots in media/
+Spec v0.2.2 (LM), 17 runs, about 26 minutes.
+- **Pass 1:** 15,817 conservation checks, no violations.
+- **Pass 2:** ledger max relative error 9.1e-15.
+- **Pass 3:** extrapolated χ²/dof 0.85; logit error 0.0057 / 0.0097 / 0.0085 at Δt 0.0005 / 0.001 / 0.002 (Euler gave 0.028 / 0.055 / 0.096). No visible Δt bias remains.
+- **Pass 4:**
+  - Set A at Δt 0.001: χ²/channel 0.80, p 0.99.
+  - Set B: χ²/channel 1.22 against a null of 1.18, p 0.04.
+  - Set A at Δt 0.0005 / 0.001 / 0.002: 0.90 / 0.80 / 1.17 (Euler gave 1.4 / 2.7 / 6.2). The trial's Δt 0.0005 excess was a short-block artefact.
+- **Pass 5:** at most 7 atoms within 1σ. **Pass 6:** identical hashes.
+- **FAIL 7, one test.** Run B-c3-s2, type 0–0 bond count rises by about 11 (mean 272) over the window, p = 5.6e-5, Holm-adjusted 0.007.
+  - In the same run, n_bonds is flat, Form/Break for 0–0 is 3240 vs 3242, and U falls by 169 kT (t = −7.7).
+  - Interpretation: slow equilibrium relaxation (coarsening shifting bond composition), not driving. Not equilibrated within 700 τ.
+- **Methods finding:** A2.1's bootstrap-SE t(19) trend test is miscalibrated (family-wise false-positive rate 3.5%, not 1%). OLS slope SE with t(18) is calibrated (0.95%) and gives the same verdict here. Future trend tests use OLS t(18).
+- **Decision:** ADR-0013. No further amendment to exp-001. The result stands as a fail on check 7.

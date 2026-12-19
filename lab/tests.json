@@ -1,5 +1,5 @@
 {
- "time": "2026-12-19T00:52:23-05:00",
+ "time": "2026-12-19T01:11:11-05:00",
  "passed": 37,
  "failed": 0,
  "skipped": 0,
@@ -8,7 +8,7 @@
   {
    "name": "tests/test_chemistry.py::test_prior_ranges_and_determinism",
    "outcome": "passed",
-   "detail": "0.08s"
+   "detail": "0.09s"
   },
   {
    "name": "tests/test_chemistry.py::test_formulas_match_spec",
@@ -28,32 +28,32 @@
   {
    "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[1.0]",
    "outcome": "passed",
-   "detail": "12.88s"
+   "detail": "22.65s"
   },
   {
    "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[2.5]",
    "outcome": "passed",
-   "detail": "12.77s"
+   "detail": "22.86s"
   },
   {
    "name": "tests/test_determinism.py::test_same_seeds_bit_identical[lm]",
    "outcome": "passed",
-   "detail": "0.71s"
+   "detail": "0.99s"
   },
   {
    "name": "tests/test_determinism.py::test_same_seeds_bit_identical[euler]",
    "outcome": "passed",
-   "detail": "0.72s"
+   "detail": "1.00s"
   },
   {
    "name": "tests/test_determinism.py::test_different_seeds_differ[lm]",
    "outcome": "passed",
-   "detail": "0.18s"
+   "detail": "0.23s"
   },
   {
    "name": "tests/test_determinism.py::test_different_seeds_differ[euler]",
    "outcome": "passed",
-   "detail": "0.18s"
+   "detail": "0.24s"
   },
   {
    "name": "tests/test_determinism.py::test_integrators_differ",
@@ -63,32 +63,32 @@
   {
    "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[lm]",
    "outcome": "passed",
-   "detail": "0.57s"
+   "detail": "0.78s"
   },
   {
    "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[euler]",
    "outcome": "passed",
-   "detail": "0.56s"
+   "detail": "0.76s"
   },
   {
    "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[lm]",
    "outcome": "passed",
-   "detail": "0.39s"
+   "detail": "0.62s"
   },
   {
    "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[euler]",
    "outcome": "passed",
-   "detail": "0.39s"
+   "detail": "0.61s"
   },
   {
    "name": "tests/test_energy.py::test_forces_are_minus_gradient",
    "outcome": "passed",
-   "detail": "0.16s"
+   "detail": "0.17s"
   },
   {
    "name": "tests/test_energy.py::test_per_atom_energies_sum_to_U",
    "outcome": "passed",
-   "detail": "0.09s"
+   "detail": "0.12s"
   },
   {
    "name": "tests/test_energy.py::test_pair_terms_c1_at_cutoffs",
@@ -98,27 +98,27 @@
   {
    "name": "tests/test_energy.py::test_forces_bounded_by_core",
    "outcome": "passed",
-   "detail": "0.88s"
+   "detail": "1.39s"
   },
   {
    "name": "tests/test_invariants.py::test_ledger_closure_and_conservation_uniform_T",
    "outcome": "passed",
-   "detail": "1.87s"
+   "detail": "2.74s"
   },
   {
    "name": "tests/test_invariants.py::test_ledger_closure_with_hot_vent",
    "outcome": "passed",
-   "detail": "1.91s"
+   "detail": "2.61s"
   },
   {
    "name": "tests/test_invariants.py::test_valence_never_exceeded_and_bonds_sane",
    "outcome": "passed",
-   "detail": "6.62s"
+   "detail": "9.60s"
   },
   {
    "name": "tests/test_invariants.py::test_no_bond_forms_beyond_r_react",
    "outcome": "passed",
-   "detail": "0.58s"
+   "detail": "1.01s"
   },
   {
    "name": "tests/test_motion.py::test_lm_step_uses_noise_counters_n_and_n_plus_1",
@@ -133,17 +133,17 @@
   {
    "name": "tests/test_motion.py::test_free_particle_step_statistics[lm-0.5-0.5]",
    "outcome": "passed",
-   "detail": "0.12s"
+   "detail": "0.21s"
   },
   {
    "name": "tests/test_motion.py::test_free_particle_step_statistics[euler-1.0-0.0]",
    "outcome": "passed",
-   "detail": "0.12s"
+   "detail": "0.20s"
   },
   {
    "name": "tests/test_observe.py::test_observe_does_not_mutate_state",
    "outcome": "passed",
-   "detail": "2.74s"
+   "detail": "1.69s"
   },
   {
    "name": "tests/test_observe.py::test_wl_hash_isomorphism",
@@ -168,27 +168,27 @@
   {
    "name": "tests/test_rng.py::test_uniforms_and_picks",
    "outcome": "passed",
-   "detail": "0.13s"
+   "detail": "0.07s"
   },
   {
    "name": "tests/test_run_cli.py::test_run_writes_contract",
    "outcome": "passed",
-   "detail": "0.33s"
+   "detail": "0.63s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_catalysis_symmetric",
    "outcome": "passed",
-   "detail": "0.36s"
+   "detail": "0.31s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_catalysis_changes_rates_not_equilibria",
    "outcome": "passed",
-   "detail": "0.02s"
+   "detail": "0.00s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_swap_reversible",
    "outcome": "passed",
-   "detail": "0.97s"
+   "detail": "0.47s"
   }
  ]
 }
