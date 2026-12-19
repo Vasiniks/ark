@@ -60,3 +60,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Check 7 failed on 1 of 153 tests: slow relaxation in one random chemistry (U falling 169 kT, one bond count drifting +11).
 - ADR-0013: no more amendments; oracle accepted for equilibrium physics; twins mandatory; trend tests switch to OLS t(n−2) + Holm (the A2.1 bootstrap test proved miscalibrated, FWER 3.5%).
 - exp-002 proceeds (its deviation D1).
+
+## 2026-12-19 05:00 — Engine phase 1 validated
+- Rust/wgpu engine (motion + forces) on Metal. Philox bit-exact; forces match the oracle to 1e-6; statistics match (U z = −0.04, g(r) χ²/dof 0.92); bit-identical replay on this device.
+- Speed: 11,900 steps/s at 10⁴ atoms, 2,950 at 10⁵, 330 at 10⁶.
+- ADR-0014: Metal fast-math makes cross-device bit-exactness impossible. Replay is exact per device; the oracle is the cross-platform reference; agreement is statistical.
+- Next: engine phase 2, GPU reactions via spatial colouring (§10.3).
