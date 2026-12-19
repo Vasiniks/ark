@@ -7,6 +7,13 @@ import pathlib
 import numpy as np
 import pytest
 
+# Pin numba's thread-pool size to its own default (the CPU count) before numba is imported.
+# scripts/scan_compartments.py does os.environ.setdefault("NUMBA_NUM_THREADS", "4") when a test
+# imports it; once the pool has launched, numba's next config reload would then raise
+# "Cannot set NUMBA_NUM_THREADS ... once the threads have been launched". With the variable
+# already set, that setdefault is a no-op. (Thread count never changes results, §10.)
+os.environ.setdefault("NUMBA_NUM_THREADS", str(os.cpu_count() or 1))
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 _RESULTS = {}
 

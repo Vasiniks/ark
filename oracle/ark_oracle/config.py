@@ -55,6 +55,14 @@ class Physics:
     hot_threshold: float = 0.05
     # §8.2 ledger tolerance (relative, float64)
     ledger_rtol: float = 1e-9
+    # ADR-0017 candidate law (PROPOSED; used only when RunConfig.law_bend_noncross is True).
+    # Bending U = κ_t(1 − cos(ψ − ψ0_t)) with κ_t ~ U[0, kappa_max], ψ0_t ~ U[psi0_min, psi0_max]
+    # drawn per type (Philox purpose BEND); non-crossing U_seg = (A_s/2)(1 − d/σ_s)² for d < σ_s.
+    A_s: float = 100.0
+    sigma_s: float = 0.5
+    kappa_max: float = 20.0
+    psi0_min: float = 2.0 * math.pi / 3.0
+    psi0_max: float = math.pi
 
     def __post_init__(self):
         pa = self.p_att_eff
@@ -83,6 +91,8 @@ class Physics:
         p[P_MU] = self.mu
         p[P_HOT] = self.hot_threshold
         p[P_SIGMA] = self.sigma
+        p[P_AS] = self.A_s
+        p[P_SIGS] = self.sigma_s
         return p
 
     def replace(self, **kw) -> "Physics":
@@ -98,7 +108,8 @@ P_ATT_MAX = 0.2                 # §6.2 v0.2.3 requirement
 
 # Indices into the flat parameter array passed to numba kernels.
 P_A, P_RC, P_KS, P_R0, P_RREACT, P_RCAT, P_G0, P_G0S, P_PATT, P_DT, P_T0, P_MU, P_HOT, P_SIGMA = range(14)
-N_PARAMS = 14
+P_AS, P_SIGS = 14, 15            # ADR-0017 candidate terms (read only when the law flag is on)
+N_PARAMS = 16
 
 DEFAULT_PHYSICS = Physics()
 
@@ -131,6 +142,9 @@ class RunConfig:
     checkpoint_every: int = 0      # 0 = no checkpoints
     snapshot_every: int = 0        # 0 = off; else snapshots/pos_<step>.f32 + bonds_<step>.i32 (engine format)
     physics_overrides: dict = field(default_factory=dict)  # tests only; recorded
+    # ADR-0017 candidate law (PROPOSED, exp-005): bond bending stiffness + soft non-crossing
+    # bond segments. False = spec v0.2.3 exactly (bit-identical).
+    law_bend_noncross: bool = False
     notes: str = ""
 
     @property

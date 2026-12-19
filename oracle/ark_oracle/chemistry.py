@@ -21,6 +21,14 @@ explicit tables (overriding the traits-derived ones).
               fractions f_t = g_t / Σ g
   counts:     largest-remainder rounding of f_t · N, ties by type index.
 SPEC-AMBIGUITY: the word-to-draw assignment above is ours unless the spec fixes it.
+
+ADR-0017 candidate law (PROPOSED; only used when the run's law_bend_noncross flag is on):
+per-type bending constants κ_t ~ U[0, κ_max], ψ0_t ~ U[ψ0_min, ψ0_max] are drawn from a
+SEPARATE Philox stream, key = derive_key(chemistry_seed, BEND = 10), counter (0, t, 0, 0):
+  κ_t = κ_max · u53(w0, w1),  ψ0_t = ψ0_min + (ψ0_max − ψ0_min) · u53(w2, w3).
+The CHEM stream above is not touched, so every v0.2.3 draw is unchanged. Track A may give
+"kappa" and "psi0" (radians) per type explicitly; a designed chemistry without them has
+κ = 0 (no bending; segment repulsion still applies when the flag is on).
 """
 from __future__ import annotations
 
@@ -29,7 +37,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .config import DEFAULT_PHYSICS, Physics
-from .rng import PURPOSE_CHEM, derive_key, philox_py
+from .rng import PURPOSE_CHEM, Purpose, derive_key, philox_py
 
 VALENCE_CUM = (0.2, 0.6, 0.9, 1.0)  # §3.5 categorical over valence 1..4
 
@@ -69,6 +77,34 @@ class Chemistry:
     traits: dict | None = None     # {"theta": [...], "phi": [...], "psi": [...]}
     label: str = ""
     counts_override: list | None = field(default=None)
+    kappa: np.ndarray | None = None    # ADR-0017 Track A overrides (per type); None -> drawn / 0
+    psi0: np.ndarray | None = None
+
+    # ---------------------------------------------------------------- ADR-0017
+    @staticmethod
+    def draw_bend(seed: int, K: int, phys: Physics = DEFAULT_PHYSICS):
+        """ADR-0017 per-type κ_t, ψ0_t from Philox purpose BEND (layout in the module docstring)."""
+        key = derive_key(seed, int(Purpose.BEND))
+        kap = np.zeros(K)
+        psi0 = np.zeros(K)
+        for t in range(K):
+            w = philox_py([0, t, 0, 0], key)
+            kap[t] = phys.kappa_max * _u53(w[0], w[1])
+            psi0[t] = phys.psi0_min + (phys.psi0_max - phys.psi0_min) * _u53(w[2], w[3])
+        return kap, psi0
+
+    def bend_params(self, phys: Physics = DEFAULT_PHYSICS):
+        """(κ[K], ψ0[K]) for the ADR-0017 terms: explicit Track A values, else Track B draws,
+        else κ = 0 (designed chemistry without bending constants)."""
+        if self.kappa is not None or self.psi0 is not None:
+            kap = np.zeros(self.K) if self.kappa is None else np.asarray(self.kappa, dtype=np.float64).reshape(self.K)
+            psi0 = np.full(self.K, np.pi) if self.psi0 is None else np.asarray(self.psi0, dtype=np.float64).reshape(self.K)
+        elif self.track == "B":
+            kap, psi0 = self.draw_bend(int(self.seed), self.K, phys)
+        else:
+            kap, psi0 = np.zeros(self.K), np.full(self.K, np.pi)
+        assert np.all(kap >= 0.0), "ADR-0017: κ ≥ 0"
+        return kap, psi0
 
     # ---------------------------------------------------------------- tables
     @staticmethod
@@ -116,7 +152,8 @@ class Chemistry:
     # ---------------------------------------------------------------- Track A
     @classmethod
     def designed(cls, valence, fractions=None, counts=None, *, traits=None, eps=None, B=None,
-                 lam=None, label="designed", phys: Physics = DEFAULT_PHYSICS) -> "Chemistry":
+                 lam=None, label="designed", kappa=None, psi0=None,
+                 phys: Physics = DEFAULT_PHYSICS) -> "Chemistry":
         """Track A designed chemistry (always labelled as designed).
 
         Give either `traits` = {"theta","phi","psi"} (tables via §3.2–3.4) or explicit
@@ -149,7 +186,9 @@ class Chemistry:
         assert np.all((val >= 1) & (val <= 4)), "§2.3: valence in 1..4"
         return cls(K=K, valence=val, fractions=fr, eps=eps, B=B, lam=lam, track="A", seed=None,
                    traits=traits, label=f"[Track A, designed] {label}",
-                   counts_override=None if counts is None else [int(x) for x in counts])
+                   counts_override=None if counts is None else [int(x) for x in counts],
+                   kappa=None if kappa is None else np.asarray(kappa, dtype=np.float64),
+                   psi0=None if psi0 is None else np.asarray(psi0, dtype=np.float64))
 
     # ---------------------------------------------------------------- misc
     def counts(self, N: int) -> np.ndarray:
@@ -171,6 +210,10 @@ class Chemistry:
             "eps": self.eps.tolist(), "B": self.B.tolist(), "lam": self.lam.tolist(),
             "traits": self.traits, "label": self.label,
         }
+        if self.kappa is not None:
+            d["designed"]["kappa"] = np.asarray(self.kappa).tolist()
+        if self.psi0 is not None:
+            d["designed"]["psi0"] = np.asarray(self.psi0).tolist()
         return d
 
     @classmethod
@@ -182,5 +225,6 @@ class Chemistry:
             lab = lab.replace("[Track A, designed] ", "")
             return cls.designed(d["valence"], fractions=d.get("fractions"), counts=d.get("counts"),
                                 traits=d.get("traits"), eps=d.get("eps"), B=d.get("B"),
-                                lam=d.get("lam"), label=lab, phys=phys)
+                                lam=d.get("lam"), label=lab, kappa=d.get("kappa"), psi0=d.get("psi0"),
+                                phys=phys)
         return cls.from_seed(int(spec["seed"]), phys)

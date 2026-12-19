@@ -30,6 +30,14 @@ for Swap, at the centroid of a, b, c (computed as x_b + (Δ_ba + Δ_bc)/3 with
 minimum-image Δ). ΔE (§6.5) from the changing terms only; booked as heat at that
 point (§8.2).
 
+ADR-0017 candidate law (only when bn != 0): ΔE additionally contains every bending and
+segment term that involves the changing bond(s), bendseg.bond_extra:
+  Form  i + j -> i–j : + extra(i, j);   Break: − extra(i, j)
+  Swap a–b + c -> a + b–c : − extra(a, b) + extra(b, c | a–b removed)
+(extra(i, j) = Σ of the terms of bond i–j given all other bonds, at the frozen positions), so
+ΔE = E_f − E_i exactly and the reverse move gets −ΔE from the same numbers (detailed balance
+stays exact). After an accepted move the cached F, E are patched by the same terms.
+
 Event logging (§11.2): by move, direction and distance bin (width 0.1σ):
   form_cnt[ta, tb, bin(r_ab)], break_cnt[ta, tb, bin(r_ab)] with ta ≤ tb;
   swap_cnt[t_a, t_b, t_c, bin(r_ab), bin(r_bc)] for a–b + c -> a + b–c
@@ -44,6 +52,7 @@ import numpy as np
 from numba import njit, prange
 
 from .config import P_A, P_G0, P_G0S, P_HOT, P_KS, P_PATT, P_R0, P_RC, P_RCAT, P_RREACT, P_SIGMA, P_T0
+from .bendseg import bond_extra, max_bond_length
 from .energy import u_b, u_nb
 from .rng import Purpose, derive_key, philox4x32_10, pick_index, u53
 from .temperature import temp_and_class
@@ -232,8 +241,10 @@ def propose_flags(step, N, k0, k1, p_att, flags):
 
 @njit(cache=True)
 def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms,
-          vents, vent_class, keys, F, E, Q, Qc, S, Sc, form_cnt, break_cnt, swap_cnt, totals, buf):
-    """One §6 reaction sweep at step `step` (exact order in the module docstring)."""
+          vents, vent_class, keys, F, E, Q, Qc, S, Sc, form_cnt, break_cnt, swap_cnt, totals, buf,
+          bn, kap, bc0, bs0, kbuf):
+    """One §6 reaction sweep at step `step` (exact order in the module docstring).
+    bn != 0 switches on the ADR-0017 candidate terms (κ, cos ψ0, sin ψ0 per type in kap, bc0, bs0)."""
     N = pos.shape[0]
     p_att = P[P_PATT]
     rreact = P[P_RREACT]
@@ -243,6 +254,10 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
     T0 = P[P_T0]
     hot = P[P_HOT]
     nb = form_cnt.shape[2]
+    lmax = 0.0
+    if bn:
+        # bound on every bond length during this sweep (new bonds are shorter than r_react)
+        lmax = max(max_bond_length(pos, bonds, L), rreact)
     # 1-2. proposers and their visit order
     flags = np.empty(N, dtype=np.uint8)
     propose_flags(step, N, keys[K_PROPOSE, 0], keys[K_PROPOSE, 1], p_att, flags)
@@ -280,11 +295,17 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
             r = pair_dist(b, j, pos, L)[2]
             if bonded:
                 dE = -form_delta(r, tb, tj, eps, Btab, P)
+                if bn:
+                    dE -= bond_extra(b, j, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cell_atoms,
+                                     lmax, kbuf, 0.0, F, E)
             else:
                 if degree(bonds, b) >= valence[tb] or degree(bonds, j) >= valence[tj]:
                     totals[T_INVALID] += 1
                     continue
                 dE = form_delta(r, tb, tj, eps, Btab, P)
+                if bn:
+                    dE += bond_extra(b, j, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cell_atoms,
+                                     lmax, kbuf, 0.0, F, E)
             G = max(0.0, G0 - catalysis_pair(b, j, pos, types, lam, L, nc, cell_start, cell_atoms, rcat, -1))
             mx, my = pair_midpoint(b, j, pos, L)
             T, cls = temp_and_class(mx, my, vents, vent_class, T0, hot, L)
@@ -303,6 +324,9 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
                     form_cnt[lo, hi, rb] += 1
                     totals[T_FORM] += 1
                 patch_pair(b, j, not bonded, pos, types, eps, Btab, P, L, F, E)
+                if bn:
+                    bond_extra(b, j, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cell_atoms,
+                               lmax, kbuf, -1.0 if bonded else 1.0, F, E)
                 kahan_add(Q, Qc, cls, dE)                 # §8.2
                 kahan_add(S, Sc, 0, -dE / T)              # §8.4
             else:
@@ -327,16 +351,31 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
                 continue
             rbc = pair_dist(b, c, pos, L)[2]
             dE = swap_delta(a, b, c, pos, types, eps, Btab, P, L)
+            if bn:
+                dE -= bond_extra(a, b, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cell_atoms,
+                                 lmax, kbuf, 0.0, F, E)
+                remove_bond_row(bonds, a, b)          # temporarily: extra(b, c) without a–b
+                remove_bond_row(bonds, b, a)
+                dE += bond_extra(b, c, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cell_atoms,
+                                 lmax, kbuf, 0.0, F, E)
+                add_bond_row(bonds, a, b)             # restores the identical sorted rows
+                add_bond_row(bonds, b, a)
             G = max(0.0, G0s - swap_lambda(a, b, c, pos, types, lam, L, nc, cell_start, cell_atoms, rcat))
             cx, cy = swap_centroid(a, b, c, pos, L)
             T, cls = temp_and_class(cx, cy, vents, vent_class, T0, hot, L)
             if u_acc < acceptance(dE, G, T):
+                if bn:
+                    bond_extra(a, b, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cell_atoms,
+                               lmax, kbuf, -1.0, F, E)
                 remove_bond_row(bonds, a, b)
                 remove_bond_row(bonds, b, a)
                 add_bond_row(bonds, b, c)
                 add_bond_row(bonds, c, b)
                 patch_pair(a, b, False, pos, types, eps, Btab, P, L, F, E)
                 patch_pair(b, c, True, pos, types, eps, Btab, P, L, F, E)
+                if bn:
+                    bond_extra(b, c, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cell_atoms,
+                               lmax, kbuf, 1.0, F, E)
                 swap_cnt[types[a], tb, tc, rbin(rab, nb), rbin(rbc, nb)] += 1
                 totals[T_SWAP] += 1
                 kahan_add(Q, Qc, cls, dE)

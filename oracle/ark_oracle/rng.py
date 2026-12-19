@@ -51,6 +51,7 @@ class Purpose(IntEnum):
     PICK1 = 7    # §6.2 first pick (j, or a for Swap)
     PICK2 = 8    # §6.2 second pick (c for Swap)
     ACCEPT = 9   # §6.4 acceptance uniform
+    BEND = 10    # ADR-0017 candidate: per-type κ_t, ψ0_t draws (keyed by chemistry seed)
 
 
 PURPOSE_CHEM = int(Purpose.CHEM)

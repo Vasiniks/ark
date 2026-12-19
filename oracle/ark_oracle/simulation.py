@@ -12,6 +12,9 @@ One step s (0-based):
      §6 v0.2). Each accepted reaction patches F', E' for the changed pair terms
      and books ΔE at the reaction point (§8.2).
   5. x, F, E <- x', F', E'
+ADR-0017 candidate law (cfg.law_bend_noncross; default off = v0.2.3 bit-identical): step 2
+adds bendseg.extra_forces (bending + segment forces and per-atom energies) to F', E', the
+sweep includes those terms in ΔE and in its cache patches, and recompute_U adds them.
 Identity (§8.3): U(t) − U(0) = Σ_class Q_class + R. All accumulators are Kahan.
 F and E are always consistent with the current (x, S) up to rounding, and a
 checkpoint stores them so resumed runs are bit-identical.
@@ -24,6 +27,7 @@ from numba import njit
 from .chemistry import Chemistry
 from .config import RunConfig
 from .dynamics import integrator_id, move
+from .bendseg import extra_energy, extra_forces
 from .energy import forces_energies, total_energy
 from .ledger import bonds_consistent, booked_U, entropy_production, ledger_tolerance
 from .reactions import N_TOTALS, kahan_add, n_rbins, reaction_keys, sweep
@@ -36,7 +40,7 @@ from .world import CellList, build_cells, initial_state, min_image
 def advance(nsteps, step0, do_move, pos, pos_new, types, bonds, F, E, F_new, E_new, T_old, cls_old,
             valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms, cell_fill,
             vents, vent_class, mk0, mk1, integrator, keys, Q, Qc, R, Rc, S, Sc,
-            form_cnt, break_cnt, swap_cnt, totals, buf):
+            form_cnt, break_cnt, swap_cnt, totals, buf, bn, kap, bc0, bs0, kbuf):
     N = pos.shape[0]
     for s in range(nsteps):
         step = step0 + s
@@ -45,6 +49,8 @@ def advance(nsteps, step0, do_move, pos, pos_new, types, bonds, F, E, F_new, E_n
             build_cells(pos_new, L, nc, cell_of, cell_start, cell_atoms, cell_fill)
             forces_energies(pos_new, types, bonds, L, nc, cell_of, cell_start, cell_atoms, eps, Btab, P,
                             F_new, E_new)
+            if bn:
+                extra_forces(pos_new, types, bonds, L, kap, bc0, bs0, P, F_new, E_new)
             for i in range(N):
                 dx = min_image(pos_new[i, 0] - pos[i, 0], L)
                 dy = min_image(pos_new[i, 1] - pos[i, 1], L)
@@ -56,7 +62,8 @@ def advance(nsteps, step0, do_move, pos, pos_new, types, bonds, F, E, F_new, E_n
             F[:, :] = F_new
             E[:] = E_new
         sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms,
-              vents, vent_class, keys, F, E, Q, Qc, S, Sc, form_cnt, break_cnt, swap_cnt, totals, buf)
+              vents, vent_class, keys, F, E, Q, Qc, S, Sc, form_cnt, break_cnt, swap_cnt, totals, buf,
+              bn, kap, bc0, bs0, kbuf)
 
 
 class Simulation:
@@ -81,6 +88,17 @@ class Simulation:
         self.mk = derive_key(cfg.run_seed, PURPOSE_MOVE)
         self.integrator = integrator_id(cfg.integrator)   # §5: "lm" (v0.2.2) or "euler" (comparison)
         self.keys = reaction_keys(cfg.run_seed)
+        # ADR-0017 candidate law (default off)
+        self.bn = bool(cfg.law_bend_noncross)
+        if self.bn:
+            kap, psi0 = self.chem.bend_params(self.phys)
+        else:
+            kap, psi0 = np.zeros(K), np.full(K, np.pi)
+        self.kappa = np.ascontiguousarray(kap, dtype=np.float64)
+        self.psi0 = np.ascontiguousarray(psi0, dtype=np.float64)
+        self.bc0 = np.cos(self.psi0)
+        self.bs0 = np.sin(self.psi0)
+        self.kbuf = np.zeros(1 << 15, dtype=np.int64)
         cut = max(self.phys.r_c, self.phys.r_react, self.phys.r_cat)
         if self.L < 2.0 * cut:
             raise ValueError(f"box L={self.L} too small for minimum image with cut-off {cut}")
@@ -120,6 +138,9 @@ class Simulation:
         c.build(self.pos, self.L)
         forces_energies(self.pos, self.types, self.bonds, self.L, c.nc, c.cell_of, c.cell_start, c.cell_atoms,
                         self.eps, self.Btab, self.P, self.F, self.E)
+        if self.bn:
+            extra_forces(self.pos, self.types, self.bonds, self.L, self.kappa, self.bc0, self.bs0, self.P,
+                         self.F, self.E)
 
     def advance(self, nsteps: int, do_move: bool = True):
         c = self.cells
@@ -128,14 +149,25 @@ class Simulation:
                 self.Btab, self.lam, self.P, self.L, c.nc, c.cell_of, c.cell_start, c.cell_atoms, c.cell_fill,
                 self.vents, self.vent_class, np.uint64(self.mk[0]), np.uint64(self.mk[1]), np.int64(self.integrator), self.keys,
                 self.Q, self.Qc, self.R, self.Rc, self.S, self.Sc, self.form_cnt, self.break_cnt, self.swap_cnt, self.totals,
-                self.buf)
+                self.buf, np.int64(self.bn), self.kappa, self.bc0, self.bs0, self.kbuf)
         self.step += int(nsteps)
 
     # ------------------------------------------------------------------ §8
     def recompute_U(self) -> float:
         c = self.cells
-        return float(total_energy(self.pos, self.types, self.bonds, self.L, c.nc, c.cell_of, c.cell_start,
-                                  c.cell_atoms, self.eps, self.Btab, self.P))
+        U = float(total_energy(self.pos, self.types, self.bonds, self.L, c.nc, c.cell_of, c.cell_start,
+                               c.cell_atoms, self.eps, self.Btab, self.P))
+        if self.bn:
+            Ub, Us = self.extra_U()
+            U += Ub + Us
+        return U
+
+    def extra_U(self):
+        """ADR-0017 (U_bend, U_seg) from scratch (0, 0 when the law is off)."""
+        if not self.bn:
+            return 0.0, 0.0
+        Ub, Us = extra_energy(self.pos, self.types, self.bonds, self.L, self.kappa, self.bc0, self.bs0, self.P)
+        return float(Ub), float(Us)
 
     def booked_U(self) -> float:
         """§8.3: U(0) + Q_total + R_total."""

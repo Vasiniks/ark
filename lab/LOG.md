@@ -133,3 +133,12 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Engine: 16/16 tests pass, before and after. The p_att ≤ 0.2 bound now applies to overrides too (ADR-0015 complete). Detailed-balance fixtures run at p_att = 0.2 with 5× the sweeps and a stride of 5. TVDs stay within tolerance (pooled 0.004–0.005).
 - Known margin: the single-cluster detailed-balance check gives TVD 0.019 against a tolerance of 0.02 at seed 1, and the oracle gives the identical value. Successive samples are correlated (expected TVD 0.008 for independent samples; seeds 1–7 average 0.015). Both are bit-exact replays, so the test isn't flaky; consider a larger stride if the tolerance is ever tightened.
 - Research note on compartment ingredients → ADR-0017 (proposed): drawn bond bending stiffness + soft non-crossing bond segments. exp-005 is preregistered to decide it.
+
+## 2026-12-19 12:43 — ADR-0017 implemented (flag, default off); exp-005 Part A failed → Amendment A1
+- Oracle: `law_bend_noncross` flag. Flag off is bit-identical to v0.2.3; 168 tests pass (18 new: forces by finite differences, detailed balance by enumeration with the new terms, ledger, determinism).
+- Part A (Track A probe): longest ring 36 τ < 50 τ → FAIL.
+  - The 150° probe favoured rings too small for the detector (my design flaw), and large rings were opened by chain-end swaps.
+  - The law-off twin made more and longer compartments (49 τ). At T = 1 bonds barely cross anyway (0.25 crossing pairs per snapshot without the law).
+- Bending cusp at 180° inflates the integrator residual R 10–100×; booked; open point in ADR-0017.
+- Amendment A1: one corrected Part A rerun (ψ₀ = 165°, G0s = 8). If it fails, ADR-0017 is not demonstrated and Part B is skipped.
+- Throughput for a possible Part B: about 3.5–5 h on 8 CPU workers.

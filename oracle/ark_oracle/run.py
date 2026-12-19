@@ -133,6 +133,10 @@ class Runner:
             "bath_classes": {"names": self.sim.class_names, "T": self.sim.class_T.tolist()},
             "created": self.started,
         })
+        if self.sim.bn:
+            d["candidate_laws"] = ["ADR-0017 (proposed): bond bending stiffness + non-crossing bond segments"]
+            d["bend_params"] = {"kappa": self.sim.kappa.tolist(), "psi0": self.sim.psi0.tolist(),
+                                "A_s": self.sim.phys.A_s, "sigma_s": self.sim.phys.sigma_s}
         atomic_json(self.dir / "config.json", d)
 
     def write_progress(self, status, error=None):
@@ -335,13 +339,15 @@ def main(argv=None):
     ap.add_argument("--threads", type=int)
     ap.add_argument("--checkpoint-every", type=int)
     ap.add_argument("--snapshot-every", type=int, help="engine-format pos/bonds snapshots every k steps (0 = off)")
+    ap.add_argument("--law-bend-noncross", action="store_true", default=None,
+                    help="switch on the ADR-0017 candidate terms (proposed; default off = spec v0.2.3)")
     ap.add_argument("--run-id")
     ap.add_argument("--experiment")
     ap.add_argument("--out", help="runs root (default: <repo>/runs)")
     a = ap.parse_args(argv)
     cfg = RunConfig.from_json(a.config) if a.config else RunConfig()
     for k in ["N", "steps", "run_seed", "density", "dt", "integrator", "render_every", "render_size", "n_obs", "threads",
-              "checkpoint_every", "snapshot_every", "run_id", "experiment"]:
+              "checkpoint_every", "snapshot_every", "run_id", "experiment", "law_bend_noncross"]:
         v = getattr(a, k)
         if v is not None:
             setattr(cfg, k, v)
