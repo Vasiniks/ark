@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T09:28:22-0500",
-  "current_focus": "exp-003 (GPU map pilot) ~170/240, ETA ~12:10 EST. exp-004 done: compartments are momentary floc pockets (median \u22645 \u03c4), not vesicles",
+  "updated": "2026-12-19T11:38:34-0500",
+  "current_focus": "exp-003 done: drive real in 120/120 chemistries but organisationally weak; no persistent structure. Next: engine housekeeping, then evidence review for v0.3 law candidates",
   "milestones": [
     {
       "id": "M0",
@@ -35,15 +35,15 @@
     {
       "id": "B1",
       "name": "Random-chemistry map pilot (exp-003)",
-      "status": "active",
-      "note": "120 chemistries, D/E twins, GPU"
+      "status": "done",
+      "note": "120 chemistries: 10% gas / 90% clusters / 0 gel, drive never changes class; P3 held, P1/P2/P4 not"
     }
   ],
   "next_steps": [
-    "exp-003 analysis (~12:10 EST)",
-    "Compartment census of all exp-003 runs",
-    "Decide stricter compartment criterion + v0.3 candidates",
-    "Engine: cargo test + DB fixtures at p_att \u2264 0.2 after exp-003"
+    "Engine: cargo test + DB fixtures at p_att \u2264 0.2",
+    "Evidence review: what is missing for persistent compartments \u2192 v0.3 candidates (ADR)",
+    "Stricter compartment criterion",
+    "Prior check: why 90% clusters (prior design, ADR-0004)"
   ],
   "alerts": [
     "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

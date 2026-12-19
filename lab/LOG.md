@@ -122,3 +122,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Chemistry 1004, 8 runs: 209 compartment tracks across D and E, median lifetime 5 τ (one snapshot, the resolution limit), no longer track. Driving doesn't help (D > E in 1/4 pairs).
 - They are voids inside dense bonded flocs, enclosed by one large branched molecule; not vesicles. The exp-003 sighting is this phenomenon.
 - Next: compartment census over all exp-003 final states (once it finishes), then decide on a stricter compartment criterion and on v0.3 law candidates (ADR-0005: only with experimental evidence).
+
+## 2026-12-19 11:38 — exp-003 (first random-chemistry map) result
+- 240 GPU runs clean (168k invariant checks, 0 violations). Drive produces excess entropy in 120/120 chemistries.
+- Classes: 10% gas, 90% clusters, 0% gel, identical with or without drive (P1 not held: the prior is cluster-heavy). Turnover up in 89% (P2 missed ≥ 90% narrowly). Some organisation measure shifts in 52–62% (P3 held under Holm). Largest-molecule size shifts in 12% (P4 not held).
+- Compartment census: momentary pockets in 8 D / 4 E final states (max 146σ² in c1086-D); per exp-004 these are floc pockets.
+- **Takeaway:** v0.2.3's drive is real but weak organisationally; nothing persistent emerges. This is the evidence base for deciding v0.3 law candidates (ADR-0005).
