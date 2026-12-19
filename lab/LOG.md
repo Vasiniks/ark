@@ -167,3 +167,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Neutral-head random starts: micelles only, no bilayer fragments. 182 tests pass; 6,012 checks, 0 violations.
 - The exp-007 "cone shape" diagnosis is overturned. The new hypothesis is that the attraction is too weak: ε ≤ 1.5 kT can't keep two ordered leaflets at T = 1. That is a §9 constant (ε₀), not a missing law.
 - **Decision (recorded as a deviation from exp-007b's "next ADR" consequence):** run a cheaper discriminating test first. exp-007c: the same pre-built vesicle at s_ε = 2 and 3. Reason: ADR-0005 favours a constant over a new law, and an orientation law with ε ≤ 1.5 kT could fail for the same reason.
+
+## 2026-12-19 15:52 — exp-007c: stronger attraction makes real bilayers, but 2D rings still open into micelles
+- s_ε = 2: the pre-built vesicle keeps a true bilayer (thickness about 4.2σ, radial order 0.8–0.9), but a pore opens in 2–15 τ, then strip → micelles over 100–250 τ. s_ε = 3: core collapse (up to 17 neighbours within 1σ), so those arms are void.
+- 4,008 checks, 0 violations.
+- **Hypothesis (to verify): a 2D geometric limit.** A 2D bilayer has only point edges (two end caps), so closing a ring saves almost nothing while costing bending energy. Micelles win for short amphiphiles at any usable ε. If true, an orientation (Janus) law would not change this, so the preregistered "orientation ADR next" is put on hold pending a literature check.
+- **Strongest lead so far for 2D compartments:** covalent rings (exp-005 law-off twins; single-type valence-2, strong bonds, rings closed about 100 τ). That is a chemistry and prior question, not a new law.
