@@ -1,13 +1,45 @@
 {
-  "updated": "2026-12-19T01:05:00-05:00",
-  "current_focus": "M2: oracle switching to spec v0.2.1 (stiff harmonic core, ADR-0011) after the v0.2 core exploded the integrator",
+  "updated": "2026-12-19T02:00:00-05:00",
+  "current_focus": "M2: exp-001 (dead universe) full run in progress \u2014 preregistered checks 3 and 4 are expected to fail for statistical/integrator reasons; will record and amend",
   "milestones": [
-    {"id": "M0", "name": "Setup", "status": "done", "note": "Repo, CLAUDE.md, ADRs, log, handoff, dashboard"},
-    {"id": "M1", "name": "Spec", "status": "done", "note": "v0.1 failed review (2 blockers) → v0.2 (ADR-0010)"},
-    {"id": "M2", "name": "Oracle + dead-universe test", "status": "active", "note": "Oracle being built; exp-001 amended (A1) before any run"},
-    {"id": "M3", "name": "Compartments benchmark", "status": "todo", "note": ""},
-    {"id": "M4", "name": "Rust/wgpu engine", "status": "todo", "note": ""}
+    {
+      "id": "M0",
+      "name": "Setup",
+      "status": "done",
+      "note": "Repo, CLAUDE.md, ADRs, log, handoff, dashboard"
+    },
+    {
+      "id": "M1",
+      "name": "Spec",
+      "status": "done",
+      "note": "v0.1 failed review (2 blockers) \u2192 v0.2 (ADR-0010)"
+    },
+    {
+      "id": "M2",
+      "name": "Oracle + dead-universe test",
+      "status": "active",
+      "note": "Oracle done (28/28 tests); exp-001 running"
+    },
+    {
+      "id": "M3",
+      "name": "Compartments benchmark",
+      "status": "todo",
+      "note": ""
+    },
+    {
+      "id": "M4",
+      "name": "Rust/wgpu engine",
+      "status": "todo",
+      "note": ""
+    }
   ],
-  "next_steps": ["Oracle tests green", "Run exp-001", "Preregister exp-002 (first driven runs, samples)", "Run exp-002"],
-  "alerts": []
+  "next_steps": [
+    "Oracle tests green",
+    "Run exp-001",
+    "Preregister exp-002 (first driven runs, samples)",
+    "Run exp-002"
+  ],
+  "alerts": [
+    "exp-001 checks 3 and 4 are expected to fail as preregistered (threshold and statistic issues found in trial runs); see handoffs/CURRENT.md"
+  ]
 }

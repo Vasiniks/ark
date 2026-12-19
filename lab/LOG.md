@@ -32,3 +32,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Probes at Δt = 0.001 and 0.002: no blow-ups; max|F| ≈ 45; max local density 5; ledger error ≈ 1e-12.
 - The integrator residual R is systematically positive (≈ 2×10⁻⁴ kT per atom per step), scaling as about Δt^2.6. Amended the exp-002 entropy check (A1, before any run) to compare each driven run against its equilibrium twin.
 - Found and fixed (oracle agent): a stale numba cache produced false "explosions"; the cache is now keyed by a source hash.
+
+## 2026-12-19 02:00 — Oracle committed; exp-001 launched
+- Oracle (Opus agent) done: 28/28 tests. Benchmark (12 threads): 1,600–2,000 steps/s at N = 2,000; 610 at N = 10,000. The serial reaction sweep is 43% of the step at N = 10k.
+- Smoke run with a hot vent: ledger closes to 1e-12; vent visibly depleted (thermophoresis, as predicted in §5.2). Sample in lab/samples/.
+- The agent's trial runs predict exp-001 fails check 3 (logit error about 50·Δt against a 30·Δt threshold; the extrapolation to Δt → 0 passes with χ²/dof 0.77) and check 4 (aggregate χ² statistic mis-specified). Running it exactly as preregistered anyway.
+- Owner set the project to run autonomously for several days; self-paced loop active.
