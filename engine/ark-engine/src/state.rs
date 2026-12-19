@@ -22,13 +22,38 @@ pub struct Physics {
     pub r0: f64,
     pub r_react: f64,
     pub r_cat: f64,
-    pub p_att: f64,
+    /// §6.2 attempt rate per atom per unit time (v0.2.3, ADR-0015). Exports from v0.2.2
+    /// have no k_att; the default 100/τ gives their p_att = 0.1 at Δt = 0.001.
+    #[serde(default = "k_att_default")]
+    pub k_att: f64,
+    /// v0.2.2 exports store the derived p_att; v0.2.3 derives it (see `Meta::attempt`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub p_att: Option<f64>,
     pub dt: f64,
     pub density: f64,
     pub hot_threshold: f64,
     pub ledger_rtol: f64,
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
+}
+
+/// §6.2 default attempt rate k_att (per τ), spec v0.2.3.
+pub const K_ATT_DEFAULT: f64 = 100.0;
+/// §6.2: the physical attempt probability p_att = k_att·Δt must not exceed this.
+pub const P_ATT_MAX: f64 = 0.2;
+
+fn k_att_default() -> f64 {
+    K_ATT_DEFAULT
+}
+
+/// The resolved §6.2 attempt probability of a run.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Attempt {
+    pub k_att: f64,
+    /// p_att used by the PROPOSE coin.
+    pub p_att: f64,
+    /// true if p_att is an explicit override (tests only), not k_att·Δt.
+    pub test_override: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -55,6 +80,9 @@ pub struct Meta {
     pub physics: Physics,
     pub eps: Vec<Vec<f64>>,
     pub b: Vec<Vec<f64>>,
+    /// §3.4 catalysis table lam[c][a][b] (needed for reactions).
+    #[serde(default)]
+    pub lam: Vec<Vec<Vec<f64>>>,
     pub valence: Vec<i64>,
     pub type_counts: Vec<i64>,
     pub vents_cfg: serde_json::Value,
@@ -97,6 +125,47 @@ pub fn pairs(v: Vec<f64>) -> Vec<[f64; 2]> {
     v.chunks_exact(2).map(|c| [c[0], c[1]]).collect()
 }
 
+impl Meta {
+    /// Oracle RunConfig physics overrides recorded in the export (tests and designed runs).
+    pub fn physics_overrides(&self) -> serde_json::Map<String, serde_json::Value> {
+        self.other.get("physics_overrides").and_then(|v| v.as_object()).cloned().unwrap_or_default()
+    }
+
+    /// §6.2 (v0.2.3, ADR-0015): p_att = k_att·Δt with k_att from `k_att` (CLI), else the
+    /// export's physics (default 100/τ); p_att ≤ 0.2 is required. An explicit p_att
+    /// (`p_override`, or a "p_att" entry in the export's physics_overrides) is accepted
+    /// for tests only and may be anything in [0, 1].
+    pub fn attempt(&self, k_att: Option<f64>, p_override: Option<f64>) -> Result<Attempt> {
+        let ph = &self.physics;
+        let over = p_override.or_else(|| self.physics_overrides().get("p_att").and_then(|v| v.as_f64()));
+        let k = k_att.unwrap_or(ph.k_att);
+        if let Some(p) = over {
+            if !(0.0..=1.0).contains(&p) {
+                bail!("p_att override {p} outside [0, 1]");
+            }
+            return Ok(Attempt { k_att: k, p_att: p, test_override: true });
+        }
+        if !(k >= 0.0 && k.is_finite()) {
+            bail!("k_att = {k} must be finite and ≥ 0");
+        }
+        let p = k * ph.dt;
+        if k_att.is_none() {
+            if let Some(q) = ph.p_att {
+                if (q - p).abs() > 1e-12 * p.max(1.0) {
+                    bail!(
+                        "export has p_att = {q} but k_att·Δt = {k}·{} = {p} and no p_att override is recorded                          (spec v0.2.3: p_att = k_att·Δt); pass --k-att or re-export",
+                        ph.dt
+                    );
+                }
+            }
+        }
+        if p > P_ATT_MAX {
+            bail!("p_att = k_att·Δt = {p} exceeds {P_ATT_MAX} (spec v0.2.3 §6.2); lower k_att or Δt");
+        }
+        Ok(Attempt { k_att: k, p_att: p, test_override: false })
+    }
+}
+
 impl State {
     pub fn load(dir: impl AsRef<Path>) -> Result<State> {
         let dir = dir.as_ref().to_path_buf();
@@ -129,13 +198,14 @@ impl State {
 
     /// Write this state (with new positions and step) as an export directory, so
     /// a run can be resumed or handed back to the oracle.
-    pub fn write_with(&self, dir: &Path, pos: &[[f32; 2]], step: u64) -> Result<()> {
+    pub fn write_with(&self, dir: &Path, pos: &[[f32; 2]], bonds: &[[i32; 4]], step: u64) -> Result<()> {
         fs::create_dir_all(dir)?;
         let mut meta = self.meta.clone();
         meta.step = step;
         meta.has_forces = false;
         meta.u_total = None;
         meta.traj.clear();
+        meta.observables = crate::observe::molecule_stats(&self.types, bonds, self.meta.k).observables();
         let mut pb = Vec::with_capacity(pos.len() * 16);
         for p in pos {
             pb.extend_from_slice(&(p[0] as f64).to_le_bytes());
@@ -144,7 +214,7 @@ impl State {
         fs::write(dir.join("pos.f64"), pb)?;
         let tb: Vec<u8> = self.types.iter().flat_map(|t| (*t as i32).to_le_bytes()).collect();
         fs::write(dir.join("types.i32"), tb)?;
-        let bb: Vec<u8> = self.bonds.iter().flat_map(|r| r.iter().flat_map(|x| x.to_le_bytes())).collect();
+        let bb: Vec<u8> = bonds.iter().flat_map(|r| r.iter().flat_map(|x| x.to_le_bytes())).collect();
         fs::write(dir.join("bonds.i32"), bb)?;
         fs::write(dir.join("meta.json"), serde_json::to_string_pretty(&meta)?)?;
         Ok(())

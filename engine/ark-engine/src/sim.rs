@@ -1,15 +1,19 @@
-//! GPU simulation state and step loop (phase 1: motion only, bonds static).
+//! GPU simulation state and step loop (motion + reactions).
 //!
 //! Per step, one compute pass runs (spec sections in engine.wgsl):
 //!   k_move → k_scan_blocks → k_scan_top → k_scan_add → k_scatter → k_sort
-//!   → k_forces → k_finish_step
+//!   → k_forces → [k_reduce_partials] → k_react (one dispatch per colour class)
+//!   → k_finish_step
 //! Positions, forces and energies are ping-ponged between two buffers; the two
 //! bind groups swap the "cur" and "new" roles, so many steps are recorded into
 //! one command buffer without host involvement. The step counter lives on the
 //! GPU (ctrl[0..2]) and is advanced by k_finish_step.
 
 use crate::gpu::Gpu;
-use crate::philox::{derive_key, unfix, PURPOSE_MOVE};
+use crate::philox::{
+    derive_key, PURPOSE_ACCEPT, PURPOSE_KIND, PURPOSE_MOVE, PURPOSE_ORDER, PURPOSE_PICK1, PURPOSE_PICK2,
+    PURPOSE_PROPOSE,
+};
 use crate::state::State;
 use anyhow::{bail, Result};
 use bytemuck::{Pod, Zeroable};
@@ -24,13 +28,23 @@ pub const Q_U: usize = 6;
 pub const Q_BAD: usize = 7;
 const MAXK: usize = 8;
 const MAX_VENTS: usize = 16;
-const TABLE_LEN: usize = 208;
+const TABLE_LEN: usize = 728;
+const OFF_LAM: usize = 208;
+const OFF_VAL: usize = 720;
 const TEST_IO_WORDS: usize = 1 << 16;
+/// rxn buffer: words before the event counters (see engine.wgsl RX_*).
+const RX_EV: usize = 16;
+pub const N_TOTALS: usize = 8;
+pub const TOTAL_NAMES: [&str; N_TOTALS] =
+    ["attempts", "form", "break", "swap", "pair_proposals", "swap_proposals", "invalid", "rejected"];
 
 const SHADER: &str = include_str!("shaders/engine.wgsl");
 const REDUCE_WG: &str = include_str!("shaders/reduce_workgroup.wgsl");
 const REDUCE_SG: &str = include_str!("shaders/reduce_subgroup.wgsl");
-const N_BINDINGS: u32 = 27;
+const N_BINDINGS: u32 = 29;
+/// Proposal record size (words, engine.wgsl RS) and the per-cell proposer list capacity limit.
+const RS: usize = 20;
+const RCAP_MAX: u32 = 1024;
 
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Pod, Zeroable)]
@@ -63,37 +77,136 @@ pub struct Params {
     pub pad0: u32,
     pub pad1: u32,
     pub pad2: u32,
+    pub nc_r: u32,
+    pub ncol: u32,
+    pub nbins: u32,
+    pub ev_form: u32,
+    pub ev_break: u32,
+    pub ev_swap: u32,
+    pub prop_hi: u32,
+    pub prop_lo: u32,
+    pub side_r: f32,
+    pub r_react: f32,
+    pub r_cat: f32,
+    pub g0: f32,
+    pub g0s: f32,
+    pub rpad: u32,
+    pub rl_base: u32,
+    pub rl_list: u32,
+    pub rl_glist: u32,
+    pub rl_rec: u32,
+    pub rcap: u32,
+    pub gcap: u32,
+    pub rpad1: u32,
+    pub rpad2: u32,
+    pub keys: [u32; 12],
 }
 
-/// Snapshot of the GPU ledger (§8, int64 fixed point, quantum 2^-32).
+/// Snapshot of the ledger (§8, fixed point, quantum 2^-32). The GPU keeps int64
+/// accumulators that the host re-bases into these i128 totals before they can
+/// approach 2^62 (spec §10.6), so the sums are exact for any run length.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ledger {
     pub step: u64,
-    pub q: [i64; NQ],
+    pub q: [i128; NQ],
+}
+
+pub fn unfix128(q: i128) -> f64 {
+    q as f64 * (1.0 / 4294967296.0)
 }
 
 impl Ledger {
     pub fn q_class(&self, c: usize) -> f64 {
-        unfix(self.q[c])
+        unfix128(self.q[c])
     }
-    pub fn q_total_fix(&self) -> i64 {
-        self.q[..MAX_CLASSES].iter().fold(0i64, |a, b| a.wrapping_add(*b))
+    pub fn q_total_fix(&self) -> i128 {
+        self.q[..MAX_CLASSES].iter().sum()
     }
     pub fn r(&self) -> f64 {
-        unfix(self.q[Q_R])
+        unfix128(self.q[Q_R])
     }
     pub fn s(&self) -> f64 {
-        unfix(self.q[Q_S])
+        unfix128(self.q[Q_S])
     }
     pub fn u(&self) -> f64 {
-        unfix(self.q[Q_U])
+        unfix128(self.q[Q_U])
     }
-    pub fn bad(&self) -> i64 {
+    pub fn bad(&self) -> i128 {
         self.q[Q_BAD]
     }
     /// §8.3 booked U = U(0) + Q_total + R, in fixed point.
-    pub fn u_booked_fix(&self, u0: i64) -> i64 {
-        u0.wrapping_add(self.q_total_fix()).wrapping_add(self.q[Q_R])
+    pub fn u_booked_fix(&self, u0: i128) -> i128 {
+        u0 + self.q_total_fix() + self.q[Q_R]
+    }
+}
+
+/// Cumulative §11.2 reaction event counters (oracle layout, reactions.py).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Events {
+    pub k: usize,
+    pub nbins: usize,
+    /// attempts, form, break, swap, pair_prop, swap_prop, invalid, reject
+    pub totals: [u64; N_TOTALS],
+    /// form[ta][tb][bin], ta ≤ tb, flattened
+    pub form: Vec<u64>,
+    pub brk: Vec<u64>,
+    /// swap[ta][tb][tc][bin(r_ab)][bin(r_bc)], flattened
+    pub swap: Vec<u64>,
+}
+
+impl Events {
+    pub fn form_events(&self) -> u64 {
+        self.form.iter().sum()
+    }
+    pub fn break_events(&self) -> u64 {
+        self.brk.iter().sum()
+    }
+    pub fn swap_events(&self) -> u64 {
+        self.swap.iter().sum()
+    }
+}
+
+/// Reaction grid (§10.3): cells per axis and colours per axis.
+/// Side ≥ 2·r_react + 0.01 (the margin covers f32 rounding of the cell assignment).
+/// Default: the largest even count (4 colour classes). `colours = 3` asks for 3 colours
+/// per axis (9 classes) with a count that is not ≡ 1 mod 3, as the spec allows for odd
+/// counts. Fewer than 2 cells: one cell, one colour (fully sequential, = §10.2).
+pub fn reaction_grid(l: f64, r_react: f64, colours: u32) -> (u32, u32) {
+    let f = (l / (2.0 * r_react + 0.01)).floor() as u32;
+    if colours == 3 {
+        let mut nc = f;
+        while nc >= 3 && nc % 3 == 1 {
+            nc -= 1;
+        }
+        if nc >= 3 {
+            return (nc, 3);
+        }
+    }
+    if f >= 2 {
+        (f - f % 2, 2)
+    } else {
+        (1, 1)
+    }
+}
+
+/// Options fixed at construction.
+#[derive(Clone, Debug)]
+pub struct SimOptions {
+    pub wg: Option<u32>,
+    pub subgroups: Option<bool>,
+    /// Reaction sweeps on (default: p_att > 0).
+    pub reactions: Option<bool>,
+    /// Colours per axis of the reaction grid (2 default, or 3).
+    pub colours: u32,
+    /// §6.2 attempt rate k_att (default: the export's physics, 100/τ).
+    pub k_att: Option<f64>,
+    /// Explicit p_att override, tests only (see `Meta::attempt`).
+    pub p_att_override: Option<f64>,
+}
+
+impl Default for SimOptions {
+    fn default() -> Self {
+        SimOptions { wg: None, subgroups: None, reactions: None, colours: 2, k_att: None, p_att_override: None }
     }
 }
 
@@ -112,6 +225,10 @@ struct Pipes {
     reduce: wgpu::ComputePipeline,
     reorder_gather: wgpu::ComputePipeline,
     reorder_bonds: wgpu::ComputePipeline,
+    react: Vec<wgpu::ComputePipeline>,
+    rxn_mark: wgpu::ComputePipeline,
+    rxn_prep: wgpu::ComputePipeline,
+    finish_frozen: wgpu::ComputePipeline,
     test_philox: wgpu::ComputePipeline,
     test_fix: wgpu::ComputePipeline,
 }
@@ -129,6 +246,16 @@ pub struct GpuSim {
     /// (adapter limit, ≤ 65535; lowered only by tests to exercise the 2-D path).
     pub max_wg_dim: u32,
     steps_since_reorder: u64,
+    /// Reaction sweep after every motion step (§6).
+    pub reactions: bool,
+    /// Resolved §6.2 attempt probability (p_att = k_att·Δt, or a test override).
+    pub attempt: crate::state::Attempt,
+    /// Workgroups per colour dispatch of k_react.
+    react_nwg: Vec<u32>,
+    /// Re-base the GPU ledger into the host totals at least every this many steps.
+    pub rebase_every: u64,
+    steps_since_rebase: u64,
+    ledger_base: [i128; NQ],
     pub params: Params,
     pub nwg_atoms: u32,
     pub nblocks: u32,
@@ -146,6 +273,9 @@ pub struct GpuSim {
     tmp_types: wgpu::Buffer,
     tmp_id: wgpu::Buffer,
     staging: wgpu::Buffer,
+    rxn_buf: wgpu::Buffer,
+    rxn_words: usize,
+    bslot_buf: wgpu::Buffer,
     bg: [wgpu::BindGroup; 2],
     pipes: Pipes,
     /// Bind group used by the next step; the current state is in pos[parity].
@@ -153,7 +283,7 @@ pub struct GpuSim {
     /// Host mirror of the GPU step counter.
     pub step: u64,
     /// U at initialisation, fixed point (§8.3 reference).
-    pub u0_fix: i64,
+    pub u0_fix: i128,
 }
 
 fn storage(dev: &wgpu::Device, label: &str, size: usize) -> wgpu::Buffer {
@@ -187,13 +317,17 @@ pub fn n_cells_for(l: f64, cut: f64) -> u32 {
 
 impl GpuSim {
     pub fn new(gpu: Arc<Gpu>, st: &State, wg: Option<u32>) -> Result<GpuSim> {
-        let sg = gpu.tuning.subgroups;
-        Self::new_with(gpu, st, wg, sg)
+        Self::new_opts(gpu, st, SimOptions { wg, ..Default::default() })
     }
 
     /// As `new`, choosing the reduction path (subgroups only if the device has them).
     pub fn new_with(gpu: Arc<Gpu>, st: &State, wg: Option<u32>, subgroups: bool) -> Result<GpuSim> {
-        let wg = wg.unwrap_or(gpu.tuning.wg);
+        Self::new_opts(gpu, st, SimOptions { wg, subgroups: Some(subgroups), ..Default::default() })
+    }
+
+    pub fn new_opts(gpu: Arc<Gpu>, st: &State, opts: SimOptions) -> Result<GpuSim> {
+        let wg = opts.wg.unwrap_or(gpu.tuning.wg);
+        let subgroups = opts.subgroups.unwrap_or(gpu.tuning.subgroups);
         if !matches!(wg, 32 | 64 | 128 | 256) {
             bail!("workgroup size {wg} not supported (32, 64, 128, 256)");
         }
@@ -225,6 +359,52 @@ impl GpuSim {
         if key != m.move_key {
             bail!("MOVE key mismatch: engine {key:?} vs export {:?}", m.move_key);
         }
+        // ---- reactions (§6, §10.3)
+        let att = m.attempt(opts.k_att, opts.p_att_override)?;
+        let reactions = opts.reactions.unwrap_or(att.p_att > 0.0);
+        let k = m.k;
+        let lam_ok = m.lam.len() == k && m.lam.iter().all(|r| r.len() == k && r.iter().all(|c| c.len() == k));
+        if reactions && !lam_ok {
+            bail!("export has no catalysis table lam[K][K][K]; re-export (engine/tools) or add it with tools/add_lam.py");
+        }
+        if m.valence.iter().any(|&v| v > 4) {
+            bail!("valence > 4 not supported (bond rows have 4 slots)");
+        }
+        let (nc_r, ncol) = reaction_grid(l, ph.r_react, opts.colours);
+        let side_r = (l / nc_r as f64) as f32;
+        if nc_r > 1 && (side_r as f64) < 2.0 * ph.r_react {
+            bail!("reaction cell side {side_r} < 2 r_react");
+        }
+        let nbins = ((ph.r_react / 0.1) - 1e-9).ceil() as u32;
+        let ku = k as u32;
+        let ev_form = N_TOTALS as u32;
+        let ev_break = ev_form + ku * ku * nbins;
+        let ev_swap = ev_break + ku * ku * nbins;
+        let n_counters = ev_swap as usize + (ku * ku * ku * nbins * nbins) as usize;
+        let rxn_words = RX_EV + 2 * n_counters;
+        // proposer lists: global list (gcap) and per reaction cell (rcap each)
+        let npf = n as f64 * att.p_att;
+        let gcap = ((npf + 10.0 * npf.sqrt() + 256.0).ceil() as u32).min(n).max(1);
+        let ncell_r = nc_r * nc_r;
+        let per_cell = att.p_att * (side_r as f64).powi(2) * 2.5;
+        let rcap = ((per_cell + 16.0).ceil() as u32).min(RCAP_MAX).min(n.max(1));
+        let rl_base = rxn_words as u32;
+        let rl_list = rl_base + 1 + ncell_r;
+        let rl_glist = rl_list + ncell_r * rcap;
+        let rxn_total = (rl_glist + gcap) as usize;
+        let pthr = (att.p_att * 9007199254740992.0).ceil() as u64;
+        let mut keys = [0u32; 12];
+        for (q, p) in [PURPOSE_ORDER, PURPOSE_PROPOSE, PURPOSE_KIND, PURPOSE_PICK1, PURPOSE_PICK2, PURPOSE_ACCEPT]
+            .iter()
+            .enumerate()
+        {
+            let kk = derive_key(m.run_seed, *p);
+            keys[2 * q] = kk[0];
+            keys[2 * q + 1] = kk[1];
+        }
+        let g0 = ph.other.get("G0").and_then(|v| v.as_f64()).unwrap_or(4.0);
+        let g0s = ph.other.get("G0s").and_then(|v| v.as_f64()).unwrap_or(3.0);
+
         let nwg_atoms = n.div_ceil(wg);
         let nblocks = ncell.div_ceil(wg);
         // two-level ledger reduction when there are more partials than one workgroup
@@ -258,6 +438,29 @@ impl GpuSim {
             pad0: 0,
             pad1: 0,
             pad2: 0,
+            nc_r,
+            ncol,
+            nbins,
+            ev_form,
+            ev_break,
+            ev_swap,
+            prop_hi: (pthr >> 26) as u32,
+            prop_lo: (pthr & ((1 << 26) - 1)) as u32,
+            side_r,
+            r_react: ph.r_react as f32,
+            r_cat: ph.r_cat as f32,
+            g0: g0 as f32,
+            g0s: g0s as f32,
+            rpad: 0,
+            rl_base,
+            rl_list,
+            rl_glist,
+            rl_rec: 0,
+            rcap,
+            gcap,
+            rpad1: 0,
+            rpad2: 0,
+            keys,
         };
         let mut tables = vec![0f32; TABLE_LEN];
         for a in 0..m.k {
@@ -271,6 +474,18 @@ impl GpuSim {
                 tables[128 + 4 * v + c] = row[c] as f32;
             }
             tables[192 + v] = m.vent_class[v] as f32;
+        }
+        if lam_ok {
+            for c in 0..k {
+                for a in 0..k {
+                    for b in 0..k {
+                        tables[OFF_LAM + (c * MAXK + a) * MAXK + b] = m.lam[c][a][b] as f32;
+                    }
+                }
+            }
+        }
+        for (t, v) in m.valence.iter().enumerate() {
+            tables[OFF_VAL + t] = *v as f32;
         }
 
         let dev = &gpu.device;
@@ -307,7 +522,9 @@ impl GpuSim {
         let tmp_bonds = storage(dev, "tmp_bonds", nu * 16);
         let tmp_types = storage(dev, "tmp_types", nu * 4);
         let tmp_id = storage(dev, "tmp_id", nu * 4);
-        let slot_of = storage(dev, "slot_of", nu * 4);
+        let slot_of = storage_init(dev, "slot_of", bytemuck::cast_slice(&ids));
+        let rxn_buf = storage(dev, "rxn", rxn_total * 4);
+        let rrec = storage(dev, "rrec", gcap as usize * RS * 4);
         let params_buf = dev.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("params"),
             contents: bytemuck::bytes_of(&params),
@@ -315,7 +532,7 @@ impl GpuSim {
         });
         let staging = dev.create_buffer(&wgpu::BufferDescriptor {
             label: Some("staging"),
-            size: (nu * 8).max(TEST_IO_WORDS * 4).next_multiple_of(16) as u64,
+            size: (nu * 16).max(TEST_IO_WORDS * 4).max(rxn_words * 4).next_multiple_of(16) as u64,
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -349,7 +566,7 @@ impl GpuSim {
             let list: [&wgpu::Buffer; N_BINDINGS as usize] = [
                 &params_buf, &pos[p], &pos[q], &f[p], &f[q], &e[p], &e[q], &types, &bonds, &tables_buf, &cell_of,
                 &cell_cnt, &cell_start, &block_sum, &cell_atoms, &sorted, &aux, &partials, &ledger_buf, &ctrl_buf,
-                &test_io, &id_buf, &bslot, &tmp_bonds, &tmp_types, &tmp_id, &slot_of,
+                &test_io, &id_buf, &bslot, &tmp_bonds, &tmp_types, &tmp_id, &slot_of, &rxn_buf, &rrec,
             ];
             let ents: Vec<wgpu::BindGroupEntry> = list
                 .iter()
@@ -382,16 +599,32 @@ impl GpuSim {
             bind_group_layouts: &[Some(&bgl)],
             immediate_size: 0,
         });
-        let mk = |ep: &str| {
+        let mk_c = |ep: &str, consts: &[(&str, f64)]| {
             dev.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
                 label: Some(ep),
                 layout: Some(&pl),
                 module: &module,
                 entry_point: Some(ep),
-                compilation_options: Default::default(),
+                compilation_options: wgpu::PipelineCompilationOptions {
+                    constants: consts,
+                    // workgroup memory is initialised explicitly where it matters (engine.wgsl)
+                    zero_initialize_workgroup_memory: false,
+                },
                 cache: None,
             })
         };
+        let mk = |ep: &str| mk_c(ep, &[]);
+        let ncolours = ncol * ncol;
+        let react: Vec<wgpu::ComputePipeline> =
+            (0..ncolours).map(|c| mk_c("k_react", &[("COLOUR", c as f64)])).collect();
+        let react_nwg: Vec<u32> = (0..ncolours)
+            .map(|c| {
+                let (ox, oy) = (c % ncol, c / ncol);
+                let nx = (nc_r - ox).div_ceil(ncol);
+                let ny = (nc_r - oy).div_ceil(ncol);
+                (nx * ny).div_ceil(wg)
+            })
+            .collect();
         let pipes = Pipes {
             mv: mk("k_move"),
             bin: mk("k_bin"),
@@ -407,6 +640,10 @@ impl GpuSim {
             reduce: mk("k_reduce_partials"),
             reorder_gather: mk("k_reorder_gather"),
             reorder_bonds: mk("k_reorder_bonds"),
+            react,
+            rxn_mark: mk("k_rxn_mark"),
+            rxn_prep: mk("k_rxn_prep"),
+            finish_frozen: mk("k_finish_frozen"),
             test_philox: mk("k_test_philox"),
             test_fix: mk("k_test_fix"),
         };
@@ -419,6 +656,12 @@ impl GpuSim {
             subgroups,
             max_wg_dim: gpu.limits.max_compute_workgroups_per_dimension.min(65535),
             steps_since_reorder: 0,
+            reactions,
+            attempt: att,
+            react_nwg,
+            rebase_every: 10_000,
+            steps_since_rebase: 0,
+            ledger_base: [0; NQ],
             params,
             nwg_atoms,
             nblocks,
@@ -436,6 +679,9 @@ impl GpuSim {
             tmp_types,
             tmp_id,
             staging,
+            rxn_buf,
+            rxn_words,
+            bslot_buf: bslot,
             bg,
             pipes,
             parity: 0,
@@ -482,7 +728,26 @@ impl GpuSim {
         if self.params.fin_off > 0 {
             self.dispatch(pass, &self.pipes.reduce, self.params.fin_n);
         }
+        if !init && self.reactions {
+            self.encode_react(pass);
+        }
         self.dispatch(pass, if init { &self.pipes.finish_init } else { &self.pipes.finish_step }, 1);
+    }
+
+    /// §6 sweep: the colour classes in their fixed sequence (§10.3).
+    fn encode_react(&self, pass: &mut wgpu::ComputePass) {
+        self.dispatch(pass, &self.pipes.rxn_mark, self.nwg_atoms);
+        self.dispatch(pass, &self.pipes.rxn_prep, self.params.gcap.div_ceil(self.wg));
+        for (pipe, &nwg) in self.pipes.react.iter().zip(&self.react_nwg) {
+            if nwg > 0 {
+                self.dispatch(pass, pipe, nwg);
+            }
+        }
+    }
+
+    /// Reaction grid (cells per axis, colours per axis).
+    pub fn reaction_grid(&self) -> (u32, u32) {
+        (self.params.nc_r, self.params.ncol)
     }
 
     /// Cell list + forces + U for the uploaded positions (state starts in pos[1]).
@@ -529,10 +794,128 @@ impl GpuSim {
             left -= k;
             self.step += k;
             self.steps_since_reorder += k;
+            self.steps_since_rebase += k;
             if self.reorder_every > 0 && self.steps_since_reorder >= self.reorder_every as u64 {
                 self.reorder();
             }
+            if self.steps_since_rebase >= self.rebase_every {
+                self.rebase();
+            }
         }
+    }
+
+    /// Bind group whose "new" buffers hold the current state (frozen sweeps).
+    fn bg_state(&self) -> &wgpu::BindGroup {
+        &self.bg[self.parity ^ 1]
+    }
+
+    /// Cell list of the current positions (for frozen-position sweeps).
+    fn rebuild_cells(&self, pass: &mut wgpu::ComputePass) {
+        pass.set_bind_group(0, self.bg_state(), &[]);
+        self.dispatch(pass, &self.pipes.bin, self.nwg_atoms);
+        self.encode_cells(pass);
+    }
+
+    fn encode_frozen_sweep(&self, pass: &mut wgpu::ComputePass) {
+        pass.set_bind_group(0, self.bg_state(), &[]);
+        self.encode_react(pass);
+        self.dispatch(pass, &self.pipes.finish_frozen, 1);
+    }
+
+    /// Reaction sweeps with frozen positions (the oracle's `advance(n, do_move=False)`;
+    /// §6.4 detailed-balance tests). Each sweep uses step counter s and increments it.
+    pub fn advance_frozen(&mut self, nsweeps: u64) {
+        let chunk = self.steps_per_submit.max(1) as u64;
+        let mut left = nsweeps;
+        let mut first = true;
+        while left > 0 {
+            let k = left.min(chunk);
+            let mut enc = self.gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("frozen") });
+            {
+                let mut pass =
+                    enc.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("frozen"), timestamp_writes: None });
+                if first {
+                    self.rebuild_cells(&mut pass);
+                    first = false;
+                }
+                for _ in 0..k {
+                    self.encode_frozen_sweep(&mut pass);
+                }
+            }
+            self.gpu.queue.submit([enc.finish()]);
+            let _ = self.gpu.device.poll(wgpu::PollType::Poll);
+            left -= k;
+            self.step += k;
+        }
+    }
+
+    /// Frozen sweeps, recording the bond table (indexed by atom id) after every sweep;
+    /// `sink` receives `batch` snapshots at a time.
+    pub fn frozen_bond_samples(&mut self, nsweeps: u64, batch: u64, mut sink: impl FnMut(&[[i32; 4]])) {
+        let n = self.params.n as u64;
+        let ids = self.read_ids();
+        let snap_bytes = n * 16;
+        let batch = batch.max(1);
+        let buf = self.gpu.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("snapshots"),
+            size: (snap_bytes * batch).next_multiple_of(16),
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let mut done = 0u64;
+        let mut first = true;
+        let mut by_id = vec![[-1i32; 4]; n as usize];
+        while done < nsweeps {
+            let k = batch.min(nsweeps - done);
+            let mut enc = self.gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("frozen") });
+            for t in 0..k {
+                {
+                    let mut pass = enc
+                        .begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("frozen"), timestamp_writes: None });
+                    if first {
+                        self.rebuild_cells(&mut pass);
+                        first = false;
+                    }
+                    self.encode_frozen_sweep(&mut pass);
+                }
+                enc.copy_buffer_to_buffer(&self.bonds_buf, 0, &buf, t * snap_bytes, snap_bytes);
+            }
+            self.gpu.queue.submit([enc.finish()]);
+            let slice = buf.slice(0..k * snap_bytes);
+            slice.map_async(wgpu::MapMode::Read, |r| r.expect("map failed"));
+            let _ = self.gpu.device.poll(wgpu::PollType::wait_indefinitely());
+            {
+                let data = slice.get_mapped_range().expect("mapped range");
+                let rows: &[[i32; 4]] = bytemuck::cast_slice(&data);
+                for t in 0..k as usize {
+                    let snap = &rows[t * n as usize..(t + 1) * n as usize];
+                    for (s, &a) in ids.iter().enumerate() {
+                        by_id[a as usize] = snap[s];
+                    }
+                    sink(&by_id);
+                }
+            }
+            buf.unmap();
+            done += k;
+            self.step += k;
+        }
+    }
+
+    /// Move the GPU's cumulative ledger slots into the host's i128 totals (exact),
+    /// so the int64 accumulators never approach 2^62 (§10.6). U is instantaneous and kept.
+    pub fn rebase(&mut self) {
+        let raw = self.read_ledger_raw();
+        let mut words = [0u32; 2 * NQ];
+        for q in 0..NQ {
+            if q == Q_U {
+                words[2 * q] = raw[q] as u64 as u32;
+                words[2 * q + 1] = ((raw[q] as u64) >> 32) as u32;
+            } else {
+                self.ledger_base[q] += raw[q] as i128;
+            }
+        }
+        self.gpu.queue.write_buffer(&self.ledger_buf, 0, bytemuck::cast_slice(&words));
+        self.steps_since_rebase = 0;
     }
 
     /// Permute storage slots into the current cell order (sorted by cell, then atom id).
@@ -592,13 +975,25 @@ impl GpuSim {
         out
     }
 
-    pub fn read_ledger(&self) -> Result<Ledger> {
+    fn read_ledger_raw(&self) -> [i64; NQ] {
         let lb = self.read_bytes(&self.ledger_buf, (NQ * 8) as u64);
-        let cb = self.read_bytes(&self.ctrl_buf, 16);
         let words: &[u32] = bytemuck::cast_slice(&lb);
         let mut q = [0i64; NQ];
         for (k, v) in q.iter_mut().enumerate() {
             *v = ((words[2 * k + 1] as u64) << 32 | words[2 * k] as u64) as i64;
+        }
+        q
+    }
+
+    pub fn read_ledger(&self) -> Result<Ledger> {
+        let raw = self.read_ledger_raw();
+        let cb = self.read_bytes(&self.ctrl_buf, 16);
+        let mut q = [0i128; NQ];
+        for k in 0..NQ {
+            if raw[k].unsigned_abs() >= 1u64 << 62 {
+                bail!("ledger slot {k} reached 2^62 before re-basing (rebase_every too large)");
+            }
+            q[k] = self.ledger_base[k] + raw[k] as i128;
         }
         let c: &[u32] = bytemuck::cast_slice(&cb);
         let step = (c[1] as u64) << 32 | c[0] as u64;
@@ -606,6 +1001,43 @@ impl GpuSim {
             bail!("GPU step counter {step} != host {}", self.step);
         }
         Ok(Ledger { step, q })
+    }
+
+    /// Cumulative reaction event counters.
+    pub fn read_events(&self) -> Events {
+        let b = self.read_bytes(&self.rxn_buf, (self.rxn_words * 4) as u64);
+        let w: &[u32] = bytemuck::cast_slice(&b);
+        let ctr = |i: usize| (w[RX_EV + 2 * i + 1] as u64) << 32 | w[RX_EV + 2 * i] as u64;
+        let p = &self.params;
+        let mut totals = [0u64; N_TOTALS];
+        for (i, t) in totals.iter_mut().enumerate() {
+            *t = ctr(i);
+        }
+        let range = |a: u32, b: u32| (a as usize..b as usize).map(ctr).collect::<Vec<u64>>();
+        let k = p.k;
+        Events {
+            k: k as usize,
+            nbins: p.nbins as usize,
+            totals,
+            form: range(p.ev_form, p.ev_break),
+            brk: range(p.ev_break, p.ev_swap),
+            swap: range(p.ev_swap, p.ev_swap + k * k * k * p.nbins * p.nbins),
+        }
+    }
+
+    /// Current bond table indexed by atom id (partner ids ascending, -1 padded).
+    pub fn read_bonds(&self) -> Vec<[i32; 4]> {
+        let b = self.read_bytes(&self.bonds_buf, self.params.n as u64 * 16);
+        self.by_id(bytemuck::cast_slice::<u8, [i32; 4]>(&b))
+    }
+
+    /// Bond partner slots by slot (consistency checks).
+    pub fn read_bslots(&self) -> (Vec<u32>, Vec<[i32; 4]>, Vec<[i32; 4]>) {
+        let n = self.params.n as u64;
+        let ids = self.read_ids();
+        let b = self.read_bytes(&self.bonds_buf, n * 16);
+        let s = self.read_bytes(&self.bslot_buf, n * 16);
+        (ids, bytemuck::cast_slice(&b).to_vec(), bytemuck::cast_slice(&s).to_vec())
     }
 
     /// Current positions, indexed by atom id.
@@ -656,6 +1088,39 @@ impl GpuSim {
         ];
         let mut out = vec![];
         self.sync();
+        if self.reactions {
+            // cumulative prefixes of the sweep (mark, +prep, +colours), each followed by
+            // k_finish_frozen; per-stage times are the differences
+            let names = ["rxn_mark", "rxn_mark+prep", "rxn_sweep(all)"];
+            let mut prev = 0.0;
+            for (stage, name) in names.iter().enumerate() {
+                let t = std::time::Instant::now();
+                let mut enc =
+                    self.gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("prof") });
+                {
+                    let mut pass = enc
+                        .begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("prof"), timestamp_writes: None });
+                    pass.set_bind_group(0, &self.bg[self.parity ^ 1], &[]);
+                    for _ in 0..reps {
+                        self.dispatch(&mut pass, &self.pipes.rxn_mark, self.nwg_atoms);
+                        if stage >= 1 {
+                            self.dispatch(&mut pass, &self.pipes.rxn_prep, self.params.gcap.div_ceil(self.wg));
+                        }
+                        if stage >= 2 {
+                            for (pipe, &nwg) in self.pipes.react.iter().zip(&self.react_nwg) {
+                                self.dispatch(&mut pass, pipe, nwg);
+                            }
+                        }
+                        self.dispatch(&mut pass, &self.pipes.finish_frozen, 1);
+                    }
+                }
+                self.gpu.queue.submit([enc.finish()]);
+                self.sync();
+                let us = t.elapsed().as_secs_f64() * 1e6 / reps as f64;
+                out.push((*name, us - prev));
+                prev = us;
+            }
+        }
         for (name, pipe, nwg) in stages {
             let t = std::time::Instant::now();
             let mut enc = self.gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("prof") });

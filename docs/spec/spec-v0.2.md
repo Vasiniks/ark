@@ -138,7 +138,7 @@ All energy changes are heat exchanged with the local bath, plus one bookkeeping 
 - §10.4 **Precision.** Metal has no float64.
   - The engine computes physics in float32 and keeps the ledger in int64 fixed point (quantum 2⁻³² k_BT₀).
   - Oracle and engine are required to agree statistically (see §10.6; the bit-exact f32 mode was dropped by ADR-0014).
-- §10.5 No floating-point atomics may influence state. Integer atomics are allowed only where a later deterministic sort erases their ordering (e.g. cell counts).
+- §10.5 No floating-point atomics may influence state. Integer atomics are allowed only where the result is order-independent: integer sums (event counters, int64 ledger accumulators) or counts whose ordering a later deterministic sort erases (cell lists).
 - §10.6 (ADR-0014) Bit-exact replay holds per (engine build, backend, device); the device string is recorded with every run. The CPU oracle is the cross-platform bit-exact reference; the engine must agree with it statistically.
   - f32 normals: Box–Muller on u24(w0), u24(w2).
   - L must be representable in f32.

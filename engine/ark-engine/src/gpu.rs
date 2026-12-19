@@ -89,4 +89,14 @@ impl Gpu {
     pub fn describe(&self) -> String {
         format!("{} ({:?}, {:?})", self.info.name, self.info.backend, self.info.device_type)
     }
+
+    /// Full device identity for run records (ADR-0014: bit-exact replay holds per
+    /// engine build, backend and device).
+    pub fn device_string(&self) -> String {
+        let i = &self.info;
+        format!(
+            "{} | backend {:?} | type {:?} | vendor 0x{:04x} device 0x{:04x} | driver '{}' '{}' | wgpu 30.0.1",
+            i.name, i.backend, i.device_type, i.vendor, i.device, i.driver, i.driver_info
+        )
+    }
 }

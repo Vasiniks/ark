@@ -77,3 +77,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - Labels: 3 gas, 9 clusters, 0 gel, 0 compartments.
 - ADR-0015 → v0.2.3: k_att = 100/τ, p_att = k_att·Δt (identical at Δt = 0.001). Preregistered exp-002b to re-test Δt invariance.
 - Samples: 3 driven-universe videos on the dashboard (lab/samples/exp002-*.mp4) and a contact sheet of all 12.
+
+## 2026-12-19 07:20 — Engine phase 2 validated (GPU reactions)
+- Detailed balance on the GPU (TVD 0.004 against exact enumeration, across colour boundaries); statistical agreement with the oracle on set A and random chemistry 1; bit-identical replay.
+- Speed: 3,600 full steps/s at 10⁴ atoms (about 6× the 12-thread oracle); 1,550 at 10⁵; 217 at 10⁶.
+- Spec §10.5 clarified: order-independent integer atomics (sums) allowed.
+- M4 (engine) phases 1–2 done. The GPU engine becomes the workhorse for Track B.

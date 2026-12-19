@@ -1,7 +1,7 @@
 //! Validation against the oracle (used by `ark-engine validate` and the tests).
 
 use crate::observe::min_image;
-use crate::philox::{fix, normals2_f32, philox4x32_10, u24, unfix};
+use crate::philox::{fix, normals2_f32, philox4x32_10, u24};
 use crate::sim::{GpuSim, Q_U};
 use crate::state::State;
 use anyhow::{bail, Result};
@@ -139,11 +139,11 @@ pub fn forces(sim: &GpuSim, st: &State) -> Result<ForceReport> {
         eabs = eabs.max((eg[i] as f64 - eo[i]).abs());
     }
     let ledger = sim.read_ledger()?;
-    let ug = unfix(ledger.q[Q_U]);
+    let ug = crate::sim::unfix128(ledger.q[Q_U]);
     let uo = st.meta.u_total.unwrap_or(eo.iter().sum());
     // the fixed-point U must equal the sum of the per-atom f32 energies, truncated per atom
     let ufix: i64 = eg.iter().map(|e| fix(*e).unwrap_or(0)).sum();
-    if ufix != ledger.q[Q_U] {
+    if ufix as i128 != ledger.q[Q_U] {
         bail!("fixed-point U {} != Σ fix(E_i) {}", ledger.q[Q_U], ufix);
     }
     Ok(ForceReport {

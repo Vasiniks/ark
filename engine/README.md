@@ -1,14 +1,23 @@
-# ARK engine (Rust + wgpu), phase 1: motion only
+# ARK engine (Rust + wgpu): motion and reactions
 
-GPU implementation of spec v0.2.2 §4 (energy and forces), §5 (Leimkuhler–Matthews
-motion), §7 (temperature landscape) and §8.1 (Sekimoto heat, integrator line, entropy),
-with the §10 determinism rules. In phase 1 there are no reactions: bonds are static input
-(p_att = 0). The Python oracle in `oracle/` is the reference for every kernel.
+GPU implementation of spec v0.2.3:
+- §4 energy and forces; §5 Leimkuhler–Matthews motion; §7 temperature landscape;
+- §6 reactions (Form / Break / Swap, catalysis Λ, transition-state acceptance), as a
+  spatially coloured sweep (§10.3);
+- §8 Sekimoto heat, integrator line, reaction heat and entropy, with an exact
+  fixed-point ledger;
+- the §10 determinism rules; ADR-0014 (bit-exact replay per build, backend and device).
 
-Status (2026-12-19): validated against the oracle. Philox is bit-exact, forces agree to
-1e-6, short trajectories track the oracle, and no-reaction statistics agree within their
-errors. Runs are bit-identical when repeated. Throughput is about 12k steps/s at N = 10⁴
-and about 330 steps/s at N = 10⁶ on the M2 Pro.
+The Python oracle in `oracle/` is the reference for every kernel, and the cross-platform
+reference for statistics.
+
+Status (2026-12-19):
+- Phase 1 (motion) and phase 2 (reactions) are validated against the oracle.
+- Philox is bit-exact; forces agree to 1e-6; short trajectories track the oracle.
+- The coloured reaction sweep reproduces exact Boltzmann bond distributions.
+- Equilibrium bond and molecule statistics agree with the oracle within their errors.
+- Runs are bit-identical when repeated on one device.
+- Phase 2 design, detailed-balance argument and results: `PHASE2.md`.
 
 ## Build, test, run
 
@@ -19,9 +28,23 @@ cargo test --release -- --test-threads=2       # needs a GPU adapter (see note)
 ./target/release/ark-engine info                # adapter, limits, tuning
 ./target/release/ark-engine validate --state testdata/n4000
 ./target/release/ark-engine run --state testdata/n4000 --steps 20000 --n-obs 100
-./target/release/ark-engine bench --state DIR [--state DIR ...] --steps 1000 --wg 64,128,256
+./target/release/ark-engine run --state testdata/n4000v --steps 20000 --render-every 200   # PNG frames + mp4
+./target/release/ark-engine sample --state DIR --seeds 1,2,3 --burn 10000 --steps 100000 --every 100 \
+    [--pair-hist] --out samples.json                       # equilibrium samples (validation (b))
+./target/release/ark-engine bench --state DIR [--state DIR ...] --steps 1000 --wg 64,128,256 [--no-reactions]
 ./target/release/ark-engine profile --state DIR --wg 128     # µs per kernel (diagnostic)
 ```
+
+Common options:
+- `--k-att K`: the §6.2 attempt rate. By default it is the export's k_att, which is
+  100/τ, or 100/τ for v0.2.2 exports.
+  - p_att = k_att·Δt, and must be ≤ 0.2 (v0.2.3, ADR-0015).
+  - An explicit p_att is accepted only as a test override recorded in the export's
+    `physics_overrides`, as in the detailed-balance fixtures.
+  - config.json records k_att, p_att and where p_att came from.
+- `--no-reactions`: p_att = 0, recorded as a physics override.
+- `--colours 2|3`: colours per axis of the reaction grid.
+- `--run-seed S`.
 
 - The Claude Code sandbox hides the Metal device ("metal found no adapters"). GPU
   commands and tests must run outside it. `ARK_SKIP_GPU_TESTS=1` skips the GPU tests.
@@ -44,8 +67,11 @@ oracle/.venv/bin/python engine/tools/export_oracle_state.py --N 4000 --chem-seed
 oracle/.venv/bin/python engine/tools/export_oracle_state.py --N 1000000 --no-forces --out DIR   # large N
 ```
 
-- `--pre-steps` runs the full oracle (with reactions) to get a bonded state. Those bonds
-  are then frozen.
+- `--pre-steps` runs the full oracle (with reactions) to get a bonded state.
+- `tools/export_from_run.py --run runs/<oracle run> --out DIR` exports an oracle run's
+  final state, with its RunConfig (designed chemistries and overrides included).
+- Exports carry λ and the oracle chemistry config (`tools/add_lam.py` upgrades older
+  exports).
 - A run's `final_state/` is again an export directory. It can be resumed with
   `ark-engine run --state`, or loaded into the oracle with
   `tools/ark_export.py::sim_from_export`.
@@ -58,7 +84,14 @@ same files as `oracle/ark_oracle/run.py`:
 - `config.json`, `progress.json` (rewritten atomically about every 2 s), `metrics.csv`
   and `ledger.csv`.
 - `final_state/`.
-- `snapshots/pos_<step>.f32` with `--snapshot-every`.
+- `snapshots/pos_<step>.f32` and `bonds_<step>.i32` with `--snapshot-every`.
+- `frames/frame_NNNNNN.png` with `--render-every K` (CPU-side, from a readback every K
+  steps), and `media/run.mp4` if ffmpeg is on the PATH.
+  - Atoms are dots coloured by type, with the palette of `oracle/ark_oracle/render.py`.
+  - Bonds are grey lines, and vents are tinted discs.
+- `final_state/events.json`: event histograms in the oracle's layout.
+- `config.json` records the device string (adapter, backend, driver, wgpu version), the
+  reaction grid and colour sequence, and the tuning.
 
 metrics.csv has the oracle's columns, in the oracle's order:
 
@@ -66,9 +99,9 @@ metrics.csv has the oracle's columns, in the oracle's order:
 |---|---|
 | step, time | absolute; the step counter continues from the export |
 | U, U_booked, Q_cold, Q_hot, Q_<class> (only when there are more than 2 classes), R_integrator, ledger_error, entropy_prod | from the ledger |
-| n_bonds, n_molecules, n_distinct, largest_molecule | static (bonds are frozen), taken from the export |
+| n_bonds, n_molecules, n_distinct, largest_molecule | CPU, from a bond readback at every row: union-find components, WL hash identical to the oracle's (`--no-molecules` skips them) |
 | max_local_density | measured on the CPU at every row |
-| form_events, break_events, swap_events | 0 |
+| form_events, break_events, swap_events | cumulative GPU event counters (64-bit) |
 | steps_per_sec | measured |
 | U_cpu_f64 (extra, with `--cpu-check`) | float64 recompute on the CPU |
 
@@ -87,6 +120,9 @@ Files:
 - `src/validate.rs`: comparisons against the oracle.
 - `src/observe.rs`: float64 CPU checks.
 - `src/rundir.rs`: output contract.
+
+- `src/observe.rs`: float64 CPU checks and molecule observables.
+- `src/render.rs`: PNG frames and the mp4 encoder call.
 
 One step is one compute pass with these dispatches, recorded 250 steps per command
 buffer. The GPU owns the step counter, and the host reads back only at metrics rows.
@@ -108,13 +144,18 @@ buffer. The GPU owns the step counter, and the host reads back only at metrics r
      S_i = −Q_i/T.
    - Per-atom values are converted to int64 fixed point (quantum 2⁻³² kT) and summed
      per workgroup.
-6. `k_reduce_partials` (large N only) and `k_finish_step`: two-level sum into the
-   running ledger, then step += 1.
+6. Reactions (`PHASE2.md` §2): `k_rxn_mark` (PROPOSE coins, proposer list),
+   `k_rxn_prep` (per-proposer static record: picks, Λ, T, ΔE), then `k_react` once per
+   colour class. In `k_react`, each cell sorts its proposals into §6.2 order and applies
+   them sequentially against the live bond rows.
+7. `k_reduce_partials` (large N only) and `k_finish_step`: two-level sum into the
+   running ledger, add the reaction heat, then step += 1.
 
 Determinism:
 
-- No float atomics anywhere. The u32 atomics only bin atoms, and `k_sort` erases their
-  ordering.
+- No float atomics anywhere. The u32 atomics either bin atoms and list proposals (and a
+  later sort erases their ordering), or add integers into counters and int64
+  accumulators, whose final values do not depend on order (`PHASE2.md` §5).
 - Every float sum has a fixed order. The ledger uses exact integer sums, so it does not
   depend on reduction order.
 - Tests confirm bit-identical positions, forces, energies and ledger across these
@@ -159,6 +200,13 @@ Performance features:
 | 3 | Statistics, N = 4000, 2×10⁴ steps, p_att = 0, 8 seeds × 2 codes | see below |
 | 4 | Determinism | bit-identical (see Design) |
 | — | Regression: optimised engine vs first version, 20k-step run | bit-identical |
+| 5 | Reactions, frozen positions: bond-state distribution vs exact Boltzmann enumeration (36 tiled oracle clusters straddling colour boundaries, 3×10⁴ sweeps; 4 and 9 colour classes; T = 1 and 2.5) | pooled TVD 0.0037–0.0046; worst cluster 0.039 |
+| 5b | Same with the oracle's own single-cluster geometry (one cell, sequential), 1.2×10⁵ sweeps | TVD 0.0135 (the oracle test allows 0.02) |
+| 6 | Set A vs oracle: bonded fraction and P(bonded \| r) | 0.3351 ± 0.0004 vs 0.3362 ± 0.0008 (z −1.3), and vs exp-001 0.3347 ± 0.0002 (z +0.9); P(bonded \| r) χ²/dof 0.78 over 9 bins |
+| 6b | Set B (chem 1) vs oracle: bonds per type pair, molecule sizes | bonds per pair χ²/dof 1.35 (16 dof, max \|z\| 2.6); size classes χ²/dof 1.13 (max \|z\| 1.7); bonded fraction z −0.3, U z −0.8 (PHASE2.md §4) |
+| 9 | k_att / p_att resolution (v0.2.3) | `attempt_probability_v023` |
+| 7 | Ledger with reactions: U_fix = U0 + ΣQ + R exactly, U vs f64 recompute, Δbonds = form − break; reaction bookkeeping invariants | exact; < 1e-5 relative |
+| 8 | Molecule observables (components, WL hash) vs oracle observe.summary | identical |
 
 Statistics (validation 3) were produced by `tools/compare_stats.py`. Setup:
 
@@ -189,43 +237,51 @@ ark-engine run --state S --steps 20000 --n-obs 100 --snapshot-every 500 --run-se
 oracle/.venv/bin/python engine/tools/compare_stats.py --state S --gpu-runs .../stats-s1 ... --seeds 1 ... --out stats.json
 ```
 
-## Benchmark (M2 Pro 19-core GPU, Metal, density 0.4, motion only)
+## Benchmark (M2 Pro 19-core GPU, Metal, density 0.4)
 
-Measured with `ark-engine bench`, 1000 timed steps after 200 warm-up steps, on
-GPU-equilibrated states.
+Measured with `ark-engine bench` on GPU-equilibrated states, after 200 warm-up steps,
+with no host readback during the timed steps. There are 1000 timed steps (300 at N = 10⁶).
+- N = 10⁴ starts with 3707 oracle bonds. The 10⁵ and 10⁶ states start unbonded and
+  form bonds during the run.
+- "Full" means motion plus the reaction sweep at p_att = 0.1 (about N/10 proposals per
+  step, 4 colour classes). "Motion" is `--no-reactions`.
 
-- N = 10⁴ has 3707 frozen bonds from the oracle. The 10⁵ and 10⁶ states have none;
-  bonded forces are a small part of the cost.
-- The host reads nothing back during the timed steps.
+| N | L | full, wg 64 | full, wg 128 | full, wg 256 | full ms/step | motion (wg 128) | motion ms/step |
+|---|---|---|---|---|---|---|---|
+| 10⁴ | 158.1 | 3 500 | **3 621** | 3 425 | 0.28 | 12 376 | 0.081 |
+| 10⁵ | 500.0 | 1 439 | **1 553** | 1 501 | 0.64 | 3 030 | 0.33 |
+| 10⁶ | 1581.1 | 202 | **217** | 209 | 4.6 | 369 | 2.7 |
 
-| N | L | wg 64 | wg 128 | wg 256 | atom-steps/s (best) | ms/step |
-|---|---|---|---|---|---|---|
-| 10⁴ | 158.1 | 10 669 | **11 871** | 10 968 | 1.2e8 | 0.084 |
-| 10⁵ | 500.0 | 2 543 | **2 949** | 2 869 | 2.9e8 | 0.34 |
-| 10⁶ | 1581.1 | 290 | 328 | **331** | 3.3e8 | 3.0 |
+(steps/s unless stated.)
 
-- Default `wg = 128` on Metal; wg 256 is within noise of it at N = 10⁶.
-- At N = 4000 the engine does 13.9k steps/s, and 10k steps/s with a metrics row every
-  100 steps.
-- Oracle reference: 610 steps/s at N = 10⁴ on 12 CPU threads, **with reactions**. So
-  the GPU is about 19× faster at N = 10⁴, but this is not like-for-like: the GPU does no
-  reaction sweep yet, and the oracle's reaction sweep is part of its cost.
+- The default `wg = 128` is best for both full and motion steps.
+- Oracle reference (sequential CPU, numba, with reactions):
+  - N = 10⁴: 610 steps/s on 12 threads. The GPU's full step is about 6× faster.
+  - N = 4000 (exp-001 set B): about 500 steps/s on 12 threads and 530 steps/s on 1
+    thread. The GPU does about 3.9k steps/s.
+  - N = 2000 (set A): 1 200 steps/s on 12 threads. The GPU does 5.9k steps/s.
 
-Per-kernel time at N = 10⁶, wg 128 (`ark-engine profile`), out of 2.74 ms/step:
+Per-kernel time with reactions (`ark-engine profile`, wg 128):
 
-| Kernel | Time |
-|---|---|
-| forces + ledger | 1.88 ms |
-| move (2 Philox calls per atom) | 0.41 ms |
-| sort | 0.22 ms |
-| scans | 0.13 ms |
-| scatter | 0.06 ms |
-| reduce + finish | 0.06 ms |
+| Kernel | N = 10⁴ (292 µs/step) | N = 10⁶ (4.4 ms/step) |
+|---|---|---|
+| forces + ledger | 36 µs | 1.88 ms |
+| reaction mark (PROPOSE coins, proposer list) | 10 µs | 0.22 ms |
+| reaction prep (N_b, picks, Λ, T, ΔE per proposer) | 84 µs | 0.81 ms |
+| reaction sweep (4 colour dispatches) | 110 µs | 0.77 ms |
+| move, sort, scans, scatter, reduce, finish | about 60 µs | about 0.7 ms |
 
-- At N = 10⁴ the step is bound by dispatch latency: about 10 dispatches of about 5–8 µs
-  each. Fusing the scans and the reduce/finish kernels for small N is the next easy win.
-- Memory use is about 140 B per atom, so 10⁷ atoms need about 1.4 GB. Above
-  65535·wg atoms, dispatches are split 2-D; this path is tested.
+- At N ≤ 10⁴ the reaction kernels are latency-bound.
+  - Prep runs one thread per proposer, which walks three 3×3 stencils with dependent
+    loads.
+  - Each colour dispatch is as long as the longest cell's sequential chain.
+  - Splitting prep across a subgroup per proposer, and merging the 4 colour dispatches
+    into one with workgroup barriers, are the obvious next steps.
+- At 10⁶ the reactions add about 1.8 ms to a 2.7 ms motion step.
+- Memory use is about 140 B per atom for motion, plus about 30 B per atom for
+  reactions: proposer records (20 words × about 0.1·N) and reaction-cell lists. So 10⁷
+  atoms need about 1.7 GB.
+- Above 65535·wg atoms, dispatches are split 2-D; this path is tested.
 
 ## Known limitations and caveats
 
@@ -244,12 +300,8 @@ Per-kernel time at N = 10⁶, wg 128 (`ark-engine profile`), out of 2.74 ms/step
 - **f32 positions.** At L = 1581 (N = 10⁶) the position quantum is 1.2e-4 σ. That is
   harmless for dynamics: the rounding noise per step is 10⁻⁶ of the thermal variance.
   The realised Δx is used for Q, so the ledger stays exact.
-- **int64 ledger horizon.**
-  - Q and R accumulate about 4e-6 kT per atom per step: about 4 kT per step at
-    N = 10⁶, or about 1.9e10 quanta per step.
-  - So the int64 accumulators overflow after about 5×10⁸ steps at N = 10⁶, and about
-    5×10⁷ steps at N = 10⁷.
-  - Long runs need periodic re-basing (read back, then zero) or a wider accumulator.
-    This is not done yet.
+- **int64 ledger horizon.** Handled by re-basing (§10.6): every 10⁴ steps the host moves
+  the GPU's int64 accumulators into i128 totals and zeroes them. A read fails loudly if
+  any slot ever reaches 2⁶².
 - Tuning for the RTX 5070 / Vulkan is an untested placeholder in `gpu.rs`.
 - At most 8 types (§3.5), 16 vents and 4 bath classes (cold plus 3 vent temperatures).

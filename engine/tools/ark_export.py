@@ -1,10 +1,14 @@
-"""Shared helpers for the engine <-> oracle bridge (phase 1).
+"""Shared helpers for the engine <-> oracle bridge.
 
 Export directory format ("ark-export-v1"), all little-endian, row-major:
 
-  meta.json        run description (see `write_export`): N, L, K, step, seeds, physics,
-                   eps/B tables, valence, type counts, vents, bath classes, MOVE key,
-                   static structural observables (bonds are frozen in phase 1)
+  meta.json        run description (see `export_meta`): N, L, K, step, seeds, physics,
+                   eps/B/lam tables, valence, type counts, vents, bath classes, MOVE key,
+                   structural observables; chemistry_cfg and physics_overrides (the
+                   oracle RunConfig entries needed to rebuild the same Simulation)
+                   physics: oracle Physics.to_dict(). v0.2.2 stores p_att; v0.2.3 stores
+                   k_att (p_att = k_att·dt). The engine reads either (state.rs Meta::attempt)
+                   and treats a "p_att" entry in physics_overrides as a test override
   pos.f64          float64[N, 2] positions; every value is exactly representable in f32,
                    and L itself is an f32 value, so oracle (f64) and engine (f32) start
                    from bit-identical coordinates
@@ -57,11 +61,13 @@ def parse_vent(s: str, L: float) -> dict:
             "R": float(R), "T": float(T)}
 
 
-def make_config(N, L, chem_seed, run_seed, vents, p_att=None, integrator="lm", dt=None) -> RunConfig:
-    over = {}
+def make_config(N, L, chem_seed, run_seed, vents, p_att=None, integrator="lm", dt=None, chemistry=None,
+                overrides=None) -> RunConfig:
+    over = dict(overrides or {})
     if p_att is not None:
         over["p_att"] = float(p_att)
-    return RunConfig(N=N, L=L, run_seed=run_seed, chemistry={"seed": chem_seed}, vents=list(vents),
+    chem = chemistry if chemistry is not None else {"seed": chem_seed}
+    return RunConfig(N=N, L=L, run_seed=run_seed, chemistry=chem, vents=list(vents),
                      integrator=integrator, dt=dt, physics_overrides=over)
 
 
@@ -77,8 +83,9 @@ def read_export(d) -> dict:
 
 
 def sim_from_export(d, p_att=0.0, threads=0, run_seed=None) -> Simulation:
-    """Oracle Simulation continuing from an export (bonds frozen when p_att = 0).
-    run_seed overrides the export's run seed (same convention as `ark-engine run --run-seed`)."""
+    """Oracle Simulation continuing from an export (bonds frozen when p_att = 0; p_att=None
+    keeps the export's physics). run_seed overrides the export's run seed (same convention
+    as `ark-engine run --run-seed`)."""
     if threads:
         import numba
         numba.set_num_threads(int(threads))
@@ -86,7 +93,8 @@ def sim_from_export(d, p_att=0.0, threads=0, run_seed=None) -> Simulation:
     m = ex["meta"]
     seed = m["run_seed"] if run_seed is None else int(run_seed)
     cfg = make_config(m["n"], m["l"], m["chem_seed"], seed, m["vents_cfg"], p_att=p_att,
-                      integrator=m["integrator"], dt=m["physics"]["dt"])
+                      integrator=m["integrator"], dt=m["physics"]["dt"], chemistry=m.get("chemistry_cfg"),
+                      overrides=m.get("physics_overrides"))
     sim = Simulation(cfg)
     assert np.array_equal(sim.types, ex["types"]), "type layout differs from export"
     sim.pos[:] = ex["pos"]
@@ -125,6 +133,9 @@ def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -
         "physics": ph.to_dict(),
         "eps": sim.eps.tolist(),
         "b": sim.Btab.tolist(),
+        "lam": sim.lam.tolist(),
+        "chemistry_cfg": sim.cfg.chemistry,
+        "physics_overrides": dict(sim.cfg.physics_overrides),
         "valence": [int(v) for v in sim.valence],
         "type_counts": [int(c) for c in sim.initial_counts],
         "vents_cfg": vents_cfg,
