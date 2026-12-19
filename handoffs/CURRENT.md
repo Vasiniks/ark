@@ -1,25 +1,30 @@
-# Current state — 2026-12-19 08:10
+# Current state — 2026-12-19 11:57
 
 ## Where we are
-- **Spec v0.2.3** (ADR-0010…0015). Oracle (Python, CPU) and engine (Rust/wgpu, Metal) both implement it and are validated against each other. The engine does 3.6k full steps/s at 10⁴ atoms and 217 at 10⁶.
-- **Experiments:**
-  - exp-001: FAIL 6/7 (slow relaxation; ADR-0013).
-  - exp-002: H1(c) FAIL → found the Δt-kinetics flaw → v0.2.3. Drive raises entropy and bond turnover in 12/12; vent rims seen.
-  - exp-002b: PASS (Δt invariance; caveat for network chemistries).
-  - **exp-003 RUNNING:** random-chemistry map pilot, 120 chemistries × D/E twins on the GPU, many hours. The engine agent launched it detached; run dirs are runs/exp-003-*. When all 240 runs are done, run the analysis command recorded in engine/tools (see the agent's report in lab/LOG.md), then record the result and P1–P4 in the README.
-- **M3 started:** a compartment detector (§11.3) is being built by an Opus agent in oracle/ark_oracle/compartments.py.
-- **Dashboard:** http://127.0.0.1:8420.
-
-## exp-004 running (CPU, launched about 08:00 EST, ~1–1.5 h)
-Progress: `cd oracle && .venv/bin/python scripts/exp004.py status`. Analyse when done: `NUMBA_NUM_THREADS=4 .venv/bin/python scripts/exp004.py analyze`. Resumable.
+- **Spec v0.2.3** (ADR-0010…0015). Oracle (CPU) and engine (Metal GPU) are validated against each other; the engine enforces p_att ≤ 0.2 everywhere.
+- **Results so far:**
+  - exp-001: FAIL 6/7 (slow relaxation).
+  - exp-002: found the Δt-kinetics flaw → v0.2.3.
+  - exp-002b: PASS.
+  - **exp-003 (120 random chemistries, GPU):** the drive is thermodynamically real in 120/120 but organisationally weak. 10% gas / 90% clusters / 0% gel, unchanged by the drive. No persistent structure.
+  - **exp-004:** compartments are common but momentary floc pockets (median lifetime ≤ 5 τ); the drive doesn't help.
+- **ADR-0016:** compartment detector defaults.
+- **ADR-0017 (PROPOSED):** v0.3 candidate law = drawn bond bending stiffness + soft non-crossing bond segments. Basis: research note docs/research/2026-12-19-compartment-ingredients.md (citations partly unverified).
+- **In progress:** an Opus agent is implementing the ADR-0017 terms in the oracle behind a flag (default off) and running exp-005 Part A (Track A mechanism check).
+- **Dashboard:** http://127.0.0.1:8420. The owner granted 24 h autonomy on 2026-12-19 at about 08:00 EST.
 
 ## Next
-1. When exp-003 is done: analyse, record honestly, put samples on the dashboard.
-2. M3: detector, then preregister exp-004 (can v0.2.3 make compartments? Track A designed amphiphile chemistries plus detector scans of exp-003 runs). §12 predicts no; a no means v0.3 candidates (angle stiffness, bond excluded volume), each with an ADR.
-3. Low priority: exp-001b relaxation bracket.
+1. Review the ADR-0017 implementation (flag-off bit-identity, detailed-balance enumeration, stability at Δt 0.001). Commit it. Record the Part A result.
+2. If Part A passes, run exp-005 Part B (120 chemistries × on/off, N = 2000, 300 τ). Choose the platform from the measured throughput; porting the terms to the engine is an option.
+3. Accept or reject ADR-0017 by the preregistered criterion → spec v0.3 or a negative result.
+4. Later:
+   - a stricter compartment criterion (dilute interior, persistence);
+   - why the prior is 90% clusters (a §3.5 prior review);
+   - exp-001b relaxation bracket.
 
 ## Traps
 - `.git` writes, port binding, Metal access and detached runs all need the sandbox disabled.
-- Commit with explicit paths while agents are editing other folders.
-- Do NOT cargo build/test in engine/ while exp-003 runs (runner uses target/release/ark-engine). After it finishes: cargo test, regenerate DB fixtures at p_att ≤ 0.2.
-- numba's cache is keyed by a source hash. Engine replay is bit-exact per device only.
+- Commit with explicit paths while agents edit other folders.
+- Lab log times: use `date`. Several headings before 04:00 on 12-19 were estimates; a correction entry is in the log.
+- macOS background photo analysis can steal the GPU (a ~26× slowdown seen once). Use `caffeinate -dims -w <pid>` for long runs.
+- The single-cluster detailed-balance test runs at TVD 0.019 against a 0.02 tolerance at seed 1, in both oracle and engine (correlated samples).
