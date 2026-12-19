@@ -109,3 +109,8 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - **Correction:** the headings dated 2026-12-19 04:15, 05:00, 06:30, 07:20, 08:00, 08:40, 09:30 and 10:10 carry estimated times, not clock times. All of those events happened between about 01:00 and 03:50 EST on 2026-12-19, in the order listed. Authoritative times are in git commit timestamps. From now on, entries use the system clock.
 - exp-003: 32/240 runs done, 0 failures, 31 runs/h, ETA about 10:35 EST. Dashboard up; 19 GB disk free.
 - exp-004: still waiting for the owner to approve the launch.
+
+## 2026-12-19 07:53 — exp-003 slowdown (about 06:45–07:52), recovered
+- For about 70 min each engine run dropped from ~1,700 to ~65 steps/s (about 26× slower). The engines were waiting on the GPU (100% device utilization). Over the same period macOS background photo analysis (mediaanalysisd, a GPU client) ran at ~50% CPU; it is now idle and speed is back to 1,700 steps/s. The cause is likely, not proven.
+- No effect on results: runs are deterministic, and nothing depends on wall-clock speed. It cost about 1 h of ETA (now ~11:40 EST).
+- Mitigation: `caffeinate -dims -w <runner pid>` holds the Mac awake until the runner exits. Watch for a repeat; if it recurs, the owner can pause Photos library analysis.
