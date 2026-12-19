@@ -9,6 +9,7 @@ Export directory format ("ark-export-v1"), all little-endian, row-major:
                    physics: oracle Physics.to_dict(). v0.2.2 stores p_att; v0.2.3 stores
                    k_att (p_att = k_att·dt). The engine reads either (state.rs Meta::attempt)
                    and treats a "p_att" entry in physics_overrides as a test override
+                   (which, like k_att·dt, must be ≤ 0.2, spec v0.2.3 §6.2)
   pos.f64          float64[N, 2] positions; every value is exactly representable in f32,
                    and L itself is an f32 value, so oracle (f64) and engine (f32) start
                    from bit-identical coordinates

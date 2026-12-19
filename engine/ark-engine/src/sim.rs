@@ -200,7 +200,7 @@ pub struct SimOptions {
     pub colours: u32,
     /// §6.2 attempt rate k_att (default: the export's physics, 100/τ).
     pub k_att: Option<f64>,
-    /// Explicit p_att override, tests only (see `Meta::attempt`).
+    /// Explicit p_att override, tests only; must be ≤ 0.2 like any p_att (see `Meta::attempt`).
     pub p_att_override: Option<f64>,
 }
 
@@ -849,9 +849,18 @@ impl GpuSim {
         }
     }
 
-    /// Frozen sweeps, recording the bond table (indexed by atom id) after every sweep;
-    /// `sink` receives `batch` snapshots at a time.
-    pub fn frozen_bond_samples(&mut self, nsweeps: u64, batch: u64, mut sink: impl FnMut(&[[i32; 4]])) {
+    /// Frozen sweeps, recording the bond table (indexed by atom id) every `stride` sweeps
+    /// (`nsamples` samples, `nsamples·stride` sweeps); `sink` receives `batch` snapshots at
+    /// a time. At p_att = 0.2 (the §6.2 maximum), stride 5 matches the oracle's detailed-
+    /// balance test (one sample every 5 sweeps).
+    pub fn frozen_bond_samples(
+        &mut self,
+        nsamples: u64,
+        stride: u64,
+        batch: u64,
+        mut sink: impl FnMut(&[[i32; 4]]),
+    ) {
+        let stride = stride.max(1);
         let n = self.params.n as u64;
         let ids = self.read_ids();
         let snap_bytes = n * 16;
@@ -865,8 +874,8 @@ impl GpuSim {
         let mut done = 0u64;
         let mut first = true;
         let mut by_id = vec![[-1i32; 4]; n as usize];
-        while done < nsweeps {
-            let k = batch.min(nsweeps - done);
+        while done < nsamples {
+            let k = batch.min(nsamples - done);
             let mut enc = self.gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("frozen") });
             for t in 0..k {
                 {
@@ -876,7 +885,9 @@ impl GpuSim {
                         self.rebuild_cells(&mut pass);
                         first = false;
                     }
-                    self.encode_frozen_sweep(&mut pass);
+                    for _ in 0..stride {
+                        self.encode_frozen_sweep(&mut pass);
+                    }
                 }
                 enc.copy_buffer_to_buffer(&self.bonds_buf, 0, &buf, t * snap_bytes, snap_bytes);
             }
@@ -897,7 +908,7 @@ impl GpuSim {
             }
             buf.unmap();
             done += k;
-            self.step += k;
+            self.step += k * stride;
         }
     }
 

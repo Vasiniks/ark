@@ -1,5 +1,5 @@
 {
- "time": "2026-12-19T03:26:59-05:00",
+ "time": "2026-12-19T11:54:59-05:00",
  "passed": 150,
  "failed": 0,
  "skipped": 0,
@@ -8,7 +8,7 @@
   {
    "name": "tests/test_chemistry.py::test_prior_ranges_and_determinism",
    "outcome": "passed",
-   "detail": "0.16s"
+   "detail": "0.11s"
   },
   {
    "name": "tests/test_chemistry.py::test_formulas_match_spec",
@@ -548,12 +548,12 @@
   {
    "name": "tests/test_compartments.py::test_detector_on_simulation_state_is_read_only",
    "outcome": "passed",
-   "detail": "8.71s"
+   "detail": "0.14s"
   },
   {
    "name": "tests/test_compartments.py::test_performance_n10k",
    "outcome": "passed",
-   "detail": "0.11s"
+   "detail": "0.10s"
   },
   {
    "name": "tests/test_compartments.py::test_grid_tiles_torus",
@@ -573,22 +573,22 @@
   {
    "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[1.0]",
    "outcome": "passed",
-   "detail": "16.40s"
+   "detail": "17.23s"
   },
   {
    "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[2.5]",
    "outcome": "passed",
-   "detail": "16.38s"
+   "detail": "17.25s"
   },
   {
    "name": "tests/test_determinism.py::test_same_seeds_bit_identical[lm]",
    "outcome": "passed",
-   "detail": "0.31s"
+   "detail": "0.32s"
   },
   {
    "name": "tests/test_determinism.py::test_same_seeds_bit_identical[euler]",
    "outcome": "passed",
-   "detail": "0.30s"
+   "detail": "0.31s"
   },
   {
    "name": "tests/test_determinism.py::test_different_seeds_differ[lm]",
@@ -603,32 +603,32 @@
   {
    "name": "tests/test_determinism.py::test_integrators_differ",
    "outcome": "passed",
-   "detail": "0.00s"
+   "detail": "0.01s"
   },
   {
    "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[lm]",
    "outcome": "passed",
-   "detail": "0.39s"
+   "detail": "0.42s"
   },
   {
    "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[euler]",
    "outcome": "passed",
-   "detail": "0.37s"
+   "detail": "0.38s"
   },
   {
    "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[lm]",
    "outcome": "passed",
-   "detail": "0.16s"
+   "detail": "0.17s"
   },
   {
    "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[euler]",
    "outcome": "passed",
-   "detail": "0.16s"
+   "detail": "0.17s"
   },
   {
    "name": "tests/test_energy.py::test_forces_are_minus_gradient",
    "outcome": "passed",
-   "detail": "0.08s"
+   "detail": "0.07s"
   },
   {
    "name": "tests/test_energy.py::test_per_atom_energies_sum_to_U",
@@ -643,32 +643,32 @@
   {
    "name": "tests/test_energy.py::test_forces_bounded_by_core",
    "outcome": "passed",
-   "detail": "0.35s"
+   "detail": "0.36s"
   },
   {
    "name": "tests/test_invariants.py::test_ledger_closure_and_conservation_uniform_T",
    "outcome": "passed",
-   "detail": "0.93s"
+   "detail": "0.97s"
   },
   {
    "name": "tests/test_invariants.py::test_ledger_closure_with_hot_vent",
    "outcome": "passed",
-   "detail": "0.95s"
+   "detail": "0.99s"
   },
   {
    "name": "tests/test_invariants.py::test_valence_never_exceeded_and_bonds_sane",
    "outcome": "passed",
-   "detail": "2.81s"
+   "detail": "2.94s"
   },
   {
    "name": "tests/test_invariants.py::test_no_bond_forms_beyond_r_react",
    "outcome": "passed",
-   "detail": "1.20s"
+   "detail": "1.16s"
   },
   {
    "name": "tests/test_motion.py::test_lm_step_uses_noise_counters_n_and_n_plus_1",
    "outcome": "passed",
-   "detail": "0.09s"
+   "detail": "0.01s"
   },
   {
    "name": "tests/test_motion.py::test_euler_step_uses_noise_counter_n_only",
@@ -688,7 +688,7 @@
   {
    "name": "tests/test_observe.py::test_observe_does_not_mutate_state",
    "outcome": "passed",
-   "detail": "2.20s"
+   "detail": "0.48s"
   },
   {
    "name": "tests/test_observe.py::test_wl_hash_isomorphism",
@@ -708,7 +708,7 @@
   {
    "name": "tests/test_reaction_rate.py::test_break_rate_per_tau_is_dt_invariant",
    "outcome": "passed",
-   "detail": "24.06s"
+   "detail": "23.54s"
   },
   {
    "name": "tests/test_rng.py::test_philox_known_answers",
@@ -728,32 +728,32 @@
   {
    "name": "tests/test_rng.py::test_uniforms_and_picks",
    "outcome": "passed",
-   "detail": "0.15s"
+   "detail": "0.03s"
   },
   {
    "name": "tests/test_run_cli.py::test_run_writes_contract",
    "outcome": "passed",
-   "detail": "0.24s"
+   "detail": "0.29s"
   },
   {
    "name": "tests/test_run_cli.py::test_run_writes_engine_format_snapshots",
    "outcome": "passed",
-   "detail": "0.10s"
+   "detail": "0.08s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_catalysis_symmetric",
    "outcome": "passed",
-   "detail": "0.22s"
+   "detail": "0.11s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_catalysis_changes_rates_not_equilibria",
    "outcome": "passed",
-   "detail": "0.02s"
+   "detail": "0.00s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_swap_reversible",
    "outcome": "passed",
-   "detail": "0.87s"
+   "detail": "0.16s"
   }
  ]
 }

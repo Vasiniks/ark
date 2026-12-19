@@ -52,7 +52,7 @@ pub struct Attempt {
     pub k_att: f64,
     /// p_att used by the PROPOSE coin.
     pub p_att: f64,
-    /// true if p_att is an explicit override (tests only), not k_att·Δt.
+    /// true if p_att is an explicit override (tests and controls, still ≤ 0.2), not k_att·Δt.
     pub test_override: bool,
 }
 
@@ -133,15 +133,16 @@ impl Meta {
 
     /// §6.2 (v0.2.3, ADR-0015): p_att = k_att·Δt with k_att from `k_att` (CLI), else the
     /// export's physics (default 100/τ); p_att ≤ 0.2 is required. An explicit p_att
-    /// (`p_override`, or a "p_att" entry in the export's physics_overrides) is accepted
-    /// for tests only and may be anything in [0, 1].
+    /// (`p_override`, or a "p_att" entry in the export's physics_overrides; tests and
+    /// controls such as p_att = 0) replaces k_att·Δt but must also lie in [0, 0.2], as in
+    /// the oracle (config.py Physics validation): no run is exempt from the §6.2 bound.
     pub fn attempt(&self, k_att: Option<f64>, p_override: Option<f64>) -> Result<Attempt> {
         let ph = &self.physics;
         let over = p_override.or_else(|| self.physics_overrides().get("p_att").and_then(|v| v.as_f64()));
         let k = k_att.unwrap_or(ph.k_att);
         if let Some(p) = over {
-            if !(0.0..=1.0).contains(&p) {
-                bail!("p_att override {p} outside [0, 1]");
+            if !(0.0..=P_ATT_MAX).contains(&p) {
+                bail!("§6.2: explicit p_att = {p} must be in [0, {P_ATT_MAX}] (spec v0.2.3, ADR-0015)");
             }
             return Ok(Attempt { k_att: k, p_att: p, test_override: true });
         }

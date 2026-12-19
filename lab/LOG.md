@@ -128,3 +128,8 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Classes: 10% gas, 90% clusters, 0% gel, identical with or without drive (P1 not held: the prior is cluster-heavy). Turnover up in 89% (P2 missed ≥ 90% narrowly). Some organisation measure shifts in 52–62% (P3 held under Holm). Largest-molecule size shifts in 12% (P4 not held).
 - Compartment census: momentary pockets in 8 D / 4 E final states (max 146σ² in c1086-D); per exp-004 these are floc pockets.
 - **Takeaway:** v0.2.3's drive is real but weak organisationally; nothing persistent emerges. This is the evidence base for deciding v0.3 law candidates (ADR-0005).
+
+## 2026-12-19 11:57 — Engine housekeeping done; ADR-0017 proposed
+- Engine: 16/16 tests pass, before and after. The p_att ≤ 0.2 bound now applies to overrides too (ADR-0015 complete). Detailed-balance fixtures run at p_att = 0.2 with 5× the sweeps and a stride of 5. TVDs stay within tolerance (pooled 0.004–0.005).
+- Known margin: the single-cluster detailed-balance check gives TVD 0.019 against a tolerance of 0.02 at seed 1, and the oracle gives the identical value. Successive samples are correlated (expected TVD 0.008 for independent samples; seeds 1–7 average 0.015). Both are bit-exact replays, so the test isn't flaky; consider a larger stride if the tolerance is ever tightened.
+- Research note on compartment ingredients → ADR-0017 (proposed): drawn bond bending stiffness + soft non-crossing bond segments. exp-005 is preregistered to decide it.

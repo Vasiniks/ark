@@ -17,6 +17,9 @@ writes db_t1 (T = 1) and db_t25 (T = 2.5 everywhere via one large vent), each an
 ark-export-v1 directory plus boltzmann.json: per cluster, the exact distribution over
 valence-respecting bond sets, computed in float64 with the oracle's u_b / u_nb from the
 (f32-exact) exported positions. Also db1_t1: the oracle's single cluster in L = 12.
+
+p_att = 0.2, the §6.2 maximum (spec v0.2.3, ADR-0015; the engine refuses more, as the
+oracle does). The tests take one sample every 5 sweeps, like the oracle's test.
 """
 from __future__ import annotations
 
@@ -36,7 +39,7 @@ from ark_oracle.simulation import Simulation  # noqa: E402
 
 POS = [[3.0, 3.0], [4.0, 3.0], [4.1, 4.05], [2.95, 4.0], [3.55, 3.6]]   # oracle test cluster
 CHEM_TRAITS = {"theta": [0.3, 2.0], "phi": [0.4, 1.3], "psi": [0.8, 0.8]}
-PHYS = {"p_att": 1.0, "G0": 1.5, "G0s": 1.0}
+PHYS = {"p_att": 0.2, "G0": 1.5, "G0s": 1.0}   # p_att = 0.2: the §6.2 maximum (v0.2.3)
 
 
 def build(M: int, L: float, Tv: float):

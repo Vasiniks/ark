@@ -205,7 +205,11 @@ fn reactions_consistent() {
 
 /// Validation (a) + (c): with positions frozen, reaction sweeps alone (coloured scheme)
 /// sample bond states with Boltzmann weights (oracle tests/test_detailed_balance.py).
-fn detailed_balance(name: &str, colours: u32, nsweeps: u64, tvd_tol: f64) {
+/// The fixtures use p_att = 0.2, the §6.2 maximum (v0.2.3); as in the oracle test, one
+/// sample is taken every SWEEPS_PER_SAMPLE = 5 sweeps (5 × 0.2 = the former p_att = 1 per
+/// sample), after a 2500-sweep burn-in, so `nsamples` keeps the former statistical power.
+fn detailed_balance(name: &str, colours: u32, nsamples: u64, tvd_tol: f64) {
+    const SWEEPS_PER_SAMPLE: u64 = 5;
     let g = need_gpu!();
     let st = fixture(name);
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata").join(name);
@@ -213,6 +217,7 @@ fn detailed_balance(name: &str, colours: u32, nsweeps: u64, tvd_tol: f64) {
     let clusters = ref_["clusters"].as_array().unwrap();
     let opts = SimOptions { colours, ..Default::default() };
     let mut sim = GpuSim::new_opts(g, &st, opts).unwrap();
+    assert!(sim.attempt.p_att <= 0.2 && sim.attempt.p_att > 0.0, "{name}: p_att {}", sim.attempt.p_att);
     let (nc_r, ncol) = sim.reaction_grid();
     // local state key: sorted list of bonded local pairs (atom positions within the cluster)
     let atoms: Vec<Vec<i32>> = clusters
@@ -251,10 +256,10 @@ fn detailed_balance(name: &str, colours: u32, nsweeps: u64, tvd_tol: f64) {
                 .collect()
         })
         .collect();
-    sim.advance_frozen(500);
+    sim.advance_frozen(500 * SWEEPS_PER_SAMPLE);
     let mut counts: Vec<HashMap<Vec<(usize, usize)>, u64>> = vec![HashMap::new(); atoms.len()];
     let mut outside = 0u64;
-    sim.frozen_bond_samples(nsweeps, 500, |bonds| {
+    sim.frozen_bond_samples(nsamples, SWEEPS_PER_SAMPLE, 500, |bonds| {
         for (c, ids) in atoms.iter().enumerate() {
             let mut pairs = vec![];
             for &i in ids {
@@ -284,7 +289,7 @@ fn detailed_balance(name: &str, colours: u32, nsweeps: u64, tvd_tol: f64) {
     for c in 0..nc {
         let mut tvd = 0.0;
         for (k, p) in &exact[c] {
-            let f = *counts[c].get(k).unwrap_or(&0) as f64 / nsweeps as f64;
+            let f = *counts[c].get(k).unwrap_or(&0) as f64 / nsamples as f64;
             tvd += 0.5 * (f - p).abs();
             let e = pooled.entry(k.clone()).or_insert((0.0, 0.0));
             e.0 += f / nc as f64;
@@ -296,12 +301,14 @@ fn detailed_balance(name: &str, colours: u32, nsweeps: u64, tvd_tol: f64) {
         worst = worst.max(tvd);
     }
     let tvd: f64 = pooled.values().map(|(f, p)| 0.5 * (f - p).abs()).sum();
-    let ntot = (nsweeps * nc as u64) as f64;
+    let ntot = (nsamples * nc as u64) as f64;
     let mut top: Vec<_> = pooled.iter().collect();
     top.sort_by(|a, b| b.1 .1.partial_cmp(&a.1 .1).unwrap());
     println!(
-        "{name} (grid {nc_r}x{nc_r}, {ncol} colours/axis): {nc} clusters x {nsweeps} sweeps, pooled TVD {tvd:.4}, \
+        "{name} (grid {nc_r}x{nc_r}, {ncol} colours/axis, p_att {}): {nc} clusters x {nsamples} samples \
+         (every {SWEEPS_PER_SAMPLE} sweeps), pooled TVD {tvd:.4}, \
          worst cluster TVD {worst:.4}, events {:?}",
+        sim.attempt.p_att,
         ev.totals
     );
     for (k, (f, p)) in top.iter().take(6) {
@@ -392,7 +399,7 @@ fn molecule_observables_match_oracle() {
 }
 
 /// Spec v0.2.3 §6.2 (ADR-0015): p_att = k_att·Δt, k_att default 100/τ, p_att ≤ 0.2;
-/// explicit p_att only as a recorded test override (CPU only).
+/// an explicit p_att (test override) must obey the same bound (CPU only).
 #[test]
 fn attempt_probability_v023() {
     let st = fixture("n4000");
@@ -409,10 +416,17 @@ fn attempt_probability_v023() {
     // a v0.2.3 export without the derived field
     m.physics.p_att = None;
     assert_eq!(m.attempt(None, None).unwrap().p_att, 0.1);
-    // test override recorded in the export (detailed-balance fixture: p_att = 1)
+    // test override recorded in the export (detailed-balance fixture: p_att = 0.2, the maximum)
     let db = fixture("db_t1");
     let a = db.meta.attempt(None, None).unwrap();
-    assert_eq!((a.p_att, a.test_override), (1.0, true));
-    assert_eq!(st.meta.attempt(None, Some(0.5)).unwrap().p_att, 0.5);
-    assert!(st.meta.attempt(None, Some(1.5)).is_err());
+    assert_eq!((a.p_att, a.test_override), (0.2, true));
+    assert_eq!(st.meta.attempt(None, Some(0.2)).unwrap().p_att, 0.2);
+    assert_eq!(st.meta.attempt(None, Some(0.0)).unwrap().p_att, 0.0);
+    // explicit overrides obey the same bound as k_att·Δt (as in the oracle): no exemption
+    for p in [0.2000001, 0.5, 1.0, 1.5, -0.1] {
+        assert!(st.meta.attempt(None, Some(p)).is_err(), "explicit p_att = {p} must be refused");
+    }
+    let mut m = db.meta.clone();
+    m.other.get_mut("physics_overrides").unwrap()["p_att"] = serde_json::json!(1.0);
+    assert!(m.attempt(None, None).is_err(), "an export override p_att = 1 must be refused");
 }

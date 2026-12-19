@@ -39,8 +39,9 @@ Common options:
 - `--k-att K`: the §6.2 attempt rate. By default it is the export's k_att, which is
   100/τ, or 100/τ for v0.2.2 exports.
   - p_att = k_att·Δt, and must be ≤ 0.2 (v0.2.3, ADR-0015).
-  - An explicit p_att is accepted only as a test override recorded in the export's
-    `physics_overrides`, as in the detailed-balance fixtures.
+  - An explicit p_att (a test override recorded in the export's `physics_overrides`,
+    as in the detailed-balance fixtures) obeys the same bound: like the oracle, the
+    engine refuses any p_att > 0.2, with no exemption for tests.
   - config.json records k_att, p_att and where p_att came from.
 - `--no-reactions`: p_att = 0, recorded as a physics override.
 - `--colours 2|3`: colours per axis of the reaction grid.
@@ -214,8 +215,8 @@ Performance features:
 | 3 | Statistics, N = 4000, 2×10⁴ steps, p_att = 0, 8 seeds × 2 codes | see below |
 | 4 | Determinism | bit-identical (see Design) |
 | — | Regression: optimised engine vs first version, 20k-step run | bit-identical |
-| 5 | Reactions, frozen positions: bond-state distribution vs exact Boltzmann enumeration (36 tiled oracle clusters straddling colour boundaries, 3×10⁴ sweeps; 4 and 9 colour classes; T = 1 and 2.5) | pooled TVD 0.0037–0.0046; worst cluster 0.039 |
-| 5b | Same with the oracle's own single-cluster geometry (one cell, sequential), 1.2×10⁵ sweeps | TVD 0.0135 (the oracle test allows 0.02) |
+| 5 | Reactions, frozen positions: bond-state distribution vs exact Boltzmann enumeration (36 tiled oracle clusters straddling colour boundaries; p_att = 0.2, 3×10⁴ samples one every 5 sweeps; 4 and 9 colour classes; T = 1 and 2.5) | pooled TVD 0.0040–0.0046; worst cluster 0.052 |
+| 5b | Same with the oracle's own single-cluster geometry (one cell, sequential), p_att = 0.2, 1.2×10⁵ samples one every 5 sweeps | TVD 0.0190 (the oracle test allows 0.02); the oracle itself gives 0.0190 at this seed (run seeds 1–3: engine 0.0190 / 0.0113 / 0.0166, oracle 0.0190 / 0.0113 / 0.0166) |
 | 6 | Set A vs oracle: bonded fraction and P(bonded \| r) | 0.3351 ± 0.0004 vs 0.3362 ± 0.0008 (z −1.3), and vs exp-001 0.3347 ± 0.0002 (z +0.9); P(bonded \| r) χ²/dof 0.78 over 9 bins |
 | 6b | Set B (chem 1) vs oracle: bonds per type pair, molecule sizes | bonds per pair χ²/dof 1.35 (16 dof, max \|z\| 2.6); size classes χ²/dof 1.13 (max \|z\| 1.7); bonded fraction z −0.3, U z −0.8 (PHASE2.md §4) |
 | 9 | k_att / p_att resolution (v0.2.3) | `attempt_probability_v023` |

@@ -4,8 +4,9 @@ Status (2026-12-19): implemented and validated against spec v0.2.3. The only v0.
 change is p_att = k_att·Δt with k_att = 100/τ by default (ADR-0015), which is 0.1 at
 Δt = 0.001, so every result below is unchanged.
 - p_att ≤ 0.2 is enforced.
-- An explicit p_att is accepted only as a test override: `Meta::attempt`, and the test
-  `attempt_probability_v023`. This file records the design as built,
+- An explicit p_att (a test override) must obey the same bound, as in the oracle:
+  `Meta::attempt`, and the test `attempt_probability_v023`. The detailed-balance
+  fixtures were regenerated at p_att = 0.2 (formerly 1) on 2026-12-19 (§3). This file records the design as built,
 the detailed-balance argument for the coloured sweep (validation (c)), and the results.
 The pre-implementation design notes are kept in §6 for reference.
 
@@ -159,7 +160,8 @@ about 1e-7 relative. That bias in π is far below statistical resolution.
 
 **Test (validation (a), `tests/gpu_validation.rs::detailed_balance_*`).**
 - The oracle's detailed-balance system: 5 frozen atoms; designed chemistry with
-  valence (2, 1); non-trivial ε, B and λ; p_att = 1, G0 = 1.5, G0s = 1.
+  valence (2, 1); non-trivial ε, B and λ; p_att = 0.2 (the §6.2 maximum), G0 = 1.5,
+  G0s = 1.
 - It is tiled 6 × 6 times (spacing 4, L = 24, `tools/make_db_fixture.py`). The clusters
   are independent: gaps ≥ 2.85 > r_c and r_cat.
 - With reaction cells of side 4, every cluster straddles a cell corner, so its atoms are
@@ -167,14 +169,28 @@ about 1e-7 relative. That bias in π is far below statistical resolution.
   exercised.
 - Exact Boltzmann weights over the 95 valence-respecting bond sets per cluster are
   enumerated by the oracle's u_b / u_nb in float64 (`boltzmann.json`).
-- 30 000 sweeps after 500 burn-in; pooled over the 36 clusters (1.08 × 10⁶ samples):
+- As in the oracle test, one sample every 5 sweeps (5 × 0.2 = one proposal per atom per
+  sample, as at the former p_att = 1), so the statistical power per sample is unchanged.
+- 30 000 samples (1.5 × 10⁵ sweeps) after 2500 burn-in sweeps; pooled over the 36
+  clusters (1.08 × 10⁶ samples):
 
 | Case | Pooled TVD | Worst cluster TVD (3×10⁴ samples) | Largest 6 states, \|z\| (naive SE) |
 |---|---|---|---|
-| T = 1, 4 colours | 0.0037 | 0.039 | ≤ 2.6 |
-| T = 1, 9 colours (`--colours 3`) | 0.0040 | 0.039 | ≤ 3.1 |
-| T = 2.5 (one large vent) | 0.0046 | 0.030 | ≤ 2.5 |
-| Oracle's own geometry (1 cluster, L = 12, single cell), 1.2×10⁵ sweeps | 0.0135 (the oracle's test threshold is 0.02) | — | ≤ 4.2 (the oracle allows 15) |
+| T = 1, 4 colours | 0.0040 | 0.052 | ≤ 1.9 |
+| T = 1, 9 colours (`--colours 3`) | 0.0042 | 0.048 | ≤ 2.1 |
+| T = 2.5 (one large vent) | 0.0046 | 0.035 | ≤ 2.3 |
+| Oracle's own geometry (1 cluster, L = 12, single cell), 1.2×10⁵ samples | 0.0190 (the oracle's test threshold is 0.02) | — | ≤ 4.7 (the oracle allows 15) |
+
+At p_att = 1 (before 2026-12-19, every sweep sampled) the same cases gave pooled TVD
+0.0037 / 0.0040 / 0.0046, worst cluster 0.039 / 0.039 / 0.030, and 0.0135 for the single
+cluster. The single-cluster value is close to the oracle's threshold, but it is the
+oracle's own: the whole cluster lies in one reaction cell, so the engine applies its
+proposals sequentially in §6.2 order like the oracle, with the same Philox streams, and
+the oracle's test sampler (scratch rerun of `test_bond_states_boltzmann`, T = 1) gives
+the identical TVD for
+run seeds 1, 2, 3 (0.0190, 0.0113, 0.0166 in both codes). Over run seeds 1–7 the engine
+gives 0.0190, 0.0113, 0.0166, 0.0153, 0.0182, 0.0114, 0.0164 (mean 0.015; 0.0077 would be
+expected from 1.2×10⁵ independent samples, so successive samples are correlated).
 
 Every visited state is valence-respecting, no bond ever links two clusters, and Swaps
 are accepted (about 2.8×10⁵ per test). The pooled TVD matches the multinomial
