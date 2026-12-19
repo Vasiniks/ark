@@ -1,6 +1,6 @@
 # ARK spec v0.2: the laws
 
-- Status: current, **v0.2.2** · 2026-12-19 · Supersedes v0.1 (ADR-0010). v0.2.1 replaces the v0.2 core (ADR-0011). v0.2.2 replaces the motion integrator (ADR-0012).
+- Status: current, **v0.2.3** · 2026-12-19 · Supersedes v0.1 (ADR-0010). v0.2.1 replaces the v0.2 core (ADR-0011). v0.2.2 replaces the motion integrator (ADR-0012). **v0.2.3** defines reaction attempts per unit time (ADR-0015).
 - Decisions behind this spec: ADR-0001, ADR-0003, ADR-0004, ADR-0005, ADR-0009, ADR-0010
 - Section numbers (§) are cited by code and tests.
 
@@ -71,7 +71,7 @@ Reactions change bonds only; they never move atoms. One sweep runs after every m
   - *Swap* (group transfer): a–b + c → a + b–c. Requires a–b bonded, r_ab < r_react, r_bc < r_react, c ≠ a, c not bonded to b, c below valence.
 - §6.2 **Proposal.**
   - Atoms are visited in an order set by sorting on a Philox u32 (purpose ORDER, counter (step, i)), with ties broken by atom index.
-  - A visited atom *b* proposes with probability p_att. A fair coin (purpose KIND) then picks a pair move or a Swap.
+  - A visited atom *b* proposes with probability p_att = k_att·Δt (v0.2.3; k_att is in §9). This keeps reaction kinetics per unit time independent of Δt; p_att ≤ 0.2 is required. A fair coin (purpose KIND) then picks a pair move or a Swap.
   - **Neighbour list** N_b: all atoms within r_react of b, bonded ones included, sorted by atom index. **Bond list** D_b: b's bonded partners, sorted by atom index.
   - **Pair move**: if N_b is empty, reject. Otherwise pick j = N_b[(u32·|N_b|) >> 32]; propose Break if b–j is bonded, else Form.
   - **Swap**: if D_b or N_b is empty, reject. Otherwise pick a from D_b and c from N_b the same way; reject if invalid (§6.1).
@@ -121,7 +121,7 @@ All energy changes are heat exchanged with the local bath, plus one bookkeeping 
 | r_cat | 2.0 | catalysis range |
 | κ₀ | 3 | catalytic lowering scale |
 | G₀, G₀ₛ | 4, 3 | base barriers (Form/Break, Swap) |
-| p_att | 0.1 | proposal probability per visited atom per sweep |
+| k_att | 100 τ⁻¹ | reaction attempt rate per atom (p_att = k_att·Δt = 0.1 at the default Δt; v0.2.3) |
 | Δt | 0.001 | time step; results must be stable at Δt/2 |
 | density | 0.4 σ⁻² | L = √(N/density) |
 

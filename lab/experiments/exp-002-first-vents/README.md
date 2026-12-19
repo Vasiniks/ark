@@ -46,3 +46,17 @@ The H1 check is now:
 This experiment was gated on exp-001 passing. exp-001 A2 passed 6/7, including both direct detailed-balance tests (3, 4), and failed stationarity on one test (slow relaxation). Per ADR-0013, the oracle's equilibrium physics is accepted as validated and exp-002 proceeds.
 - Its D-versus-E twin design already controls for slow relaxation: both start from the same state and chemistry.
 - Every claim of a driven difference must exceed the E-twin's own second-half drift.
+
+### D2 — 2026-12-19 06:30: results. H1 FAILED on part (c); H2 held; H3 did not hold. Full numbers in result.json
+- 40 runs, no invariant violations (12,040 checks). Spot-check chemistries were 101 and 102, chosen before running.
+- **H1(a) pass, 12/12.** Σ̇(D) − Σ̇(E) = 39–161 k_B/τ (6–42 SE).
+- **H1(b) pass, 12/12.** Σ̇(E) equals the integrator residual Ṙ/T₀ within 3 SE (z −0.2 to +1.0).
+- **H1(c) FAIL.** Chemistry 101 changes by 9.8% (pass). Chemistry 102 changes by 33% (fail, about 4.7σ).
+  - Cause found: spec §6 runs one reaction sweep per motion step, so halving Δt doubles reaction attempts per τ. Measured Break rates per τ double (102 D: 470 → 855).
+  - The check therefore compared two different reaction speeds, not integration error. This is a **spec flaw**: kinetics weren't Δt-invariant. Fixed in ADR-0015 (spec v0.2.3). The verdict stands as recorded.
+- **Driving raises bond turnover in all 12 chemistries** (Break rate in D vs E: z +3.8 to +56, typically 1.1–2×). It is claimed in 11; one twin drifted too much.
+- **H2 held:** 7 of 12 show no organisation difference.
+- **H3 did not hold:** 5 of 12 (102, 104, 105, 106, 108) show small organisation differences (1–10% in distinct hashes or mean molecule size), more than the 1–3 predicted. Largest-molecule size never differs.
+- **Thermophoresis control:** all vents are depleted in both D and M. D's core density differs from M's in 8 of 12 chemistries. In clustering chemistries (110, 111, 112, 105), D builds a dense rim outside the vents (up to 1.4× bulk at r ≈ 14σ) that is weaker or absent in M. This is the clearest chemistry-specific driven pattern.
+- **Outcome labels (D):** 3 gas (106, 107, 108), 9 clusters, 0 gel. No compartments, as predicted.
+- **Follow-up:** exp-002b re-tests Δt invariance under v0.2.3.

@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T04:15:00-05:00",
-  "current_focus": "exp-002 (first hot-vent universes, 36 runs) being set up; GPU engine phase 1 in progress",
+  "updated": "2026-12-19T06:30:00-05:00",
+  "current_focus": "exp-002 done (H1(c) failed \u2192 spec v0.2.3, kinetics per unit time). exp-002b re-test next; engine phase 2 (GPU reactions) in progress",
   "milestones": [
     {
       "id": "M0",
@@ -12,7 +12,7 @@
       "id": "M1",
       "name": "Spec",
       "status": "done",
-      "note": "v0.1 \u2192 v0.2 \u2192 v0.2.1 (core) \u2192 v0.2.2 (integrator); ADR-0010..0012"
+      "note": "v0.1 \u2192 v0.2 \u2192 v0.2.1 core \u2192 v0.2.2 integrator \u2192 v0.2.3 kinetics per time (ADR-0010..0015)"
     },
     {
       "id": "M2",
@@ -30,16 +30,17 @@
       "id": "M4",
       "name": "Rust/wgpu engine",
       "status": "active",
-      "note": "Phase 1: motion + forces on Metal, validated against the oracle"
+      "note": "Phase 1 done: Metal motion+forces validated, 11.9k steps/s at 1e4, 330 at 1e6. Phase 2: GPU reactions"
     }
   ],
   "next_steps": [
-    "exp-002 runs + samples",
-    "Engine phase 1 validation",
-    "Engine phase 2: GPU reactions",
-    "exp-003 random-chemistry pilot sweep"
+    "exp-002b \u0394t-invariance re-test",
+    "Engine phase 2 validation (v0.2.3)",
+    "Preregister exp-003 random-chemistry pilot sweep on GPU",
+    "M3 compartment detector"
   ],
   "alerts": [
-    "exp-001 is recorded as a FAIL (6/7). The laws are validated; one chemistry was still relaxing. See ADR-0013."
+    "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
+    "exp-002: H1(c) failed; it revealed a spec flaw (kinetics depended on \u0394t), fixed in v0.2.3 (ADR-0015)."
   ]
 }

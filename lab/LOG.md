@@ -66,3 +66,14 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Speed: 11,900 steps/s at 10⁴ atoms, 2,950 at 10⁵, 330 at 10⁶.
 - ADR-0014: Metal fast-math makes cross-device bit-exactness impossible. Replay is exact per device; the oracle is the cross-platform reference; agreement is statistical.
 - Next: engine phase 2, GPU reactions via spatial colouring (§10.3).
+
+## 2026-12-19 06:30 — exp-002 results; spec v0.2.3
+- 40 runs, clean. H1(a)/(b) pass 12/12: driving produces entropy beyond twins at 6–42 SE; the twins' Σ̇ is fully explained by the integrator residual.
+- H1(c) FAILED (chemistry 102, 33% change at Δt/2). Cause: reaction attempts were per step, so kinetics ∝ 1/Δt. A spec flaw.
+- Findings:
+  - Driving raises bond turnover in 12/12 chemistries.
+  - Clustering chemistries build dense rims outside the vents, beyond thermophoresis.
+  - Organisation differences are small (1–10%) in 5/12.
+  - Labels: 3 gas, 9 clusters, 0 gel, 0 compartments.
+- ADR-0015 → v0.2.3: k_att = 100/τ, p_att = k_att·Δt (identical at Δt = 0.001). Preregistered exp-002b to re-test Δt invariance.
+- Samples: 3 driven-universe videos on the dashboard (lab/samples/exp002-*.mp4) and a contact sheet of all 12.
