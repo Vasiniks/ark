@@ -50,10 +50,10 @@ def test_no_bond_forms_beyond_r_react():
     """§6.1: Form requires r < r_react; frozen pair at 1.6σ must never bond."""
     from conftest import frozen_sim
     chem = {"designed": {"valence": [1], "eps": [[0.0]], "B": [[-4.0]], "label": "far pair"}}
-    sim = frozen_sim([[2.0, 2.0], [3.6, 2.0]], [2], chem, L=10.0, p_att=1.0, G0=0.0)
-    sim.advance(3000, do_move=False)
+    sim = frozen_sim([[2.0, 2.0], [3.6, 2.0]], [2], chem, L=10.0, p_att=0.2, G0=0.0)   # §6.2 max p_att
+    sim.advance(15000, do_move=False)
     assert (sim.bonds >= 0).sum() == 0 and sim.totals[1] == 0
     sim.pos[1] = [3.4, 2.0]
     sim._refresh()
-    sim.advance(3000, do_move=False)
+    sim.advance(15000, do_move=False)
     assert sim.totals[1] > 100                                  # at 1.4σ it does form (and break)

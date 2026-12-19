@@ -1,0 +1,95 @@
+{
+ "id": "exp-002b",
+ "title": "\u0394t invariance of driven entropy production (v0.2.3)",
+ "status": "passed",
+ "summary": "PASSED: chem 101: \u0394 change 4.3%, D Break-rate change 0.1%; chem 102: \u0394 change 17.0%, D Break-rate change 8.7%. New runs spec v0.2.3, reference runs spec v0.2.2.",
+ "metrics": {
+  "per_chemistry": {
+   "101": {
+    "dt0.0005": {
+     "sigma_D": 104.74265913197179,
+     "sigma_E": 3.572077233892051,
+     "delta": 101.17058189807975,
+     "delta_se": 4.133923544987709,
+     "break_rate_D": 690.8466666666667,
+     "break_rate_D_se": 4.771129349909032
+    },
+    "dt0.001": {
+     "sigma_D": 105.02795823579613,
+     "sigma_E": 7.9953957123858705,
+     "delta": 97.03256252341026,
+     "delta_se": 4.602554026421517,
+     "break_rate_D": 690.42,
+     "break_rate_D_se": 4.377595224394772
+    },
+    "rel_change_delta": 0.042645677564901334,
+    "rel_change_break_rate_D": 0.0006179813253769204,
+    "p_att": {
+     "dt0.0005": 0.05,
+     "dt0.001": 0.1
+    },
+    "pass": true
+   },
+   "102": {
+    "dt0.0005": {
+     "sigma_D": 101.10626849532845,
+     "sigma_E": 2.8968085743945386,
+     "delta": 98.20945992093391,
+     "delta_se": 4.5474575788708185,
+     "break_rate_D": 428.8933333333333,
+     "break_rate_D_se": 5.891535405854729
+    },
+    "dt0.001": {
+     "sigma_D": 126.296501361357,
+     "sigma_E": 7.984058857660615,
+     "delta": 118.31244250369639,
+     "delta_se": 6.826763537409761,
+     "break_rate_D": 469.7133333333333,
+     "break_rate_D_se": 10.7132789529351
+    },
+    "rel_change_delta": 0.1699143569124981,
+    "rel_change_break_rate_D": 0.08690406914855868,
+    "p_att": {
+     "dt0.0005": 0.05,
+     "dt0.001": 0.1
+    },
+    "pass": true
+   }
+  },
+  "limits": {
+   "delta": 0.2,
+   "break_rate_D": 0.15
+  }
+ },
+ "checks": [
+  {
+   "name": "chem 101: \u0394t invariance of \u03a3\u0307(D) \u2212 \u03a3\u0307(E) (\u2264 20%) and D Break rate (\u2264 15%)",
+   "pass": true,
+   "status": "pass",
+   "detail": "\u0394 = 97.0 \u00b1 4.6 (\u0394t 0.001) vs 101.2 \u00b1 4.1 (\u0394t 0.0005) per \u03c4, change 4.3% (limit 20%); D Break rate 690 \u00b1 4 vs 691 \u00b1 5 per \u03c4, change 0.1% (limit 15%); p_att 0.1 vs 0.05"
+  },
+  {
+   "name": "chem 102: \u0394t invariance of \u03a3\u0307(D) \u2212 \u03a3\u0307(E) (\u2264 20%) and D Break rate (\u2264 15%)",
+   "pass": true,
+   "status": "pass",
+   "detail": "\u0394 = 118.3 \u00b1 6.8 (\u0394t 0.001) vs 98.2 \u00b1 4.5 (\u0394t 0.0005) per \u03c4, change 17.0% (limit 20%); D Break rate 470 \u00b1 11 vs 429 \u00b1 6 per \u03c4, change 8.7% (limit 15%); p_att 0.1 vs 0.05"
+  }
+ ],
+ "media": [
+  "media/exp002b_dt_invariance.png"
+ ],
+ "runs": [
+  "exp-002b-c101-D",
+  "exp-002b-c101-E",
+  "exp-002b-c102-D",
+  "exp-002b-c102-E"
+ ],
+ "reference_runs": [
+  "exp-002-c101-D",
+  "exp-002-c101-E",
+  "exp-002-c102-D",
+  "exp-002-c102-E"
+ ],
+ "spec_version": "v0.2.3",
+ "git_commit": "90a1d10c2920133d811f7f6d08209800f232c5eb"
+}

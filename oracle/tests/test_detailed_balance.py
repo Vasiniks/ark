@@ -54,16 +54,23 @@ def _state(sim):
 @pytest.mark.parametrize("Tv", [1.0, 2.5])
 def test_bond_states_boltzmann(Tv):
     vents = [] if Tv == 1.0 else [{"x": 5.0, "y": 5.0, "R": 50.0, "T": Tv}]   # uniform T = Tv
-    sim = frozen_sim(POS, [4, 1], _chem(), L=12.0, vents=vents, p_att=1.0, G0=1.5, G0s=1.0)
+    # p_att = 0.2 is the §6.2 (v0.2.3) maximum; 5 sweeps per sample replace the former p_att = 1
+    sim = frozen_sim(POS, [4, 1], _chem(), L=12.0, vents=vents, p_att=0.2, G0=1.5, G0s=1.0)
     assert sim.lam.max() > 0
     exact = _exact(sim, Tv)
     counts = {}
-    nsweep = 120000
-    sim.advance(500, do_move=False)
-    for _ in range(nsweep):
-        sim.advance(1, do_move=False)
-        s = _state(sim)
-        counts[s] = counts.get(s, 0) + 1
+    nsweep = 120000                       # samples, one every 5 sweeps (5 x 0.2 = the former p_att = 1)
+    import numba
+    n0 = numba.get_num_threads()
+    numba.set_num_threads(1)              # 5 atoms: threading overhead dominates
+    try:
+        sim.advance(2500, do_move=False)
+        for _ in range(nsweep):
+            sim.advance(5, do_move=False)
+            s = _state(sim)
+            counts[s] = counts.get(s, 0) + 1
+    finally:
+        numba.set_num_threads(n0)
     assert set(counts) <= set(exact)
     tvd = 0.5 * sum(abs(counts.get(k, 0) / nsweep - p) for k, p in exact.items())
     assert tvd < 0.02, tvd

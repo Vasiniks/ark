@@ -15,12 +15,13 @@ from typing import Any
 
 import numpy as np
 
-SPEC_VERSION = "v0.2.2"
+SPEC_VERSION = "v0.2.3"
 
 
 @dataclass(frozen=True)
 class Physics:
-    """§9 default physical constants (v0.2.1 core, ADR-0011; unchanged in v0.2.2), plus §1 units."""
+    """§9 default physical constants (v0.2.1 core, ADR-0011; v0.2.3 reaction attempt rate,
+    ADR-0015), plus §1 units."""
 
     # §1.1 units
     sigma: float = 1.0          # atom diameter
@@ -41,7 +42,12 @@ class Physics:
     n_cat: int = 8
     G0: float = 4.0             # §6.3 Form/Break barrier
     G0s: float = 3.0            # §6.3 Swap barrier
-    p_att: float = 0.1          # §6.2 (one sweep after every motion step)
+    # §6.2 v0.2.3: reaction attempts per unit time. One sweep after every motion step;
+    # a visited atom proposes with p_att = k_att·Δt (≤ P_ATT_MAX). An explicit p_att
+    # overrides the derived value (tests and controls only, e.g. p_att = 0 for the
+    # motion-only control); it is recorded in config.json and must also be ≤ P_ATT_MAX.
+    k_att: float = 100.0        # attempt rate per atom, 1/τ
+    p_att: float | None = None  # None -> k_att·dt
     # §5 integrator
     dt: float = 0.001
     density: float = 0.4
@@ -49,6 +55,17 @@ class Physics:
     hot_threshold: float = 0.05
     # §8.2 ledger tolerance (relative, float64)
     ledger_rtol: float = 1e-9
+
+    def __post_init__(self):
+        pa = self.p_att_eff
+        if not (0.0 <= pa <= P_ATT_MAX):
+            src = "explicit p_att" if self.p_att is not None else f"k_att·dt = {self.k_att}·{self.dt}"
+            raise ValueError(f"§6.2: p_att = {pa} ({src}) must be in [0, {P_ATT_MAX}]")
+
+    @property
+    def p_att_eff(self) -> float:
+        """§6.2 v0.2.3 proposal probability per visited atom per sweep."""
+        return float(self.p_att) if self.p_att is not None else self.k_att * self.dt
 
     def as_array(self) -> np.ndarray:
         p = np.zeros(N_PARAMS, dtype=np.float64)
@@ -60,7 +77,7 @@ class Physics:
         p[P_RCAT] = self.r_cat
         p[P_G0] = self.G0
         p[P_G0S] = self.G0s
-        p[P_PATT] = self.p_att
+        p[P_PATT] = self.p_att_eff
         p[P_DT] = self.dt
         p[P_T0] = self.T0
         p[P_MU] = self.mu
@@ -72,8 +89,12 @@ class Physics:
         return dataclasses.replace(self, **kw)
 
     def to_dict(self) -> dict:
-        return dataclasses.asdict(self)
+        d = dataclasses.asdict(self)
+        d["p_att_effective"] = self.p_att_eff
+        return d
 
+
+P_ATT_MAX = 0.2                 # §6.2 v0.2.3 requirement
 
 # Indices into the flat parameter array passed to numba kernels.
 P_A, P_RC, P_KS, P_R0, P_RREACT, P_RCAT, P_G0, P_G0S, P_PATT, P_DT, P_T0, P_MU, P_HOT, P_SIGMA = range(14)

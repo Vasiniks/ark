@@ -83,3 +83,7 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Speed: 3,600 full steps/s at 10⁴ atoms (about 6× the 12-thread oracle); 1,550 at 10⁵; 217 at 10⁶.
 - Spec §10.5 clarified: order-independent integer atomics (sums) allowed.
 - M4 (engine) phases 1–2 done. The GPU engine becomes the workhorse for Track B.
+
+## 2026-12-19 08:00 — exp-002b passed; oracle at v0.2.3
+- Δt invariance after ADR-0015: chemistry 101 is essentially exact (4%, 0.1%). Chemistry 102 passes with a real residual (17%, 9%) in this network-forming chemistry. Caveat: claims about network chemistries need a Δt/2 spot check.
+- Oracle → v0.2.3 (k_att, p_att derived, ≤ 0.2 enforced); 40/40 tests; a new test confirms Break events per τ are Δt-invariant.
