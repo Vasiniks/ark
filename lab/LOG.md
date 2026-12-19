@@ -27,3 +27,8 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 ## 2026-12-19 01:00 — Core instability → v0.2.1
 - Oracle agent: the v0.2 core explodes Euler–Maruyama at Δt = 0.001 (U'' ≈ 1000 at thermal contact distances). Only Δt ≤ 0.00025 was stable.
 - Checked lattice energies: a bounded harmonic core with A = 100 gives no collapse at the strongest attraction, with constant stiffness. Adopted as v0.2.1 (ADR-0011).
+
+## 2026-12-19 01:30 — v0.2.1 stable
+- Probes at Δt = 0.001 and 0.002: no blow-ups; max|F| ≈ 45; max local density 5; ledger error ≈ 1e-12.
+- The integrator residual R is systematically positive (≈ 2×10⁻⁴ kT per atom per step), scaling as about Δt^2.6. Amended the exp-002 entropy check (A1, before any run) to compare each driven run against its equilibrium twin.
+- Found and fixed (oracle agent): a stale numba cache produced false "explosions"; the cache is now keyed by a source hash.

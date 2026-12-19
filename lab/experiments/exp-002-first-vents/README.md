@@ -31,5 +31,14 @@ When hot vents drive random v0.2 chemistries, does anything differ from the same
 - H1 is a hard physics check: a driven run with mean entropy production ≤ 0 beyond 3 SE, or an equilibrium twin away from zero beyond 3 SE, is a bug.
 - H2 and H3 are predictions; the result records which held.
 
+## Amendment A1 — 2026-12-19, before any driven run
+
+Reason: oracle probes show the Euler–Maruyama integrator residual R (spec §8.1) is systematically positive, about 2×10⁻⁴ kT per atom per step at Δt = 0.001, and falls roughly as Δt^2.6. Entropy production built from Sekimoto heat alone therefore carries a bias of about +R/T even at equilibrium, so H1's "equilibrium twin consistent with zero" would fail for a numerical reason, not a physical one.
+
+The H1 check is now:
+- (a) Σ̇_env(D) − Σ̇_env(E) > 0 beyond 3 SE for every chemistry. The twin cancels the shared integrator bias.
+- (b) Σ̇_env(E) agrees with ⟨R⟩/T₀ within 3 SE, which confirms the bias is fully explained.
+- (c) A spot check on 2 chemistries at Δt = 0.0005 confirms that the D − E difference is stable under halving Δt (within 20%).
+
 ## Deviations
 (none yet)
