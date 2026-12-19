@@ -58,3 +58,8 @@ Spec v0.2.2 (Leimkuhler–Matthews motion). Same run sets as A1, except set B ge
 - Check 4: per channel, D²/Var with 20-block variance; compare the sum against a Monte Carlo null of independent (20/19)·F(1,19) variables, 10⁵ draws. Pass if p > 0.001 for set A at Δt = 0.001 and for set B. Also report χ² per channel against Δt for set A, which must decrease toward the null.
 - Check 7: reaction equilibrium is required. n_bonds and every type-pair bond count show no trend beyond 3 SE in the window. U may only trend downward (relaxation); an upward U trend is a fail. Largest-molecule and distinct-hash trends are reported, not failed.
 - Checks 1, 2, 5 and 6 are unchanged.
+
+## Amendment A2.1 — 2026-12-19 03:20, while A2 runs and before any A2 result is seen
+Reason: the oracle agent measured the check-7 trend test (3 bootstrap SE, 20 blocks) at a 1.35% false-positive rate per test on independent noise. A2's check 7 runs about 130–150 tests (every type-pair bond count), so true equilibrium would fail with about 83% probability. That is a multiplicity error in the preregistration.
+
+Change: each check-7 trend test gives a two-sided p-value from the block t-statistic (t distribution, 19 dof). The pass/fail tests (n_bonds, every type-pair bond count, upward U) are corrected with Holm–Bonferroni at family-wise α = 0.01 per run set (A, B). Reported-only trends are unchanged. Nothing else changes. The analysis is applied with `--analyze-only` to the A2 runs.

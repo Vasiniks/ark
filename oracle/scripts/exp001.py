@@ -1,49 +1,61 @@
 """exp-001 "Dead universe" — runs and checks exactly as preregistered in
-lab/experiments/exp-001-dead-universe/README.md, Amendment A1 (spec v0.2.x).
+lab/experiments/exp-001-dead-universe/README.md, Amendment A2 (spec v0.2.2,
+Leimkuhler–Matthews motion, ADR-0012). Attempt A1 (Euler, v0.2.1) is kept in
+result-A1.json and media/A1/; its run directories (prefix exp-001-) are not reused.
 
-    python scripts/exp001.py                 # full experiment (parallel over runs)
-    python scripts/exp001.py --quick         # short smoke version -> runs/exp-001-quick/
+    python scripts/exp001.py                 # full A2 experiment (parallel over runs)
+    python scripts/exp001.py --quick         # short smoke version -> runs/exp-001-A2-quick/
     python scripts/exp001.py --analyze-only  # recompute checks from finished runs
     python scripts/exp001.py --workers 12
+    python scripts/exp001.py --sets A --equil 60000 --window 60000   # trial (not preregistered)
+    python scripts/exp001.py ... --integrator euler                  # comparison only (not A2)
 
-Run sets (A1):
+Run sets (A2 = A1 run sets, except set B equilibration):
   A: one type, valence 1, Track A table ε = 0, B = −1.04, N = 2000, density 0.1,
      seeds 1..3, Δt ∈ {0.002, 0.001, 0.0005}; 2×10⁵ steps equilibration + 2×10⁵
      measurement (same step counts at every Δt, as written).
   B: chemistry seeds 1, 2, 3 (§3.5 prior) × run seeds 1, 2; N = 4000, density 0.4,
-     Δt = 0.001; 2×10⁵ + 2×10⁵ steps.
+     Δt = 0.001; 5×10⁵ equilibration + 2×10⁵ measurement steps (A2).
   D: determinism pair: set-B configuration (chem 1, seed 1), 10⁴ steps, run twice
      in separate processes.
-All T = T0 = 1 (no vents).
+All T = T0 = 1 (no vents). Integrator "lm" (recorded in each run's config.json).
 
 Every run writes the standard run directory runs/<run_id>/ (progress.json etc.)
-plus exp001_data.npz (per-block event-count snapshots and, for set A, the
-P(bonded | r) histograms). Runs are deterministic and independent; finished runs
-are skipped (resumable), and unfinished runs resume from their last block
-checkpoint. Each worker process uses one numba thread.
+plus exp001_data.npz (per-block event-count snapshots, type-pair bond-count series
+and, for set A, the P(bonded | r) histograms). Runs are deterministic and
+independent; finished runs are skipped (resumable), and unfinished runs resume
+from their last block checkpoint. Each worker process uses one numba thread.
 
-Checks (A1):
+Checks (A2):
  1 atom conservation exact at every check (all runs)
  2 ledger closure within 10⁻⁹·max(1,|U|) at every check (all runs)
  3 set A: logit deviation δ(r, Δt) = logit P̂(bonded|r) − logit P_Boltzmann (bin-averaged)
    for pairs within r_react where neither atom is bonded to a third atom; per bin,
    weighted linear fit of δ against Δt, extrapolated to Δt → 0. Pass if the
-   extrapolated χ²/dof < 2 AND the logit error at each Δt ≤ 30·Δt.
-   SPEC-AMBIGUITY: "logit error at each Δt" = inverse-variance-weighted RMS of δ over
+   extrapolated χ²/dof < 2 AND the logit error at Δt = 0.001 ≤ 0.02 (A2). The logit
+   error at the other Δt values is reported.
+   SPEC-AMBIGUITY (as in A1): "logit error" = inverse-variance-weighted RMS of δ over
    bins. Standard errors by block bootstrap (20 blocks per run, pooled over seeds).
    Bins used: ≥ 50 bonded and ≥ 50 unbonded samples at every Δt.
  4 distance-binned flux balance: per channel D = forward − reverse events in the window
    (Form vs Break per (type pair, r-bin); Swap (broken pair, formed pair, r-bins) vs its
-   reverse), channels with ≥ 20 events; Var(D) = block-bootstrap variance of the
-   window sum over 20 blocks (= 20·var_pop of block values); χ² = Σ D²/Var summed over
-   channels and runs (A and B). Pass if p > 0.001.
+   reverse), channels with ≥ 20 events; Var(D) = 20-block variance of the window sum
+   (= 20·var_pop of block values); statistic = Σ D²/Var over channels. Under H0 each
+   term is (20/19)·F(1,19); the null of the sum is a Monte Carlo of 10⁵ sums of that
+   many independent such variables. Pass if p > 0.001 for set A at Δt = 0.001 (sum over
+   its 3 seeds) AND for set B (sum over its 6 runs). χ² per channel vs Δt for set A is
+   reported (with its own Monte Carlo p per Δt).
+   SPEC-AMBIGUITY: "must decrease toward the null" is reported (flag
+   setA_chi2_trend_ok: χ²/channel at the smallest Δt ≤ at the largest Δt, or every Δt
+   consistent with the null at p > 0.001), not part of the pass criterion.
  5 no collapse: max atoms within 1σ of any atom ≤ 8 at every observation (all runs).
  6 determinism: the two D runs are bit-identical in all state arrays after 10⁴ steps.
- 7 stationarity in the window: U, bond count, largest molecule, distinct hashes; OLS
-   slope of 20 block means, SE by block bootstrap; trend if |slope| > 3 SE.
-   A run with a trend AND some type-pair channel with bonds having < 100 Break events in
-   the window is "inconclusive (not equilibrated)" for that run instead of failed; the
-   count of such channels is reported.
+ 7 stationarity in the window (A2), per run of sets A and B: OLS slope of 20 block means,
+   SE by block bootstrap, trend if |slope| > 3 SE. Fail if n_bonds or any type-pair
+   bond count (pairs with bonds at any sampled time in the window) has a trend, or if U
+   has an UPWARD trend. A downward U trend (relaxation), and largest-molecule and
+   distinct-hash trends, are reported, not failed. Type-pair channels with bonds and
+   < 100 Break events in the window are counted and reported (A1 rule), not exempted.
 """
 from __future__ import annotations
 
@@ -62,6 +74,11 @@ import traceback
 import numpy as np
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+TITLE = "Dead universe — attempt A2 (Leimkuhler–Matthews, v0.2.2)"
+CHECK3_DT = 0.001           # A2: logit error limit applies at this Δt
+CHECK3_LIMIT = 0.02
+CHECK4_DT = 0.001           # A2: set A flux balance is tested at this Δt
+NULL_DRAWS = 100_000        # A2: Monte Carlo draws for the check-4 null
 EXP_DIR = REPO / "lab" / "experiments" / "exp-001-dead-universe"
 RUNS = REPO / "runs"
 NBLOCKS = 20
@@ -71,45 +88,56 @@ SET_A_CHEM = {"designed": {"valence": [1], "eps": [[0.0]], "B": [[-1.04]],
 
 
 # ---------------------------------------------------------------------- plan
-def plan(quick: bool, equil=None, window=None, sets="ABD"):
-    eq, win = (2000, 2000) if quick else (200_000, 200_000)
+PREFIX = "exp-001-A2"     # attempt A2 run directories (A1 used "exp-001-")
+
+
+def plan(quick: bool, equil=None, window=None, sets="ABD", integrator="lm"):
+    eqA, eqB, win = (2000, 2000, 2000) if quick else (200_000, 500_000, 200_000)
     det_steps = 2000 if quick else 10_000
-    pre = "exp-001-quick" if quick else "exp-001"
+    pre = f"{PREFIX}-quick" if quick else PREFIX
     if equil or window:                       # trial, NOT the preregistered run
-        eq, win = equil or eq, window or win
-        pre = f"exp-001-trial-e{eq}-w{win}"
+        eqA = eqB = equil or eqA
+        win = window or win
+        pre = f"{PREFIX}-trial-e{eqA}-w{win}"
+    if integrator != "lm":                    # comparison only, NOT the preregistered run
+        pre = f"{pre}-{integrator}"
     runs = []
     for chem in (1, 2, 3):
         for seed in (1, 2):
             runs.append({"id": f"{pre}-B-c{chem}-s{seed}", "set": "B", "chem": {"seed": chem}, "seed": seed,
-                         "N": 4000, "density": 0.4, "dt": 0.001, "equil": eq, "window": win})
+                         "N": 4000, "density": 0.4, "dt": 0.001, "equil": eqB, "window": win})
     for dt in (0.002, 0.001, 0.0005):
         for seed in (1, 2, 3):
             runs.append({"id": f"{pre}-A-dt{dt:g}-s{seed}", "set": "A", "chem": SET_A_CHEM, "seed": seed,
-                         "N": 2000, "density": 0.1, "dt": dt, "equil": eq, "window": win})
+                         "N": 2000, "density": 0.1, "dt": dt, "equil": eqA, "window": win})
     for k in (1, 2):
         runs.append({"id": f"{pre}-D-c1-s1-copy{k}", "set": "D", "chem": {"seed": 1}, "seed": 1, "N": 4000,
                      "density": 0.4, "dt": 0.001, "equil": det_steps, "window": 0})
     for r in runs:
-        r["experiment"] = "exp-001" if pre == "exp-001" else pre
+        r["experiment"] = "exp-001" if pre == PREFIX else pre
+        r["integrator"] = integrator
     return pre, [r for r in runs if r["set"] in sets]
 
 
 # ---------------------------------------------------------------------- worker
 class Collector:
-    """Read-only observer: block snapshots of cumulative event counters and,
-    for set A, P(bonded | r) histograms per block. Saves its own state at every
-    block boundary so runs can resume from the matching sim checkpoint."""
+    """Read-only observer: block snapshots of cumulative event counters, the
+    type-pair bond-count series in the window (check 7, A2) and, for set A,
+    P(bonded | r) histograms per block. Saves its own state at every block
+    boundary so runs can resume from the matching sim checkpoint."""
 
     def __init__(self, spec, path):
         self.spec = spec
         self.path = path
         self.block = max(1, spec["window"] // NBLOCKS) if spec["window"] else spec["equil"]
-        self.every = 100 if spec["set"] == "A" else self.block
+        self.pair_every = math.gcd(500, self.block)    # bond-pair series sampling (divides the block)
+        self.every = math.gcd(100, self.block) if spec["set"] == "A" else self.pair_every
         if spec["set"] == "A":
             assert self.block % 100 == 0
         self.snaps = {"form": [], "break": [], "swap": []}
         self.snap_steps = []
+        self.pair_steps = []
+        self.pair_counts = []
         self.hist = np.zeros((NBLOCKS, 3, 15))   # [block, (n_bonded, n_unbonded, p_sum), bin]
         self.step = -1
 
@@ -123,6 +151,8 @@ class Collector:
         for k in self.snaps:
             self.snaps[k] = list(d[f"snap_{k}"]) if len(self.snap_steps) else []
         self.hist = d["hist"]
+        self.pair_steps = d["pair_steps"].tolist() if "pair_steps" in d else []
+        self.pair_counts = list(d["pair_counts"]) if len(self.pair_steps) else []
         self.step = step
         return True
 
@@ -131,6 +161,9 @@ class Collector:
         for k, v in self.snaps.items():
             if v:
                 arrs[f"snap_{k}"] = np.stack(v)
+        arrs["pair_steps"] = np.array(self.pair_steps, dtype=np.int64)
+        if self.pair_counts:
+            arrs["pair_counts"] = np.stack(self.pair_counts)
         tmp = self.path + ".tmp.npz"
         np.savez_compressed(tmp, **arrs)
         os.replace(tmp, self.path)
@@ -145,6 +178,10 @@ class Collector:
             self.hist[k, 0] += nb
             self.hist[k, 1] += nu
             self.hist[k, 2] += ps
+        if win and eq <= s <= eq + win and s % self.pair_every == 0 and s not in self.pair_steps:
+            from ark_oracle.observe import bonds_by_pair
+            self.pair_steps.append(s)
+            self.pair_counts.append(bonds_by_pair(sim.types, sim.bonds, sim.chem.K))
         if win and s >= eq and (s - eq) % self.block == 0 and s not in self.snap_steps:
             self.snap_steps.append(s)
             self.snaps["form"].append(sim.form_cnt.copy())
@@ -169,9 +206,10 @@ def run_one(spec, out_root=str(RUNS)):
     total = spec["equil"] + spec["window"]
     cfg = RunConfig(run_id=spec["id"], experiment=spec.get("experiment", "exp-001"), N=spec["N"], density=spec["density"], steps=total,
                     run_seed=spec["seed"], chemistry=spec["chem"], dt=spec["dt"],
+                    integrator=spec.get("integrator", "lm"),
                     n_obs=500 if total >= 20000 else 100, n_check=500 if total >= 20000 else 100,
                     checkpoint_every=0 if spec["set"] == "D" else max(1, spec["window"] // NBLOCKS),
-                    notes=f"exp-001 A1 set {spec['set']}")
+                    notes=f"exp-001 A2 set {spec['set']} ({spec.get('integrator', 'lm')})")
     t0 = time.time()
     rdir.mkdir(parents=True, exist_ok=True)
     col = Collector(spec, str(rdir / "exp001_partial.npz"))
@@ -231,6 +269,25 @@ def chi2_sf(chi2, dof):
     return gammaincc(dof / 2.0, chi2 / 2.0) if dof > 0 else float("nan")
 
 
+def mc_null_p(stat, n, nbk=NBLOCKS, draws=NULL_DRAWS, seed=0):
+    """A2 check-4 null: P(Σ_{k<n} (nbk/(nbk−1))·F(1, nbk−1) ≥ stat), Monte Carlo with
+    `draws` independent sums (chunked to bound memory)."""
+    if n <= 0:
+        return float("nan")
+    if not np.isfinite(stat):
+        return 0.0
+    g = np.random.default_rng(seed)
+    c = nbk / (nbk - 1)
+    chunk = max(1, int(2e7 // n))
+    hit, done = 0, 0
+    while done < draws:
+        m = min(chunk, draws - done)
+        ref = c * g.f(1, nbk - 1, size=(m, n)).sum(1)
+        hit += int((ref >= stat).sum())
+        done += m
+    return hit / draws
+
+
 def logit(p):
     return np.log(p) - np.log1p(-p)
 
@@ -288,7 +345,7 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
         lrows[r["id"]] = read_csv(d / "ledger.csv")
         cfgs[r["id"]] = json.loads((d / "config.json").read_text())
     if missing:
-        return {"id": "exp-001", "title": "Dead universe", "status": "inconclusive",
+        return {"id": "exp-001", "title": TITLE, "status": "inconclusive",
                 "summary": f"{len(missing)} of {len(runs)} runs did not finish: {', '.join(missing)}",
                 "metrics": {}, "checks": [], "media": []}
 
@@ -357,24 +414,26 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
     chi2_ex = float(((d0 / s0) ** 2).sum()) if len(bins) else float("nan")
     chi2dof = chi2_ex / len(bins) if len(bins) else float("nan")
     logit_err = {}
-    ok_err = True
     for dt in dts:
         dl = per_dt[dt]["delta"][bins]
         w = 1 / per_dt[dt]["se"][bins] ** 2
         e = float(np.sqrt((w * dl ** 2).sum() / w.sum())) if len(bins) else float("nan")
         chi = float(((dl / per_dt[dt]["se"][bins]) ** 2).sum() / max(1, len(bins)))
-        logit_err[str(dt)] = {"logit_err_wrms": e, "limit_30dt": 30 * dt, "chi2_per_dof_at_dt": chi,
+        logit_err[str(dt)] = {"logit_err_wrms": e, "chi2_per_dof_at_dt": chi,
                               "max_abs_delta": float(np.max(np.abs(dl))) if len(bins) else float("nan")}
-        ok_err &= bool(e <= 30 * dt)
+    e_ref = logit_err.get(str(CHECK3_DT), {}).get("logit_err_wrms", float("nan"))
+    ok_err = bool(e_ref <= CHECK3_LIMIT)
     pass3 = bool(len(bins) >= 3 and chi2dof < 2 and ok_err)
     if A:
         checks.append({"name": "3 P(bonded|r) vs Boltzmann, extrapolated to dt -> 0", "pass": pass3,
                    "detail": f"bins used {len(bins)} (r centres {np.round(centers[bins], 2).tolist()}); "
-                             f"extrapolated chi2/dof = {chi2dof:.2f} (< 2); logit error per dt: "
-                             + "; ".join(f"dt={k}: {v['logit_err_wrms']:.4f} (limit {v['limit_30dt']:.3f})"
-                                         for k, v in logit_err.items())})
+                             f"extrapolated chi2/dof = {chi2dof:.2f} (< 2); logit error at dt={CHECK3_DT:g}: "
+                             f"{e_ref:.4f} (limit {CHECK3_LIMIT}); all dt (reported): "
+                             + "; ".join(f"dt={k}: {v['logit_err_wrms']:.4f}" for k, v in logit_err.items())
+                             + " (A1 Euler: 0.028 / 0.055 / 0.096 at dt 0.0005 / 0.001 / 0.002)"})
     metrics["check3"] = {"chi2_per_dof_extrapolated": chi2dof, "bins": centers[bins].tolist(),
-                         "delta0": d0.tolist(), "delta0_se": s0.tolist(), "per_dt": logit_err}
+                         "delta0": d0.tolist(), "delta0_se": s0.tolist(), "per_dt": logit_err,
+                         "limit_at_dt": {"dt": CHECK3_DT, "limit": CHECK3_LIMIT, "logit_err": e_ref}}
     bonded_frac = {}
     for dt in dts:
         f = []
@@ -406,7 +465,7 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
         media_files.append("media/exp001_pbond.png")
 
     # 4 ---------------------------------------------------------------------
-    chi2_tot, dof_tot, zs, per_run4 = 0.0, 0, [], {}
+    terms, zs, per_run4, nbk_seen = {}, [], {}, set()
     for r in runs:
         if r["set"] == "D":
             continue
@@ -416,6 +475,7 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
         F, Bk, S = d["snap_form"], d["snap_break"], d["snap_swap"]
         dF, dB, dS = np.diff(F, axis=0), np.diff(Bk, axis=0), np.diff(S, axis=0)   # per block
         nbk = dF.shape[0]
+        nbk_seen.add(nbk)
         chans = []    # (block values of forward − reverse, total events)
         K = F.shape[1]
         for a in range(K):
@@ -436,37 +496,65 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
             tot = Stot[key] + Stot[rev]
             if tot >= 20:
                 chans.append((dS[(slice(None),) + key] - dS[(slice(None),) + rev], tot))
-        c2, dof = 0.0, 0
+        t = []
         for vals, tot in chans:
             D = vals.sum()
             var = nbk * np.mean((vals - vals.mean()) ** 2)
             if var > 0:
-                c2 += D * D / var
-                dof += 1
+                t.append(D * D / var)
                 zs.append(D / math.sqrt(var))
             elif D != 0:
-                c2 += float("inf")
-                dof += 1
-        per_run4[r["id"]] = {"channels": dof, "chi2": c2, "p": chi2_sf(c2, dof) if dof else None,
-                             "chi2_per_channel": c2 / dof if dof else None}
-        chi2_tot += c2
-        dof_tot += dof
-    p4 = chi2_sf(chi2_tot, dof_tot) if dof_tot else float("nan")
-    # Reported, not the preregistered criterion: with Var(D) estimated from nb blocks,
-    # each term is (nb/(nb-1))·F(1, nb-1) under H0 (mean ≈ 1.18 for nb = 20), not χ²₁.
-    # Monte Carlo reference for the sum of dof such terms:
-    if dof_tot:
-        g = np.random.default_rng(7)
-        nbk = NBLOCKS
-        ref = (nbk / (nbk - 1)) * g.f(1, nbk - 1, size=(4000, dof_tot)).sum(1)
-        p4F = float((ref >= chi2_tot).mean())
+                t.append(float("inf"))
+        terms[r["id"]] = t
+        c2 = float(np.sum(t)) if t else 0.0
+        per_run4[r["id"]] = {"channels": len(t), "chi2": c2,
+                             "chi2_per_channel": c2 / len(t) if t else None,
+                             "p_mc": mc_null_p(c2, len(t), nbk, seed=11) if t else None}
+    nbk = nbk_seen.pop() if len(nbk_seen) == 1 else NBLOCKS
+    # E[F(1, m)] = m/(m−2) for m > 2, so E[(nb/(nb−1))·F(1, nb−1)] = nb/(nb−3) (≈ 1.18 for nb = 20).
+    null_mean = nbk / (nbk - 3)
+
+    def group(ids, seed):
+        t = [x for i in ids for x in terms.get(i, [])]
+        c2 = float(np.sum(t)) if t else float("nan")
+        return {"runs": list(ids), "channels": len(t), "chi2": c2,
+                "chi2_per_channel": c2 / len(t) if t else None,
+                "p_mc": mc_null_p(c2, len(t), nbk, seed=seed) if t else float("nan")}
+
+    setA4 = {}
+    for k, dt in enumerate(dts):
+        setA4[str(dt)] = group([r["id"] for r in A if r["dt"] == dt], seed=100 + k)
+    Bids = [r["id"] for r in runs if r["set"] == "B"]
+    setB4 = group(Bids, seed=200) if Bids else None
+    gA = setA4.get(str(CHECK4_DT))
+    passA4 = bool(gA and gA["channels"] > 0 and gA["p_mc"] > 0.001)
+    passB4 = bool(setB4 and setB4["channels"] > 0 and setB4["p_mc"] > 0.001)
+    # reported: χ²/channel vs Δt for set A must decrease toward the null
+    cpc = [setA4[str(dt)]["chi2_per_channel"] for dt in dts if setA4[str(dt)]["channels"]]
+    trend_ok = bool(len(cpc) >= 2 and (cpc[0] <= cpc[-1] or all(setA4[str(dt)]["p_mc"] > 0.001 for dt in dts)))
+    parts = []
+    if gA:
+        parts.append(f"set A dt={CHECK4_DT:g}: chi2 = {gA['chi2']:.1f} over {gA['channels']} channels "
+                     f"({gA['chi2_per_channel']:.2f}/channel), p = {gA['p_mc']:.3g}")
+    if setB4:
+        parts.append(f"set B: chi2 = {setB4['chi2']:.1f} over {setB4['channels']} channels "
+                     f"({setB4['chi2_per_channel']:.2f}/channel), p = {setB4['p_mc']:.3g}")
+    parts.append(f"null: sum of independent ({nbk}/{nbk - 1})·F(1,{nbk - 1}), mean {null_mean:.3f}/channel, "
+                 f"{NULL_DRAWS} Monte Carlo draws; pass if p > 0.001")
+    if A:
+        parts.append("set A chi2/channel vs dt (reported): "
+                     + ", ".join(f"dt={dt:g}: {setA4[str(dt)]['chi2_per_channel']:.2f} (p {setA4[str(dt)]['p_mc']:.3g})"
+                                 for dt in dts if setA4[str(dt)]["channels"])
+                     + f"; decreasing toward the null: {trend_ok} (A1 Euler: 6.2 / 2.7 / 1.4 at dt 0.002 / 0.001 / 0.0005)")
+    if not A or not Bids:
+        st4 = "inconclusive" if ((not A or passA4) and (not Bids or passB4)) else "fail"
     else:
-        p4F = float("nan")
-    pass4 = bool(dof_tot > 0 and p4 > 0.001)
-    checks.append({"name": "4 distance-binned flux balance", "pass": pass4,
-                   "detail": f"aggregate chi2 = {chi2_tot:.1f} over {dof_tot} channels (>= 20 events), p = {p4:.3g} (> 0.001)."
-                             f" Reported only: p vs the F(1,{NBLOCKS - 1})-based null (variance estimated from blocks) = {p4F:.3g}"})
-    metrics["check4"] = {"chi2": chi2_tot, "dof": dof_tot, "p": p4, "p_F_reference": p4F, "per_run": per_run4}
+        st4 = "pass" if (passA4 and passB4) else "fail"
+    checks.append({"name": "4 distance-binned flux balance", "pass": st4 == "pass", "status": st4,
+                   "detail": "; ".join(parts) + ("" if (A and Bids) else " (only some sets run in this trial)")})
+    metrics["check4"] = {"null_blocks": nbk, "null_mean_per_channel": null_mean, "null_draws": NULL_DRAWS,
+                         "setA_at_dt": {"dt": CHECK4_DT, **(gA or {})}, "setA_per_dt": setA4, "setB": setB4,
+                         "setA_chi2_trend_ok": trend_ok, "per_run": per_run4}
     if zs:
         fig, ax = plt.subplots(figsize=(5, 3.5))
         ax.hist(zs, bins=40, density=True, color="#888", label="channels")
@@ -509,7 +597,8 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
     # 7 ---------------------------------------------------------------------
     from ark_oracle.observe import bonds_by_pair
     obs_names = ["U", "n_bonds", "largest_molecule", "n_distinct"]
-    run7, fails7, inconcl7, not_eq_total = {}, [], [], 0
+    run7, fails7, not_eq_total, n_tests7 = {}, [], 0, 0
+    reported7 = {"U_down": [], "largest_molecule": [], "n_distinct": []}
     fig, axes = plt.subplots(2, 2, figsize=(10, 6))
     for r in runs:
         if r["set"] == "D":
@@ -519,36 +608,62 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
         res = {o: trend_test(t, [float(x[o]) for x in rows]) for o in obs_names}
         z = np.load(runs_root / r["id"] / "final_state.npz")
         K = z["break_cnt"].shape[0]
-        bbp = bonds_by_pair(z["types"], z["bonds"], K)
         d = data[r["id"]]
+        # type-pair bond counts in the window (Collector series; falls back to nothing if absent)
+        pair_res, pair_fail = {}, []
+        if "pair_counts" in d and len(d["pair_steps"]):
+            ps, pc = d["pair_steps"], d["pair_counts"]
+            for a_ in range(K):
+                for b_ in range(a_, K):
+                    y = pc[:, a_, b_]
+                    if y.max() > 0:
+                        tr = trend_test(ps, y)
+                        pair_res[f"{a_}-{b_}"] = tr
+                        n_tests7 += 1
+                        if tr["trend"]:
+                            pair_fail.append(f"{a_}-{b_}")
+        bbp = bonds_by_pair(z["types"], z["bonds"], K)
         brk = (d["snap_break"][-1] - d["snap_break"][0]).sum(-1) if "snap_break" in d else np.zeros((K, K))
-        not_eq = [(int(a), int(b)) for a in range(K) for b in range(a, K) if bbp[a, b] > 0 and brk[a, b] < 100]
+        not_eq = [(int(a_), int(b_)) for a_ in range(K) for b_ in range(a_, K) if bbp[a_, b_] > 0 and brk[a_, b_] < 100]
         not_eq_total += len(not_eq)
-        trend = [o for o in obs_names if res[o]["trend"]]
-        st = "pass" if not trend else ("inconclusive" if not_eq else "fail")
-        run7[r["id"]] = {"trends": trend, "not_equilibrated_channels": not_eq, "status": st,
-                         "tests": res}
+        n_tests7 += 2
+        U_up = res["U"]["trend"] and res["U"]["slope"] > 0
+        fail_reasons = (["n_bonds"] if res["n_bonds"]["trend"] else []) + (["U upward"] if U_up else []) \
+            + [f"bond pair {k}" for k in pair_fail]
+        if res["U"]["trend"] and res["U"]["slope"] < 0:
+            reported7["U_down"].append(r["id"])
+        for o in ("largest_molecule", "n_distinct"):
+            if res[o]["trend"]:
+                reported7[o].append(r["id"])
+        st = "fail" if fail_reasons else "pass"
+        run7[r["id"]] = {"status": st, "fail_reasons": fail_reasons,
+                         "reported_trends": [o for o in obs_names if res[o]["trend"]],
+                         "not_equilibrated_channels": not_eq, "tests": res, "pair_tests": pair_res}
         if st == "fail":
             fails7.append(r["id"])
-        elif st == "inconclusive":
-            inconcl7.append(r["id"])
         for ax, o in zip(axes.flat, obs_names):
             allrows = mrows[r["id"]]
             ax.plot([int(x["step"]) * float(r["dt"]) for x in allrows], [float(x[o]) for x in allrows], lw=0.7,
-                    label=r["id"].split("-", 2)[-1])
+                    label=r["id"].split("-", 3)[-1])
             ax.set_title(o, fontsize=9)
             ax.set_xlabel("time (τ)", fontsize=8)
     axes.flat[0].legend(fontsize=5, ncol=2)
-    fig.suptitle("exp-001 observables (equilibration + window)")
+    fig.suptitle("exp-001 A2 observables (equilibration + window)")
     fig.tight_layout()
     fig.savefig(media / "exp001_timeseries.png", dpi=110)
     plt.close(fig)
     media_files.append("media/exp001_timeseries.png")
-    st7 = "fail" if fails7 else ("inconclusive" if inconcl7 else "pass")
-    checks.append({"name": "7 stationarity", "pass": st7 == "pass", "status": st7,
-                   "detail": f"runs with trend: failed {fails7}, inconclusive (not equilibrated) {inconcl7}; "
-                             f"not-equilibrated channels (bonds present, < 100 Break events): {not_eq_total}"})
+    st7 = "fail" if fails7 else "pass"
+    checks.append({"name": "7 stationarity (reaction equilibrium)", "pass": st7 == "pass", "status": st7,
+                   "detail": f"failed runs (n_bonds or type-pair bond-count trend, or upward U trend): "
+                             + ("; ".join(f"{k}: {', '.join(run7[k]['fail_reasons'])}" for k in fails7) or "none")
+                             + f" ({n_tests7} failing-eligible trend tests at 3 SE). Reported only: downward U trend "
+                             f"{len(reported7['U_down'])} runs, largest-molecule trend {len(reported7['largest_molecule'])}, "
+                             f"distinct-hash trend {len(reported7['n_distinct'])}; not-equilibrated channels "
+                             f"(bonds present, < 100 Break events): {not_eq_total}"})
     metrics["check7"] = run7
+    metrics["check7_reported"] = reported7
+    metrics["check7_n_tests"] = n_tests7
     metrics["not_equilibrated_channels"] = not_eq_total
 
     # ledger plot
@@ -577,12 +692,14 @@ def analyze(runs, out_dir: pathlib.Path, runs_root=RUNS, quick=False):
                + (f"; failed: {', '.join(c['name'] for c in checks if c['status'] == 'fail')}" if any_fail else "")
                + (f"; inconclusive: {', '.join(c['name'] for c in checks if c['status'] == 'inconclusive')}"
                   if any_inc else "")
-               + f". Spec {next(iter(cfgs.values()))['spec_version']}, {len(runs)} runs.")
-    return {"id": "exp-001", "title": "Dead universe", "status": status, "summary": summary,
+               + f". Spec {next(iter(cfgs.values()))['spec_version']}, integrator "
+                 f"{next(iter(cfgs.values())).get('integrator', '?')}, {len(runs)} runs.")
+    return {"id": "exp-001", "title": TITLE, "status": status, "summary": summary,
             "metrics": metrics, "checks": checks, "media": media_files,
             "runs": [r["id"] for r in runs], "quick": quick,
             "git_commit": next(iter(cfgs.values())).get("git_commit"),
-            "spec_version": next(iter(cfgs.values()))["spec_version"]}
+            "spec_version": next(iter(cfgs.values()))["spec_version"],
+            "integrator": next(iter(cfgs.values())).get("integrator"), "attempt": "A2"}
 
 
 # ---------------------------------------------------------------------- main
@@ -609,9 +726,11 @@ def main(argv=None):
     ap.add_argument("--equil", type=int, help="trial only: override equilibration steps (not preregistered)")
     ap.add_argument("--window", type=int, help="trial only: override window steps (must be a multiple of 2000)")
     ap.add_argument("--sets", default="ABD", help="subset of run sets, e.g. A (trial/debug)")
+    ap.add_argument("--integrator", default="lm", choices=["lm", "euler"],
+                    help="comparison only: euler is NOT the A2 preregistered run")
     a = ap.parse_args(argv)
-    pre, runs = plan(a.quick, a.equil, a.window, a.sets)
-    trial = bool(a.quick or a.equil or a.window or a.sets != "ABD")
+    pre, runs = plan(a.quick, a.equil, a.window, a.sets, a.integrator)
+    trial = bool(a.quick or a.equil or a.window or a.sets != "ABD" or a.integrator != "lm")
     out_dir = RUNS / (pre + ("" if a.sets == "ABD" else f"-sets{a.sets}")) if trial else EXP_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     if not a.analyze_only:

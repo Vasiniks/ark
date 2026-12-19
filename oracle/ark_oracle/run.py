@@ -6,7 +6,7 @@
 
 Outputs in runs/<run_id>/:
   config.json      everything needed to replay (spec version, chemistry, seeds,
-                   N, L, vents, Δt, steps, physics constants, git commit)
+                   N, L, vents, Δt, integrator, steps, physics constants, git commit)
   progress.json    rewritten atomically (~every 2 s): run_id, experiment, status
                    (running|done|failed), step, total_steps, started, updated,
                    atoms, steps_per_sec, latest{metric: number}
@@ -309,6 +309,7 @@ def main(argv=None):
     ap.add_argument("--run-seed", type=int)
     ap.add_argument("--density", type=float)
     ap.add_argument("--dt", type=float)
+    ap.add_argument("--integrator", choices=["lm", "euler"], help="§5 motion integrator (default lm, spec v0.2.2)")
     ap.add_argument("--vent", action="append", default=[], help="x,y,R,T  (x or y = 'c' for the box centre)")
     ap.add_argument("--render-every", type=int)
     ap.add_argument("--render-size", type=int)
@@ -320,7 +321,7 @@ def main(argv=None):
     ap.add_argument("--out", help="runs root (default: <repo>/runs)")
     a = ap.parse_args(argv)
     cfg = RunConfig.from_json(a.config) if a.config else RunConfig()
-    for k in ["N", "steps", "run_seed", "density", "dt", "render_every", "render_size", "n_obs", "threads",
+    for k in ["N", "steps", "run_seed", "density", "dt", "integrator", "render_every", "render_size", "n_obs", "threads",
               "checkpoint_every", "run_id", "experiment"]:
         v = getattr(a, k)
         if v is not None:

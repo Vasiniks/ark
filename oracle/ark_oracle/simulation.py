@@ -1,9 +1,10 @@
 """The time step loop: §5 move, §8.1 motion heat, §6 reaction sweep.
 
 One step s (0-based):
-  1. x' = move(x, F(x, S))                          §5 (noise MOVE(s, i))
+  1. x' = move(x, F(x, S))                          §5 (LM: noise MOVE(s, i) and
+                                                    MOVE(s+1, i); Euler: MOVE(s, i))
   2. cell list of x'; F', E' = forces_energies(x', S)
-  3. §8.1 per atom, in index order: Δx_i = minimg(x'_i − x_i),
+  3. §8.1 per atom, in index order: Δx_i = minimg(x'_i − x_i) (the LM or Euler displacement),
        Q_i = −½(F_i + F'_i)·Δx_i  (Sekimoto heat) booked at T(x_i), class of x_i;
        R  += (E'_i − E_i) − Q_i     (integrator residual line; Σ_i E'_i − E_i = ΔU_move)
        Σ_env −= Q_i / T(x_i)        (§8.4)
@@ -22,7 +23,7 @@ from numba import njit
 
 from .chemistry import Chemistry
 from .config import RunConfig
-from .dynamics import move
+from .dynamics import integrator_id, move
 from .energy import forces_energies, total_energy
 from .ledger import bonds_consistent, booked_U, entropy_production, ledger_tolerance
 from .reactions import N_TOTALS, kahan_add, n_rbins, reaction_keys, sweep
@@ -34,13 +35,13 @@ from .world import CellList, build_cells, initial_state, min_image
 @njit(cache=True)
 def advance(nsteps, step0, do_move, pos, pos_new, types, bonds, F, E, F_new, E_new, T_old, cls_old,
             valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms, cell_fill,
-            vents, vent_class, mk0, mk1, keys, Q, Qc, R, Rc, S, Sc,
+            vents, vent_class, mk0, mk1, integrator, keys, Q, Qc, R, Rc, S, Sc,
             form_cnt, break_cnt, swap_cnt, totals, buf):
     N = pos.shape[0]
     for s in range(nsteps):
         step = step0 + s
         if do_move:
-            move(pos, F, step, mk0, mk1, vents, vent_class, P, L, pos_new, T_old, cls_old)
+            move(pos, F, step, mk0, mk1, vents, vent_class, P, L, pos_new, T_old, cls_old, integrator)
             build_cells(pos_new, L, nc, cell_of, cell_start, cell_atoms, cell_fill)
             forces_energies(pos_new, types, bonds, L, nc, cell_of, cell_start, cell_atoms, eps, Btab, P,
                             F_new, E_new)
@@ -78,6 +79,7 @@ class Simulation:
         self.vents = vents_array(cfg.vents)
         self.vent_class, self.class_T, self.class_names = bath_classes(self.vents, self.phys.T0)
         self.mk = derive_key(cfg.run_seed, PURPOSE_MOVE)
+        self.integrator = integrator_id(cfg.integrator)   # §5: "lm" (v0.2.2) or "euler" (comparison)
         self.keys = reaction_keys(cfg.run_seed)
         cut = max(self.phys.r_c, self.phys.r_react, self.phys.r_cat)
         if self.L < 2.0 * cut:
@@ -124,7 +126,7 @@ class Simulation:
         advance(int(nsteps), int(self.step), bool(do_move), self.pos, self.pos_new, self.types, self.bonds,
                 self.F, self.E, self.F_new, self.E_new, self.T_old, self.cls_old, self.valence, self.eps,
                 self.Btab, self.lam, self.P, self.L, c.nc, c.cell_of, c.cell_start, c.cell_atoms, c.cell_fill,
-                self.vents, self.vent_class, np.uint64(self.mk[0]), np.uint64(self.mk[1]), self.keys,
+                self.vents, self.vent_class, np.uint64(self.mk[0]), np.uint64(self.mk[1]), np.int64(self.integrator), self.keys,
                 self.Q, self.Qc, self.R, self.Rc, self.S, self.Sc, self.form_cnt, self.break_cnt, self.swap_cnt, self.totals,
                 self.buf)
         self.step += int(nsteps)

@@ -43,11 +43,11 @@ def pytest_sessionfinish(session, exitstatus):
     os.replace(tmp, p)
 
 
-def small_sim(N=400, chem=None, run_seed=1, density=0.4, vents=(), dt=None, **phys):
+def small_sim(N=400, chem=None, run_seed=1, density=0.4, vents=(), dt=None, integrator="lm", **phys):
     from ark_oracle.config import RunConfig
     from ark_oracle.simulation import Simulation
     cfg = RunConfig(N=N, density=density, run_seed=run_seed, chemistry=chem or {"seed": 1},
-                    vents=list(vents), dt=dt, physics_overrides=phys)
+                    vents=list(vents), dt=dt, integrator=integrator, physics_overrides=phys)
     return Simulation(cfg)
 
 

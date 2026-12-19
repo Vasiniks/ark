@@ -15,12 +15,12 @@ from typing import Any
 
 import numpy as np
 
-SPEC_VERSION = "v0.2.1"
+SPEC_VERSION = "v0.2.2"
 
 
 @dataclass(frozen=True)
 class Physics:
-    """§9 default physical constants (v0.2.1, ADR-0011), plus §1 units."""
+    """§9 default physical constants (v0.2.1 core, ADR-0011; unchanged in v0.2.2), plus §1 units."""
 
     # §1.1 units
     sigma: float = 1.0          # atom diameter
@@ -99,6 +99,9 @@ class RunConfig:
     # §7.1 vents: list of {"x","y","R","T"} in absolute units (σ).
     vents: list = field(default_factory=list)
     dt: float | None = None        # None -> Physics.dt
+    # §5 motion integrator: "lm" (Leimkuhler–Matthews, spec v0.2.2, ADR-0012) or
+    # "euler" (Euler–Maruyama, v0.2.1; for comparison only, not the spec).
+    integrator: str = "lm"
     n_obs: int = 100               # §11.2 observation interval (steps)
     n_check: int = 100             # §8.2/§8.4 ledger + atom check interval
     render_every: int = 0          # 0 = no rendering
