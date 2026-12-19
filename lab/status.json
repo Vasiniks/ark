@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T02:35:00-05:00",
-  "current_focus": "M2: exp-001 A1 failed (integrator bias, not a law bug) \u2192 switching to the Leimkuhler\u2013Matthews integrator (v0.2.2), then rerunning as A2",
+  "updated": "2026-12-19T03:30:00-05:00",
+  "current_focus": "exp-001 attempt A2 running (LM integrator, v0.2.2); GPU engine phase 1 being built in parallel",
   "milestones": [
     {
       "id": "M0",
@@ -18,7 +18,7 @@
       "id": "M2",
       "name": "Oracle + dead-universe test",
       "status": "active",
-      "note": "exp-001 A1 failed 4/7 (documented); A2 pending"
+      "note": "A1 failed (integrator bias). LM trial is 5x more accurate; A2 full run in progress"
     },
     {
       "id": "M3",
@@ -29,8 +29,8 @@
     {
       "id": "M4",
       "name": "Rust/wgpu engine",
-      "status": "todo",
-      "note": ""
+      "status": "active",
+      "note": "Phase 1: motion + forces on Metal, validated against the oracle"
     }
   ],
   "next_steps": [

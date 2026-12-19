@@ -47,3 +47,10 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - Check 7: slow relaxation (coarsening) in 200-τ windows.
 - No evidence of a law or bookkeeping bug. Details are in exp-001 deviation D1.
 - Decision ADR-0012: Leimkuhler–Matthews integrator (spec v0.2.2): same cost, second-order invariant measure. Amendment A2 written before any v0.2.2 run. An Opus agent is implementing it and will launch the full A2 run.
+
+## 2026-12-19 03:30 — LM integrator in; A2 running; engine started
+- LM integrator implemented (37/37 tests). Set-A trial against Euler at Δt 0.001: logit error 0.010 vs 0.051; flux χ²/channel 1.13 (p 0.57) vs 2.1. Residual per step about 0.001 kT vs about 0.5 for Euler.
+- Full exp-001 A2 run launched (detached, about 30 min).
+- Amendment A2.1 (Holm correction for check 7) written before any A2 result. The preregistered 3-SE test would fail true equilibrium about 83% of the time across about 140 tests.
+- Open watch item: the set-A flux excess at Δt 0.0005 (χ²/channel 1.97) is unexplained; check it in the full run.
+- Started M4 phase 1 (Opus): Rust/wgpu engine, motion and forces on Metal, Philox bit-exact with the oracle, statistical validation against the oracle.
