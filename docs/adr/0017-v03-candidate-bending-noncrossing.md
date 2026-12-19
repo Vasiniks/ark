@@ -1,0 +1,20 @@
+# ADR-0017: v0.3 candidate law — bond bending stiffness + non-crossing bonds (PROPOSED)
+
+- Date: 2026-12-19 · Status: **proposed**. It is accepted or rejected by exp-005.
+- Evidence of need: exp-003 (120 random chemistries, no persistent structure); exp-004 (compartments are momentary floc pockets, median lifetime ≤ 5 τ); research note 2026-12-19-compartment-ingredients.md (every known persistent 2D enclosure needs bending stiffness and/or anisotropy, plus non-crossing).
+
+## Candidate law (smallest addition; pair attraction stays isotropic)
+1. **Bending:** for each atom j bonded to i and k,
+   U_bend = κ_j · (1 − cos(ψ_ijk − ψ₀_j)),
+   where ψ is the angle at j. Per type, drawn per chemistry (ADR-0004): κ_t ~ U[0, κ_max] with κ_max = 20 kT, and ψ₀_t ~ U[2π/3, π] (preferred ring sizes ≥ 6, or straight chains).
+2. **Non-crossing:** a soft repulsion between non-adjacent bond segments,
+   U_seg = (A_s/2)(1 − d/σ_s)² for d < σ_s,
+   where d is the minimum segment–segment distance (minimum image), A_s = 100 and σ_s = 0.5. It enters forces and every reaction's ΔE, so detailed balance is kept. Crossing is suppressed energetically, not forbidden.
+3. Everything else is unchanged. The energy ledger books both terms.
+
+## Why this and not amphiphiles first
+It is the cheapest option: there is no orientation degree of freedom, and the drawn-constant random chemistry stays intact. Amphiphile orientation (research rank #2) is held back unless this fails (ADR-0005).
+
+## Decision rule
+- Accept as spec v0.3 if exp-005 meets its preregistered criterion.
+- Otherwise record a negative result and consider rank #2 in a new ADR.
