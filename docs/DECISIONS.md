@@ -12,3 +12,4 @@ Every important decision, newest last. Each links to its full record (context, d
 - [ADR-0008](adr/0008-skills-and-tools.md) — 2026-12-18 — No new skills yet; graphify deferred; subagent model routing.
 - [ADR-0009](adr/0009-energy-source-and-moves.md) — 2026-12-18 — v0.1 driven only by hot vents (temperature landscape); moves are Form, Break, Swap; transition-state kinetics.
 - [ADR-0010](adr/0010-spec-v0.2.md) — 2026-12-19 — Spec v0.2: unbounded core, angle traits with neutral (indefinite) forms, bounded bonds, specific catalysis, explicit proposal rules, Sekimoto heat. Exp-001 amended before any run.
+- [ADR-0011](adr/0011-bounded-stiff-core.md) — 2026-12-19 — Spec v0.2.1: the v0.2 core exploded the integrator; switch to a stiff harmonic core (A=100), Δt stays 0.001.

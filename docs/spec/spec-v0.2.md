@@ -1,6 +1,6 @@
 # ARK spec v0.2: the laws
 
-- Status: current · 2026-12-19 · Supersedes v0.1 (changes and reasons: ADR-0010)
+- Status: current, **v0.2.1** · 2026-12-19 · Supersedes v0.1 (ADR-0010). v0.2.1 replaces the v0.2 core (ADR-0011).
 - Decisions behind this spec: ADR-0001, ADR-0003, ADR-0004, ADR-0005, ADR-0009, ADR-0010
 - Section numbers (§) are cited by code and tests.
 
@@ -45,11 +45,12 @@ A chemistry is K, valences, type fractions, and three **angles** per type. Every
 U = Σ_{non-bonded pairs} U_nb + Σ_{bonds} U_b.
 
 - §4.1 Non-bonded pair at distance r (any pair not bonded to each other):
-  - Core: U_rep(r) = A_r · ((σ/r)⁶ − 1)² for r < σ, else 0. It is unbounded as r → 0, so attractive clumps cannot collapse. It is zero, with zero slope, at r = σ.
+  - Core (v0.2.1): U_rep(r) = (A_r/2)(1 − r/σ)² for r < σ, else 0. With A_r = 100 the full-overlap cost is 50 k_BT₀: atoms never pass through each other, and the densest packing at the strongest allowed attraction (ε = 1.5) is one atom per site at spacing ≈ 0.94σ, so there is no collapse (ADR-0011). Its stiffness is constant, which keeps Euler–Maruyama stable at Δt = 0.001.
   - Contact: U_con(r) = −ε_ab · φ(r), where φ = 1 for r ≤ σ, φ = (1 − ((r − σ)/(r_c − σ))²)² for σ < r < r_c, and 0 beyond.
   - U_nb = U_rep + U_con.
 - §4.2 Bond: U_b(r) = B_ab + (k_s/2)(r − r₀)². Bonded pairs have no U_nb.
 - §4.3 F = −∇U. Pair terms are C¹ at all cut-offs.
+- §4.4 Stability bound: Δt · 2μ · (z·A_r/2) < 2 for packed neighbourhoods (z ≈ 6) needs Δt < 0.0033. The default Δt = 0.001 leaves a margin of 3.
 
 ## §5 Motion
 
@@ -111,7 +112,7 @@ All energy changes are heat exchanged with the local bath, plus one bookkeeping 
 
 | Symbol | Value | Meaning |
 |---|---|---|
-| A_r | 1 | core strength |
+| A_r | 100 | core strength (v0.2.1) |
 | r_c | 2.0 | contact cut-off |
 | ε₀ | 1.5 | contact affinity scale |
 | B₁ | 4 | bond energy scale |

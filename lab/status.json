@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-19T00:40:00-05:00",
-  "current_focus": "M2: Python oracle implementing spec v0.2 (Opus agent). Then exp-001 (dead universe) and first hot-vent samples.",
+  "updated": "2026-12-19T01:05:00-05:00",
+  "current_focus": "M2: oracle switching to spec v0.2.1 (stiff harmonic core, ADR-0011) after the v0.2 core exploded the integrator",
   "milestones": [
     {"id": "M0", "name": "Setup", "status": "done", "note": "Repo, CLAUDE.md, ADRs, log, handoff, dashboard"},
     {"id": "M1", "name": "Spec", "status": "done", "note": "v0.1 failed review (2 blockers) → v0.2 (ADR-0010)"},

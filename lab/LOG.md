@@ -23,3 +23,7 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 
 ## 2026-12-19 00:40 — Dashboard live
 - Master dashboard (Fable) in tools/dashboard: standard-library Python server plus a plain page; read-only; 72 server checks and 28 client checks passed in the agent's tests. Running on http://127.0.0.1:8420. It needs the sandbox disabled to bind a port.
+
+## 2026-12-19 01:00 — Core instability → v0.2.1
+- Oracle agent: the v0.2 core explodes Euler–Maruyama at Δt = 0.001 (U'' ≈ 1000 at thermal contact distances). Only Δt ≤ 0.00025 was stable.
+- Checked lattice energies: a bounded harmonic core with A = 100 gives no collapse at the strongest attraction, with constant stiffness. Adopted as v0.2.1 (ADR-0011).
