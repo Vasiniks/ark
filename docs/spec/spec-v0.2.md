@@ -153,7 +153,7 @@ All energy changes are heat exchanged with the local bath, plus one bookkeeping 
   - molecule size distribution, distinct-hash count, largest molecule
   - event counts by move, direction and distance bin
   - maximum local density (atoms within 1σ)
-- §11.3 Compartments (M3): rasterise bonds as walls on a 0.5σ grid and flood-fill from outside. Enclosed regions ≥ 20σ² are candidates, tracked by overlap, with interior composition compared to the exterior.
+- §11.3 Compartments (ADR-0016): rasterise bonds as conservative supercover walls on a 0.25σ grid; label 8-connected empty regions on the torus. Exterior = the largest region plus every region that wraps. Other regions ≥ 20σ² are compartments, tracked across snapshots by Jaccard ≥ 0.3, with interior composition compared to the exterior.
 - §11.4 Detectors never write simulation state; a test enforces this.
 
 ## §12 Deliberately absent, and predictions to test (ADR-0005)
