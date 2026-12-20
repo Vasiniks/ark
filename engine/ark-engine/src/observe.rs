@@ -409,7 +409,8 @@ pub fn bonds_consistent(bonds: &[[i32; 4]], types: &[u32], valence: &[i64]) -> s
 /// Sums over the samples added, each indexed [vent][type][bin]:
 ///   atoms  — atom count;
 ///   deg    — Σ bond count k_i (saturation = deg / (atoms · valence));
-///   ebond  — Σ over the atom's bonds of B[t_i][t_j] (mean bond energy per bond = ebond / deg).
+///   ebond  — Σ over the atom's bonds of B[t_i][t_j] (mean bond energy per bond = ebond / deg);
+///   exc    — excited-atom count (ADR-0022 e ≠ 0; filled by `add_excited` at the same samples, exp-012b).
 #[derive(Clone, Debug)]
 pub struct RadialProfile {
     pub nv: usize,
@@ -420,12 +421,23 @@ pub struct RadialProfile {
     pub atoms: Vec<u64>,
     pub deg: Vec<u64>,
     pub ebond: Vec<f64>,
+    pub exc: Vec<u64>,
 }
 
 impl RadialProfile {
     pub fn new(nv: usize, k: usize, nd: usize, width: f64) -> RadialProfile {
         let n = nv.max(1) * k * nd;
-        RadialProfile { nv: nv.max(1), k, nd, width, samples: 0, atoms: vec![0; n], deg: vec![0; n], ebond: vec![0.0; n] }
+        RadialProfile {
+            nv: nv.max(1),
+            k,
+            nd,
+            width,
+            samples: 0,
+            atoms: vec![0; n],
+            deg: vec![0; n],
+            ebond: vec![0.0; n],
+            exc: vec![0; n],
+        }
     }
 
     pub fn clear(&mut self) {
@@ -433,6 +445,7 @@ impl RadialProfile {
         self.atoms.iter_mut().for_each(|x| *x = 0);
         self.deg.iter_mut().for_each(|x| *x = 0);
         self.ebond.iter_mut().for_each(|x| *x = 0.0);
+        self.exc.iter_mut().for_each(|x| *x = 0);
     }
 
     /// (bin, vent) of a point.
@@ -467,5 +480,16 @@ impl RadialProfile {
             }
         }
         self.samples += 1;
+    }
+
+    /// The excited atoms of the sample just added with `add` (same positions; e indexed by atom
+    /// id). Does not count a new sample.
+    pub fn add_excited(&mut self, pos: &[[f32; 2]], types: &[u32], e: &[u8], vents: &[[f64; 4]], l: f64) {
+        for (i, p) in pos.iter().enumerate() {
+            if e[i] != 0 {
+                let (bin, v) = self.bin([p[0] as f64, p[1] as f64], vents, l);
+                self.exc[(v * self.k + types[i] as usize) * self.nd + bin] += 1;
+            }
+        }
     }
 }

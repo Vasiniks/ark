@@ -797,7 +797,11 @@ fn excitation_matches_oracle() {
 /// (c) identical across workgroup size, chunking, reorder schedule and subgroups;
 /// (d) channel alone (p_att = 0, frozen positions): Σ xdu = booked heat exactly and
 ///     Σ xes = Δ Σ e·fix(E*) exactly;
-/// (e) the excited state survives a final-state write and reload.
+/// (e) the excited state survives a final-state write and reload;
+/// (f) exp-012b fields: Σ xpair per kind equals the coupled Form/Break counters exactly, and per
+///     unordered type pair equals the §6.7 xform/xbreak counters; the host profile's exc equals
+///     the excited state per type; the profile readbacks every 100 steps (positions, bonds, e)
+///     leave the trajectory bit-identical.
 #[test]
 fn excitation_hist_observation_only() {
     let g = need_gpu!();
@@ -838,6 +842,53 @@ fn excitation_hist_observation_only() {
     assert_eq!(t[0], t[3] + t[4] + t[5] + t[6] + t[7] + t[8], "attempts != outcomes");
     let used = (0..nd).filter(|&b| (0..4).any(|kd| xh.cnt[kd * nv * nd + b] > 0)).count();
     assert!(used > 5, "only {used} distance bins used");
+    // (f) xpair: totals per kind and per unordered pair against the §6.7 counters
+    let k = st.meta.k;
+    assert_eq!(xh.pair.len(), 2 * k * k * nd);
+    let xpk = |kind: usize| xh.pair[kind * k * k * nd..(kind + 1) * k * k * nd].iter().sum::<u64>();
+    assert_eq!((xpk(0), xpk(1)), (t[7], t[8]), "Σ xpair != coupled Form/Break counters");
+    let nbx = on.6.nbins;
+    for (ck, ev) in [(0usize, &on.6.form), (1usize, &on.6.brk)] {
+        for a in 0..k {
+            for b in a..k {
+                let hist: u64 = (0..nd).map(|bin| xh.pair[(ck * k * k + a * k + b) * nd + bin]).sum();
+                let cnt = |x: usize, y: usize| (0..nbx).map(|r| ev[(x * k + y) * nbx + r]).sum::<u64>();
+                let evs = if a == b { cnt(a, a) } else { cnt(a, b) + cnt(b, a) };
+                assert_eq!(hist, evs, "xpair kind {ck} pair ({a},{b})");
+            }
+            for b in 0..a {
+                let lower: u64 = (0..nd).map(|bin| xh.pair[(ck * k * k + a * k + b) * nd + bin]).sum();
+                assert_eq!(lower, 0, "xpair uses lo*K+hi only");
+            }
+        }
+    }
+    // (f) host profile exc = the excited state, per type
+    let mut prof = RadialProfile::new(nv, k, nd, spec.width);
+    prof.add(&on.0, &st.types, &on.4, &st.meta.b, &st.meta.vents, st.meta.l);
+    prof.add_excited(&on.0, &st.types, &on.7, &st.meta.vents, st.meta.l);
+    assert_eq!(prof.samples, 1);
+    for ty in 0..k {
+        let want = on.7.iter().zip(&st.types).filter(|(e, t)| **e != 0 && **t as usize == ty).count() as u64;
+        let got: u64 = (0..nv).map(|v| prof.exc[(v * k + ty) * nd..(v * k + ty + 1) * nd].iter().sum::<u64>()).sum();
+        assert_eq!(got, want, "profile exc, type {ty}");
+    }
+    assert!(prof.exc.iter().sum::<u64>() > 0, "no excited atoms to check");
+    // (f) the profile's readbacks every 100 steps leave the trajectory bit-identical
+    {
+        let opts = SimOptions { wg: Some(64), subgroups: Some(true), hist: Some(spec), ..Default::default() };
+        let mut sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+        sim.steps_per_submit = 250;
+        sim.reorder_every = 200;
+        for _ in 0..15 {
+            sim.advance(100);
+            let (_p, _b, _e) = (sim.read_positions(), sim.read_bonds(), sim.read_excited());
+        }
+        assert_eq!(bits(&on.0), bits(&sim.read_positions()), "positions changed by the profile readbacks");
+        assert_eq!(on.3, sim.read_ledger().unwrap(), "ledger changed by the profile readbacks");
+        assert_eq!(on.4, sim.read_bonds(), "bonds changed by the profile readbacks");
+        assert_eq!(on.7, sim.read_excited(), "excited state changed by the profile readbacks");
+        assert_eq!(on.8, sim.read_xhist(), "excitation histogram changed by the profile readbacks");
+    }
     // (c)
     for (wg, chunk, reorder, sg) in [(128, 37, 7, false), (256, 1, 0, true), (32, 50, 13, true)] {
         let c = run(Some(spec), wg, chunk, reorder, sg);

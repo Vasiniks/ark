@@ -239,6 +239,14 @@ pub struct XHist {
     pub cnt: Vec<u64>,
     pub es: Vec<i64>,
     pub du: Vec<i64>,
+    /// xpair[kind][K*K][bin]: coupled Form (0) / Break (1) counts by the bonded pair's types
+    /// (pair index lo*K + hi), binned like `cnt` but summed over vents (exp-012b).
+    pub pair: Vec<u64>,
+}
+
+/// 64-bit counters of the excitation histogram: cnt, es, du [4][nv][nd] + xpair [2][K*K][nd].
+pub fn n_xhist_counters(nv: usize, nd: usize, k: usize) -> usize {
+    12 * nv * nd + 2 * k * k * nd
 }
 
 /// Reaction grid (§10.3): cells per axis and colours per axis.
@@ -585,7 +593,7 @@ impl GpuSim {
             rxn_total = xev as usize + 2 * n_xcounters(k, nbins as usize);
             if let Some(h) = hist {
                 xh_base = rxn_total as u32;
-                rxn_total += 2 * 12 * (h.nv * h.nd) as usize;
+                rxn_total += 2 * n_xhist_counters(h.nv as usize, h.nd as usize, k);
             }
         }
         let xthr = (xlaw.p_x * 9007199254740992.0).ceil() as u64;
@@ -773,7 +781,7 @@ impl GpuSim {
                 .max(hist.map(|h| h.words() * 4).unwrap_or(0))
                 .max(if xlaw.on { n_xcounters(k, nbins as usize) * 8 } else { 0 })
                 .max(match (xlaw.on, hist) {
-                    (true, Some(h)) => 24 * (h.nv * h.nd) as usize * 4,
+                    (true, Some(h)) => n_xhist_counters(h.nv as usize, h.nd as usize, k) * 8,
                     _ => 0,
                 })
                 .next_multiple_of(16) as u64,
@@ -1362,13 +1370,15 @@ impl GpuSim {
             return None;
         }
         let nc = (4 * h.nv * h.nd) as usize;
-        let b = self.read_bytes_at(&self.rxn_buf, self.params.xh_base as u64 * 4, (3 * nc * 8) as u64);
+        let ntot = n_xhist_counters(h.nv as usize, h.nd as usize, self.params.k as usize);
+        let b = self.read_bytes_at(&self.rxn_buf, self.params.xh_base as u64 * 4, (ntot * 8) as u64);
         let w: &[u32] = bytemuck::cast_slice(&b);
         let ctr = |i: usize| (w[2 * i + 1] as u64) << 32 | w[2 * i] as u64;
         Some(XHist {
             cnt: (0..nc).map(ctr).collect(),
             es: (nc..2 * nc).map(|i| ctr(i) as i64).collect(),
             du: (2 * nc..3 * nc).map(|i| ctr(i) as i64).collect(),
+            pair: (3 * nc..ntot).map(ctr).collect(),
         })
     }
 

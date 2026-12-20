@@ -366,9 +366,13 @@ fn hist_line(step: u64, dt: f64, h: &RxnHist, xh: Option<&XHist>, prof: Option<&
         v["xcnt"] = json!(x.cnt);
         v["xes"] = json!(x.es);
         v["xdu"] = json!(x.du);
+        v["xpair"] = json!(x.pair);
     }
     if let Some(p) = prof {
         v["profile"] = json!({"samples": p.samples, "atoms": p.atoms, "deg": p.deg, "ebond": p.ebond});
+        if xh.is_some() {
+            v["profile"]["exc"] = json!(p.exc);
+        }
     }
     v
 }
@@ -425,8 +429,8 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     let mut rxn_hist_cfg = rxn_hist_cfg;
     if sim.hist.is_some() && sim.xlaw.on {
         rxn_hist_cfg["excitation"] = json!({
-            "fields": "xcnt, xes, xdu in each rxn_hist.jsonl line",
-            "layout": "xcnt[kind][vent][bin], xes[kind][vent][bin] (signed int64: Δ(Σ e·E*) of the events, quantum du_quantum kT), xdu[kind][vent][bin] (signed int64: ΔU_total booked, > 0 = heat absorbed); kind 0 flip up, 1 flip down, 2 coupled Form, 3 coupled Break",
+            "fields": "xcnt, xes, xdu, xpair in each rxn_hist.jsonl line; profile.exc",
+            "layout": "xcnt[kind][vent][bin], xes[kind][vent][bin] (signed int64: Δ(Σ e·E*) of the events, quantum du_quantum kT), xdu[kind][vent][bin] (signed int64: ΔU_total booked, > 0 = heat absorbed); kind 0 flip up, 1 flip down, 2 coupled Form, 3 coupled Break; xpair[ck][K*K][bin] (ck 0 coupled Form, 1 coupled Break; bonded pair (b, j) types lo*K+hi; summed over vents); profile.exc[vent][type][bin] excited atoms summed over the profile samples (like atoms)",
             "binning": "flip at the atom position x_b, coupled move at the b–j midpoint (the points whose T §6.7 uses); same width, bins and vents as the reaction histogram",
         });
     }
@@ -505,7 +509,11 @@ fn cmd_run(a: RunArgs) -> Result<()> {
             if let Some(p) = prof.as_mut() {
                 let is_prof = a.profile_every > 0 && step > s0 && (step - s0) % a.profile_every == 0;
                 if is_prof {
-                    p.add(&sim.read_positions(), &st.types, &sim.read_bonds(), &m.b, &m.vents, m.l);
+                    let pos = sim.read_positions();
+                    p.add(&pos, &st.types, &sim.read_bonds(), &m.b, &m.vents, m.l);
+                    if sim.xlaw.on {
+                        p.add_excited(&pos, &st.types, &sim.read_excited(), &m.vents, m.l);
+                    }
                 }
                 let is_hist = step == s0 || step == total || (a.hist_every > 0 && (step - s0) % a.hist_every == 0);
                 if is_hist {

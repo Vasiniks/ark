@@ -145,7 +145,7 @@ struct Params {
     xl_list: u32,
     xl_glist: u32,
     xev: u32,           // 64-bit counters: totals[9], xflip[K][2], xform[K][K][nb], xbreak[K][K][nb]
-    xh_base: u32,       // excitation histogram (with h_nd > 0): cnt, es, du [4][h_nv][h_nd]
+    xh_base: u32,       // excitation histogram (with h_nd > 0): cnt, es, du [4][h_nv][h_nd], xpair [2][K·K][h_nd]
     xpad0: u32,
     xpad1: u32,
     xpad2: u32,
@@ -1504,7 +1504,9 @@ fn x_ev_inc(idx: u32) {   // 64-bit excitation counter idx (sim.rs XEvents layou
 
 // Excitation histogram (observation only, law 6; integer atomics, §10.5; no kernel reads it).
 // kind 0 flip up, 1 flip down, 2 coupled Form, 3 coupled Break; es = Δ(Σ e·E*), du = booked ΔU.
-fn xhist_event(kind: u32, p: vec2<f32>, es: vec2<u32>, du: vec2<u32>) {
+// Coupled moves (kind ≥ 2) also count xpair[kind − 2][pair][bin], pair = lo·K + hi of the bonded
+// pair's types (b, j) (exp-012b: the nominal bond energy of a coupled move, per bin); flips ignore pair.
+fn xhist_event(kind: u32, p: vec2<f32>, es: vec2<u32>, du: vec2<u32>, pair: u32) {
     if (P.h_nd == 0u) {
         return;
     }
@@ -1519,6 +1521,13 @@ fn xhist_event(kind: u32, p: vec2<f32>, es: vec2<u32>, du: vec2<u32>) {
     }
     rx_add64(P.xh_base + 2u * (ncnt + i), es);
     rx_add64(P.xh_base + 2u * (2u * ncnt + i), du);
+    if (kind >= 2u) {
+        let wp = P.xh_base + 2u * (3u * ncnt + ((kind - 2u) * P.k * P.k + pair) * nd + bv.x);
+        let oldp = atomicAdd(&rxn[wp], 1u);
+        if (oldp == 0xffffffffu) {
+            atomicAdd(&rxn[wp + 1u], 1u);
+        }
+    }
 }
 
 // §6.7 Λ̂(i, j) = max over single catalysts c ∉ {i, j} within r_cat of the canonical i–j midpoint
@@ -1769,7 +1778,7 @@ fn k_xreact(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg:
                     tot[X_FLIP_DOWN]++;
                 }
                 let wb = sorted[rrec[o + R_KB]];
-                xhist_event(select(1u, 0u, up), vec2<f32>(wb.x, wb.y), du, du);
+                xhist_event(select(1u, 0u, up), vec2<f32>(wb.x, wb.y), du, du, 0u);
                 qacc[cls] = add64(qacc[cls], du);
                 uacc = add64(uacc, du);
                 sacc = add64(sacc, fix(-dE / T));
@@ -1833,7 +1842,7 @@ fn k_xreact(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg:
             let xp = vec2<f32>(wp.x, wp.y);
             var bad = 0u;
             let du = add64(patch_pair(sb, sp, xb, xp, tb, tp, !bonded, &bad), des);
-            xhist_event(select(2u, 3u, bonded), pair_midpoint(b, p, xb, xp), des, du);
+            xhist_event(select(2u, 3u, bonded), pair_midpoint(b, p, xb, xp), des, du, h_pair(tb, tp));
             qacc[cls] = add64(qacc[cls], du);
             uacc = add64(uacc, du);
             sacc = add64(sacc, fix(-dE / T));

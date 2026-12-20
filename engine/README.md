@@ -253,6 +253,11 @@ p_x = 0 gives the same state.
   - binned by distance to the nearest vent, of x_b for a flip and of the b–j midpoint for a
     coupled move;
   - xes is Σ Δ(Σ e·E*); xdu is the booked ΔU_total.
+  - xpair [ck][K·K][bin] (exp-012b): coupled Form (ck 0) and coupled Break (ck 1) counts by the
+    bonded pair's types (b, j), pair index lo·K + hi, summed over vents. Integer atomics in the
+    same buffer; Σ xpair equals the xform / xbreak counters exactly.
+  - With `--profile-every`, the radial profile also carries exc [vent][type][bin]: excited atoms,
+    summed over the same samples as `atoms` (a host readback of e at each profile step).
 - **Cost.** At N = 10⁴ (one vent) the engine runs 3750 steps/s with the law off and 2610 with it
   on. About 80 µs of the extra 117 µs per step is fixed cost from the six extra dispatches.
 - **Tests.** In `tests/gpu_validation.rs`, fixtures from `tools/make_x_fixture.py`:
@@ -263,7 +268,9 @@ p_x = 0 gives the same state.
   - `excitation_flip_decay_rate`: k_att·½·e^{−G_x}, with λ = 0 and with λ = 3;
   - `excitation_matches_oracle`: 12 seeds against `testdata/x_cmp/xref.json`;
   - `excitation_hist_observation_only`: also covers determinism across launch settings, exact
-    heat in the histogram, and the e round trip.
+    heat in the histogram, and the e round trip. It also checks xpair against the §6.7 counters
+    (totals and per type pair), profile exc against e, and that the profile readbacks leave the
+    trajectory bit-identical.
 
 ## Validation (essential checks; numbers from 2026-12-19, M2 Pro)
 
