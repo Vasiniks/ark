@@ -252,3 +252,6 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - The observable was switched after a noise calibration on c1001. c1001 is outside the selected set, and the switch is disclosed.
 - Ember review: agree with changes. R1 (E-twin wording), R2 (ℓ = 0 bias for undetected sources) and R3 (M not required) were applied, and the quick selftest passes.
 - Budget about 1.5 GPU-hours.
+
+## 2026-12-19 21:36 EST — Owner grants multi-day autonomy
+- Owner: "you have the next few days". Handoff rewritten (archived as handoffs/archive/2026-12-19-1555.md). The exp-010b pilot is running on the GPU.
