@@ -269,3 +269,22 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - STRATEGY updated:
   - exp-011a parked: geometry can't help when ℓ ≈ 0.8σ.
   - exp-012 next, comparing (a) higher barriers plus stronger catalysis (no new law) with (b) an excited-state law, in ADR-0021.
+
+## 2026-12-19 23:28 EST — ADR-0021 proposed; exp-012a preregistered, pilot launched
+- ADR-0021 (energy carrier) proposes:
+  - option (a), kinetic stability with no new law: raise G₀/G₀ₛ to 8/7, with κ₀ 7 (A8) or 3 (B8);
+  - option (b), an excited-state law, if (a) fails.
+- exp-012a measures ℓ per arm with the exp-010b pipeline. My prediction is row 4 (reject (a)): exp-009 showed that catalysis saturation dilutes barrier increases.
+- Ember review: agree with changes. R1–R4 applied (Stage 2 timing, v0.2.3/v0.2.4 labelling, tie-break, exp-009 numbers). exp-011a now has an explicit unpark criterion.
+- An Opus agent built `engine/tools/exp012a.py`.
+  - Precheck: overrides recorded; λ exact; base override hash-identical.
+  - Selftest: 64/64.
+  - The exp010b refactor reproduces exp-010b exactly; I re-verified this myself.
+- Committed 1c692ae. Pilot (1111 and 1075 × A8 and B8) launched on the GPU at 23:28.
+
+## 2026-12-20 01:20 EST — exp-012a result: constants route rejected (row 4)
+- Pilot: the B8 stopping rule doubled its window to 600 τ (D1, committed before main). Main: A8 24/24, B8 24/24.
+- A8 (G₀ 8, κ₀ 7): ℓ = 0.72σ [0.50, 1.79]. B8 (G₀ 8, κ₀ 3): ℓ = 2.23σ [1.59, 3.60]. Both arms passed G1 with sources detected in 12/12.
+- Row 4: ADR-0021 option (a) is rejected, and the excited-state law is shown to be needed. All my predictions held.
+- Key fact: per-chemistry ℓ ratio vs base is 0.97 for A8 and 3.2 for B8. Catalysis, not the bare barrier, limits carrier lifetime. So ADR-0022 must make decay immune to catalysis (R-x1).
+- Ember review: agree, with no changes.

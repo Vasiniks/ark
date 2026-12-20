@@ -1,6 +1,6 @@
-# ADR-0021: An energy carrier that outlives the vent (PROPOSED)
+# ADR-0021: An energy carrier that outlives the vent (option a REJECTED → option b needed)
 
-- Date: 2026-12-19 · Status: **proposed**. It is decided by exp-012a. The spec stays v0.2.3 until a decision under this ADR.
+- Date: 2026-12-19 · Status: **decided 2026-12-20 by exp-012a (row 4)**. Option (a) is **rejected**; option (b) is shown to be needed and goes to its own ADR (ADR-0022). The spec stays v0.2.3.
 - Builds on: ADR-0005 (minimal laws), ADR-0009 (energy source), ADR-0019 (rejected; exp-009 data), exp-010b (row 5).
 
 ## Problem
@@ -49,3 +49,12 @@ Both relax over the bare barrier G₀ = 4, which is lowered further by catalysis
 - Every run records its spec_version (v0.2.4) and the overridden constants in config.json. Figures and tables label the spec version whenever both appear.
 - exp-012a's own runs are labelled "v0.2.3 + §9 overrides (arm X)", not v0.2.4.
 - If (a) fails, the measured ℓ ratios (A8 or B8 against base) tell us whether catalysis or the barrier limits reach. That shapes (b): for example, whether excited-state decay must be immune to catalysis.
+
+## Outcome (2026-12-20)
+- exp-012a, with Ember review agreeing: base ℓ is 0.81σ; A8 (8/7/7) gives 0.72σ [0.50, 1.79]; B8 (8/7/3) gives 2.23σ [1.59, 3.60]. Neither reaches ℓ_S = 4.7σ, so this is **row 4**.
+- **Option (a) is rejected.** The §9 constants stay at v0.2.3.
+- **Requirements carried into ADR-0022** (the excited-state law), each from measured evidence:
+  - **R-x1. De-excitation must not be lowered by catalysis (Λ).** Evidence: A8's ℓ ratio is 0.97 (catalysis restored kept reach unchanged) against B8's 3.2. Λ sums over neighbours and clamps barriers in dense regions (exp-009, exp-012a).
+  - **R-x2.** The carrier lifetime must reach ≳ 25 τ in the bulk at T₀ (ℓ = √(Dτ) ≥ 4.7σ with D ≈ 1), and no catalytic path may shorten it.
+  - **R-x3.** The vent source must stay detectable. B8 shows that slowing vent chemistry costs source strength (0.44×). Excitation in the vent should be fast at T_v (a low barrier against a high E*), while decay at T₀ is slow: the ratio is set by e^{−E*/T}, not by a barrier.
+  - **R-x4.** Its use must be specific. The coupled move (Form with de-excitation) may be catalysed, so that catalysts decide where energy is spent.

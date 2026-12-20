@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-19T23:10:00-05:00",
- "current_focus": "exp-010b answered the drive question: the vents' chemical disequilibrium reaches only ℓ = 0.81σ [0.72, 0.95] (row 5). Next is exp-012, an energy carrier that outlives the vent. ADR-0021 compares higher barriers plus stronger catalysis (no new law) with an excited-state law; a Track A existence proof comes first.",
+ "updated": "2026-12-20T01:20:00-05:00",
+ "current_focus": "The drive reaches only 0.8σ (exp-010b). Raising barriers can't fix that, because catalysis spends stored energy (exp-012a: B8 2.2σ, A8 0.7σ; ADR-0021(a) rejected). Next: ADR-0022, an excited-state carrier whose decay is immune to catalysis. It needs a spec draft and review, oracle tests, then a Track A reach proof.",
  "milestones": [
   {
    "id": "M0",
@@ -43,12 +43,18 @@
    "name": "Drive reach (exp-010)",
    "status": "done",
    "note": "exp-010b: ℓ = 0.81σ, short reach in 12/12 chemistries; vents drive 6–8× inside, ~nothing outside"
+  },
+  {
+   "id": "B3",
+   "name": "Carrier constants (exp-012a)",
+   "status": "done",
+   "note": "No-new-law route rejected: B8 ℓ 2.23σ, A8 0.72σ < 4.7σ; catalysis limits carrier lifetime"
   }
  ],
  "next_steps": [
-  "ADR-0021 (energy carrier: constants vs excited-state law) → Ember review",
-  "exp-012 Track A existence proof (reach ≥ 4.7σ with a designed carrier), then Track B checks at ≥ 5000 τ",
-  "Condensate detector once driven chemistry reaches the bulk"
+  "ADR-0022 excited-state law: spec draft (requirements R-x1..R-x4 in ADR-0021) → Ember review",
+  "Oracle implementation + dead-universe / detailed-balance tests",
+  "Engine port, then Track A reach proof (exp-010b pipeline), then Track B at ≥ 5000 τ"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

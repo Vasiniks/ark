@@ -1,4 +1,4 @@
-# Current state — 2026-12-19 23:12 EST
+# Current state — 2026-12-20 01:20 EST
 
 ## Where we are
 - **Spec v0.2.3**, unchanged. ADRs 0001–0020.
@@ -16,15 +16,12 @@
 - **Owner:** on 2026-12-19 at 21:35, gave autonomy for the next few days with no check-ins expected.
 
 ## Next
-1. **ADR-0021, energy carrier.** Compare:
-   - (a) no new law: a higher bare barrier G₀ with stronger catalysis κ₀, so that uncatalysed bonds are long-lived carriers;
-   - (b) an excited-state law.
-
-   Get an Ember review. Spec and law changes wait for the review.
-2. **exp-012 preregistration.**
-   - Track A existence proof: a designed chemistry where a carrier reaches ℓ ≥ 4.7σ. Measure it with the exp-010b pipeline (`engine/tools/exp010b.py` and the rxn histogram).
-   - Then Track B checks at ≥ 5000 τ (long-run modifier).
-3. Keep the CPU busy. The §3.5 prior review is optional, low value now.
+- **exp-012a: done, row 4** (commit pending this entry). ADR-0021 option (a) is rejected. B8 gives 2.23σ and A8 0.72σ; catalysis limits carrier lifetime.
+1. **ADR-0022, the excited-state law.**
+   - Draft the spec section. Requirements R-x1–R-x4 are in ADR-0021 Outcome. The key one: decay must not be catalysed.
+   - Get an Ember review before any code. This is a law change, so it waits for the review regardless of time.
+2. Implement it in the oracle (Opus agent). Tests: detailed balance with excitation, the dead universe at uniform T, ledger closure including E*.
+3. Port it to the engine. Then exp-012b: a Track A reach proof with the exp-010b pipeline, then Track B at ≥ 5000 τ.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

@@ -34,13 +34,20 @@ What counts as progress is a result that moves one rung, or a clean negative res
    - The long-run modifier triggered on a negligible effect (README D2). It is applied as written: exp-012's Track B checks use runs of ≥ 5000 τ.
 3. ~~exp-011a~~ **Parked by exp-010b.** With ℓ ≈ 0.8σ, no equal-area vent layout reaches 25% coverage (that needs ℓ ≥ 4.7σ). Geometry cannot fix a carrier that dies in 1 τ. **Unpark criterion:** a carrier with measured ℓ_lo ≥ ℓ_S (exp-012a or the ADR-0021(b) Track A proof). Original item: **exp-011a: vent geometry on the engine (GPU), no spec change.** Many small vents, or a smooth gradient, at the same total heat input.
    **exp-011b: time-cycled temperature T(x, t)**, only if 011a falls short. This is a spec change, with its own ADR and an Ember review.
-4. **exp-012: NEXT (exp-010b row 5). An energy carrier that lives long enough to leave the vent.** Two candidates, compared in ADR-0021 before any spec change:
-   - (a) **No new law.** Constants or prior change: a higher bare barrier, with catalysis strong enough to keep catalysed paths fast. Bonds then become long-lived carriers, and catalysts decide where they are spent. This is "kinetic control", the way real metabolism uses ATP.
-   - (b) **New law.** An internal excited state, the original sketch below.
-
-   (a) is tried first if it can reach ℓ ≥ ℓ_S, because ADR-0005 prefers no new law. Its measurement reuses the exp-010b pipeline, at about 0.5 GPU-h per arm.
-
-   Original item: **exp-012: an energy-carrier law, only if exp-010 says coupling.** The candidate is the internal excited state from the approved plan's v0.1 sketch, which ADR-0005 left out until shown needed. An excited atom carries energy away from vents and can pay for a specific bond. It goes through ADR-0005: the evidence comes from exp-010, and a Track A existence proof comes first.
+4. **exp-012: energy carrier.**
+   - ~~exp-012a (option a, constants)~~ **Done 2026-12-20: rejected, row 4** (Ember: agree).
+     - B8 (barriers only) ℓ = 2.23σ; A8 (barriers and catalysis) ℓ = 0.72σ. Neither reaches 4.7σ.
+     - **Catalysis limits carrier lifetime:** A8 is 0.97× base, B8 3.2×.
+   - **NEXT: ADR-0022, the excited-state law (option b).** Requirements from ADR-0021:
+     - decay is not lowered by catalysis (R-x1);
+     - bulk lifetime ≳ 25 τ (R-x2);
+     - fast excitation in the vent, set by E*/T (R-x3);
+     - catalysable coupled use (R-x4).
+   - Path:
+     1. spec draft + Ember review;
+     2. oracle implementation with dead-universe and detailed-balance tests (exp-001 style);
+     3. Track A existence proof of reach ≥ ℓ_S with the exp-010b pipeline (engine port required);
+     4. Track B checks at ≥ 5000 τ.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 

@@ -156,4 +156,30 @@ Identical to exp-010b (its README, sections Measurements and Pass/fail, all cons
   - Not interpreted: pilot sources only. Both arms' pilot sources sit below exp-010b's base values for the same chemistries (S = 4.82 for 1111 and 6.0 for 1075). This bears on the median-S eligibility rule, which is decided on all 12 chemistries.
 
 ## Result
-Not run.
+
+Analysed 2026-12-20 01:18, `python3 engine/tools/exp012a.py analyze`, giving `result.json`. Ember review: docs/reviews/2026-12-20-exp-012a-result.md, **agree**, with no changes.
+
+Runs: pilot 8/8, main 24/24 (A8) and 24/24 (B8), no failures. A8 ran a 300 τ window and B8 a 600 τ window (D1), each after a 200 τ burn-in.
+
+| Arm | G₀/G₀ₛ/κ₀ | G1 | Sources detected | Median S (kT/τ) | Median ℓ (95% CI) | ℓ ratio vs base (median per chemistry) | S ratio vs base |
+|---|---|---|---|---|---|---|---|
+| base (exp-010b) | 4/3/3 | pass | 12/12 | 11.5 | 0.81σ [0.72, 0.95] | 1 | 1 |
+| **A8** | 8/7/7 | pass | 12/12 | 6.1 | **0.72σ [0.50, 1.79]** | **0.97** | 0.71 |
+| **B8** | 8/7/3 | pass | 12/12 | 3.9 | **2.23σ [1.59, 3.60]** | **3.2** | 0.44 |
+
+- **Decision (as fixed): row 4.** Both arms are eligible, and neither qualifies nor is ambiguous: ℓ_hi < ℓ_S = 4.7σ in both.
+  - ADR-0021 option (a), kinetic stability without a new law, is **rejected**.
+  - Option (b), an excited-state carrier law, is shown to be needed (ADR-0005).
+- **Predictions.** All held:
+  - B8: predicted 1.5–3σ, measured 2.23σ.
+  - A8: predicted shorter than B8, measured 0.72σ.
+  - Row 4: predicted as most likely, and it was the outcome.
+- **Most-reaching chemistries in B8:** 1050 at 6.2σ and 1042 at 5.3σ. Both are cluster chemistries. No chemistry reaches ℓ_L.
+- **Interpretation** (reviewed):
+  - **Catalysis, not the bare barrier, limits how long stored energy survives.**
+    - Raising barriers and catalysis together (A8) leaves the reach unchanged, at 0.97× base.
+    - Raising barriers alone (B8) gives 3.2× base. That is not the e² ≈ 7.4× a purely barrier-limited decay would give: the carrier lifetime rose about 10× instead of about 55×. The catalytic sum Λ (§6.3) still clamps barriers in dense regions.
+    - The longer reach also costs source strength (0.44×), because the vents equilibrate more slowly.
+  - **Design constraint for the excited-state law:** its decay must not be lowered by catalysis.
+- Stage 2 was not run, because it applies only to rows 2 and 3. The exp-010b long-run modifier carries over to the ADR-0021(b) Track B checks.
+
