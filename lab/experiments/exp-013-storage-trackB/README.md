@@ -1,6 +1,6 @@
 # exp-013: Track B on spec v0.4. Do drawn chemistries store carrier energy far from the vents, and does storage organise the bulk?
 
-- Date: 2026-12-20 · Status: **preregistered (draft, before Ember review)**
+- Date: 2026-12-20 · Status: **preregistered** (draft 570885e; Ember prereg review docs/reviews/2026-12-20-exp-013.md, agree with fixes; amendments below, before any run)
 - Spec: v0.4 (ADR-0023, arm A, G₁ = 9) with the v0.3 excitation channel on. Track B: drawn chemistries, nothing tuned. The comparison arm is the same chemistry at G₁ = 0, which is v0.3 bit for bit (§6.9).
 - Builds on:
   - exp-012e (Track A: in a designed chemistry, locks store: S(100) 0.81, far excess 0.031 per X, z 11);
@@ -105,6 +105,30 @@ Rows are applied in order; the first that matches decides.
 
 ## Pass / fail thresholds
 The rows above.
+
+## Pre-run amendments (prereg review; added before any run)
+- **R1. Organisation floor, and storage is not organisation.**
+  - O3 (far ΣB per atom) and O1 (far bonds per atom) increase mechanically when the primary pair is stored. That is storage restated, not organisation.
+  - So the **decision versions of O1 and O3 exclude bonds of every storage-capable pair** of the chemistry. The versions that include them are reported descriptively. O2 (molecule size) is kept as is.
+  - The practical floor for an organisation effect is lowered from 0.05 to **|Δ| ≥ 0.02** relative to D0, with |z| ≥ 3.8 unchanged.
+  - Reason: exp-012c could detect 0.1–1.4%, so 0.05 would make rows 2 and 3 almost indistinguishable. A 2% change in far-zone bonding or molecule size, beyond the stored bonds themselves, is a real change in organisation.
+- **R2. Last-500 τ check is part of "stores".**
+  - Chemistry s counts as storing only if the full-window test passes **and** Δ_s from the last 500 τ (blocks 11–15) is ≥ the same floor.
+  - There is no z requirement on the last-500 value: it has 5 blocks and serves as a bias check.
+  - The E9 drift (last 500 − first 500, relative) is reported per chemistry.
+- **R3. Power is reported, not tuned.**
+  - The pilot reports the block SE of Δ_s for 1000 and 1003, and the implied minimum detectable Δ at z = 3.5.
+  - The block length stays 100 τ. The review's option to switch to 50 τ blocks after seeing pilot data is **not adopted**, because it would be an analysis choice made after seeing data.
+  - If the minimum detectable Δ exceeds the floor, that is written in Deviations before the main set runs, and the main set runs unchanged.
+- **R4. The lock reaches the engine.** The smoke additionally checks, for one chemistry:
+  - the exported ΔG table equals the oracle's `Chemistry.lock_table()` for that seed (CHEM group 5, G₁ = 9), exactly;
+  - in a 20 τ D9 run, plain Forms of the primary pair are suppressed against D0 while the ledger closes.
+- **R5. Denominator.**
+  - The **scarce type** of a pair is fixed per chemistry: the type of the pair with the smaller global fraction (ties: lower type index).
+  - The denominator of the stock is the far-zone count of that type **in the same snapshot**. Blocks are paired by index across the four arms.
+  - The 1e-3 floor is about 1e-3 × (far scarce atoms) bonds. Its value in bonds is reported per chemistry.
+  - For a homo-pair (a = a), the stock is a–a bonds per far a atom.
+- **Not adopted.** A random sample instead of seed order: seeds are already Philox draws, so seed order is a random order. The global (not far-zone) fraction in the screen is kept: it is a property of the tables, fixed before any run. Far-zone fractions are reported descriptively.
 
 ## Deviations (added after running; never edit the sections above)
 
