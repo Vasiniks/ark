@@ -70,6 +70,7 @@ What counts as progress is a result that moves one rung, or a clean negative res
   - exp-009 / ADR-0019 showed that uniform scaling gives no contrast.
 
 ## How we work efficiently
+- **Keep it simple, not engineered** (owner, 2026-12-20). Prefer one plain, physically natural rule over tuned or layered mechanisms. Add no special cases, caps or bespoke machinery to the laws unless an experiment forces it. When choosing the next lever, the most natural option wins: for example a changing environment (day/night) over new special-purpose chemistry. Experiment design is as light as rigour allows.
 - **Value-of-information gate.** Every preregistration states the decision the experiment informs and an outcome → action table. If every outcome leads to the same action, we don't run it.
 - **Reanalyse before rerunning.** Check `runs/` (5.3 GB of saved states) before spending compute.
 - **Pilot, then scale.** Run a 10–20% pilot with a written stopping rule. Scale up only if the pilot can still change the decision.
