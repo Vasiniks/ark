@@ -167,5 +167,16 @@ Whether ADR-0022 is accepted into spec v0.3 for Track B use, revised, or rejecte
     - ADR-0022 then goes to an Ember review of acceptance, with P_far and the use result as stated limits. The review decides accept, accept-with-limits, or a further Track A experiment. There is no automatic acceptance.
     - If ℓ_x,hi < ℓ_S, row 3 stands as 3b/3c.
 
+- **D2 (2026-12-20 04:15). Use flux.** This answers acceptance-review condition R3 from existing data (ADR-0020: reanalyse before rerunning). It is defined here before it is computed.
+  - **Why the product excess can't show use:** the preregistered use statistic (standing X–A excess) is bounded by rate × product lifetime. An endergonic X–A bond next to C breaks over a barrier of 1, so its lifetime is about 1 τ. The predicted excess, about 4e-5 per atom, is below the CI width of about 1.6e-4. A null result is therefore uninformative about use.
+  - **What use means instead:** a carrier paying E* into a bond. That is the *net* coupled Form flux, coupled Form − coupled Break. At equilibrium (E) it is zero by detailed balance; in D it is positive wherever carriers are in excess.
+  - **Statistic U_far:** the net coupled X–A flux per X atom per τ, summed over bins with centre d ≥ ℓ_S = 4.7σ, D minus E.
+    - From `xpair` per (seed, 100 τ) unit, with the bootstrap of D1 (seed 12021).
+    - Also reported: the same quantity for all pairs, and its profile against d.
+  - **Reading:**
+    - Use is **detected at distance** if the 95% CI of U_far excludes 0 on the positive side.
+    - Otherwise use is not detected. The limit "reach without detectable use" then stands, and exp-012c must design for it.
+  - Expected, from the measured k_coupled ≈ 0.0077/τ per excited X and an excess excited fraction of about 0.005–0.02 at d ≥ 4.7σ: U_far ≈ 4e-5–1.5e-4 per X atom per τ, over about 2×10⁶ X-atom·τ per seed.
+
 ## Result
 Not run.
