@@ -148,5 +148,24 @@ Whether ADR-0022 is accepted into spec v0.3 for Track B use, revised, or rejecte
 
 ## Deviations (added after running; never edit the sections above)
 
+- **D1 (2026-12-20 03:45). Row 3 → sub-case 3a. The single allowed re-analysis is defined here, before it is computed.**
+  - **Preregistered result:**
+    - ℓ = 0.65σ [0.59, 0.72], with G1 passing and source z = 38. That is row 3.
+    - Diagnostics: τ_eff = 101 τ [93, 109], D_X = 0.65 σ²/τ, so √(D_X·τ_eff) = 8.1σ ≥ ℓ_S. **That is 3a:** the carriers live and move far enough, but the flux reach is short.
+  - **Observed before defining the re-analysis:**
+    - The excited fraction of X decays from about 0.085 at the vent edge to its T₀ value over about 25σ (`media/excited_fraction.png`). Carriers clearly travel.
+    - But the bond-energy term dominates H: inside the vent, form/break densities are about 34 against about 2.7 for flips. Bond relaxation happens within about 2σ of the edge, so the single-ℓ K0 fit to the sum measures the bond component.
+    - This is model misspecification for a two-channel chemistry, the "pipeline suspect" case of 3a.
+  - **Re-analysis (once; no law change):** the identical pipeline (source, K0 fit on d ∈ [0, 29.6)σ, (seed, 100 τ) bootstrap with seed 12021, G1 on E), applied to two components that sum to H:
+    - **H_x** = Σ_t E*_t·(net excitation change)_t. This is the carrier energy: flips plus the E* part of coupled moves.
+    - **H_b** = H − H_x. This is the bond energy, including the B part of coupled moves.
+  - **Also computed:**
+    - P_far, the fraction of the total source S released at d ≥ ℓ_S, with a CI. This is the decision-relevant "how much power arrives where it matters".
+    - The e-folding length of the excess excited fraction (D − E) over d ∈ [2, 25)σ.
+  - **How it will be read** (fixed now):
+    - If ℓ_x,lo ≥ ℓ_S, **the carrier meets its reach requirement**, and the row-3 primary failure is attributed to the bond channel.
+    - ADR-0022 then goes to an Ember review of acceptance, with P_far and the use result as stated limits. The review decides accept, accept-with-limits, or a further Track A experiment. There is no automatic acceptance.
+    - If ℓ_x,hi < ℓ_S, row 3 stands as 3b/3c.
+
 ## Result
 Not run.
