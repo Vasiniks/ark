@@ -8,6 +8,7 @@ engine, as preregistered in lab/experiments/exp-012b-carrier-trackA/README.md (s
     $PY engine/tools/exp012b.py run --set pilot|main|extend [--jobs 4] [--window-tau 600]   # GPU, resumable
     $PY engine/tools/exp012b.py status
     $PY engine/tools/exp012b.py analyze [--pilot] [--no-extension] [--out DIR]             # result.json + media/
+    $PY engine/tools/exp012b.py analyze --components     # README Deviation D1 → result_components.json, components.png
 
 GPU commands (smoke, run) need the Metal device: outside the Claude Code sandbox, under `caffeinate -i`.
 
@@ -428,7 +429,7 @@ class Run12:
     Hk [b, kind, bin] by KIND_NAMES; xc, xnX, xdu [b, 4, bin] coupled/flip counts (all types; X only) and booked ΔU;
     exc [b, K, bin] mean excited atoms (None unless the profile carries it); A [b, bin]; At, deg, ebond [b, K, bin];
     Hlo/Hhi: H with every coupled bond at min B / max B (pair-mix sensitivity)."""
-    ARR = ("H", "Hk", "Hlo", "Hhi", "bondc", "xc", "xnX", "xdu", "exc", "A", "At", "deg", "ebond", "tau", "t0")
+    ARR = ("H", "Hx", "Hb", "Hk", "Hlo", "Hhi", "bondc", "xc", "xnX", "xdu", "exc", "A", "At", "deg", "ebond", "tau", "t0")
 
     def __init__(self, **kw):
         for f in self.ARR:
@@ -495,6 +496,7 @@ def load_run12(rdir):
     xdu = np.zeros((nb, 4, nd))
     Hlo = Hhi = None
     bond_c = np.zeros((nb, nd))
+    Hx = np.zeros((nb, nd))
     if "xcnt" in lines[0]:
         f = lambda key: np.diff(np.array([x[key] for x in lines], dtype=np.int64).reshape(nl, 4, nv, nd),
                                 axis=0).sum(2)
@@ -519,6 +521,7 @@ def load_run12(rdir):
         Hk[:, 5] += bF
         Hk[:, 6] -= bB
         bond_c = bF - bB
+        Hx = xes.sum(1)          # README D1: carrier energy Σ E*·Δe (flips + the E* part of coupled moves)
         # X-type split of every kind from its Δ(Σ e·E*): |es| = E*_X·n_X + E*_hi·n_hi (E*_A = E*_C). Kinds 1, 2
         # (flip down, coupled Form) feed τ_eff and must split into integers; the others are informational.
         if not (len(Es) == 3 and Es[1] == Es[2] and Es[1] != Es[0]):
@@ -537,12 +540,13 @@ def load_run12(rdir):
         exc = np.array([p["exc"] for p in prof], float).reshape(nb, nv, K, nd).sum(1) / ns[:, None, None]
         info["mode_exc"] = "exact (profile exc)"
     H = Hk.sum(1)
+    Hb = Hk[:, :3].sum(1) + bond_c   # README D1: bond energy (plain events + the B part of coupled moves)
     if Hlo is not None:                       # pair-mix sensitivity: H with the coupled bond term at min / max B
         Hlo, Hhi = H - bond_c + Hlo, H - bond_c + Hhi
     info["k_att"] = float(cfg["physics"]["k_att"])
     info["G_x"] = float((cfg.get("excitation") or {}).get("G_x", G_X))
     info["dt"] = float(cfg["dt"])
-    return Run12(H=H, Hk=Hk, Hlo=Hlo, Hhi=Hhi, bondc=bond_c, xc=xc, xnX=xnX, xdu=xdu, exc=exc, A=R.A, At=R.atoms_t, deg=R.deg,
+    return Run12(H=H, Hx=Hx, Hb=Hb, Hk=Hk, Hlo=Hlo, Hhi=Hhi, bondc=bond_c, xc=xc, xnX=xnX, xdu=xdu, exc=exc, A=R.A, At=R.atoms_t, deg=R.deg,
                  ebond=R.ebond, tau=R.tau, t0=R.t0, info=info)
 
 
@@ -1096,6 +1100,168 @@ def plots(doc, media):
     plt.close(fig)
 
 
+# ============================================================================ README Deviation D1: component re-analysis
+def corrected_units(D, E, attr):
+    """pooled()'s preprocessing for one attribute: baseline h_E from E's own attribute, then (seed, 100 τ) units."""
+    per = BOOT_BLOCK_TAU // HIST_BLOCK_TAU
+    h = sum(getattr(r, attr).sum() for r in E) / sum((r.A * r.tau[:, None]).sum() for r in E)
+    UD = np.concatenate([to_units(getattr(r, attr) - h * r.A * r.tau[:, None], per) for r in D])
+    UE = np.concatenate([to_units(getattr(r, attr) - h * r.A * r.tau[:, None], per) for r in E])
+    Ut = np.concatenate([to_units(r.tau, per) for r in D])
+    return UD, UE, Ut, h
+
+
+def p_far(D, E, geo, W):
+    """D1: fraction of the total source S (H) released at d ≥ ℓ_S (bin centres), and the same release split into the
+    H_x and H_b parts (each baseline-corrected with its own h_E), as fractions of the total S; bootstrap with W."""
+    far = np.where(geo["d"] >= ELL_S - 1e-9)[0]
+    UD, _, _, _ = corrected_units(D, E, "H")
+    src = UD[:, geo["inner"]].sum(1)
+    out = {"far_bins_from_r": float(geo["edges"][far[0]]), "far_bins_n": int(len(far))}
+    srcb = W @ src
+    for name, attr in (("H", "H"), ("H_x", "Hx"), ("H_b", "Hb")):
+        U = UD if attr == "H" else corrected_units(D, E, attr)[0]
+        rel = -U[:, far].sum(1)
+        pt = float(rel.sum() / src.sum())
+        b = (W @ rel) / srcb
+        out[name] = {"P_far": pt, "ci95": np.quantile(b, [0.025, 0.975]).tolist()}
+    return out
+
+
+def efold_fit(d, y):
+    """Least-squares fit of log(y) = a − d/λ over the bins with y > 0 (rows of y = replicates)."""
+    y = np.atleast_2d(y)
+    m = (y > 0) & np.isfinite(y)
+    ly = np.where(m, np.log(np.where(m, y, 1.0)), 0.0)
+    n = m.sum(1)
+    sx, sy = (m * d).sum(1), ly.sum(1)
+    sxx, sxy = (m * d * d).sum(1), (ly * d).sum(1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        slope = (n * sxy - sx * sy) / (n * sxx - sx * sx)
+        lam = -1.0 / slope
+    return lam, n
+
+
+def excess_efold(D, E, geo, W, kdD, kdE):
+    """D1: e-folding length of the excess excited fraction of X (D − E) over bin centres d ∈ [2, 25) σ; CI from the
+    (seed, 100 τ) units (W, joint for D and E), plus the per-seed values."""
+    per = BOOT_BLOCK_TAU // HIST_BLOCK_TAU
+    bins = np.where((geo["d"] >= 2.0 - 1e-9) & (geo["d"] < 25.0 - 1e-9))[0]
+    d = geo["d"][bins]
+
+    def units(runs, kd):
+        et = np.concatenate([to_units(excited_time(r, kd)[0][:, bins], per) for r in runs])
+        xt = np.concatenate([to_units((r.At[:, 0] * r.tau[:, None])[:, bins], per) for r in runs])
+        return et, xt
+    eD, xD = units(D, kdD)
+    eE, xE = units(E, kdE)
+    exc = eD.sum(0) / xD.sum(0) - eE.sum(0) / xE.sum(0)
+    lam, n = efold_fit(d, exc)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        exb = (W @ eD) / (W @ xD) - (W @ eE) / (W @ xE)
+    lb, nb = efold_fit(d, exb)
+    ok = np.isfinite(lb) & (lb > 0)
+    ns = len(D[0].tau) // per
+    seeds = []
+    for i in range(len(D)):
+        sl = slice(i * ns, (i + 1) * ns)
+        ex_s = eD[sl].sum(0) / xD[sl].sum(0) - eE[sl].sum(0) / xE[sl].sum(0)
+        seeds.append(float(efold_fit(d, ex_s)[0][0]))
+    return {"d_range": [2.0, 25.0], "n_bins": int(len(bins)), "n_bins_positive": int(n[0]),
+            "lambda": float(lam[0]), "ci95": np.quantile(lb[ok], [0.025, 0.975]).tolist() if ok.sum() > 100 else None,
+            "boot_valid_frac": float(ok.mean()), "min_bins_positive_in_boot": int(nb.min()),
+            "per_seed": seeds, "per_seed_mean": float(np.mean(seeds)), "per_seed_sd": float(np.std(seeds, ddof=1)),
+            "excess_profile": exc.tolist(), "d": d.tolist(), "method": excited_time(D[0], kdD)[1]}
+
+
+def cmd_components(out_dir=None, root=None, use_extension=True):
+    """README Deviation D1 (the single 3a re-analysis): the identical pipeline on H_x and H_b; P_far; the e-folding
+    length of the excess excited fraction. Writes result_components.json and media/components.png (not result.json)."""
+    t0 = time.time()
+    out_dir = pathlib.Path(out_dir or EXP_DIR)
+    root = root or RUNS
+    geo = geometry()
+    extended = bool(use_extension and extension_available(root))
+    D = [load_side("D", s, root, extended) for s in SEEDS]
+    E = [load_side("E", s, root, extended) for s in SEEDS]
+    split = max(float(np.abs(r.Hx + r.Hb - r.H).max()) for r in D + E)
+    scale = max(float(np.abs(r.H).max()) for r in D + E)
+    comps = {}
+    for name, attr in (("H", "H"), ("H_x", "Hx"), ("H_b", "Hb")):
+        st = pooled(D, E, geo, H_attr=attr)
+        comps[name] = {k: st[k] for k in ("S", "S_se", "S_z", "source_detected", "ell_fit", "amp", "ell", "ell_lo",
+                                          "ell_hi", "ell_ci95_raw", "h_E_per_atom_tau", "lag1_autocorr_25tau_source",
+                                          "n_units", "profile", "profile_ci95")}
+        comps[name]["G1"] = st["G1"]
+    W = boot_weights(np.random.Generator(np.random.PCG64(BOOT_SEED)), len(D) * (len(D[0].tau) * HIST_BLOCK_TAU
+                                                                          // BOOT_BLOCK_TAU))
+    pf = p_far(D, E, geo, W)
+    kdD = kdown_bins(geo, T_V["D"], D[0].info["k_att"], D[0].info["G_x"])
+    kdE = kdown_bins(geo, T_V["E"], E[0].info["k_att"], E[0].info["G_x"])
+    ef = excess_efold(D, E, geo, W, kdD, kdE)
+    cx = comps["H_x"]
+    doc = {"id": "exp-012b", "analysis": "Deviation D1: component re-analysis (3a), README 'Deviations'",
+           "analysis_git_commit": X.git_commit(), "extended": extended,
+           "check_Hx_plus_Hb_equals_H": {"max_abs_diff_kT": split, "max_abs_H_kT": scale,
+                                         "ok": bool(split <= 1e-9 * max(1.0, scale))},
+           "constants": {"ELL_S": ELL_S, "FIT_R": X.FIT_R, "BOOT_SEED": BOOT_SEED, "N_BOOT": N_BOOT,
+                         "BOOT_BLOCK_TAU": BOOT_BLOCK_TAU, "Z_G1": Z_G1, "SOURCE_Z": SOURCE_Z},
+           "components": comps,
+           "source_shares": {"S_x_over_S": cx["S"] / comps["H"]["S"], "S_b_over_S": comps["H_b"]["S"] / comps["H"]["S"]},
+           "D1_rule_inputs": {"ell_x_lo_ge_ell_S": bool(cx["ell_lo"] >= ELL_S), "ell_x_hi_lt_ell_S": bool(cx["ell_hi"] < ELL_S),
+                              "G1_x_pass": bool(cx["G1"]["pass"])},
+           "P_far": pf, "excess_excited_fraction_efold": ef,
+           "bins": {"edges": geo["edges"].tolist(), "fit_bins": geo["ks"].tolist()},
+           "seconds": round(time.time() - t0, 1)}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "result_components.json").write_text(json.dumps(doc, indent=1, default=float))
+    try:
+        plot_components(doc, out_dir / "media")
+    except Exception as e:      # not a decision input
+        print(f"plot failed: {e}")
+    brief = {"check": doc["check_Hx_plus_Hb_equals_H"], "source_shares": doc["source_shares"],
+             "components": {n: {k: c[k] for k in ("S", "S_se", "S_z", "ell", "ell_lo", "ell_hi")} |
+                            {"G1_pass": c["G1"]["pass"], "G1_z_uptake": c["G1"]["E_vent_uptake"]["z"],
+                             "G1_z_near": c["G1"]["E_near_release"]["z"]} for n, c in comps.items()},
+             "P_far": {k: v for k, v in pf.items()}, "efold": {k: ef[k] for k in ("lambda", "ci95", "n_bins_positive",
+                                                                                 "per_seed", "boot_valid_frac")},
+             "D1_rule_inputs": doc["D1_rule_inputs"]}
+    print(json.dumps(brief, indent=1, default=float))
+    return doc
+
+
+def plot_components(doc, media):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    media.mkdir(parents=True, exist_ok=True)
+    e = np.array(doc["bins"]["edges"])
+    ks = np.array(doc["bins"]["fit_bins"])
+    d = 0.5 * (e[ks] + e[ks + 1]) - X.R_E
+    G = X.model_matrix()
+    fig, axs = plt.subplots(1, 2, figsize=(10, 4))
+    for ax, name, lab in ((axs[0], "H_x", "carrier energy H_x = Σ E*·Δe"),
+                          (axs[1], "H_b", "bond energy H_b = H − H_x")):
+        c = doc["components"][name]
+        if c["profile_ci95"]:
+            lo, hi = np.array(c["profile_ci95"])
+            ax.fill_between(d, lo, hi, color="0.85", label="95% CI ((seed, 100 τ) bootstrap)")
+        ax.plot(d, c["profile"], "k.-", ms=3, lw=0.8, label="pooled D release / own S")
+        if c["ell_fit"] > 0:
+            i = int(np.argmin(abs(X.ELL_GRID - c["ell_fit"])))
+            ax.plot(d, c["amp"] * G[i], "r-", label=f"K0 fit ℓ = {c['ell_fit']:.2f} σ [{c['ell_lo']:.2f}, "
+                                                     f"{c['ell_hi']:.2f}]")
+        ax.axvline(ELL_S, color="0.5", ls="--", lw=0.8)
+        ax.axhline(0, color="0.5", lw=0.5)
+        ax.set_title(f"{lab}; S = {c['S']:.2f} kT/τ (z {c['S_z']:.1f})", fontsize=9)
+        ax.set_xlabel("d = r − r_e (σ)")
+        ax.set_ylabel("released per σ² per τ / S")
+        ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(media / "components.png", dpi=120)
+    plt.close(fig)
+
+
 # ============================================================================ smoke (GPU)
 def engine_sps(rdir):
     """Median of metrics.csv steps_per_sec (the engine's own rate between rows; first row excluded)."""
@@ -1340,6 +1506,7 @@ def write_synth_run(d, H, A, start_step, side, rng, law=True, exc_X=None, with_e
     (d / "progress.json").write_text(json.dumps({"status": "done", "step": start_step + nb * steps_per_block}))
     (d / SIDECAR).write_text(json.dumps({**side, "start_step": start_step, "steps": nb * steps_per_block,
                                          "G_x": G_X, "state": None}))
+    return xes.sum(1) / Q32                  # the injected carrier-energy component H_x
 
 
 STUB_ENGINE = r'''
@@ -1465,14 +1632,14 @@ def cmd_selftest(quick=False):
     nb_burn, nb = BURNIN_TAU // HIST_BLOCK_TAU, WINDOW_TAU // HIST_BLOCK_TAU
     kdE = kdown_bins(geo, 1.0, 100.0, G_X)
     nX = 0.4 * 0.4 * area                                             # X atoms per bin
-    f_true = np.where(geo["d"] > 0, 0.2 * np.exp(-np.maximum(geo["d"], 0) / 20.0), 0.16)
+    f_true = np.where(geo["d"] > 0, 0.0067 + 0.2 * np.exp(-np.maximum(geo["d"], 0) / 20.0), 0.16)
     exc_prof = nX * f_true                                            # mean excited X per bin (D)
     Ss = (16.0, 18.0, 20.0, 22.0)
     for mode in ("pair-mix", "exact"):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
             rng = np.random.Generator(np.random.PCG64(12012 + (mode == "exact")))
-            target = {}
+            target, target_x = {}, {}
             for s, S in zip(SEEDS, Ss):
                 for arm in ARMS:
                     if arm == "D":
@@ -1487,7 +1654,7 @@ def cmd_selftest(quick=False):
                         exc, kdd = nX * 0.0067, kdE
                     H, A = np.vstack([Hb, Hw]), np.vstack([Ab, Aw])
                     target[(arm, s)] = H
-                    write_synth_run(root / run_id(arm, s), H, A, 0,
+                    target_x[(arm, s)] = write_synth_run(root / run_id(arm, s), H, A, 0,
                                     {"arm": arm, "seed": s, "kind": "main", "burnin_steps": nb_burn * 25_000,
                                      "window_steps": nb * 25_000}, rng, law=LAW[arm],
                                     exc_X=np.tile(exc, (len(H), 1)), with_exc_profile=(mode == "exact"),
@@ -1495,6 +1662,11 @@ def cmd_selftest(quick=False):
             err = max(float(np.abs(load_run12(root / run_id(a, 2)).H - target[(a, 2)]).max()) for a in ("D", "E"))
             check(f"[{mode}] the loader rebuilds the injected H (D, E) from pair + xes + coupled bond term (< 1e-6 kT)",
                   err < 1e-6, f"max |ΔH| {err:.1e}")
+            rr = {a: load_run12(root / run_id(a, 3)) for a in ("D", "E")}
+            e_split = max(float(np.abs(rr[a].Hx + rr[a].Hb - rr[a].H).max()) for a in rr)
+            e_x = max(float(np.abs(rr[a].Hx - target_x[(a, 3)]).max()) for a in rr)
+            check(f"[{mode}] D1 split: H_x + H_b = H per bin and block (< 1e-9 kT); H_x = the injected Σ E*·Δe",
+                  e_split < 1e-9 and e_x < 1e-9, f"{e_split:.1e}, {e_x:.1e}")
             r1 = load_side("D", 1, root)
             check(f"[{mode}] window: 24 blocks after the 400 τ burn-in ({r1.info['mode_bond']}; {r1.info['mode_exc']})",
                   len(r1.tau) == 24 and abs(r1.t0[0] - 400.0) < 1e-9)
@@ -1545,6 +1717,22 @@ def cmd_selftest(quick=False):
                   (root / "out" / "result.json").exists() and all((root / "out" / "media" / f).exists() for f in
                                                                   ("release_profile.png", "excited_fraction.png",
                                                                    "xa_excess.png")))
+            with open(os.devnull, "w") as dn:
+                so, sys.stdout = sys.stdout, dn
+                try:
+                    cd = cmd_components(root / "out", root)
+                finally:
+                    sys.stdout = so
+            ef = cd["excess_excited_fraction_efold"]
+            check(f"[{mode}] D1 components: result_components.json + components.png, split check ok, P_far in [0, 1], "
+                  f"result.json untouched",
+                  (root / "out" / "result_components.json").exists() and (root / "out" / "media" / "components.png").exists()
+                  and cd["check_Hx_plus_Hb_equals_H"]["ok"] and 0 <= cd["P_far"]["H"]["P_far"] <= 1
+                  and json.loads((root / "out" / "result.json").read_text())["decision"] == doc["decision"],
+                  f"P_far {cd['P_far']['H']['P_far']:.3f} ℓ_x {cd['components']['H_x']['ell']:.2f}")
+            if mode == "exact":
+                check("[exact] D1 e-folding of the excess excited fraction recovers the injected 20 σ exactly",
+                      abs(ef["lambda"] - 20.0) < 1e-6 and ef["ci95"] is not None, f"{ef['lambda']:.6f} {ef['ci95']}")
             pj = json.loads((root / "out" / "pilot-diagnostics.json").read_text())
             check(f"[{mode}] pilot-diagnostics.json: S/z, E baseline, excited fractions, τ_eff split (+ checks, rule)",
                   set(pj) == {"id", "pilot", "window", "source", "E_baseline_h_E_per_atom_tau", "excited_fraction_X",
@@ -1566,6 +1754,22 @@ def cmd_selftest(quick=False):
             E.append(synth_run(HE, AE, rng))
         return pooled(D, E, geo, nboot=nboot)
 
+    # D1 component pipeline in memory: carrier ℓ = 6 plus a bond component ℓ = 1 that dominates the source
+    rng = np.random.Generator(np.random.PCG64(4711))
+    D, E = [], []
+    for S in Ss:
+        hx, ax_ = synth_H(6.0, 0.25 * S, rng, area, L, nb, noise=0.3)
+        hb, _ = synth_H(1.0, S, rng, area, L, nb, noise=0.3)
+        ex_, _ = synth_H(0.0, 0.0, rng, area, L, nb, noise=0.3)
+        eb_, _ = synth_H(0.0, 0.0, rng, area, L, nb, noise=0.3)
+        for lst, a_, b_ in ((D, hx, hb), (E, ex_, eb_)):
+            r = synth_run(a_ + b_, ax_, rng)
+            r.Hx, r.Hb = a_, b_
+            lst.append(r)
+    cx, cb, ct = (pooled(D, E, geo, nboot=2000, H_attr=a) for a in ("Hx", "Hb", "H"))
+    check("D1 in memory: H_x recovers ℓ = 6, H_b ℓ = 1, the single fit to H is pulled short",
+          cx["ell_lo"] <= 6.0 <= cx["ell_hi"] and cb["ell_lo"] <= 1.0 <= cb["ell_hi"] + 0.1 and ct["ell"] < cx["ell"],
+          f"ℓ_x {cx['ell']:.2f} [{cx['ell_lo']:.2f}, {cx['ell_hi']:.2f}] ℓ_b {cb['ell']:.2f} ℓ_H {ct['ell']:.2f}")
     st = pooled_synth("short ℓ = 2", 2.0, Ss)
     check("short ℓ = 2 → row 3", decide(st, False)["row"] == 3,
           f"ℓ̂ {st['ell']:.2f} [{st['ell_lo']:.2f}, {st['ell_hi']:.2f}]")
@@ -1625,6 +1829,7 @@ def main():
     sub.add_parser("status")
     p = sub.add_parser("analyze")
     p.add_argument("--pilot", action="store_true")
+    p.add_argument("--components", action="store_true", help="README Deviation D1: H_x / H_b re-analysis")
     p.add_argument("--no-extension", action="store_true", help="ignore extension runs even if complete")
     p.add_argument("--out")
     a = ap.parse_args()
@@ -1639,7 +1844,10 @@ def main():
     elif a.cmd == "status":
         print(STATUS.read_text() if STATUS.exists() else "no runner status")
     elif a.cmd == "analyze":
-        cmd_analyze(a.pilot, a.out, use_extension=not a.no_extension)
+        if a.components:
+            cmd_components(a.out, use_extension=not a.no_extension)
+        else:
+            cmd_analyze(a.pilot, a.out, use_extension=not a.no_extension)
 
 
 if __name__ == "__main__":
