@@ -14,6 +14,9 @@
 //   k_react       §6 reaction sweep at x' by spatial colouring (§10.3): one dispatch per
 //                 colour class in a fixed sequence, one thread per reaction cell, which
 //                 applies its cell's proposals sequentially in §6.2 order
+//   k_x_*         §6.7 excitation channel (ADR-0022, spec v0.3-draft; only with the law on and
+//                 p_x > 0): k_x_mark (XPROPOSE coin), k_x_prep (static part of each attempt),
+//                 k_xreact (same spatial colouring as k_react; flips and coupled Form/Break)
 //   k_finish_*    sum of the workgroup partials into the running ledger, fold in the
 //                 reaction heat; step += 1
 //
@@ -47,6 +50,7 @@ const OFF_VENT: u32 = 128u;
 const OFF_VCLASS: u32 = 192u;
 const OFF_LAM: u32 = 208u;    // lam[c][a][b] (§3.4), 8x8x8
 const OFF_VAL: u32 = 720u;    // valence[8]
+const OFF_ESTAR: u32 = 728u;  // §3.6 E*_t[8] (ADR-0022; zeros with the law off)
 // rxn buffer (atomic u32 words): reaction ledger accumulators (folded into the ledger and
 // cleared by k_finish_*), error count, then cumulative 64-bit event counters.
 const RX_Q: u32 = 0u;         // Q per class, (lo, hi) × 4
@@ -132,6 +136,29 @@ struct Params {
     k21: u32,
     ka0: u32,
     ka1: u32,
+    // ---- §6.7 excitation channel (ADR-0022, spec v0.3-draft); all 0 with the law off
+    x_on: u32,          // law on: U is U_total = U + Σ e·E* (§4.4)
+    xprop_hi: u32,      // p_x as a 53-bit integer threshold (as prop_hi / prop_lo)
+    xprop_lo: u32,
+    gx: f32,            // §9 G_x
+    xl_base: u32,       // rxn words: proposer count + per-cell counts (as rl_base)
+    xl_list: u32,
+    xl_glist: u32,
+    xev: u32,           // 64-bit counters: totals[9], xflip[K][2], xform[K][K][nb], xbreak[K][K][nb]
+    xh_base: u32,       // excitation histogram (with h_nd > 0): cnt, es, du [4][h_nv][h_nd]
+    xpad0: u32,
+    xpad1: u32,
+    xpad2: u32,
+    kxo0: u32,          // Philox keys for XORDER, XPROPOSE, XKIND, XPICK, XACCEPT (§10.1, 11..15)
+    kxo1: u32,
+    kxp0: u32,
+    kxp1: u32,
+    kxk0: u32,
+    kxk1: u32,
+    kxq0: u32,
+    kxq1: u32,
+    kxa0: u32,
+    kxa1: u32,
 }
 
 // Is ledger slot q in use? (uniform: depends only on P)
@@ -163,11 +190,11 @@ fn slot_used(q: u32) -> bool {
 @group(0) @binding(21) var<storage, read_write> id: array<u32>;              // atom id of slot
 @group(0) @binding(22) var<storage, read_write> bslot: array<vec4<i32>>;     // bond partner slots (row order of bonds)
 @group(0) @binding(23) var<storage, read_write> tmp_bonds: array<vec4<i32>>;
-@group(0) @binding(24) var<storage, read_write> tmp_types: array<u32>;
-@group(0) @binding(25) var<storage, read_write> tmp_id: array<u32>;
+@group(0) @binding(24) var<storage, read_write> tmp_types: array<u32>;   // [0, n) types, [n, 2n) ids (reorder)
+@group(0) @binding(25) var<storage, read_write> xs: array<u32>;          // §2.5 e per ATOM ID (ADR-0022)
 @group(0) @binding(26) var<storage, read_write> slot_of: array<u32>;         // slot of atom id
 @group(0) @binding(27) var<storage, read_write> rxn: array<atomic<u32>>;     // reaction accumulators, events, lists
-@group(0) @binding(28) var<storage, read_write> rrec: array<u32>;            // proposal records (k_rxn_prep)
+@group(0) @binding(28) var<storage, read_write> rrec: array<u32>;            // proposal records (k_rxn_prep, k_x_prep)
 
 var<workgroup> red: array<vec2<u32>, WG>;
 var<workgroup> scan_sh: array<u32, WG>;
@@ -634,6 +661,13 @@ fn forces_common(wid: vec3<u32>, nwg: vec3<u32>, lid: u32, book: bool, sg_inv: u
         var bad = fix_bad(fe.x) + fix_bad(fe.y) + fix_bad(fe.z);
         let qe = fix(fe.z);
         vals[Q_U] = qe;
+        if (P.x_on != 0u) {
+            // §4.4 U_total = U + Σ e·E* (ADR-0022); the same fix(E*) the §6.7 channel books
+            let aid = bitcast<u32>(w.w);
+            if (xs[aid] != 0u) {
+                vals[Q_U] = add64(qe, fix(tables[OFF_ESTAR + bitcast<u32>(w.z)]));
+            }
+        }
         if (book) {
             // §8.1 Sekimoto heat of the move just made, booked at T(x_old) and its class.
             let xo = pos_cur[si];
@@ -707,6 +741,9 @@ fn fold_reactions() {
 
 fn step_inc() {
     atomicStore(&rxn[P.rl_base], 0u);   // proposer list consumed
+    if (P.x_on != 0u) {
+        atomicStore(&rxn[P.xl_base], 0u);
+    }
     let s0 = ctrl[0] + 1u;
     ctrl[0] = s0;
     if (s0 == 0u) {
@@ -1435,6 +1472,398 @@ fn k_react(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: 
     }
 }
 
+// ------------------------------------------------------------------ §6.7 excitation channel (ADR-0022)
+// Spec v0.3-draft (PROPOSED law). Contract: oracle/ark_oracle/excitation.py excite_sweep (draws,
+// N_b, null rule, Λ̂ = max, T, acceptance, event layout). It runs after the §6.2 sweep with the
+// same spatial colouring (§10.3): the attempting atoms of each reaction cell in (XORDER word 0,
+// id) order, cells of one colour class in parallel, colour classes in the fixed sequence. A flip
+// touches only b; a coupled move touches b and j ∈ N_b (r_bj < r_react), the same footprint as a
+// §6.2 pair move, so the colouring constraint is unchanged. Positions are frozen during the
+// channel, so N_b, Λ̂ and T are computed once per attempt by k_x_prep. Only b changes e, and each
+// atom is visited at most once per step. The ledger change of an accepted move is booked exactly
+// in fixed point: Σ_p fix(E_p') − fix(E_p) (patch_pair) ± fix(E*_{t_b}), the same fix(E*) that
+// k_forces adds to U_total, at the class of T(x_b) (flip) or T(midpoint) (coupled).
+const X_ATTEMPTS: u32 = 0u;
+const X_FLIP_PROP: u32 = 1u;
+const X_COUP_PROP: u32 = 2u;
+const X_INVALID: u32 = 3u;
+const X_REJECT: u32 = 4u;
+const X_FLIP_UP: u32 = 5u;
+const X_FLIP_DOWN: u32 = 6u;
+const X_CFORM: u32 = 7u;
+const X_CBREAK: u32 = 8u;
+const N_XTOT: u32 = 9u;
+
+fn x_ev_inc(idx: u32) {   // 64-bit excitation counter idx (sim.rs XEvents layout)
+    let w = P.xev + 2u * idx;
+    let old = atomicAdd(&rxn[w], 1u);
+    if (old == 0xffffffffu) {
+        atomicAdd(&rxn[w + 1u], 1u);
+    }
+}
+
+// Excitation histogram (observation only, law 6; integer atomics, §10.5; no kernel reads it).
+// kind 0 flip up, 1 flip down, 2 coupled Form, 3 coupled Break; es = Δ(Σ e·E*), du = booked ΔU.
+fn xhist_event(kind: u32, p: vec2<f32>, es: vec2<u32>, du: vec2<u32>) {
+    if (P.h_nd == 0u) {
+        return;
+    }
+    let bv = h_bin(p);
+    let nd = P.h_nd;
+    let ncnt = 4u * P.h_nv * nd;
+    let i = (kind * P.h_nv + bv.y) * nd + bv.x;
+    let w = P.xh_base + 2u * i;
+    let old = atomicAdd(&rxn[w], 1u);
+    if (old == 0xffffffffu) {
+        atomicAdd(&rxn[w + 1u], 1u);
+    }
+    rx_add64(P.xh_base + 2u * (ncnt + i), es);
+    rx_add64(P.xh_base + 2u * (2u * ncnt + i), du);
+}
+
+// §6.7 Λ̂(i, j) = max over single catalysts c ∉ {i, j} within r_cat of the canonical i–j midpoint
+// of λ_{t_c}(t_i, t_j) (review R1: the single best catalyst, not the §6.3 sum); 0 if none (λ ≥ 0).
+fn catalysis_max(i: u32, j: u32, xi: vec2<f32>, xj: vec2<f32>, ti: u32, tj: u32) -> f32 {
+    let m = pair_midpoint(i, j, xi, xj);
+    let r2max = P.r_cat * P.r_cat;
+    let cm = cell_index(m);
+    var lmax = 0.0;
+    for (var v = 0u; v < n_stencil(); v++) {
+        let cc = stencil_cell(cm, v);
+        for (var k = cell_start[cc]; k < cell_start[cc + 1u]; k++) {
+            let w = sorted[k];
+            let c = bitcast<u32>(w.w);
+            if (c == i || c == j) {
+                continue;
+            }
+            let dx = minimg(w.x - m.x);
+            let dy = minimg(w.y - m.y);
+            if (dx * dx + dy * dy < r2max) {
+                lmax = max(lmax, tables[OFF_LAM + (bitcast<u32>(w.z) * MAXK + ti) * MAXK + tj]);
+            }
+        }
+    }
+    return lmax;
+}
+
+// XPROPOSE coin per atom (one thread per sorted index), as k_rxn_mark: attempting atoms go to
+// the global excitation list; its order is erased later by the (XORDER key, id) sort.
+@compute @workgroup_size(WG)
+fn k_x_mark(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>,
+            @builtin(local_invocation_id) lid: vec3<u32>) {
+    let k = linear_wg(wid, nwg) * WG + lid.x;
+    if (lid.x == 0u) {
+        atomicStore(&mk_cnt, 0u);
+    }
+    workgroupBarrier();
+    var prop = false;
+    if (k < P.n) {
+        let a = bitcast<u32>(sorted[k].w);
+        let wp = philox(vec4<u32>(ctrl[0], a, 0u, 0u), vec2<u32>(P.kxp0, P.kxp1));
+        prop = u53_lt_int(wp, P.xprop_hi, P.xprop_lo);
+    }
+    var local = 0u;
+    if (prop) {
+        local = atomicAdd(&mk_cnt, 1u);
+    }
+    workgroupBarrier();
+    if (lid.x == 0u) {
+        let c = atomicLoad(&mk_cnt);
+        var base = 0u;
+        if (c > 0u) {
+            base = atomicAdd(&rxn[P.xl_base], c);
+        }
+        mk_base = base;
+    }
+    workgroupBarrier();
+    if (prop) {
+        let t = mk_base + local;
+        if (t < P.gcap) {
+            atomicStore(&rxn[P.xl_glist + t], k);
+        } else {
+            atomicAdd(&rxn[RX_ERR], 1u);
+        }
+    }
+}
+
+// Static part of one excitation attempt (positions, types and draws only), one thread per
+// attempting atom. Record fields as RS / R_* (k_rxn_prep): R_FLAGS bit 0 = flip; R_G = coupled
+// G‡ = max(0, G_x − Λ̂); R_T, R_CLS = T and class at x_b (flip) or at the b–j midpoint (coupled).
+@compute @workgroup_size(WG)
+fn k_x_prep(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>,
+            @builtin(local_invocation_id) lid: vec3<u32>) {
+    let t = linear_wg(wid, nwg) * WG + lid.x;
+    if (t >= min(atomicLoad(&rxn[P.xl_base]), P.gcap)) {
+        return;
+    }
+    let kb = atomicLoad(&rxn[P.xl_glist + t]);
+    let step = ctrl[0];
+    let wb = sorted[kb];
+    let xb = vec2<f32>(wb.x, wb.y);
+    let b = bitcast<u32>(wb.w);
+    let tb = bitcast<u32>(wb.z);
+    let sb = cell_atoms[kb];
+    let ctr = vec4<u32>(step, b, 0u, 0u);
+    let flip = philox(ctr, vec2<u32>(P.kxk0, P.kxk1)).x < 0x80000000u;   // u53 < 1/2 <=> w0 < 2^31
+    let wacc = philox(ctr, vec2<u32>(P.kxa0, P.kxa1));
+    let o = P.rl_rec + t * RS;
+    rrec[o + R_KEY] = philox(ctr, vec2<u32>(P.kxo0, P.kxo1)).x;
+    rrec[o + R_B] = b;
+    rrec[o + R_KB] = kb;
+    rrec[o + R_SB] = sb;
+    rrec[o + R_ACC0] = wacc.x;
+    rrec[o + R_ACC1] = wacc.y;
+    rrec[o + R_TB] = tb;
+    rrec[o + R_P] = NONE;
+    var n = 0u;
+    if (flip) {
+        let tc = temp_class(xb);
+        rrec[o + R_T] = bitcast<u32>(tc.x);
+        rrec[o + R_CLS] = u32(tc.y);
+    } else {
+        // N_b: atoms j != b with r_bj < r_react, bonded included, sorted by id (§6.2 list, R3)
+        let rr2 = P.r_react * P.r_react;
+        var nbl: array<vec2<u32>, NB_MAX>;   // (id, index into sorted)
+        let cb = cell_index(xb);
+        for (var v = 0u; v < n_stencil(); v++) {
+            let cc = stencil_cell(cb, v);
+            for (var k = cell_start[cc]; k < cell_start[cc + 1u]; k++) {
+                let w = sorted[k];
+                let j = bitcast<u32>(w.w);
+                let dx = minimg(w.x - xb.x);
+                let dy = minimg(w.y - xb.y);
+                if (j != b && dx * dx + dy * dy < rr2) {
+                    if (n >= NB_MAX) {
+                        atomicAdd(&rxn[RX_ERR], 1u);
+                        continue;
+                    }
+                    var z = n;
+                    while (z > 0u && nbl[z - 1u].x > j) {
+                        nbl[z] = nbl[z - 1u];
+                        z--;
+                    }
+                    nbl[z] = vec2<u32>(j, k);
+                    n++;
+                }
+            }
+        }
+        if (n > 0u) {
+            let pw = philox(ctr, vec2<u32>(P.kxq0, P.kxq1)).x;
+            let kp = nbl[pick(pw, n)].y;
+            let wp = sorted[kp];
+            let xp = vec2<f32>(wp.x, wp.y);
+            let p = bitcast<u32>(wp.w);
+            let tp = bitcast<u32>(wp.z);
+            let r = dist(xb, xp);
+            rrec[o + R_P] = p;
+            rrec[o + R_SP] = cell_atoms[kp];
+            rrec[o + R_KP] = kp;
+            rrec[o + R_TP] = tp;
+            rrec[o + R_R] = bitcast<u32>(r);
+            rrec[o + R_DELTA] = bitcast<u32>(form_delta(r, tb, tp));
+            rrec[o + R_G] = bitcast<u32>(max(0.0, P.gx - catalysis_max(b, p, xb, xp, tb, tp)));
+            let tc = temp_class(pair_midpoint(b, p, xb, xp));
+            rrec[o + R_T] = bitcast<u32>(tc.x);
+            rrec[o + R_CLS] = u32(tc.y);
+        }
+    }
+    rrec[o + R_FLAGS] = select(0u, 1u, flip) | (min(n, 0xffffu) << 16u);
+    let rc = rcell_coord(xb.y) * P.nc_r + rcell_coord(xb.x);
+    let q = atomicAdd(&rxn[P.xl_base + 1u + rc], 1u);
+    if (q < P.rcap) {
+        atomicStore(&rxn[P.xl_list + rc * P.rcap + q], t);
+    } else {
+        atomicAdd(&rxn[RX_ERR], 1u);
+    }
+}
+
+// One thread per reaction cell of colour class COLOUR: the cell's excitation attempts in
+// (XORDER, id) order, applied sequentially (§6.7, null rule, §6.4 acceptance).
+var<workgroup> xt_tot: array<atomic<u32>, 9>;
+
+@compute @workgroup_size(WG)
+fn k_xreact(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>,
+            @builtin(local_invocation_id) lid: vec3<u32>) {
+    let t = linear_wg(wid, nwg) * WG + lid.x;
+    let m = P.ncol;
+    let ox = COLOUR % m;
+    let oy = COLOUR / m;
+    let nx = (P.nc_r - ox + m - 1u) / m;
+    let ny = (P.nc_r - oy + m - 1u) / m;
+    var tot: array<u32, 9>;
+    for (var q = 0u; q < N_XTOT; q++) {
+        tot[q] = 0u;
+    }
+    if (lid.x < N_XTOT) {
+        atomicStore(&xt_tot[lid.x], 0u);
+    }
+    workgroupBarrier();
+    var cnt = 0u;
+    var rc = 0u;
+    if (t < nx * ny) {
+        rc = (oy + m * (t / nx)) * P.nc_r + ox + m * (t % nx);
+        let c0 = atomicLoad(&rxn[P.xl_base + 1u + rc]);
+        cnt = min(c0, P.rcap);
+        if (c0 > 0u) {
+            atomicStore(&rxn[P.xl_base + 1u + rc], 0u);
+        }
+    }
+    let lb = P.xl_list + rc * P.rcap;
+    for (var q = 1u; q < cnt; q++) {
+        let r = atomicLoad(&rxn[lb + q]);
+        let key = rrec[P.rl_rec + r * RS + R_KEY];
+        let id_ = rrec[P.rl_rec + r * RS + R_B];
+        var z = q;
+        loop {
+            if (z == 0u) {
+                break;
+            }
+            let r2 = atomicLoad(&rxn[lb + z - 1u]);
+            let key2 = rrec[P.rl_rec + r2 * RS + R_KEY];
+            let id2 = rrec[P.rl_rec + r2 * RS + R_B];
+            if (key2 < key || (key2 == key && id2 < id_)) {
+                break;
+            }
+            atomicStore(&rxn[lb + z], r2);
+            z--;
+        }
+        atomicStore(&rxn[lb + z], r);
+    }
+    var err = 0u;
+    var qacc: array<vec2<u32>, 4>;
+    for (var q = 0u; q < 4u; q++) {
+        qacc[q] = vec2<u32>(0u, 0u);
+    }
+    var sacc = vec2<u32>(0u, 0u);
+    var uacc = vec2<u32>(0u, 0u);
+    for (var pi = 0u; pi < cnt; pi++) {
+        let o = P.rl_rec + atomicLoad(&rxn[lb + pi]) * RS;
+        let b = rrec[o + R_B];
+        let sb = rrec[o + R_SB];
+        let flags = rrec[o + R_FLAGS];
+        let wacc = vec4<u32>(rrec[o + R_ACC0], rrec[o + R_ACC1], 0u, 0u);
+        let tb = rrec[o + R_TB];
+        let T = bitcast<f32>(rrec[o + R_T]);
+        let cls = min(rrec[o + R_CLS], MAX_CLASSES - 1u);
+        let es = tables[OFF_ESTAR + tb];
+        let qes = fix(es);
+        let eb = xs[b];
+        tot[X_ATTEMPTS]++;
+        if ((flags & 1u) != 0u) {
+            // ---------------- Flip: e_b -> 1 − e_b, ΔE = ±E*, G‡ = G_x (not catalysed), T(x_b)
+            tot[X_FLIP_PROP]++;
+            let up = eb == 0u;
+            var dE = es;
+            var du = qes;
+            if (!up) {
+                dE = -es;
+                du = neg64(qes);
+            }
+            if (u53_lt(wacc, exp(-(max(0.0, dE) + P.gx) / T))) {
+                xs[b] = select(0u, 1u, up);
+                if (up) {
+                    x_ev_inc(N_XTOT + 2u * tb);
+                    tot[X_FLIP_UP]++;
+                } else {
+                    x_ev_inc(N_XTOT + 2u * tb + 1u);
+                    tot[X_FLIP_DOWN]++;
+                }
+                let wb = sorted[rrec[o + R_KB]];
+                xhist_event(select(1u, 0u, up), vec2<f32>(wb.x, wb.y), du, du);
+                qacc[cls] = add64(qacc[cls], du);
+                uacc = add64(uacc, du);
+                sacc = add64(sacc, fix(-dE / T));
+                err = err + fix_bad(-dE / T);
+            } else {
+                tot[X_REJECT]++;
+            }
+            continue;
+        }
+        // ---------------- Coupled Form (b excited) / Break (b ground) with j ∈ N_b
+        tot[X_COUP_PROP]++;
+        let n = flags >> 16u;
+        if (n == 0u) {
+            tot[X_INVALID]++;
+            continue;
+        }
+        let p = rrec[o + R_P];
+        let sp = rrec[o + R_SP];
+        let tp = rrec[o + R_TP];
+        let rowb = bonds[sb];
+        let bonded = is_bonded(rowb, p);
+        if (bonded == (eb != 0u)) {
+            tot[X_INVALID]++;                 // null rule: bonded and excited, or free and ground
+            continue;
+        }
+        if (!bonded && (degree(rowb) >= valence(tb) || degree(bonds[sp]) >= valence(tp))) {
+            tot[X_INVALID]++;
+            continue;
+        }
+        let delta = bitcast<f32>(rrec[o + R_DELTA]);
+        var dE = delta - es;                  // Form b–j, b's E* paid into it
+        var des = neg64(qes);
+        if (bonded) {
+            dE = es - delta;                  // Break b–j, b excited
+            des = qes;
+        }
+        let G = bitcast<f32>(rrec[o + R_G]);
+        if (u53_lt(wacc, exp(-(max(0.0, dE) + G) / T))) {
+            let r = bitcast<f32>(rrec[o + R_R]);
+            let pr = (tb * P.k + tp) * P.nbins + rbin(r);
+            let kk = P.k * P.k * P.nbins;
+            if (bonded) {
+                row_remove(sb, i32(p));
+                row_remove(sp, i32(b));
+                xs[b] = 1u;
+                x_ev_inc(N_XTOT + 2u * P.k + kk + pr);
+                tot[X_CBREAK]++;
+            } else {
+                let ok1 = row_add(sb, i32(p), i32(sp));
+                let ok2 = row_add(sp, i32(b), i32(sb));
+                if (!ok1 || !ok2) {
+                    err++;
+                }
+                xs[b] = 0u;
+                x_ev_inc(N_XTOT + 2u * P.k + pr);
+                tot[X_CFORM]++;
+            }
+            let wb = sorted[rrec[o + R_KB]];
+            let wp = sorted[rrec[o + R_KP]];
+            let xb = vec2<f32>(wb.x, wb.y);
+            let xp = vec2<f32>(wp.x, wp.y);
+            var bad = 0u;
+            let du = add64(patch_pair(sb, sp, xb, xp, tb, tp, !bonded, &bad), des);
+            xhist_event(select(2u, 3u, bonded), pair_midpoint(b, p, xb, xp), des, du);
+            qacc[cls] = add64(qacc[cls], du);
+            uacc = add64(uacc, du);
+            sacc = add64(sacc, fix(-dE / T));
+            err = err + bad + fix_bad(-dE / T);
+        } else {
+            tot[X_REJECT]++;
+        }
+    }
+    for (var q = 0u; q < 4u; q++) {
+        rx_add64(RX_Q + 2u * q, qacc[q]);
+    }
+    rx_add64(RX_S, sacc);
+    rx_add64(RX_DU, uacc);
+    if (err > 0u) {
+        atomicAdd(&rxn[RX_ERR], err);
+    }
+    for (var q = 0u; q < N_XTOT; q++) {
+        if (tot[q] != 0u) {
+            atomicAdd(&xt_tot[q], tot[q]);
+        }
+    }
+    workgroupBarrier();
+    if (lid.x < N_XTOT) {
+        let v = atomicLoad(&xt_tot[lid.x]);
+        if (v != 0u) {
+            rx_add64(P.xev + 2u * lid.x, vec2<u32>(v, 0u));
+        }
+    }
+}
+
 // ------------------------------------------------------------------ kernels: slot reorder (locality)
 // Run right after a step: cell_atoms (sorted by cell, then id) defines the new slot order.
 // Gathers the current state (cur) into the other ping-pong buffers (new) and the slot-indexed
@@ -1453,7 +1882,7 @@ fn k_reorder_gather(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgrou
     tmp_types[k] = types[old];
     tmp_bonds[k] = bonds[old];
     let a = id[old];
-    tmp_id[k] = a;
+    tmp_types[P.n + k] = a;
     slot_of[a] = k;
 }
 

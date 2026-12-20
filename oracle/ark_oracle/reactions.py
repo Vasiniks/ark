@@ -98,7 +98,15 @@ def kahan_add(Q, Qc, c, x):
 
 @njit(cache=True)
 def gather_neighbors(b, pos, L, nc, cell_of, cell_start, cell_atoms, rreact, buf):
-    """N_b: atoms j ≠ b with r_bj < r_react, ascending index. Returns |N_b|."""
+    """§6.2 N_b (also the §6.7 coupled-move list, ADR-0022 review R3). Writes into buf[:n] and
+    returns n = |N_b|.
+
+    Guarantee (tested in test_excitation.py::test_neighbour_list_sorted_by_index_position_only):
+    N_b is every atom j ≠ b with minimum-image r_bj < r_react (strict), decided by position only.
+    Bonds are not read: bonded partners within r_react are included, a bonded partner stretched
+    beyond r_react is not. The list is strictly ascending by atom index, independent of the cell
+    traversal order (insertion sort below), so the pick j = N_b[(u32·|N_b|) >> 32] is the same
+    for a move and its reverse."""
     n = 0
     xb = pos[b, 0]
     yb = pos[b, 1]

@@ -20,12 +20,16 @@ Export directory format ("ark-export-v1"), all little-endian, row-major:
   traj_<n>.f64     float64[N, 2] oracle positions after n motion steps with
                    p_att = 0 (bonds frozen), starting at meta.step (optional)
   philox.json      Philox / uniform / normal vectors from the oracle (rng.py)
+  e.i8             int8[N] per-atom excited state e (ADR-0022, spec v0.3-draft); written only
+                   with the excitation law on (absent = all ground)
+
+ADR-0022 excitation law (PROPOSED, spec v0.3-draft §6.7; engine support since the engine port):
+meta.json carries "law_excitation" (the oracle RunConfig flag) and "Estar" (E*_t per type: the
+oracle's own §3.6 CHEM group-4 draw for Track B, the designed values for Track A). Estar is written
+for every Track B export, so `ark-engine --law-excitation` can switch the law on later; G_x and an
+explicit p_x test override travel in physics / physics_overrides like every other constant.
 
 Only the oracle's public functions are used; nothing in oracle/ is modified.
-
-Not supported (the engine does not implement it yet): the ADR-0022 excitation law (spec
-v0.3-draft, §6.7). This format carries no per-atom excited state e, so `export_meta` refuses a
-Simulation with the law on instead of silently dropping e.
 """
 from __future__ import annotations
 
@@ -40,7 +44,7 @@ import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "oracle"))
 
-from ark_oracle.config import SPEC_VERSION, RunConfig  # noqa: E402
+from ark_oracle.config import SPEC_VERSION, SPEC_VERSION_EXCITATION, RunConfig  # noqa: E402
 from ark_oracle.observe import summary  # noqa: E402
 from ark_oracle.simulation import Simulation  # noqa: E402
 
@@ -67,13 +71,13 @@ def parse_vent(s: str, L: float) -> dict:
 
 
 def make_config(N, L, chem_seed, run_seed, vents, p_att=None, integrator="lm", dt=None, chemistry=None,
-                overrides=None) -> RunConfig:
+                overrides=None, law_excitation=False) -> RunConfig:
     over = dict(overrides or {})
     if p_att is not None:
         over["p_att"] = float(p_att)
     chem = chemistry if chemistry is not None else {"seed": chem_seed}
     return RunConfig(N=N, L=L, run_seed=run_seed, chemistry=chem, vents=list(vents),
-                     integrator=integrator, dt=dt, physics_overrides=over)
+                     integrator=integrator, dt=dt, physics_overrides=over, law_excitation=bool(law_excitation))
 
 
 def read_export(d) -> dict:
@@ -84,6 +88,8 @@ def read_export(d) -> dict:
            "pos": np.fromfile(d / "pos.f64", dtype="<f8").reshape(N, 2),
            "types": np.fromfile(d / "types.i32", dtype="<i4"),
            "bonds": np.fromfile(d / "bonds.i32", dtype="<i4").reshape(N, 4)}
+    ep = d / "e.i8"
+    out["e"] = np.fromfile(ep, dtype="i1") if ep.exists() else np.zeros(N, dtype=np.int8)
     return out
 
 
@@ -99,11 +105,15 @@ def sim_from_export(d, p_att=0.0, threads=0, run_seed=None) -> Simulation:
     seed = m["run_seed"] if run_seed is None else int(run_seed)
     cfg = make_config(m["n"], m["l"], m["chem_seed"], seed, m["vents_cfg"], p_att=p_att,
                       integrator=m["integrator"], dt=m["physics"]["dt"], chemistry=m.get("chemistry_cfg"),
-                      overrides=m.get("physics_overrides"))
+                      overrides=m.get("physics_overrides"), law_excitation=m.get("law_excitation", False))
     sim = Simulation(cfg)
     assert np.array_equal(sim.types, ex["types"]), "type layout differs from export"
     sim.pos[:] = ex["pos"]
     sim.bonds[:] = ex["bonds"]
+    if sim.law_x:
+        sim.e[:] = ex["e"]
+    elif np.any(ex["e"] != 0):
+        raise ValueError("export carries excited atoms but its excitation law flag is off")
     sim.step = int(m["step"])
     sim._refresh()
     sim.U0 = sim.recompute_U()
@@ -121,15 +131,30 @@ def write_meta(path, meta):
     os.replace(tmp, path)
 
 
-def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -> dict:
+def excitation_energies(sim: Simulation):
+    """§3.6 E*_t for the export: the Simulation's own values with the law on, else the oracle's
+    Track B CHEM group-4 draw (or Track A designed values); None if a Track A chemistry gives none."""
     if getattr(sim, "law_x", False):
-        raise NotImplementedError("ark-export-v1 carries no excited state e: the engine does not yet implement "
-                                  "the ADR-0022 excitation law (spec v0.3-draft, §6.7)")
+        return [float(x) for x in sim.Estar]
+    try:
+        return [float(x) for x in sim.chem.excitation_energies(sim.phys)]
+    except ValueError:
+        return None
+
+
+def write_excited(out, sim: Simulation):
+    """e.i8 (ADR-0022) when the law is on; nothing otherwise (v0.2.3 exports are unchanged)."""
+    if getattr(sim, "law_x", False):
+        write_bin(pathlib.Path(out) / "e.i8", sim.e, "i1")
+
+
+def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -> dict:
     ph = sim.phys
+    law_x = bool(getattr(sim, "law_x", False))
     st = summary(sim.pos, sim.types, sim.bonds, sim.L, sim.chem.K)
     meta = {
         "format": FORMAT,
-        "spec_version": SPEC_VERSION,
+        "spec_version": SPEC_VERSION_EXCITATION if law_x else SPEC_VERSION,
         "n": int(sim.N),
         "l": float(sim.L),
         "k": int(sim.chem.K),
@@ -155,5 +180,11 @@ def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -
         "observables": {k: int(st[k]) for k in ["n_bonds", "n_molecules", "n_distinct", "largest_molecule",
                                                 "n_free_atoms"]},
     }
+    es = excitation_energies(sim)
+    if es is not None:
+        meta["Estar"] = es
+    if law_x:
+        meta["law_excitation"] = True
+        meta["n_excited"] = int(np.count_nonzero(sim.e))
     meta.update(extra)
     return meta

@@ -183,6 +183,10 @@ def excite_sweep(step, pos, types, bonds, e, Estar, valence, eps, Btab, lam, P, 
                 xtotals[X_INVALID] += 1
                 continue
         r = pair_dist(b, j, pos, L)[2]
+        # Coupled ΔE = ΔE_Form/Break of the b–j bond ∓ E*_{t_b}. When the ADR-0017 candidate law is
+        # on (bn != 0), the bond part includes bendseg.bond_extra (the bending and non-crossing terms
+        # of b–j), exactly as the §6.2 Form/Break does, so ΔE stays U_total(after) − U_total(before).
+        # (docs/reviews/2026-12-20-adr-0022-oracle.md, R1)
         if bonded:
             dE = -form_delta(r, tb, tj, eps, Btab, P)
             if bn:

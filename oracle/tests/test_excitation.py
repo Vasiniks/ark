@@ -4,12 +4,15 @@ Validation steps 1–4 of ADR-0022 plus the R4 ledger test and determinism.
   1. nesting: law off, and law on with p_x = 0, are v0.2.3 bit for bit (hashes recorded from the
      v0.2.3 code at commit 52c90cc, darwin-arm64); CHEM groups 0–3 unchanged (R2);
   2. exact detailed balance: per-visit kernels of the §6.2 sweep and the §6.7 channel built by
-     enumeration (oracle primitives for N_b, ΔE, Λ, Λ̂, T), π K = π for Boltzmann on U_total, and
-     the stationary law of the full step is π; plus a sampling test of the real oracle kernel;
+     enumeration twice, from oracle primitives and from an independent plain-Python reference
+     written from the spec (oracle code review R3); every transition (target, ΔE, G‡, T) agrees to
+     1e-12, π K = π for Boltzmann on the reference U_total, and the stationary law of the full step
+     is π; a negative control shows a perturbed reference fails; plus a sampling test of the real
+     oracle kernel. R5: N_b is sorted by index, by position only;
   3. dead universe: excited fraction per type -> 1/(1 + e^{E*/T}), zero net flux, ledger closes;
   4. rates: (a) flip decay = k_att·½·e^{−G_x}, unchanged by catalysts; (b) catalysed loss follows
      Λ̂ = max and does not saturate with crowd size (the §6.3 sum would); (c) coupled rate lowered
-     by Λ̂, clamped at 0;
+     by Λ̂, clamped at 0 (reversible motifs, exact exposures, power to see a 5 % bias);
   R4: ledger over coupled-Form-then-plain-Break cycles; determinism with the law on.
 Small G_x and E* are used where a test needs speed; the formulas are general.
 """
@@ -26,10 +29,10 @@ import pytest
 
 from ark_oracle.chemistry import Chemistry
 from ark_oracle.config import SPEC_VERSION, SPEC_VERSION_EXCITATION, RunConfig
-from ark_oracle.energy import u_b, u_nb
 from ark_oracle.excitation import X_CBREAK, X_CFORM, catalysis_max
 from ark_oracle.reactions import (T_BREAK, T_FORM, T_SWAP, acceptance, catalysis_pair, form_delta,
-                                  gather_neighbors, pair_midpoint, swap_centroid, swap_lambda)
+                                  gather_neighbors, pair_dist, pair_midpoint, swap_centroid, swap_delta,
+                                  swap_lambda)
 from ark_oracle.rng import Purpose, derive_key, philox_py
 from ark_oracle.simulation import Simulation
 from ark_oracle.temperature import temp_and_class
@@ -128,7 +131,7 @@ def test_chem_groups_0_to_3_unchanged_and_estar_draw():
     assert list(Chemistry.designed([1], eps=[[0.0]], B=[[0.0]], Estar=[2.5]).excitation_energies()) == [2.5]
 
 
-def test_spec_version_recorded_and_engine_export_refused(tmp_path):
+def test_spec_version_recorded_and_engine_export_carries_e_and_estar(tmp_path):
     from ark_oracle.run import execute
     for law, want in ((False, SPEC_VERSION), (True, SPEC_VERSION_EXCITATION)):
         cfg = RunConfig(run_id=f"x{int(law)}", N=100, steps=20, n_obs=10, n_check=10, chemistry={"seed": 2},
@@ -136,16 +139,43 @@ def test_spec_version_recorded_and_engine_export_refused(tmp_path):
         d = execute(cfg, out_root=tmp_path, quiet=True)
         conf = json.loads((d / "config.json").read_text())
         assert conf["spec_version"] == want
+        assert ("excitation" in conf) == law
+        if law:
+            assert conf["excitation"]["engine_support"] is True
         head = (d / "metrics.csv").read_text().splitlines()[0].split(",")
         assert ("n_excited_t0" in head) == law and ("flip_up_events" in head) == law
         assert (d / "snapshots" / "e_10.i8").exists() == law
         z = np.load(d / "final_state.npz")
         assert ("e" in z) == law
     assert want == "v0.3-draft"
+    # the engine export (engine/tools/ark_export.py) carries e (e.i8) and E* (meta "Estar") with the
+    # law on, round-trips them into a Simulation, and leaves law-off exports as v0.2.3 (no e.i8)
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "engine" / "tools"))
     import ark_export
-    with pytest.raises(NotImplementedError):
-        ark_export.export_meta(_xsim(N=100, chem={"seed": 2}), 2, [], {})
+    for law in (False, True):
+        sim = _xsim(N=100, chem={"seed": 2}, run_seed=4) if law else small_sim(N=100, chem={"seed": 2}, run_seed=4)
+        if law:
+            sim.e[::7] = 1
+            _reset_U0(sim)
+        out = tmp_path / f"export{int(law)}"
+        out.mkdir()
+        ark_export.write_bin(out / "pos.f64", sim.pos, "<f8")
+        ark_export.write_bin(out / "types.i32", sim.types, "<i4")
+        ark_export.write_bin(out / "bonds.i32", sim.bonds, "<i4")
+        ark_export.write_excited(out, sim)
+        meta = ark_export.export_meta(sim, 2, [], {})
+        ark_export.write_meta(out / "meta.json", meta)
+        assert meta["spec_version"] == (SPEC_VERSION_EXCITATION if law else SPEC_VERSION)
+        assert meta["Estar"] == [float(x) for x in Chemistry.from_seed(2).excitation_energies()]
+        assert (out / "e.i8").exists() == law and meta.get("law_excitation", False) == law
+        ex = ark_export.read_export(out)
+        assert np.array_equal(ex["e"], sim.e if law else np.zeros(sim.N))
+        back = ark_export.sim_from_export(out)
+        assert back.law_x == law
+        if law:
+            assert meta["n_excited"] == int(sim.e.sum()) > 0
+            assert np.array_equal(back.e, sim.e) and np.array_equal(back.Estar, sim.Estar)
+            assert abs(back.recompute_U() - sim.recompute_U()) < 1e-9
 
 
 # =============================================================== 2. detailed balance (enumeration)
@@ -153,45 +183,25 @@ def test_spec_version_recorded_and_engine_export_refused(tmp_path):
 # 4 atoms: three type-0 (valence 2) and one type-1 (valence 1); every pair within r_react, and every
 # pair midpoint has two other atoms within r_cat, so Λ̂ (max) and Λ (sum) differ.
 POS4 = [[3.0, 3.0], [4.0, 3.0], [4.1, 4.05], [2.95, 4.0]]
+# the same configuration translated by (−3.5, −3.5) mod L = 12: it straddles the corner of the torus,
+# so every distance, midpoint, catalyst distance and centroid needs the minimum image (§1.2)
+POS4_WRAPPED = [[(x - 3.5) % 12.0, (y - 3.5) % 12.0] for x, y in POS4]
 CHEM4 = {"designed": {
     "valence": [2, 1], "counts": [3, 1], "Estar": [1.2, 0.7],
     "traits": {"theta": [0.3, 2.0], "phi": [0.4, 1.3], "psi": [0.8, 0.8]},
     "label": "ADR-0022 detailed-balance test"}}
 
 
-def _pairs(sim):
-    out = []
-    for i, j in itertools.combinations(range(sim.N), 2):
-        r = float(np.hypot(*(sim.pos[i] - sim.pos[j])))
-        if r < sim.phys.r_c:
-            out.append((i, j, r))
-    return out
-
-
-def _enumerate_states(sim):
-    """Every valence-respecting bond set (pairs within r_react) × every e vector, with an
-    independent U_total = Σ pair terms + Σ e E*."""
-    P = sim.P
-    pairs = _pairs(sim)
-    rpairs = [(i, j) for i, j, r in pairs if r < sim.phys.r_react]
-    states, U = [], []
+def _bond_states(N, rpairs, valence):
+    """Every valence-respecting bond set over `rpairs` × every e vector (pure combinatorics)."""
+    states = []
     for mask in range(1 << len(rpairs)):
         bs = frozenset(p for k, p in enumerate(rpairs) if mask >> k & 1)
-        deg = np.zeros(sim.N, int)
-        for i, j in bs:
-            deg[i] += 1
-            deg[j] += 1
-        if np.any(deg > sim.valence[sim.types]):
+        if any(_deg(bs, i) > valence[i] for i in range(N)):
             continue
-        Ub = 0.0
-        for i, j, r in pairs:
-            ti, tj = sim.types[i], sim.types[j]
-            Ub += (u_b(r, sim.Btab[ti, tj], P[2], P[3])[0] if (i, j) in bs
-                   else u_nb(r, sim.eps[ti, tj], P[0], P[1], P[13])[0])
-        for e in itertools.product((0, 1), repeat=sim.N):
+        for e in itertools.product((0, 1), repeat=N):
             states.append((bs, e))
-            U.append(Ub + sum(e[i] * sim.Estar[sim.types[i]] for i in range(sim.N)))
-    return states, np.array(U)
+    return states
 
 
 def _set_state(sim, st):
@@ -219,8 +229,16 @@ def _deg(bs, i):
     return sum(1 for p in bs if i in p)
 
 
-def _kernel_x(sim, states, index, U, b):
-    """§6.7 per-visit kernel of atom b (given that b attempts), from the oracle's primitives."""
+# ---- kernel side: per-visit kernels built from the oracle's own primitives
+
+def _kernel_rpairs(sim):
+    return [(i, j) for i, j in itertools.combinations(range(sim.N), 2)
+            if pair_dist(i, j, sim.pos, sim.L)[2] < sim.phys.r_react]
+
+
+def _kernel_x(sim, states, index, U, b, rec):
+    """§6.7 per-visit kernel of atom b (given that b attempts), from the oracle's primitives.
+    rec[(b, s, move)] = (t, ΔE, G‡, T) for every proposed valid transition."""
     n = len(states)
     K = np.zeros((n, n))
     c = sim.cells
@@ -234,7 +252,9 @@ def _kernel_x(sim, states, index, U, b):
         t = index[(bs, tuple(e2))]
         dE = sim.Estar[tb] if e[b] == 0 else -sim.Estar[tb]
         assert abs(dE - (U[t] - U[s])) < 1e-12
-        a = acceptance(dE, Gx, _T(sim, *sim.pos[b]))
+        T = _T(sim, *sim.pos[b])
+        rec[(b, s, "flip")] = (t, dE, Gx, T)
+        a = acceptance(dE, Gx, T)
         K[s, t] += 0.5 * a
         K[s, s] += 0.5 * (1 - a)
         # coupled (prob ½): j uniform in N_b; null rule otherwise
@@ -244,7 +264,7 @@ def _kernel_x(sim, states, index, U, b):
         for j in NB:
             w = 0.5 / len(NB)
             pr = (min(b, j), max(b, j))
-            r = float(np.hypot(*(sim.pos[b] - sim.pos[j])))
+            r = pair_dist(b, j, sim.pos, sim.L)[2]
             tj = sim.types[j]
             if pr in bs and e[b] == 0:
                 bs2 = bs - {pr}
@@ -264,14 +284,17 @@ def _kernel_x(sim, states, index, U, b):
             assert lh == catalysis_max(j, b, sim.pos, sim.types, sim.lam, sim.L, c.nc, c.cell_start,
                                        c.cell_atoms, sim.phys.r_cat)
             mx, my = pair_midpoint(b, j, sim.pos, sim.L)
-            a = acceptance(dE, max(0.0, Gx - lh), _T(sim, mx, my))
+            G, T = max(0.0, Gx - lh), _T(sim, mx, my)
+            rec[(b, s, "coupled", j)] = (t, dE, G, T)
+            a = acceptance(dE, G, T)
             K[s, t] += w * a
             K[s, s] += w * (1 - a)
     return K
 
 
-def _kernel_r(sim, states, index, U, b):
-    """§6.2 per-visit kernel of atom b (given that b proposes): pair move / Swap, e unchanged."""
+def _kernel_r(sim, states, index, U, b, rec):
+    """§6.2 per-visit kernel of atom b (given that b proposes): pair move / Swap, e unchanged.
+    From the oracle's primitives; rec as in _kernel_x."""
     n = len(states)
     K = np.zeros((n, n))
     c = sim.cells
@@ -285,18 +308,24 @@ def _kernel_r(sim, states, index, U, b):
             w = 0.5 / len(NB)
             pr = (min(b, j), max(b, j))
             tj = sim.types[j]
+            r = pair_dist(b, j, sim.pos, sim.L)[2]
             if pr in bs:
                 bs2 = bs - {pr}
+                dE = -form_delta(r, tb, tj, sim.eps, sim.Btab, sim.P)
             elif _deg(bs, b) < sim.valence[tb] and _deg(bs, j) < sim.valence[tj]:
                 bs2 = bs | {pr}
+                dE = form_delta(r, tb, tj, sim.eps, sim.Btab, sim.P)
             else:
                 K[s, s] += w
                 continue
             t = index[(bs2, e)]
+            assert abs(dE - (U[t] - U[s])) < 1e-12
             lam = catalysis_pair(b, j, sim.pos, sim.types, sim.lam, sim.L, c.nc, c.cell_start, c.cell_atoms,
                                  sim.phys.r_cat, -1)
             mx, my = pair_midpoint(b, j, sim.pos, sim.L)
-            a = acceptance(U[t] - U[s], max(0.0, sim.phys.G0 - lam), _T(sim, mx, my))
+            G, T = max(0.0, sim.phys.G0 - lam), _T(sim, mx, my)
+            rec[(b, s, "pair", j)] = (t, dE, G, T)
+            a = acceptance(dE, G, T)
             K[s, t] += w * a
             K[s, s] += w * (1 - a)
         # Swap a–b + c -> a + b–c (prob ½)
@@ -308,64 +337,384 @@ def _kernel_r(sim, states, index, U, b):
             for c_ in NB:
                 w = 0.5 / (len(D) * len(NB))
                 pbc = (min(b, c_), max(b, c_))
-                rab = float(np.hypot(*(sim.pos[a_] - sim.pos[b])))
+                rab = pair_dist(a_, b, sim.pos, sim.L)[2]
                 if (c_ == a_ or pbc in bs or _deg(bs, c_) >= sim.valence[sim.types[c_]]
                         or rab >= sim.phys.r_react):
                     K[s, s] += w
                     continue
                 bs2 = (bs - {(min(a_, b), max(a_, b))}) | {pbc}
                 t = index[(bs2, e)]
+                dE = swap_delta(a_, b, c_, sim.pos, sim.types, sim.eps, sim.Btab, sim.P, sim.L)
+                assert abs(dE - (U[t] - U[s])) < 1e-12
                 lam = swap_lambda(a_, b, c_, sim.pos, sim.types, sim.lam, sim.L, c.nc, c.cell_start,
                                   c.cell_atoms, sim.phys.r_cat)
                 cx, cy = swap_centroid(a_, b, c_, sim.pos, sim.L)
-                acc = acceptance(U[t] - U[s], max(0.0, sim.phys.G0s - lam), _T(sim, cx, cy))
+                G, T = max(0.0, sim.phys.G0s - lam), _T(sim, cx, cy)
+                rec[(b, s, "swap", a_, c_)] = (t, dE, G, T)
+                acc = acceptance(dE, G, T)
                 K[s, t] += w * acc
                 K[s, s] += w * (1 - acc)
     return K
 
 
-@pytest.mark.parametrize("Tv", [1.0, 2.5])
-def test_exact_detailed_balance_enumerated(Tv):
-    vents = [] if Tv == 1.0 else [{"x": 5.0, "y": 5.0, "R": 50.0, "T": Tv}]   # uniform T = Tv
-    sim = _xsim(positions=POS4, chem=CHEM4, L=12.0, vents=vents, p_att=0.2, p_x=0.2, G0=1.5, G0s=1.0, G_x=2.0)
-    c = sim.cells
-    # the max really differs from the sum here (two catalysts per pair midpoint)
-    lmax = catalysis_max(0, 1, sim.pos, sim.types, sim.lam, sim.L, c.nc, c.cell_start, c.cell_atoms, 2.0)
-    lsum = catalysis_pair(0, 1, sim.pos, sim.types, sim.lam, sim.L, c.nc, c.cell_start, c.cell_atoms, 2.0, -1)
-    assert 0.0 < lmax < lsum
-    states, U = _enumerate_states(sim)
-    index = {s: k for k, s in enumerate(states)}
-    # the oracle's U_total agrees with the independent enumeration
-    for k in range(0, len(states), 7):
-        _set_state(sim, states[k])
-        assert abs(sim.recompute_U() - U[k]) < 1e-12
-    pi = np.exp(-(U - U.min()) / Tv)
-    pi /= pi.sum()
+# ---- reference side (review R3): plain Python written directly from spec v0.2 §1.2, §4, §6.1–6.5,
+# §7.1 and ADR-0022 §4.4/§6.7. It reads only the positions, types and the chemistry tables
+# (ε, B, λ, E*, valence) and constants; it calls none of the oracle's kernel functions
+# (no form_delta, catalysis_*, acceptance, pair_midpoint, gather_neighbors, temp_and_class, u_b, u_nb).
+
+class _Ref:
+    PERTURBATIONS = ("sum_not_max", "drop_estar_dE", "drop_estar_U", "naive_midpoint")
+
+    def __init__(self, sim, perturb=None):
+        assert perturb is None or perturb in self.PERTURBATIONS
+        ph = sim.phys
+        self.perturb = perturb
+        self.N, self.L = int(sim.N), float(sim.L)
+        self.x = [(float(p[0]), float(p[1])) for p in sim.pos]
+        self.t = [int(v) for v in sim.types]
+        self.eps, self.B, self.lam = sim.eps.tolist(), sim.Btab.tolist(), sim.lam.tolist()
+        self.Es = [float(v) for v in sim.Estar]
+        self.val = [int(sim.valence[t]) for t in self.t]           # per atom
+        self.A, self.rc, self.sig, self.ks, self.r0 = ph.A, ph.r_c, ph.sigma, ph.k_s, ph.r0
+        self.rr, self.rcat = ph.r_react, ph.r_cat
+        self.G0, self.G0s, self.Gx, self.T0 = ph.G0, ph.G0s, ph.G_x, ph.T0
+        self.vents = [tuple(float(v) for v in row) for row in sim.vents]
+
+    # §1.2 minimum image on the torus
+    def mi(self, d):
+        return d - self.L * math.floor(d / self.L + 0.5)
+
+    def dist_pt(self, p, q):
+        return math.hypot(self.mi(q[0] - p[0]), self.mi(q[1] - p[1]))
+
+    def dist(self, i, j):
+        return self.dist_pt(self.x[i], self.x[j])
+
+    # §4.1 non-bonded: core + contact −ε φ(r)
+    def u_nb(self, r, i, j):
+        core = 0.5 * self.A * (1.0 - r / self.sig) ** 2 if r < self.sig else 0.0
+        if r <= self.sig:
+            phi = 1.0
+        elif r < self.rc:
+            phi = (1.0 - ((r - self.sig) / (self.rc - self.sig)) ** 2) ** 2
+        else:
+            phi = 0.0
+        return core - self.eps[self.t[i]][self.t[j]] * phi
+
+    # §4.2 bond: B + (k_s/2)(r − r0)²
+    def u_b(self, r, i, j):
+        return self.B[self.t[i]][self.t[j]] + 0.5 * self.ks * (r - self.r0) ** 2
+
+    # §4 + §4.4: U_total of a state, every pair (terms vanish beyond r_c), plus Σ e E*
+    def U(self, bs, e):
+        u = 0.0
+        for i in range(self.N):
+            for j in range(i + 1, self.N):
+                r = self.dist(i, j)
+                u += self.u_b(r, i, j) if (i, j) in bs else self.u_nb(r, i, j)
+        if self.perturb != "drop_estar_U":
+            u += sum(self.Es[self.t[i]] for i in range(self.N) if e[i])
+        return u
+
+    def form_dE(self, i, j):                                     # §6.5 Form: U_b − U_nb
+        r = self.dist(i, j)
+        return self.u_b(r, i, j) - self.u_nb(r, i, j)
+
+    def rpairs(self):
+        return [(i, j) for i in range(self.N) for j in range(i + 1, self.N) if self.dist(i, j) < self.rr]
+
+    def nbrs(self, b):                                           # §6.2 N_b: position only, sorted
+        return [j for j in range(self.N) if j != b and self.dist(b, j) < self.rr]
+
+    def midpoint(self, i, j):
+        (xi, yi), (xj, yj) = self.x[i], self.x[j]
+        if self.perturb == "naive_midpoint":
+            return (0.5 * (xi + xj), 0.5 * (yi + yj))
+        return ((xi + 0.5 * self.mi(xj - xi)) % self.L, (yi + 0.5 * self.mi(yj - yi)) % self.L)
+
+    def centroid(self, a, b, c):
+        xb, yb = self.x[b]
+        return ((xb + (self.mi(self.x[a][0] - xb) + self.mi(self.x[c][0] - xb)) / 3.0) % self.L,
+                (yb + (self.mi(self.x[a][1] - yb) + self.mi(self.x[c][1] - yb)) / 3.0) % self.L)
+
+    def catalysts(self, i, j, excl=()):
+        m = self.midpoint(i, j)
+        return [self.lam[self.t[c]][self.t[i]][self.t[j]] for c in range(self.N)
+                if c not in (i, j) + tuple(excl) and self.dist_pt(self.x[c], m) < self.rcat]
+
+    def lam_sum(self, i, j, excl=()):                            # §6.3 Λ
+        return sum(self.catalysts(i, j, excl))
+
+    def lam_hat(self, i, j):                                     # ADR-0022 §6.7 Λ̂ (single best)
+        if self.perturb == "sum_not_max":
+            return self.lam_sum(i, j)
+        return max(self.catalysts(i, j), default=0.0)
+
+    def T(self, p):                                              # §7.1
+        T = self.T0
+        for cx, cy, R, Tv in self.vents:
+            q = self.dist_pt(p, (cx, cy)) / R
+            if q <= 0.8:
+                s = 1.0
+            elif q >= 1.2:
+                s = 0.0
+            else:
+                u = (q - 0.8) / 0.4
+                s = 1.0 - (3.0 * u * u - 2.0 * u ** 3)
+            T += (Tv - self.T0) * s
+        return T
+
+    @staticmethod
+    def acc(Ei, Ef, G, T):                                       # §6.4
+        return math.exp(-(max(Ei, Ef) + G - Ei) / T)
+
+
+def _ref_kernels(ref, states, index, U, b, rec):
+    """Reference per-visit kernels (§6.7 channel, §6.2 sweep) of atom b; rec as in _kernel_x.
+    Acceptance uses the reference local ΔE with E_i = U[s], E_f = U[s] + ΔE."""
     n = len(states)
-    I = np.eye(n)
+    Kx, Kr = np.zeros((n, n)), np.zeros((n, n))
+    NB = ref.nbrs(b)
+    Eb = ref.Es[ref.t[b]]
+
+    def add(K, s, t, w, key, dE, G, T):
+        rec[key] = (t, dE, G, T)
+        a = ref.acc(U[s], U[s] + dE, G, T)
+        K[s, t] += w * a
+        K[s, s] += w * (1.0 - a)
+
+    for s, (bs, e) in enumerate(states):
+        e2 = list(e)
+        e2[b] = 1 - e[b]
+        e2 = tuple(e2)
+        # §6.7 flip (½): ΔE = ±E*_b, barrier G_x, T(x_b)
+        add(Kx, s, index[(bs, e2)], 0.5, (b, s, "flip"), Eb if e[b] == 0 else -Eb, ref.Gx, ref.T(ref.x[b]))
+        # §6.7 coupled (½)
+        if not NB:
+            Kx[s, s] += 0.5
+        for j in NB:
+            w = 0.5 / len(NB)
+            pr = (min(b, j), max(b, j))
+            if pr in bs and e[b] == 0:                           # coupled Break, b excited
+                bs2, dE = bs - {pr}, -ref.form_dE(b, j) + (0.0 if ref.perturb == "drop_estar_dE" else Eb)
+            elif pr not in bs and e[b] == 1 and _deg(bs, b) < ref.val[b] and _deg(bs, j) < ref.val[j]:
+                bs2, dE = bs | {pr}, ref.form_dE(b, j) - (0.0 if ref.perturb == "drop_estar_dE" else Eb)
+            else:
+                Kx[s, s] += w
+                continue
+            add(Kx, s, index[(bs2, e2)], w, (b, s, "coupled", j), dE,
+                max(0.0, ref.Gx - ref.lam_hat(b, j)), ref.T(ref.midpoint(b, j)))
+        # §6.2 pair move (½)
+        if not NB:
+            Kr[s, s] += 0.5
+        for j in NB:
+            w = 0.5 / len(NB)
+            pr = (min(b, j), max(b, j))
+            if pr in bs:
+                bs2, dE = bs - {pr}, -ref.form_dE(b, j)
+            elif _deg(bs, b) < ref.val[b] and _deg(bs, j) < ref.val[j]:
+                bs2, dE = bs | {pr}, ref.form_dE(b, j)
+            else:
+                Kr[s, s] += w
+                continue
+            add(Kr, s, index[(bs2, e)], w, (b, s, "pair", j), dE,
+                max(0.0, ref.G0 - ref.lam_sum(b, j)), ref.T(ref.midpoint(b, j)))
+        # §6.2 Swap a–b + c -> a + b–c (½)
+        D = sorted(q for p in bs if b in p for q in p if q != b)
+        if not D or not NB:
+            Kr[s, s] += 0.5
+            continue
+        for a in D:
+            for c in NB:
+                w = 0.5 / (len(D) * len(NB))
+                pbc = (min(b, c), max(b, c))
+                if c == a or pbc in bs or _deg(bs, c) >= ref.val[c] or ref.dist(a, b) >= ref.rr:
+                    Kr[s, s] += w
+                    continue
+                bs2 = (bs - {(min(a, b), max(a, b))}) | {pbc}
+                dE = -ref.form_dE(a, b) + ref.form_dE(b, c)
+                G = max(0.0, ref.G0s - 0.5 * (ref.lam_sum(a, b, (c,)) + ref.lam_sum(b, c, (a,))))
+                add(Kr, s, index[(bs2, e)], w, (b, s, "swap", a, c), dE, G, ref.T(ref.centroid(a, b, c)))
+    return Kx, Kr
+
+
+def _step(Kx, Kr, px, pa):
+    """One full step: §6.2 visits then §6.7 visits, each lazy with its attempt probability (the
+    visit order does not matter for stationarity; a fixed scrambled order is used)."""
+    I = np.eye(Kx[0].shape[0])
     step = I.copy()
-    px, pa = sim.p_x, sim.phys.p_att_eff
-    Kx = [_kernel_x(sim, states, index, U, b) for b in range(sim.N)]
-    Kr = [_kernel_r(sim, states, index, U, b) for b in range(sim.N)]
-    for K in Kx + Kr:
-        assert np.allclose(K.sum(1), 1.0, atol=1e-14)
-        F = pi[:, None] * K
-        assert np.max(np.abs(F - F.T)) < 1e-15                   # per-visit detailed balance
-        assert np.max(np.abs(pi @ K - pi)) < 1e-15
-    assert sum(np.count_nonzero(K - np.diag(np.diag(K))) for K in Kx) > 0
-    # one full step: §6.2 visits then §6.7 visits, each lazy with its attempt probability
     for b in (2, 0, 3, 1):
         step = step @ ((1 - pa) * I + pa * Kr[b])
     for b in (1, 3, 0, 2):
         step = step @ ((1 - px) * I + px * Kx[b])
-    assert np.max(np.abs(pi @ step - pi)) < 1e-14
-    # and π is THE stationary law (the step kernel is irreducible on the enumerated states)
-    w, v = np.linalg.eig(step.T)
-    k = int(np.argmin(np.abs(w - 1.0)))
-    st = np.real(v[:, k])
-    st /= st.sum()
-    assert np.sum(np.abs(w - 1.0) < 1e-9) == 1
-    assert np.max(np.abs(st - pi)) < 1e-10
+    return step
+
+
+def _db_sim(geometry, Tv):
+    vents = [] if Tv == 1.0 else [{"x": 5.0, "y": 5.0, "R": 50.0, "T": Tv}]   # uniform T = Tv
+    pos = POS4 if geometry == "plain" else POS4_WRAPPED
+    return _xsim(positions=pos, chem=CHEM4, L=12.0, vents=vents, p_att=0.2, p_x=0.2, G0=1.5, G0s=1.0, G_x=2.0)
+
+
+def _reference_check(sim, Tv, perturb=None):
+    """Compare the kernel built from oracle primitives with the independent reference, and run the
+    detailed-balance / stationarity checks with π from the REFERENCE energies. Returns discrepancies."""
+    ref = _Ref(sim, perturb)
+    out = {}
+    states = _bond_states(sim.N, ref.rpairs(), ref.val)
+    out["states_equal"] = set(states) == set(_bond_states(sim.N, _kernel_rpairs(sim), list(sim.valence[sim.types])))
+    out["nb_equal"] = all(ref.nbrs(b) == _nb(sim, b) for b in range(sim.N))
+    if not out["states_equal"]:
+        return out
+    index = {s: k for k, s in enumerate(states)}
+    U = np.array([ref.U(*st) for st in states])
+    U_orc = np.empty(len(states))
+    for k, st in enumerate(states):
+        _set_state(sim, st)
+        U_orc[k] = sim.recompute_U()
+    out["U"] = float(np.max(np.abs(U - U_orc)))
+    rk, rr = {}, {}
+    Kx_k = [_kernel_x(sim, states, index, U_orc, b, rk) for b in range(sim.N)]
+    Kr_k = [_kernel_r(sim, states, index, U_orc, b, rk) for b in range(sim.N)]
+    KK = [_ref_kernels(ref, states, index, U, b, rr) for b in range(sim.N)]
+    Kx_r, Kr_r = [k[0] for k in KK], [k[1] for k in KK]
+    out["n_transitions"] = len(rr)
+    out["keys_equal"] = set(rk) == set(rr)
+    common = set(rk) & set(rr)
+    out["target_equal"] = all(rk[k][0] == rr[k][0] for k in common)
+    for q, name in ((1, "dE"), (2, "G"), (3, "T")):
+        out[name] = max(abs(rk[k][q] - rr[k][q]) for k in common)
+    out["G_coupled"] = max(abs(rk[k][2] - rr[k][2]) for k in common if k[2] == "coupled")
+    # the reference local ΔE agrees with the reference total energies
+    out["dE_vs_U"] = max(abs(rr[k][1] - (U[rr[k][0]] - U[k[1]])) for k in rr)
+    out["K"] = max(float(np.max(np.abs(a - b))) for a, b in zip(Kx_k + Kr_k, Kx_r + Kr_r))
+    # detailed balance and stationarity with π = Boltzmann on the reference U_total
+    pi = np.exp(-(U - U.min()) / Tv)
+    pi /= pi.sum()
+    px, pa = sim.p_x, sim.phys.p_att_eff
+    for tag, Kx, Kr in (("ref", Kx_r, Kr_r), ("kernel", Kx_k, Kr_k)):
+        out[f"rowsum_{tag}"] = max(float(np.max(np.abs(K.sum(1) - 1.0))) for K in Kx + Kr)
+        out[f"db_{tag}"] = max(float(np.max(np.abs(pi[:, None] * K - (pi[:, None] * K).T))) for K in Kx + Kr)
+        step = _step(Kx, Kr, px, pa)
+        out[f"stat_{tag}"] = float(np.max(np.abs(pi @ step - pi)))
+        w, v = np.linalg.eig(step.T)
+        k = int(np.argmin(np.abs(w - 1.0)))
+        st = np.real(v[:, k])
+        st /= st.sum()
+        out[f"n_unit_{tag}"] = int(np.sum(np.abs(w - 1.0) < 1e-9))
+        out[f"eig_{tag}"] = float(np.max(np.abs(st - pi)))
+    out["x_offdiag"] = sum(np.count_nonzero(K - np.diag(np.diag(K))) for K in Kx_r)
+    out["lam_hat_01"], out["lam_sum_01"] = ref.lam_hat(0, 1), ref.lam_sum(0, 1)
+    return out
+
+
+@pytest.mark.parametrize("geometry", ["plain", "wrapped"])
+@pytest.mark.parametrize("Tv", [1.0, 2.5])
+def test_exact_detailed_balance_enumerated(Tv, geometry):
+    """Exact enumeration (4 atoms, every (bonds, e) state). R3: an independent reference written from
+    the spec (energies, minimum image, Λ, Λ̂ = max, §6.4 acceptance, coupled ΔE) reproduces every
+    enumerated transition of the kernel built from oracle primitives (target, ΔE, G‡, T) to 1e-12;
+    π = Boltzmann on the reference U_total is then stationary for both, per visit and per step."""
+    sim = _db_sim(geometry, Tv)
+    out = _reference_check(sim, Tv)
+    print(geometry, Tv, {k: v for k, v in out.items()})
+    assert out["states_equal"] and out["nb_equal"]
+    assert 0.0 < out["lam_hat_01"] < out["lam_sum_01"]         # max and sum really differ here
+    assert out["U"] < 1e-12                                     # oracle recompute_U = reference U_total
+    assert out["keys_equal"] and out["target_equal"] and out["n_transitions"] > 1000
+    assert out["dE"] < 1e-12 and out["G"] < 1e-12 and out["T"] < 1e-12 and out["K"] < 1e-12
+    assert out["dE_vs_U"] < 1e-12
+    assert out["x_offdiag"] > 0
+    for tag in ("ref", "kernel"):
+        assert out[f"rowsum_{tag}"] < 1e-14
+        assert out[f"db_{tag}"] < 1e-15                         # per-visit detailed balance
+        assert out[f"stat_{tag}"] < 1e-14                       # π is stationary for one full step
+        assert out[f"n_unit_{tag}"] == 1                        # ... and it is THE stationary law
+        assert out[f"eig_{tag}"] < 1e-10
+
+
+@pytest.mark.parametrize("perturb", _Ref.PERTURBATIONS)
+def test_reference_check_is_not_vacuous(perturb):
+    """R3: one deliberately wrong reference quantity makes the check fail.
+      sum_not_max:    Λ̂ as the §6.3 sum. Catalysis changes rates, never equilibria, so detailed
+                      balance still holds; the coupled-barrier agreement check is what catches it.
+      drop_estar_dE:  the coupled ΔE without E*: ΔE disagrees by E*, and the reference kernel then
+                      violates detailed balance with respect to π.
+      drop_estar_U:   U_total without Σ e E*: π from the reference energies is then NOT stationary
+                      under the oracle kernel (and U disagrees with recompute_U).
+      naive_midpoint: midpoint without the minimum image (torus-straddling geometry): Λ, Λ̂ wrong.
+    The agreement tolerance is 1e-12; every perturbation misses it by ≥ 1e-2."""
+    geometry = "wrapped" if perturb == "naive_midpoint" else "plain"
+    sim = _db_sim(geometry, 1.0)
+    out = _reference_check(sim, 1.0, perturb)
+    print(perturb, out)
+    assert out["states_equal"] and out["keys_equal"]
+    if perturb == "sum_not_max":
+        assert out["G_coupled"] > 1e-2 and out["K"] > 1e-3        # (G_x = 2 clamps most pairs at 0 either way)
+        assert out["dE"] < 1e-12 and out["db_ref"] < 1e-15 and out["stat_ref"] < 1e-14
+    elif perturb == "drop_estar_dE":
+        assert out["dE"] > 0.5 and out["dE_vs_U"] > 0.5
+        assert out["db_ref"] > 1e-3 and out["stat_ref"] > 1e-4
+    elif perturb == "drop_estar_U":
+        assert out["U"] > 0.5
+        assert out["stat_kernel"] > 1e-4 and out["eig_kernel"] > 1e-3
+    elif perturb == "naive_midpoint":
+        assert out["G"] > 0.1 and out["K"] > 1e-3
+
+
+# =============================================================== R5. neighbour list N_b
+
+def _brute_nb(sim, b):
+    L, r2 = float(sim.L), sim.phys.r_react ** 2
+    out = []
+    for j in range(sim.N):
+        if j != b:
+            dx, dy = (float(sim.pos[j, k] - sim.pos[b, k]) for k in (0, 1))
+            dx -= L * math.floor(dx / L + 0.5)
+            dy -= L * math.floor(dy / L + 0.5)
+            if dx * dx + dy * dy < r2:
+                out.append(j)
+    return out
+
+
+def test_neighbour_list_sorted_by_index_position_only():
+    """R5 (§6.2 / ADR-0022 §6.7 N_b): gather_neighbors returns every j ≠ b with minimum-image
+    r_bj < r_react, by position only (bonded partners included; a bonded partner beyond r_react
+    excluded; r = r_react exactly excluded), strictly ascending by atom index, whatever the cell
+    traversal order. Both the coupled pick and the reverse-move symmetry (review R3) rely on this."""
+    # (a) a driven, bonded K = 6 run (type-block indices scattered over the cells), law on
+    sim = _xsim(N=400, chem={"seed": 2}, run_seed=11, vents=[{"x": 8.0, "y": 8.0, "R": 6.0, "T": 3.0}], G_x=4.0)
+    sim.advance(1500)
+    assert sim.cells.nc >= 3
+    n_bonded_in = 0
+    for b in range(sim.N):
+        nb = _nb(sim, b)
+        assert nb == _brute_nb(sim, b)
+        assert all(x < y for x, y in zip(nb, nb[1:]))
+        n_bonded_in += sum(1 for j in sim.bonds[b] if j >= 0 and j in nb)
+    assert n_bonded_in > 100, n_bonded_in                        # bonded atoms are in N_b
+    # (b) hand-placed: periodic neighbour, exact cut-off, bonded partner beyond r_react
+    chem = {"designed": {"valence": [2], "eps": [[0.0]], "B": [[0.0]], "Estar": [1.0], "label": "R5"}}
+    pos = [[0.5, 6.25],   # 0: r = 1.25 from atom 3            -> in
+           [2.0, 5.0],    # 1: r = 1.5 exactly                 -> out
+           [0.5, 3.25],   # 2: r = 1.75, bonded to 3 below     -> out
+           [0.5, 5.0],    # 3: b
+           [9.75, 5.5],   # 4: across x = 0, r = hypot(0.75, 0.5) -> in
+           [1.5, 5.0],    # 5: r = 1.0, bonded to 3 below      -> in
+           [5.0, 5.0]]    # 6: far                             -> out
+    sim = _xsim(positions=pos, chem=chem, L=10.0)
+    _set_state(sim, (frozenset({(2, 3), (3, 5)}), (0,) * 7))
+    assert sim.cells.nc >= 3
+    assert _nb(sim, 3) == _brute_nb(sim, 3) == [0, 4, 5]
+    for b in range(sim.N):
+        assert _nb(sim, b) == _brute_nb(sim, b)
+    # (c) a single-cell world (nc < 3: no stencil) gives the same sorted list
+    rng = np.random.default_rng(5)
+    sim = _xsim(positions=rng.uniform(0.0, 5.0, size=(30, 2)).tolist(), chem=chem, L=5.0)
+    assert sim.cells.nc == 1
+    for b in range(sim.N):
+        nb = _nb(sim, b)
+        assert nb == _brute_nb(sim, b) and nb == sorted(nb) and len(set(nb)) == len(nb)
 
 
 def test_sampled_oracle_kernel_matches_boltzmann():
@@ -374,7 +723,9 @@ def test_sampled_oracle_kernel_matches_boltzmann():
     samples, E0 = Σ_k ½·sqrt(2 p_k(1−p_k)/(π n)), times 3 (allows an autocorrelation factor of ~9
     between samples taken 5 steps apart)."""
     sim = _xsim(positions=POS4, chem=CHEM4, L=12.0, p_att=0.2, p_x=0.2, G0=1.5, G0s=1.0, G_x=1.0)
-    states, U = _enumerate_states(sim)
+    ref = _Ref(sim)
+    states = _bond_states(sim.N, ref.rpairs(), ref.val)
+    U = np.array([ref.U(*st) for st in states])
     pi = np.exp(-(U - U.min()))
     pi /= pi.sum()
     exact = {s: p for s, p in zip(states, pi)}
@@ -491,7 +842,7 @@ def test_flip_decay_rate_uncatalysed(with_catalysts):
 
 # =============================================================== 4b/4c. catalysed loss, Λ̂ = max
 
-def _motif_sim(n_weak, strong, M=300, Gx=4.0, lam_w=1.0, lam_s=3.0, Es=12.0):
+def _motif_sim(n_weak, strong, M=300, Gx=4.0, lam_w=1.0, lam_s=3.0, Es=12.0, Es_other=None):
     """M copies of: carrier b (type 0, excited) at (0,0), partner j (type 1) at (1,0); n_weak weak
     catalysts (type 2, λ = lam_w) and optionally one strong (type 3, λ = lam_s) within r_cat of the b–j
     midpoint but ≥ r_react from b, so N_b = {j}. ε = B = 0 and r = r0, so ΔE_Form = −E*; E* = 12
@@ -509,7 +860,8 @@ def _motif_sim(n_weak, strong, M=300, Gx=4.0, lam_w=1.0, lam_s=3.0, Es=12.0):
     lam[3, 0, 1] = lam[3, 1, 0] = lam_s
     counts = [M, M, M * n_weak, M * strong]
     chem = {"designed": {"valence": [1, 1, 1, 1], "counts": counts, "eps": np.zeros((4, 4)).tolist(),
-                         "B": np.zeros((4, 4)).tolist(), "lam": lam.tolist(), "Estar": [Es] * 4,
+                         "B": np.zeros((4, 4)).tolist(), "lam": lam.tolist(),
+                         "Estar": [Es] + [Es if Es_other is None else Es_other] * 3,
                          "label": "4b catalysed-loss motifs"}}
     sim = _xsim(positions=pos, chem=chem, L=side * sp, p_att=0.0, G_x=Gx)
     car = np.arange(M)
@@ -552,18 +904,47 @@ def test_catalysed_loss_follows_max_not_sum(n_weak):
 @pytest.mark.parametrize("case", ["strong", "strong+8weak", "clamp"])
 def test_coupled_rate_lowered_by_lambda_hat(case):
     """4c: one strongly aligned catalyst (λ = κ0 = 3) lowers G‡ to G_x − 3; adding 8 weak ones does
-    not lower it further (max); with G_x = 2.5 < Λ̂ the barrier clamps at 0."""
+    not lower it further (max); with G_x = 2.5 < Λ̂ the barrier clamps at 0.
+    Reversible motifs: carrier E* = 1, every other type E* = 50 (only carriers change state), so each
+    carrier cycles coupled Form <-> coupled Break many times (ΔE_Form = −E*, ΔE_Break = +E*,
+    |N_b| = 1, p_att = 0). Exact exposures, counted at the start of each step (b is visited at most
+    once per step and nothing else changes b, j or e_b):
+      coupled Form   e_b = 1, b and j unbonded (valid, downhill)  hazard p_x·½·e^{−G‡}
+      coupled Break  e_b = 0, b–j bonded                         hazard p_x·½·e^{−(G‡ + E*)}
+      flip down/up   e_b = 1 / e_b = 0                           hazard p_x·½·e^{−G_x} / ·e^{−(G_x + E*)}
+    ≥ 1.5·10⁴ expected coupled events per direction, so a 5 % rate bias is ≥ 6σ (asserted).
+    (The earlier version used E* = 12: each of the 300 carriers was consumed once, so the count was
+    capped near 300 and the test could not resolve a bias below ~20 %.)"""
     Gx = 2.5 if case == "clamp" else 4.0
     n_weak = 8 if case == "strong+8weak" else 0
-    sim, car = _motif_sim(n_weak, 1, Gx=Gx, lam_s=3.0)
-    ev, expo = _cform_hazard(sim, car, 1500)
+    Es = 1.0
+    sim, car = _motif_sim(n_weak, 1, Gx=Gx, lam_s=3.0, Es=Es, Es_other=50.0)
+    jj = car + len(car)
     g = max(0.0, Gx - 3.0)
-    lam_pred = sim.p_x * 0.5 * math.exp(-g) * expo
-    print(f"{case}: coupled Forms {ev} vs predicted {lam_pred:.0f} (G‡ = {g})")
-    assert abs(ev - lam_pred) < 4 * math.sqrt(lam_pred), (ev, lam_pred)
-    flip_dn = sim.xflip_cnt[0, 1]
-    flip_pred = sim.p_x * 0.5 * math.exp(-Gx) * expo
-    assert abs(flip_dn - flip_pred) < 4 * math.sqrt(flip_pred) + 3
+    nsteps = 8000 if case == "clamp" else 20000
+    ex = np.zeros(4, dtype=np.int64)                            # Form, Break, flip down, flip up
+    with _one_thread():
+        for _ in range(nsteps):
+            e = sim.e[car] == 1
+            bb = sim.bonds[car, 0]
+            free = (bb < 0) & (sim.bonds[jj, 0] < 0)
+            ex += (np.count_nonzero(e & free), np.count_nonzero(~e & (bb == jj)),
+                   np.count_nonzero(e), np.count_nonzero(~e))
+            sim.advance(1, do_move=False)
+    h = sim.p_x * 0.5
+    pred = (h * math.exp(-g) * ex[0], h * math.exp(-(g + Es)) * ex[1],
+            h * math.exp(-Gx) * ex[2], h * math.exp(-(Gx + Es)) * ex[3])
+    got = (int(sim.xform_cnt[0, 1].sum()), int(sim.xbreak_cnt[0, 1].sum()),
+           int(sim.xflip_cnt[0, 1]), int(sim.xflip_cnt[0, 0]))
+    print(f"{case} (G‡ = {g}): " + ", ".join(f"{k} {n} vs {p:.0f} ({(n - p) / math.sqrt(p):+.2f}σ)"
+                                            for k, n, p in zip(("form", "break", "down", "up"), got, pred)))
+    assert int(sim.xform_cnt.sum()) == got[0] and int(sim.xbreak_cnt.sum()) == got[1]
+    assert not sim.e[len(car):].any()                           # only carriers changed state
+    for n, p in zip(got, pred):
+        assert abs(n - p) < 4 * math.sqrt(p), (got, pred)
+    for p in pred[:2]:
+        assert 0.05 * p >= 6 * math.sqrt(p)                     # power: a 5 % bias would be ≥ 6σ
+    assert sim.ledger_check()["ledger_ok"]
 
 
 # =============================================================== R4. ledger over cycles

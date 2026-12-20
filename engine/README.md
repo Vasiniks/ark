@@ -18,6 +18,8 @@ Status (2026-12-19):
 - Equilibrium bond and molecule statistics agree with the oracle within their errors.
 - Runs are bit-identical when repeated on one device.
 - Phase 2 design, detailed-balance argument and results: `PHASE2.md`.
+- 2026-12-20: the ADR-0022 excitation law (PROPOSED, spec v0.3-draft) is ported; it is off
+  unless the export or `--law-excitation` switches it on (see "Excitation law" below).
 
 ## Build, test, run
 
@@ -209,6 +211,59 @@ Performance features:
   1.1×. A barrier-tree fallback is used otherwise.
 - **Single-step resources.** Positions, forces and energies are ping-ponged with two
   bind groups.
+
+## Excitation law (ADR-0022, spec v0.3-draft; PROPOSED)
+
+Off by default. With it off, the engine is the v0.2.3 engine bit for bit: test
+`excitation_nesting` compares against hashes recorded from the pre-port build
+(`testdata/nesting_v023.json`, this device only, ADR-0014), and checks that the law on with
+p_x = 0 gives the same state.
+
+- **Switching it on.** An export made with the law on (`meta.json` `"law_excitation": true`,
+  from `export_oracle_state.py --law-excitation`, `export_from_run.py` of a law-on oracle run,
+  or `tools/make_x_fixture.py`) always runs with it. `ark-engine run|sample|bench
+  --law-excitation` switches it on for any export that carries E*. config.json then records
+  `spec_version` "v0.3-draft", `law_excitation`, and an `excitation` block (E*, G_x, p_x and
+  its source).
+- **Constants.** E*_t comes from the export's `"Estar"`. Every Track B export carries the
+  oracle's own §3.6 CHEM group-4 draw, and the engine re-derives that draw (`philox::
+  estar_track_b`) and refuses a mismatch. Track A gives E* in the designed chemistry. G_x comes
+  from `physics` (default 8). p_x = k_att·Δt (so `--k-att` changes both channels), or an explicit
+  `p_x` in `physics_overrides` (tests only, ≤ 0.2, refused with the law off).
+- **State.** e is one u32 per *atom id* in binding 25 (`xs`), so the slot reorder never touches
+  it. (Metal allows 29 buffers per stage; the reorder scratch for types and ids now shares one
+  buffer to make room.) It is read from and written to `e.i8` (int8 [N]) in export and
+  `final_state/` directories. E* sits in `tables[728..736]`.
+- **Kernels.** After the §6.2 sweep, every step (and in frozen sweeps): `k_x_mark` (XPROPOSE
+  coin), `k_x_prep` (XKIND coin, N_b, XPICK, Λ̂ = max over single catalysts with the participants
+  excluded, T at x_b for a flip or at the b–j midpoint for a coupled move), then `k_xreact` once
+  per colour class, in the reaction sweep's colouring and sequence. Within a cell, attempts run in
+  (XORDER word 0, id) order. Philox purposes are 11 to 15 with counter (step, b, 0, 0), the same
+  draws as oracle `excitation.py`.
+- **Ledger.** U is U_total = U + Σ e·E*: `k_forces` adds fix(E*_t) for every excited atom.
+  An accepted move books, exactly in fixed point, the change Σ fix(E_p') − fix(E_p) from
+  `patch_pair` ± fix(E*_t_b), at the bath class of its T, plus its entropy term.
+- **Observation (law 6).** Counters are always on: totals (attempts, flip and coupled proposals,
+  invalid, rejected, flip up/down, coupled Form/Break), xflip[t][dir], and xform/xbreak[t_b][t_j]
+  [bin(r)] in the oracle's layout. They go into `final_state/events.json` under "excitation".
+  metrics.csv gains the oracle's columns: U_excited, n_excited_t<k>, flip_up_events,
+  flip_down_events, xform_events and xbreak_events. With `--rxn-hist-width`, every rxn_hist.jsonl
+  line also carries xcnt, xes and xdu [kind][vent][bin]:
+  - kinds: flip up, flip down, coupled Form, coupled Break;
+  - binned by distance to the nearest vent, of x_b for a flip and of the b–j midpoint for a
+    coupled move;
+  - xes is Σ Δ(Σ e·E*); xdu is the booked ΔU_total.
+- **Cost.** At N = 10⁴ (one vent) the engine runs 3750 steps/s with the law off and 2610 with it
+  on. About 80 µs of the extra 117 µs per step is fixed cost from the six extra dispatches.
+- **Tests.** In `tests/gpu_validation.rs`, fixtures from `tools/make_x_fixture.py`:
+  - `excitation_nesting`;
+  - `excitation_export_contract`;
+  - `excitation_dead_universe`: Boltzmann excited fractions, no net flux, U_total ledger ≤ 1e-6
+    against a float64 recompute;
+  - `excitation_flip_decay_rate`: k_att·½·e^{−G_x}, with λ = 0 and with λ = 3;
+  - `excitation_matches_oracle`: 12 seeds against `testdata/x_cmp/xref.json`;
+  - `excitation_hist_observation_only`: also covers determinism across launch settings, exact
+    heat in the histogram, and the e round trip.
 
 ## Validation (essential checks; numbers from 2026-12-19, M2 Pro)
 

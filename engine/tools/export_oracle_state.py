@@ -65,6 +65,10 @@ def main(argv=None):
     ap.add_argument("--traj", default="", help="comma list of step counts for p_att=0 oracle trajectories")
     ap.add_argument("--no-forces", action="store_true", help="skip oracle forces (large N)")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--law-excitation", action="store_true",
+                    help="ADR-0022 excitation law on (PROPOSED, spec v0.3-draft); pre-steps run with it")
+    ap.add_argument("--override", action="append", default=[],
+                    help="physics override key=value (tests and designed runs only; recorded), e.g. G_x=4")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
@@ -74,7 +78,9 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     L = ax.f32_box(a.N, a.density)
     vents = [ax.parse_vent(v, L) for v in a.vent]
-    cfg = ax.make_config(a.N, L, a.chem_seed, a.run_seed, vents, integrator=a.integrator)
+    over = {k: float(v) for k, v in (o.split("=", 1) for o in a.override)}
+    cfg = ax.make_config(a.N, L, a.chem_seed, a.run_seed, vents, integrator=a.integrator, overrides=over,
+                         law_excitation=a.law_excitation)
     t0 = time.time()
     sim = Simulation(cfg)
     print(f"oracle init N={sim.N} L={L} K={sim.chem.K} ({time.time() - t0:.1f}s)", flush=True)
@@ -94,6 +100,7 @@ def main(argv=None):
     ax.write_bin(out / "pos.f64", sim.pos, "<f8")
     ax.write_bin(out / "types.i32", sim.types, "<i4")
     ax.write_bin(out / "bonds.i32", sim.bonds, "<i4")
+    ax.write_excited(out, sim)
     meta = ax.export_meta(sim, a.chem_seed, vents, extra)
     ax.write_meta(out / "meta.json", meta)
     (out / "philox.json").write_text(json.dumps(philox_vectors(meta["move_key"], meta["step"])))

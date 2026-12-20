@@ -29,17 +29,17 @@ def main(argv=None):
     a = ap.parse_args(argv)
     d = np.load(pathlib.Path(a.run) / "final_state.npz")
     c = json.loads(str(d["config_json"]))
-    if c.get("law_excitation"):
-        raise SystemExit("this run uses the ADR-0022 excitation law (spec v0.3-draft); the engine does not "
-                         "implement it yet and ark-export-v1 carries no excited state e")
     L = float(np.float32(float(d["L"])))
     cfg = RunConfig(N=c["N"], L=L, run_seed=c["run_seed"], chemistry=c["chemistry"], vents=c.get("vents", []),
                     integrator=c.get("integrator", "lm"), dt=c.get("dt"),
-                    physics_overrides=c.get("physics_overrides", {}))
+                    physics_overrides=c.get("physics_overrides", {}),
+                    law_excitation=bool(c.get("law_excitation", False)))   # ADR-0022 (spec v0.3-draft)
     sim = Simulation(cfg)
     assert np.array_equal(sim.types, d["types"]), "type layout differs"
     sim.pos[:] = ax.to_f32_positions(np.asarray(d["pos"]) % L, L)
     sim.bonds[:] = d["bonds"]
+    if sim.law_x:
+        sim.e[:] = d["e"]      # §2.5 excited state (final_state.npz carries it with the law on)
     sim.step = int(d["step"])
     sim._refresh()
     sim.U0 = sim.recompute_U()
@@ -48,6 +48,7 @@ def main(argv=None):
     ax.write_bin(out / "pos.f64", sim.pos, "<f8")
     ax.write_bin(out / "types.i32", sim.types, "<i4")
     ax.write_bin(out / "bonds.i32", sim.bonds, "<i4")
+    ax.write_excited(out, sim)
     chem_seed = int(c["chemistry"].get("seed", 0)) if isinstance(c["chemistry"], dict) else 0
     meta = ax.export_meta(sim, chem_seed, cfg.vents, {"density": c["N"] / L ** 2, "pre_steps": int(d["step"]),
                                                        "has_forces": False, "traj": [], "source_run": str(a.run),

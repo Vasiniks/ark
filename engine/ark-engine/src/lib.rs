@@ -20,3 +20,6 @@ pub mod validate;
 
 /// Spec version implemented by this engine (v0.2.3: p_att = k_att·Δt, ADR-0015).
 pub const SPEC_VERSION: &str = "v0.2.3";
+/// Recorded instead of SPEC_VERSION when the proposed ADR-0022 excitation law is on
+/// (oracle config.py SPEC_VERSION_EXCITATION). With it off the dynamics are v0.2.3 bit for bit.
+pub const SPEC_VERSION_EXCITATION: &str = "v0.3-draft";

@@ -1,0 +1,22 @@
+{
+  "device": "Apple M2 Pro | backend Metal | type IntegratedGpu | vendor 0x0000 device 0x0000 | driver '' '' | wgpu 30.0.1",
+  "hashes": {
+    "after_100_frozen": {
+      "bonds": "50b09440d2f0ce2e",
+      "energies": "c8df4983011a1141",
+      "events": "e4edb6a2559cc513",
+      "forces": "c94d2cad2ac75553",
+      "ledger": "a7ecb32ad9d77fce",
+      "pos": "9432d3f681fbe970"
+    },
+    "after_600_steps": {
+      "bonds": "68dae007086c4aa2",
+      "energies": "ed1f04919f30f500",
+      "events": "4ea655f0cb3ac791",
+      "forces": "19e9a4002767ccb6",
+      "ledger": "d7898edf45c18538",
+      "pos": "9432d3f681fbe970"
+    }
+  },
+  "note": "v0.2.3 engine (before the ADR-0022 port, git 8a53b81), n4000v, wg 128, 600 steps + 100 frozen sweeps"
+}

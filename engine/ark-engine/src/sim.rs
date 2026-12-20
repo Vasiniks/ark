@@ -3,6 +3,7 @@
 //! Per step, one compute pass runs (spec sections in engine.wgsl):
 //!   k_move → k_scan_blocks → k_scan_top → k_scan_add → k_scatter → k_sort
 //!   → k_forces → [k_reduce_partials] → k_react (one dispatch per colour class)
+//!   → [k_x_mark → k_x_prep → k_xreact per colour class: §6.7 excitation channel, ADR-0022]
 //!   → k_finish_step
 //! Positions, forces and energies are ping-ponged between two buffers; the two
 //! bind groups swap the "cur" and "new" roles, so many steps are recorded into
@@ -12,9 +13,9 @@
 use crate::gpu::Gpu;
 use crate::philox::{
     derive_key, PURPOSE_ACCEPT, PURPOSE_KIND, PURPOSE_MOVE, PURPOSE_ORDER, PURPOSE_PICK1, PURPOSE_PICK2,
-    PURPOSE_PROPOSE,
+    PURPOSE_PROPOSE, PURPOSE_XACCEPT, PURPOSE_XKIND, PURPOSE_XORDER, PURPOSE_XPICK, PURPOSE_XPROPOSE,
 };
-use crate::state::State;
+use crate::state::{Excitation, State};
 use anyhow::{bail, Result};
 use bytemuck::{Pod, Zeroable};
 use std::sync::Arc;
@@ -28,9 +29,11 @@ pub const Q_U: usize = 6;
 pub const Q_BAD: usize = 7;
 const MAXK: usize = 8;
 const MAX_VENTS: usize = 16;
-const TABLE_LEN: usize = 728;
+const TABLE_LEN: usize = 736;
 const OFF_LAM: usize = 208;
 const OFF_VAL: usize = 720;
+/// §3.6 E*_t per type (f32), ADR-0022; zeros with the law off.
+const OFF_ESTAR: usize = 728;
 const TEST_IO_WORDS: usize = 1 << 16;
 /// rxn buffer: words before the event counters (see engine.wgsl RX_*).
 const RX_EV: usize = 16;
@@ -42,6 +45,10 @@ const SHADER: &str = include_str!("shaders/engine.wgsl");
 const REDUCE_WG: &str = include_str!("shaders/reduce_workgroup.wgsl");
 const REDUCE_SG: &str = include_str!("shaders/reduce_subgroup.wgsl");
 const N_BINDINGS: u32 = 29;
+/// §6.7 excitation event totals (engine.wgsl X_*; oracle excitation.py xtotals order).
+pub const N_XTOTALS: usize = 9;
+pub const XTOTAL_NAMES: [&str; N_XTOTALS] =
+    ["attempts", "flip_proposals", "coupled_proposals", "invalid", "rejected", "flip_up", "flip_down", "xform", "xbreak"];
 /// Proposal record size (words, engine.wgsl RS) and the per-cell proposer list capacity limit.
 const RS: usize = 20;
 const RCAP_MAX: u32 = 1024;
@@ -103,6 +110,26 @@ pub struct Params {
     pub rpad1: u32,
     pub rpad2: u32,
     pub keys: [u32; 12],
+    // ---- §6.7 excitation channel (ADR-0022, spec v0.3-draft). All 0 with the law off.
+    /// Law on: k_forces adds Σ e·E* to U (§4.4 U_total).
+    pub x_on: u32,
+    /// p_x as a 53-bit integer threshold (as prop_hi / prop_lo).
+    pub xprop_hi: u32,
+    pub xprop_lo: u32,
+    pub gx: f32,
+    /// rxn words: proposer count + per-cell counts, per-cell lists, global list (as rl_*).
+    pub xl_base: u32,
+    pub xl_list: u32,
+    pub xl_glist: u32,
+    /// First rxn word of the 64-bit excitation event counters (XEvents layout).
+    pub xev: u32,
+    /// First rxn word of the excitation histogram (with the exp-010b histogram on; else 0).
+    pub xh_base: u32,
+    pub xpad0: u32,
+    pub xpad1: u32,
+    pub xpad2: u32,
+    /// Philox keys for XORDER, XPROPOSE, XKIND, XPICK, XACCEPT (§10.1, purposes 11..15).
+    pub xkeys: [u32; 10],
 }
 
 /// Snapshot of the ledger (§8, fixed point, quantum 2^-32). The GPU keeps int64
@@ -167,6 +194,51 @@ impl Events {
     pub fn swap_events(&self) -> u64 {
         self.swap.iter().sum()
     }
+}
+
+/// Cumulative §6.7 excitation event counters (oracle excitation.py layout; ADR-0022).
+/// The first type index is always the atom b whose state changed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct XEvents {
+    pub k: usize,
+    pub nbins: usize,
+    /// attempts, flip_prop, coupled_prop, invalid, reject, flip_up, flip_down, xform, xbreak
+    pub totals: [u64; N_XTOTALS],
+    /// xflip[t][0 up, 1 down], flattened
+    pub flip: Vec<u64>,
+    /// xform[t_b][t_j][bin(r)]: coupled Forms, b = the carrier that was excited
+    pub form: Vec<u64>,
+    /// xbreak[t_b][t_j][bin(r)]: coupled Breaks, b = the atom that became excited
+    pub brk: Vec<u64>,
+}
+
+impl XEvents {
+    pub fn flip_up(&self) -> u64 {
+        self.flip.iter().step_by(2).sum()
+    }
+    pub fn flip_down(&self) -> u64 {
+        self.flip.iter().skip(1).step_by(2).sum()
+    }
+    pub fn xform(&self) -> u64 {
+        self.form.iter().sum()
+    }
+    pub fn xbreak(&self) -> u64 {
+        self.brk.iter().sum()
+    }
+}
+
+/// Excitation histogram (observation only; with the exp-010b histogram and the law on).
+/// Binned like `RxnHist` (same width, bins and vents): flips at x_b, coupled moves at the
+/// b–j midpoint (where §6.7 evaluates T). kind 0 flip up, 1 flip down, 2 coupled Form,
+/// 3 coupled Break. 64-bit counters:
+///   cnt[kind][vent][bin]
+///   es [kind][vent][bin]   Σ Δ(Σ e·E*) of those events, signed fixed point (2^-32 kT)
+///   du [kind][vent][bin]   Σ ΔU_total booked (heat absorbed from the bath), signed fixed point
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct XHist {
+    pub cnt: Vec<u64>,
+    pub es: Vec<i64>,
+    pub du: Vec<i64>,
 }
 
 /// Reaction grid (§10.3): cells per axis and colours per axis.
@@ -255,11 +327,23 @@ pub struct SimOptions {
     pub p_att_override: Option<f64>,
     /// exp-010b reaction-event histogram (None = off, the default).
     pub hist: Option<HistSpec>,
+    /// Switch the ADR-0022 excitation law on although the export does not (CLI
+    /// --law-excitation; the export must carry E*_t). An export with law_excitation is always on.
+    pub law_excitation: bool,
 }
 
 impl Default for SimOptions {
     fn default() -> Self {
-        SimOptions { wg: None, subgroups: None, reactions: None, colours: 2, k_att: None, p_att_override: None, hist: None }
+        SimOptions {
+            wg: None,
+            subgroups: None,
+            reactions: None,
+            colours: 2,
+            k_att: None,
+            p_att_override: None,
+            hist: None,
+            law_excitation: false,
+        }
     }
 }
 
@@ -279,6 +363,9 @@ struct Pipes {
     reorder_gather: wgpu::ComputePipeline,
     reorder_bonds: wgpu::ComputePipeline,
     react: Vec<wgpu::ComputePipeline>,
+    xreact: Vec<wgpu::ComputePipeline>,
+    x_mark: wgpu::ComputePipeline,
+    x_prep: wgpu::ComputePipeline,
     rxn_mark: wgpu::ComputePipeline,
     rxn_prep: wgpu::ComputePipeline,
     finish_frozen: wgpu::ComputePipeline,
@@ -305,6 +392,10 @@ pub struct GpuSim {
     pub hist: Option<HistLayout>,
     /// Resolved §6.2 attempt probability (p_att = k_att·Δt, or a test override).
     pub attempt: crate::state::Attempt,
+    /// Resolved ADR-0022 excitation law (spec v0.3-draft); `xlaw.on` false = v0.2.3.
+    pub xlaw: Excitation,
+    /// The §6.7 channel runs every step (law on and p_x > 0; p_x = 0 nests v0.2.3, §6.8).
+    pub x_run: bool,
     /// Workgroups per colour dispatch of k_react.
     react_nwg: Vec<u32>,
     /// Re-base the GPU ledger into the host totals at least every this many steps.
@@ -325,12 +416,14 @@ pub struct GpuSim {
     bonds_buf: wgpu::Buffer,
     id_buf: wgpu::Buffer,
     tmp_bonds: wgpu::Buffer,
+    /// Reorder scratch: [0, n) types, [n, 2n) atom ids (one buffer: Metal's 29-buffer limit).
     tmp_types: wgpu::Buffer,
-    tmp_id: wgpu::Buffer,
     staging: wgpu::Buffer,
     rxn_buf: wgpu::Buffer,
     rxn_words: usize,
     bslot_buf: wgpu::Buffer,
+    /// §2.5 excited state e, one u32 per atom id (not per slot: no reorder needed).
+    xs_buf: wgpu::Buffer,
     bg: [wgpu::BindGroup; 2],
     pipes: Pipes,
     /// Bind group used by the next step; the current state is in pos[parity].
@@ -358,6 +451,16 @@ fn storage_init(dev: &wgpu::Device, label: &str, data: &[u8]) -> wgpu::Buffer {
         contents: &v,
         usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST,
     })
+}
+
+/// Number of 64-bit §6.7 event counters: totals, xflip[K][2], xform[K][K][nb], xbreak[K][K][nb].
+pub fn n_xcounters(k: usize, nbins: usize) -> usize {
+    N_XTOTALS + 2 * k + 2 * k * k * nbins
+}
+
+fn lam_ok_for(m: &crate::state::Meta) -> bool {
+    let k = m.k;
+    m.lam.len() == k && m.lam.iter().all(|r| r.len() == k && r.iter().all(|c| c.len() == k))
 }
 
 /// Cells per axis: floor(L / cut) with cut = max(r_c, r_react, r_cat), < 3 → 1 (oracle world.py).
@@ -417,6 +520,11 @@ impl GpuSim {
         // ---- reactions (§6, §10.3)
         let att = m.attempt(opts.k_att, opts.p_att_override)?;
         let reactions = opts.reactions.unwrap_or(att.p_att > 0.0);
+        let xlaw = m.excitation(opts.law_excitation, opts.k_att)?;
+        let x_run = xlaw.on && xlaw.p_x > 0.0;
+        if xlaw.on && !lam_ok_for(m) {
+            bail!("the excitation law needs the catalysis table lam[K][K][K] (Λ̂, §6.7); re-export");
+        }
         let k = m.k;
         let lam_ok = m.lam.len() == k && m.lam.iter().all(|r| r.len() == k && r.iter().all(|c| c.len() == k));
         if reactions && !lam_ok {
@@ -437,11 +545,13 @@ impl GpuSim {
         let ev_swap = ev_break + ku * ku * nbins;
         let n_counters = ev_swap as usize + (ku * ku * ku * nbins * nbins) as usize;
         let rxn_words = RX_EV + 2 * n_counters;
-        // proposer lists: global list (gcap) and per reaction cell (rcap each)
-        let npf = n as f64 * att.p_att;
+        // proposer lists: global list (gcap) and per reaction cell (rcap each); with the
+        // excitation channel the same capacities serve both channels (p = max(p_att, p_x))
+        let pcap = if x_run { att.p_att.max(xlaw.p_x) } else { att.p_att };
+        let npf = n as f64 * pcap;
         let gcap = ((npf + 10.0 * npf.sqrt() + 256.0).ceil() as u32).min(n).max(1);
         let ncell_r = nc_r * nc_r;
-        let per_cell = att.p_att * (side_r as f64).powi(2) * 2.5;
+        let per_cell = pcap * (side_r as f64).powi(2) * 2.5;
         let rcap = ((per_cell + 16.0).ceil() as u32).min(RCAP_MAX).min(n.max(1));
         let rl_base = rxn_words as u32;
         let rl_list = rl_base + 1 + ncell_r;
@@ -465,6 +575,30 @@ impl GpuSim {
             }
             None => None,
         };
+        // ADR-0022 words go after everything else, so nothing moves with the law off
+        let (mut xl_base, mut xl_list, mut xl_glist, mut xev, mut xh_base) = (0u32, 0u32, 0u32, 0u32, 0u32);
+        if xlaw.on {
+            xl_base = rxn_total as u32;
+            xl_list = xl_base + 1 + ncell_r;
+            xl_glist = xl_list + ncell_r * rcap;
+            xev = xl_glist + gcap;
+            rxn_total = xev as usize + 2 * n_xcounters(k, nbins as usize);
+            if let Some(h) = hist {
+                xh_base = rxn_total as u32;
+                rxn_total += 2 * 12 * (h.nv * h.nd) as usize;
+            }
+        }
+        let xthr = (xlaw.p_x * 9007199254740992.0).ceil() as u64;
+        let mut xkeys = [0u32; 10];
+        for (q, p) in [PURPOSE_XORDER, PURPOSE_XPROPOSE, PURPOSE_XKIND, PURPOSE_XPICK, PURPOSE_XACCEPT].iter().enumerate()
+        {
+            let kk = derive_key(m.run_seed, *p);
+            xkeys[2 * q] = kk[0];
+            xkeys[2 * q + 1] = kk[1];
+        }
+        if !xlaw.on {
+            xkeys = [0; 10];
+        }
         let pthr = (att.p_att * 9007199254740992.0).ceil() as u64;
         let mut keys = [0u32; 12];
         for (q, p) in [PURPOSE_ORDER, PURPOSE_PROPOSE, PURPOSE_KIND, PURPOSE_PICK1, PURPOSE_PICK2, PURPOSE_ACCEPT]
@@ -534,6 +668,19 @@ impl GpuSim {
             rpad1: 0,
             rpad2: 0,
             keys,
+            x_on: xlaw.on as u32,
+            xprop_hi: (xthr >> 26) as u32,
+            xprop_lo: (xthr & ((1 << 26) - 1)) as u32,
+            gx: if xlaw.on { xlaw.g_x as f32 } else { 0.0 },
+            xl_base,
+            xl_list,
+            xl_glist,
+            xev,
+            xh_base,
+            xpad0: 0,
+            xpad1: 0,
+            xpad2: 0,
+            xkeys,
         };
         let mut tables = vec![0f32; TABLE_LEN];
         for a in 0..m.k {
@@ -559,6 +706,9 @@ impl GpuSim {
         }
         for (t, v) in m.valence.iter().enumerate() {
             tables[OFF_VAL + t] = *v as f32;
+        }
+        for (t, e) in xlaw.estar.iter().enumerate() {
+            tables[OFF_ESTAR + t] = *e as f32;
         }
 
         let dev = &gpu.device;
@@ -593,11 +743,23 @@ impl GpuSim {
         let id_buf = storage_init(dev, "id", bytemuck::cast_slice(&ids));
         let bslot = storage_init(dev, "bslot", bytemuck::cast_slice(&bonds_flat));
         let tmp_bonds = storage(dev, "tmp_bonds", nu * 16);
-        let tmp_types = storage(dev, "tmp_types", nu * 4);
-        let tmp_id = storage(dev, "tmp_id", nu * 4);
+        let tmp_types = storage(dev, "tmp_types_ids", nu * 8);
         let slot_of = storage_init(dev, "slot_of", bytemuck::cast_slice(&ids));
         let rxn_buf = storage(dev, "rxn", rxn_total * 4);
         let rrec = storage(dev, "rrec", gcap as usize * RS * 4);
+        // §2.5 e per atom id (u32 0/1); a 16-byte placeholder with the law off (never read)
+        let xs_buf = if xlaw.on {
+            if st.exc.len() != nu {
+                bail!("excited-state array has {} entries, N = {nu}", st.exc.len());
+            }
+            let xs: Vec<u32> = st.exc.iter().map(|&x| x as u32).collect();
+            storage_init(dev, "xs", bytemuck::cast_slice(&xs))
+        } else {
+            if st.exc.iter().any(|&x| x != 0) {
+                bail!("the state carries excited atoms but the excitation law is off");
+            }
+            storage(dev, "xs", 16)
+        };
         let params_buf = dev.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("params"),
             contents: bytemuck::bytes_of(&params),
@@ -609,6 +771,11 @@ impl GpuSim {
                 .max(TEST_IO_WORDS * 4)
                 .max(rxn_words * 4)
                 .max(hist.map(|h| h.words() * 4).unwrap_or(0))
+                .max(if xlaw.on { n_xcounters(k, nbins as usize) * 8 } else { 0 })
+                .max(match (xlaw.on, hist) {
+                    (true, Some(h)) => 24 * (h.nv * h.nd) as usize * 4,
+                    _ => 0,
+                })
                 .next_multiple_of(16) as u64,
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -643,7 +810,7 @@ impl GpuSim {
             let list: [&wgpu::Buffer; N_BINDINGS as usize] = [
                 &params_buf, &pos[p], &pos[q], &f[p], &f[q], &e[p], &e[q], &types, &bonds, &tables_buf, &cell_of,
                 &cell_cnt, &cell_start, &block_sum, &cell_atoms, &sorted, &aux, &partials, &ledger_buf, &ctrl_buf,
-                &test_io, &id_buf, &bslot, &tmp_bonds, &tmp_types, &tmp_id, &slot_of, &rxn_buf, &rrec,
+                &test_io, &id_buf, &bslot, &tmp_bonds, &tmp_types, &xs_buf, &slot_of, &rxn_buf, &rrec,
             ];
             let ents: Vec<wgpu::BindGroupEntry> = list
                 .iter()
@@ -694,6 +861,11 @@ impl GpuSim {
         let ncolours = ncol * ncol;
         let react: Vec<wgpu::ComputePipeline> =
             (0..ncolours).map(|c| mk_c("k_react", &[("COLOUR", c as f64)])).collect();
+        let xreact: Vec<wgpu::ComputePipeline> = if x_run {
+            (0..ncolours).map(|c| mk_c("k_xreact", &[("COLOUR", c as f64)])).collect()
+        } else {
+            vec![]
+        };
         let react_nwg: Vec<u32> = (0..ncolours)
             .map(|c| {
                 let (ox, oy) = (c % ncol, c / ncol);
@@ -718,6 +890,9 @@ impl GpuSim {
             reorder_gather: mk("k_reorder_gather"),
             reorder_bonds: mk("k_reorder_bonds"),
             react,
+            xreact,
+            x_mark: mk("k_x_mark"),
+            x_prep: mk("k_x_prep"),
             rxn_mark: mk("k_rxn_mark"),
             rxn_prep: mk("k_rxn_prep"),
             finish_frozen: mk("k_finish_frozen"),
@@ -736,6 +911,8 @@ impl GpuSim {
             reactions,
             hist,
             attempt: att,
+            xlaw,
+            x_run,
             react_nwg,
             rebase_every: 10_000,
             steps_since_rebase: 0,
@@ -755,11 +932,11 @@ impl GpuSim {
             id_buf,
             tmp_bonds,
             tmp_types,
-            tmp_id,
             staging,
             rxn_buf,
             rxn_words,
             bslot_buf: bslot,
+            xs_buf,
             bg,
             pipes,
             parity: 0,
@@ -809,6 +986,9 @@ impl GpuSim {
         if !init && self.reactions {
             self.encode_react(pass);
         }
+        if !init && self.x_run {
+            self.encode_x(pass);
+        }
         self.dispatch(pass, if init { &self.pipes.finish_init } else { &self.pipes.finish_step }, 1);
     }
 
@@ -817,6 +997,18 @@ impl GpuSim {
         self.dispatch(pass, &self.pipes.rxn_mark, self.nwg_atoms);
         self.dispatch(pass, &self.pipes.rxn_prep, self.params.gcap.div_ceil(self.wg));
         for (pipe, &nwg) in self.pipes.react.iter().zip(&self.react_nwg) {
+            if nwg > 0 {
+                self.dispatch(pass, pipe, nwg);
+            }
+        }
+    }
+
+    /// §6.7 excitation channel after the §6.2 sweep (ADR-0022): mark, prepare, then the
+    /// colour classes in the same fixed sequence as the sweep (§10.3).
+    fn encode_x(&self, pass: &mut wgpu::ComputePass) {
+        self.dispatch(pass, &self.pipes.x_mark, self.nwg_atoms);
+        self.dispatch(pass, &self.pipes.x_prep, self.params.gcap.div_ceil(self.wg));
+        for (pipe, &nwg) in self.pipes.xreact.iter().zip(&self.react_nwg) {
             if nwg > 0 {
                 self.dispatch(pass, pipe, nwg);
             }
@@ -897,6 +1089,9 @@ impl GpuSim {
     fn encode_frozen_sweep(&self, pass: &mut wgpu::ComputePass) {
         pass.set_bind_group(0, self.bg_state(), &[]);
         self.encode_react(pass);
+        if self.x_run {
+            self.encode_x(pass);
+        }
         self.dispatch(pass, &self.pipes.finish_frozen, 1);
     }
 
@@ -1020,7 +1215,7 @@ impl GpuSim {
         }
         enc.copy_buffer_to_buffer(&self.tmp_types, 0, &self.types_buf, 0, n * 4);
         enc.copy_buffer_to_buffer(&self.tmp_bonds, 0, &self.bonds_buf, 0, n * 16);
-        enc.copy_buffer_to_buffer(&self.tmp_id, 0, &self.id_buf, 0, n * 4);
+        enc.copy_buffer_to_buffer(&self.tmp_types, n * 4, &self.id_buf, 0, n * 4);
         self.parity ^= 1;
         {
             let mut pass = enc.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("bslot"), timestamp_writes: None });
@@ -1130,6 +1325,72 @@ impl GpuSim {
             du: (nc..2 * nc).map(|i| ctr(i) as i64).collect(),
             pair: (2 * nc..h.n_counters()).map(ctr).collect(),
         })
+    }
+
+    /// Cumulative §6.7 excitation event counters (None with the law off).
+    pub fn read_xevents(&self) -> Option<XEvents> {
+        if !self.xlaw.on {
+            return None;
+        }
+        let p = &self.params;
+        let (k, nb) = (p.k as usize, p.nbins as usize);
+        let nx = n_xcounters(k, nb);
+        let b = self.read_bytes_at(&self.rxn_buf, p.xev as u64 * 4, nx as u64 * 8);
+        let w: &[u32] = bytemuck::cast_slice(&b);
+        let ctr = |i: usize| (w[2 * i + 1] as u64) << 32 | w[2 * i] as u64;
+        let mut totals = [0u64; N_XTOTALS];
+        for (i, t) in totals.iter_mut().enumerate() {
+            *t = ctr(i);
+        }
+        let f0 = N_XTOTALS;
+        let fo = f0 + 2 * k;
+        let bo = fo + k * k * nb;
+        Some(XEvents {
+            k,
+            nbins: nb,
+            totals,
+            flip: (f0..fo).map(ctr).collect(),
+            form: (fo..bo).map(ctr).collect(),
+            brk: (bo..bo + k * k * nb).map(ctr).collect(),
+        })
+    }
+
+    /// Cumulative excitation histogram (None unless both the law and the histogram are on).
+    pub fn read_xhist(&self) -> Option<XHist> {
+        let h = self.hist?;
+        if !self.xlaw.on {
+            return None;
+        }
+        let nc = (4 * h.nv * h.nd) as usize;
+        let b = self.read_bytes_at(&self.rxn_buf, self.params.xh_base as u64 * 4, (3 * nc * 8) as u64);
+        let w: &[u32] = bytemuck::cast_slice(&b);
+        let ctr = |i: usize| (w[2 * i + 1] as u64) << 32 | w[2 * i] as u64;
+        Some(XHist {
+            cnt: (0..nc).map(ctr).collect(),
+            es: (nc..2 * nc).map(|i| ctr(i) as i64).collect(),
+            du: (2 * nc..3 * nc).map(|i| ctr(i) as i64).collect(),
+        })
+    }
+
+    /// §2.5 excited state e by atom id (all 0 with the law off).
+    pub fn read_excited(&self) -> Vec<u8> {
+        let n = self.params.n as usize;
+        if !self.xlaw.on {
+            return vec![0; n];
+        }
+        let b = self.read_bytes(&self.xs_buf, n as u64 * 4);
+        bytemuck::cast_slice::<u8, u32>(&b).iter().map(|&x| x as u8).collect()
+    }
+
+    /// Excited atoms per type (observation only).
+    pub fn excited_by_type(&self, types: &[u32]) -> Vec<u64> {
+        let mut out = vec![0u64; self.params.k as usize];
+        for (i, &x) in self.read_excited().iter().enumerate() {
+            if x != 0 {
+                out[types[i] as usize] += 1;
+            }
+        }
+        out
     }
 
     /// Current bond table indexed by atom id (partner ids ascending, -1 padded).

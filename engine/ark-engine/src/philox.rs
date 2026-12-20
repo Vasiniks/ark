@@ -16,6 +16,12 @@ pub const PURPOSE_KIND: u32 = 6;
 pub const PURPOSE_PICK1: u32 = 7;
 pub const PURPOSE_PICK2: u32 = 8;
 pub const PURPOSE_ACCEPT: u32 = 9;
+// §6.7 excitation channel (spec v0.3-draft, ADR-0022); keyed by the run seed. Id 10 (BEND) is never reused.
+pub const PURPOSE_XORDER: u32 = 11;
+pub const PURPOSE_XPROPOSE: u32 = 12;
+pub const PURPOSE_XKIND: u32 = 13;
+pub const PURPOSE_XPICK: u32 = 14;
+pub const PURPOSE_XACCEPT: u32 = 15;
 
 const M0: u32 = 0xD251_1F53;
 const M1: u32 = 0xCD9E_8D57;
@@ -39,6 +45,20 @@ pub fn philox4x32_10(ctr: [u32; 4], key: [u32; 2]) -> [u32; 4] {
         k = [k[0].wrapping_add(W0), k[1].wrapping_add(W1)];
     }
     c
+}
+
+/// §3.6 (spec v0.3-draft, ADR-0022 review R2) Track B excitation energies: E*_t = lo + (hi − lo)·u53(w0, w1)
+/// with w = Philox(counter (4, t, 0, 0), key (chem_seed, CHEM)); the oracle's
+/// chemistry.Chemistry.draw_excitation, bit for bit (float64).
+pub fn estar_track_b(chem_seed: u64, k: usize, lo: f64, hi: f64) -> Vec<f64> {
+    let key = derive_key(chem_seed, PURPOSE_CHEM);
+    (0..k)
+        .map(|t| {
+            let w = philox4x32_10([4, t as u32, 0, 0], key);
+            let u = ((w[0] >> 5) as f64 * 67108864.0 + (w[1] >> 6) as f64) * (1.0 / 9007199254740992.0);
+            lo + (hi - lo) * u
+        })
+        .collect()
 }
 
 /// §10.1 key derivation.

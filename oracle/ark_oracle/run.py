@@ -30,9 +30,11 @@ Outputs in runs/<run_id>/:
                    pos_<step>.f32 (float32 [N,2], little-endian, atom-id order) and
                    bonds_<step>.i32 (int32 [N,4], ascending partners, −1 padded): the
                    engine's snapshot format (engine/README.md "Run directory contract")
-                   With the excitation law on also e_<step>.i8 (int8 [N], per-atom excited state).
-                   The engine does NOT yet implement §6.7: it reads pos/bonds only, and
-                   engine/tools/ark_export.py refuses to export an excitation-law run.
+                   With the excitation law on also e_<step>.i8 (int8 [N], per-atom excited state;
+                   an oracle-only extra: the engine's own snapshots carry pos/bonds only).
+                   The engine implements §6.7 (ADR-0022 engine port). An excitation-law state
+                   reaches it through engine/tools/ark_export.py (export_from_run.py for a run's
+                   final_state.npz), which writes e as e.i8 and E*_t as meta.json "Estar".
   final_state.npz  full state for replay/inspection (+ checkpoint.npz if enabled); with the
                    excitation law on it also carries e, Estar and the §6.7 event counters
 """
@@ -155,7 +157,7 @@ class Runner:
             d.setdefault("candidate_laws", []).append(
                 "ADR-0022 (proposed): excited-state carrier, §6.7 excitation channel (spec v0.3-draft)")
             d["excitation"] = {"Estar": self.sim.Estar.tolist(), "p_x_effective": self.sim.p_x,
-                               "G_x": self.sim.phys.G_x, "engine_support": False}
+                               "G_x": self.sim.phys.G_x, "engine_support": True}
         atomic_json(self.dir / "config.json", d)
 
     def write_progress(self, status, error=None):
@@ -227,7 +229,7 @@ class Runner:
         s = int(self.sim.step)
         np.ascontiguousarray(self.sim.pos, dtype="<f4").tofile(sd / f"pos_{s}.f32")
         np.ascontiguousarray(self.sim.bonds, dtype="<i4").tofile(sd / f"bonds_{s}.i32")
-        if self.sim.law_x:     # ADR-0022: the engine does not yet read this (no §6.7 in the engine)
+        if self.sim.law_x:     # ADR-0022 §2.5 e (oracle-only; the engine takes e from an export's e.i8)
             np.ascontiguousarray(self.sim.e, dtype="i1").tofile(sd / f"e_{s}.i8")
 
     def _load_ledger(self, step):

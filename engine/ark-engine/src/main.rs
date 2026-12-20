@@ -13,7 +13,11 @@ use ark_engine::philox::{derive_key, PURPOSE_MOVE};
 use ark_engine::render;
 use ark_engine::rundir::{git_commit, timestamp_id, Cell, RunDir};
 use ark_engine::observe::RadialProfile;
-use ark_engine::sim::{unfix128, Events, GpuSim, HistSpec, RxnHist, SimOptions, MAX_CLASSES, Q_U, TOTAL_NAMES};
+use ark_engine::observe::excited_energy_f64;
+use ark_engine::sim::{
+    unfix128, Events, GpuSim, HistSpec, RxnHist, SimOptions, XEvents, XHist, MAX_CLASSES, Q_U, TOTAL_NAMES,
+    XTOTAL_NAMES,
+};
 use ark_engine::state::State;
 use ark_engine::validate;
 use clap::{Parser, Subcommand};
@@ -47,6 +51,10 @@ struct SimArgs {
     /// Override the export's run seed (MOVE and reaction keys re-derived, §10.1).
     #[arg(long)]
     run_seed: Option<u64>,
+    /// Switch on the ADR-0022 excitation law (PROPOSED, spec v0.3-draft) although the export
+    /// does not; the export must carry E*_t. An export made with the law on always runs with it.
+    #[arg(long)]
+    law_excitation: bool,
 }
 
 #[derive(Subcommand)]
@@ -163,6 +171,9 @@ enum Cmd {
         /// Reaction sweeps only, positions frozen (diagnostic).
         #[arg(long)]
         frozen: bool,
+        /// ADR-0022 excitation law on (the export must carry E*_t).
+        #[arg(long)]
+        law_excitation: bool,
     },
 }
 
@@ -190,6 +201,7 @@ fn make_sim_hist(gpu: &Arc<Gpu>, st: &State, a: &SimArgs, hist: Option<HistSpec>
         colours: a.colours,
         k_att: a.k_att,
         hist,
+        law_excitation: a.law_excitation,
         ..Default::default()
     };
     let mut sim = GpuSim::new_opts(gpu.clone(), st, opts)?;
@@ -278,8 +290,8 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        Cmd::Bench { state, steps, warm, wg, steps_per_submit, no_reactions, frozen } => {
-            cmd_bench(&state, steps, warm, &wg, steps_per_submit, no_reactions, frozen)
+        Cmd::Bench { state, steps, warm, wg, steps_per_submit, no_reactions, frozen, law_excitation } => {
+            cmd_bench(&state, steps, warm, &wg, steps_per_submit, no_reactions, frozen, law_excitation)
         }
     }
 }
@@ -338,8 +350,23 @@ fn events_json(ev: &Events) -> serde_json::Value {
     })
 }
 
-fn hist_line(step: u64, dt: f64, h: &RxnHist, prof: Option<&RadialProfile>) -> serde_json::Value {
+fn xevents_json(x: &XEvents) -> serde_json::Value {
+    let totals: serde_json::Map<String, serde_json::Value> =
+        XTOTAL_NAMES.iter().zip(x.totals.iter()).map(|(k, v)| (k.to_string(), json!(v))).collect();
+    json!({
+        "K": x.k, "nbins": x.nbins, "bin_width": 0.1, "totals": totals,
+        "xflip_cnt": x.flip, "xform_cnt": x.form, "xbreak_cnt": x.brk,
+        "layout": "xflip_cnt [t][0 up, 1 down]; xform_cnt/xbreak_cnt [t_b][t_j][bin(r)], first index the atom whose state changed (oracle excitation.py)",
+    })
+}
+
+fn hist_line(step: u64, dt: f64, h: &RxnHist, xh: Option<&XHist>, prof: Option<&RadialProfile>) -> serde_json::Value {
     let mut v = json!({"step": step, "time": step as f64 * dt, "cnt": h.cnt, "du": h.du, "pair": h.pair});
+    if let Some(x) = xh {
+        v["xcnt"] = json!(x.cnt);
+        v["xes"] = json!(x.es);
+        v["xdu"] = json!(x.du);
+    }
     if let Some(p) = prof {
         v["profile"] = json!({"samples": p.samples, "atoms": p.atoms, "deg": p.deg, "ebond": p.ebond});
     }
@@ -395,9 +422,34 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                 "profile": "sums over the samples taken in (previous line, this line]: atoms/deg/ebond [vent][type][bin] (observe.rs RadialProfile)"}),
             None => json!({"on": false}),
         };
+    let mut rxn_hist_cfg = rxn_hist_cfg;
+    if sim.hist.is_some() && sim.xlaw.on {
+        rxn_hist_cfg["excitation"] = json!({
+            "fields": "xcnt, xes, xdu in each rxn_hist.jsonl line",
+            "layout": "xcnt[kind][vent][bin], xes[kind][vent][bin] (signed int64: Δ(Σ e·E*) of the events, quantum du_quantum kT), xdu[kind][vent][bin] (signed int64: ΔU_total booked, > 0 = heat absorbed); kind 0 flip up, 1 flip down, 2 coupled Form, 3 coupled Break",
+            "binning": "flip at the atom position x_b, coupled move at the b–j midpoint (the points whose T §6.7 uses); same width, bins and vents as the reaction histogram",
+        });
+    }
+    let x = &sim.xlaw;
+    let spec_version = if x.on { ark_engine::SPEC_VERSION_EXCITATION } else { ark_engine::SPEC_VERSION };
+    let excitation_cfg = if x.on {
+        json!({"on": true, "Estar": x.estar, "G_x": x.g_x, "p_x_effective": x.p_x,
+               "p_x_source": if x.test_override { "explicit override (tests only)" } else { "k_att*dt (§6.7, the §6.2 rate)" },
+               "source": if m.law_excitation { "export (law_excitation)" } else { "--law-excitation" },
+               "engine_support": true,
+               "scheme": "§6.7 after the §6.2 sweep, same spatial colouring (§10.3); within a cell (XORDER, id) order"})
+    } else {
+        json!({"on": false})
+    };
+    let candidate_laws: Vec<&str> = if x.on {
+        vec!["ADR-0022 (proposed): excited-state carrier, §6.7 excitation channel (spec v0.3-draft)"]
+    } else {
+        vec![]
+    };
     rd.write_config(&json!({
         "run_id": run_id, "experiment": a.experiment, "engine": "ark-engine (phase 2: motion + reactions)",
-        "spec_version": ark_engine::SPEC_VERSION, "export_spec_version": m.spec_version,
+        "spec_version": spec_version, "export_spec_version": m.spec_version,
+        "law_excitation": x.on, "excitation": excitation_cfg, "candidate_laws": candidate_laws,
         "git_commit": git_commit(&repo_root()),
         "device": gpu.device_string(), "gpu": gpu.describe(),
         "state_dir": a.state.canonicalize().unwrap_or(a.state.clone()),
@@ -458,7 +510,8 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                 let is_hist = step == s0 || step == total || (a.hist_every > 0 && (step - s0) % a.hist_every == 0);
                 if is_hist {
                     let h = sim.read_hist().expect("histogram on");
-                    write_hist(hist_line(step, dt, &h, if a.profile_every > 0 { Some(p) } else { None }))?;
+                    let xh = sim.read_xhist();
+                    write_hist(hist_line(step, dt, &h, xh.as_ref(), if a.profile_every > 0 { Some(p) } else { None }))?;
                     p.clear();
                 }
             }
@@ -548,10 +601,34 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                         ("swap_events".into(), Cell::I(ev.swap_events() as i64)),
                         ("steps_per_sec".into(), Cell::F((sps * 100.0).round() / 100.0)),
                     ]);
+                    if sim.xlaw.on {
+                        // ADR-0022 observables (read-only): U and U_booked above are U_total (§4.4)
+                        let exc = sim.read_excited();
+                        row.push(("U_excited".into(), Cell::F(excited_energy_f64(&st.types, &exc, &sim.xlaw.estar))));
+                        let mut nex = vec![0i64; m.k];
+                        for (i, &e) in exc.iter().enumerate() {
+                            nex[st.types[i] as usize] += e as i64;
+                        }
+                        for (t, c) in nex.iter().enumerate() {
+                            row.push((format!("n_excited_t{t}"), Cell::I(*c)));
+                        }
+                        let xe = sim.read_xevents().unwrap();
+                        row.extend([
+                            ("flip_up_events".into(), Cell::I(xe.flip_up() as i64)),
+                            ("flip_down_events".into(), Cell::I(xe.flip_down() as i64)),
+                            ("xform_events".into(), Cell::I(xe.xform() as i64)),
+                            ("xbreak_events".into(), Cell::I(xe.xbreak() as i64)),
+                        ]);
+                    }
                     if a.cpu_check {
                         let p = pos.as_ref().unwrap();
                         let b = bonds.as_ref().unwrap();
-                        row.push(("U_cpu_f64".into(), Cell::F(total_energy_f64(&st, &to_f64(p), b))));
+                        let ux = if sim.xlaw.on {
+                            excited_energy_f64(&st.types, &sim.read_excited(), &sim.xlaw.estar)
+                        } else {
+                            0.0
+                        };
+                        row.push(("U_cpu_f64".into(), Cell::F(total_energy_f64(&st, &to_f64(p), b) + ux)));
                     }
                     rd.append_metrics(&row)?;
                     if a.molecules_log {
@@ -635,8 +712,20 @@ fn cmd_run(a: RunArgs) -> Result<()> {
         if !sim.attempt.test_override {
             stf.meta.physics.p_att = Some(sim.attempt.p_att);
         }
-        stf.write_with(&fs, &pos, &bonds, sim.step)?;
-        std::fs::write(fs.join("events.json"), serde_json::to_string(&events_json(&sim.read_events()))?)?;
+        let exc = if sim.xlaw.on {
+            // ADR-0022: the final state carries e and the law flag (a --law-excitation run resumes with it)
+            stf.meta.law_excitation = true;
+            stf.meta.spec_version = ark_engine::SPEC_VERSION_EXCITATION.into();
+            Some(sim.read_excited())
+        } else {
+            None
+        };
+        stf.write_with(&fs, &pos, &bonds, exc.as_deref(), sim.step)?;
+        let mut evj = events_json(&sim.read_events());
+        if let Some(xe) = sim.read_xevents() {
+            evj["excitation"] = xevents_json(&xe);
+        }
+        std::fs::write(fs.join("events.json"), serde_json::to_string(&evj)?)?;
         rd.write_ledger(&ledger_rows)?;
         if nframe > 1 {
             let media = rd.dir.join("media");
@@ -701,6 +790,8 @@ fn cmd_sample(
         let mut u = vec![];
         let mut pairs: Vec<Vec<u64>> = vec![];
         let mut size_hist: Vec<u64> = vec![];
+        let mut n_exc: Vec<Vec<u64>> = vec![];
+        let xev0 = sim.read_xevents();
         // pair histogram per block (10 blocks over the window) for block-bootstrap errors
         let nsamp = steps / every;
         let nblk = 10usize;
@@ -725,6 +816,9 @@ fn cmd_sample(
                 bail!("bad values ({}) in seed {seed}", led.bad());
             }
             u.push(led.u());
+            if sim.xlaw.on {
+                n_exc.push(sim.excited_by_type(&st.types));
+            }
             if pair_hist {
                 let pos = to_f64(&sim.read_positions());
                 let h = pair_bond_histogram(&st, &pos, &bonds, nb);
@@ -738,6 +832,11 @@ fn cmd_sample(
         }
         let ev1 = sim.read_events();
         let diff = |x: &[u64], y: &[u64]| x.iter().zip(y).map(|(a, b)| a - b).collect::<Vec<u64>>();
+        let xwin = match (sim.read_xevents(), &xev0) {
+            (Some(x1), Some(x0)) => json!({"totals": diff(&x1.totals, &x0.totals), "xflip": diff(&x1.flip, &x0.flip),
+                                           "xform": diff(&x1.form, &x0.form), "xbreak": diff(&x1.brk, &x0.brk)}),
+            _ => json!(null),
+        };
         let el = t0.elapsed().as_secs_f64();
         println!(
             "seed {seed}: {} samples, mean bonded fraction {:.4}, {:.1}s",
@@ -756,6 +855,8 @@ fn cmd_sample(
             },
             "events_window": {"totals": diff(&ev1.totals, &ev0.totals), "form": diff(&ev1.form, &ev0.form),
                                "break": diff(&ev1.brk, &ev0.brk), "swap_total": ev1.swap_events() - ev0.swap_events()},
+            "n_excited_by_type": if sim.xlaw.on { json!(n_exc) } else { json!(null) },
+            "xevents_window": xwin,
             "seconds": el,
         }));
     }
@@ -763,7 +864,8 @@ fn cmd_sample(
     let doc = json!({
         "engine": "ark-engine", "device": gpu.device_string(), "git_commit": git_commit(&repo_root()),
         "state": dir, "N": st.meta.n, "L": st.meta.l, "K": st.meta.k, "colours": a.colours,
-        "reactions": !a.no_reactions, "spec_version": ark_engine::SPEC_VERSION,
+        "reactions": !a.no_reactions,
+        "spec_version": if st.meta.excitation(a.law_excitation, a.k_att)?.on { ark_engine::SPEC_VERSION_EXCITATION } else { ark_engine::SPEC_VERSION },
         "k_att": st.meta.attempt(a.k_att, None)?.k_att, "p_att": st.meta.attempt(a.k_att, None)?.p_att,
         "runs": runs,
     });
@@ -780,17 +882,19 @@ fn cmd_bench(
     sps_override: Option<u32>,
     no_reactions: bool,
     frozen: bool,
+    law_excitation: bool,
 ) -> Result<()> {
     let gpu = Arc::new(Gpu::new()?);
     println!("adapter: {}", gpu.describe());
-    println!("| N | L | wg | reactions | steps/s | atom-steps/s | ms/step |");
-    println!("|---|---|---|---|---|---|---|");
+    println!("| N | L | wg | reactions | excitation | steps/s | atom-steps/s | ms/step |");
+    println!("|---|---|---|---|---|---|---|---|");
     for dir in states {
         let st = State::load(dir)?;
         for &wg in wgs {
             let opts = SimOptions {
                 wg: Some(wg),
                 reactions: if no_reactions { Some(false) } else { None },
+                law_excitation,
                 ..Default::default()
             };
             let mut sim = GpuSim::new_opts(gpu.clone(), &st, opts)?;
@@ -816,11 +920,12 @@ fn cmd_bench(
             let ev = sim.read_events();
             let r = steps as f64 / el;
             println!(
-                "| {} | {:.1} | {} | {} | {:.0} | {:.3e} | {:.3} |",
+                "| {} | {:.1} | {} | {} | {} | {:.0} | {:.3e} | {:.3} |",
                 st.meta.n,
                 st.meta.l,
                 wg,
                 sim.reactions,
+                sim.x_run,
                 r,
                 r * st.meta.n as f64,
                 1e3 / r

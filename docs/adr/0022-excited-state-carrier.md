@@ -1,7 +1,8 @@
 # ADR-0022: Excited-state energy carrier (spec v0.3) — PROPOSED
 
 - Date: 2026-12-20 · Status: **proposed**. Accepted only after the oracle invariant tests pass.
-- Ember review: docs/reviews/2026-12-20-adr-0022.md, **agree with changes**. R1 (catalysed decay loop → Λ̂ = max for coupled moves), R2 (CHEM group 4), R3 (N_b definition) and R4 (ledger over cycles) applied. The R1 fix was re-checked by the reviewer.
+- Oracle implementation: commit 8a53b81, 208 tests passing. Oracle-level Ember review: docs/reviews/2026-12-20-adr-0022-oracle.md, **accept with changes**. R1, R2 and R4 are applied here; R3 and R5 are test changes.
+- Ember review of the design: docs/reviews/2026-12-20-adr-0022.md, **agree with changes**. R1 (catalysed decay loop → Λ̂ = max for coupled moves), R2 (CHEM group 4), R3 (N_b definition) and R4 (ledger over cycles) applied. The R1 fix was re-checked by the reviewer.
 - Evidence that it is needed (ADR-0005):
   - exp-010b: the drive reaches ℓ = 0.81σ.
   - exp-012a: no constants change reaches ℓ_S = 4.7σ, and catalysis limits carrier lifetime.
@@ -24,14 +25,16 @@ Both moves use the §6.4 Metropolis-with-barrier rule. Flips have a fixed, **unc
   - **Flip:** e_b → 1 − e_b. ΔE = ±E*_{t_b}. Barrier G‡ = G_x, **not lowered by catalysis**. T = T(x_b).
   - **Coupled:** pick j from N_b, the same neighbour list and pick rule as §6.2, using purpose XPICK. N_b is all atoms within r_react of b, by position only. It is recomputed at each visit, includes bonded atoms, and is sorted by index. A coupled move changes neither positions nor N_b, so |N_b| and the pick probability are the same in both directions (review R3).
     - If b and j are **not bonded** and **b is excited**: Form b–j and set e_b = 0. Requires both below valence and r_bj < r_react. ΔE = ΔE_Form − E*_{t_b}.
+    - ΔE_Form and ΔE_Break are exactly the §6.5 terms, plus any active candidate-law bond term (ADR-0017 bend extra) computed as for plain Form/Break (oracle review R1).
     - If b and j **are bonded** and **b is ground**: Break b–j and set e_b = 1. ΔE = ΔE_Break + E*_{t_b}.
     - Otherwise: reject (null rule).
     - Barrier G‡ = max(0, G_x − Λ̂(b, j)), where **Λ̂(b, j) = max over catalysts c within r_cat of the b–j midpoint of λ_{t_c}(t_b, t_j)**. That is the single best catalyst, not the §6.3 sum. Participants are excluded, as in §6.3. Λ̂ depends only on positions and types, so forward and reverse share the barrier. T = T(midpoint).
+    - **Lower bound (oracle review R2):** G‡ ≥ G_x − κ₀ = 5 holds for Track B, where λ ≤ κ₀. Track A tables may set λ > κ₀, and the barrier can then clamp to 0.
     - *Why max, not sum (review R1):* with the §6.3 sum, a crowd of weakly aligned atoms in a dense cluster clamps the barrier to 0. The carrier is then spent on a coupled Form and dissipated by a plain Break, which is a catalysed decay loop. exp-012a A8 shows that sum-saturation is what limits carrier lifetime. With the max, a coupled move is faster than a flip by at most e^{κ₀} = e³ ≈ 20, and only next to one specifically aligned catalyst. The lowest coupled barrier is G_x − κ₀ = 5.
   - Acceptance follows §6.4 (purpose XACCEPT).
   - **Proposal symmetry.** Only b changes internal state, and b's visit proposes both directions with the same probabilities: same coin, same N_b, same pick. Positions do not change during the channel. So detailed balance holds exactly at uniform T. The reverse of a coupled Form from (b*, j) is the coupled Break from (b–j, b ground), proposed through b's visit.
 - **§6.8 Nesting.** With p_x = 0 the dynamics are exactly v0.2.3, bit for bit. This is a test.
-- **§8.2 addition.** Flip heat is booked at T(x_b); coupled heat is booked at T(midpoint). A coupled Form followed by a plain Break nets −E* as heat, in two bookings. The ledger identity on U_total must close over such cycles; this is a test (review R4).
+- **§8.2 addition.** Flip heat is booked at T(x_b); coupled heat is booked at T(midpoint). A coupled Form followed by a plain Break nets −E* as heat, in two bookings, **if positions do not change in between**. Otherwise the spring, non-bonded and any candidate-law terms differ between the two events, and the motion heat in between closes the balance. The identity that must hold is the §8.3 identity on **U_total** (oracle review R4). The ledger identity on U_total must close over such cycles; this is a test (review R4).
 - **§9 new constants:**
 
   | Symbol | Value | Meaning |

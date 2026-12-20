@@ -147,6 +147,18 @@ pub fn total_energy_f64(st: &State, pos: &[[f64; 2]], bonds: &[[i32; 4]]) -> f64
     unb + ub
 }
 
+/// §4.4 (ADR-0022, spec v0.3-draft) Σ_i e_i E*_{t_i} in float64, index order (oracle
+/// excitation.excited_energy). U_total = total_energy_f64 + this.
+pub fn excited_energy_f64(types: &[u32], exc: &[u8], estar: &[f64]) -> f64 {
+    let mut s = 0.0;
+    for (i, &e) in exc.iter().enumerate() {
+        if e != 0 {
+            s += estar[types[i] as usize];
+        }
+    }
+    s
+}
+
 pub fn to_f64(pos: &[[f32; 2]]) -> Vec<[f64; 2]> {
     pos.iter().map(|p| [p[0] as f64, p[1] as f64]).collect()
 }

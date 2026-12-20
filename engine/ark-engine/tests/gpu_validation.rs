@@ -3,7 +3,7 @@
 //! ARK_SKIP_GPU_TESTS=1 to skip on machines without one.
 
 use ark_engine::gpu::Gpu;
-use ark_engine::observe::{to_f64, total_energy_f64};
+use ark_engine::observe::{excited_energy_f64, to_f64, total_energy_f64};
 use ark_engine::philox::{fix, philox4x32_10};
 use ark_engine::observe::molecule_stats;
 use ark_engine::observe::RadialProfile;
@@ -514,4 +514,405 @@ fn attempt_probability_v023() {
     let mut m = db.meta.clone();
     m.other.get_mut("physics_overrides").unwrap()["p_att"] = serde_json::json!(1.0);
     assert!(m.attempt(None, None).is_err(), "an export override p_att = 1 must be refused");
+}
+
+// ------------------------------------------------------------------ ADR-0022 (spec v0.3-draft)
+
+fn fnv(h: &mut u64, bytes: &[u8]) {
+    for b in bytes {
+        *h ^= *b as u64;
+        *h = h.wrapping_mul(0x100000001b3);
+    }
+}
+
+/// FNV-1a hashes of the full dynamical state (positions, forces, energies, ledger, bonds, events).
+fn state_hashes(sim: &GpuSim) -> serde_json::Value {
+    let hx = |f: &dyn Fn(&mut u64)| {
+        let mut h = 0xcbf29ce484222325u64;
+        f(&mut h);
+        format!("{h:016x}")
+    };
+    let pos = sim.read_positions();
+    let (f, e) = sim.read_forces();
+    let led = sim.read_ledger().unwrap();
+    let bonds = sim.read_bonds();
+    let ev = sim.read_events();
+    serde_json::json!({
+        "pos": hx(&|h| fnv(h, bytemuck::cast_slice(&pos))),
+        "forces": hx(&|h| fnv(h, bytemuck::cast_slice(&f))),
+        "energies": hx(&|h| fnv(h, bytemuck::cast_slice(&e))),
+        "ledger": hx(&|h| for q in led.q { fnv(h, &q.to_le_bytes()) }),
+        "bonds": hx(&|h| fnv(h, bytemuck::cast_slice(&bonds))),
+        "events": hx(&|h| {
+            for v in ev.totals.iter().chain(&ev.form).chain(&ev.brk).chain(&ev.swap) {
+                fnv(h, &v.to_le_bytes())
+            }
+        }),
+    })
+}
+
+/// Nesting reference run: n4000v (vents, reactions on), wg 128, 600 steps, then 100 frozen sweeps.
+fn nesting_run(g: &Arc<Gpu>, st: &State) -> serde_json::Value {
+    let mut sim = GpuSim::new_opts(g.clone(), st, SimOptions { wg: Some(128), ..Default::default() }).unwrap();
+    sim.advance(600);
+    let a = state_hashes(&sim);
+    sim.advance_frozen(100);
+    let b = state_hashes(&sim);
+    serde_json::json!({"after_600_steps": a, "after_100_frozen": b})
+}
+
+fn nesting_ref_path() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata/nesting_v023.json")
+}
+
+/// Writes testdata/nesting_v023.json from the current build (run once on the pre-port engine).
+#[test]
+#[ignore]
+fn write_nesting_reference() {
+    let g = need_gpu!();
+    let st = fixture("n4000v");
+    let doc = serde_json::json!({
+        "device": g.device_string(),
+        "note": "v0.2.3 engine (before the ADR-0022 port, git 8a53b81), n4000v, wg 128, 600 steps + 100 frozen sweeps",
+        "hashes": nesting_run(&g, &st),
+    });
+    std::fs::write(nesting_ref_path(), serde_json::to_string_pretty(&doc).unwrap()).unwrap();
+    println!("{doc}");
+}
+
+/// ADR-0022 §6.8 nesting: with the law off the engine is the v0.2.3 engine bit for bit
+/// (hashes recorded from the pre-port build on this device, testdata/nesting_v023.json; ADR-0014:
+/// bit-exactness holds per build, backend and device, so another device only runs part (b)),
+/// and (b) the law on with p_x = 0 (all atoms ground) gives the same state as the law off.
+#[test]
+fn excitation_nesting() {
+    let g = need_gpu!();
+    let st = fixture("n4000v");
+    let off = nesting_run(&g, &st);
+    let reff: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(nesting_ref_path()).unwrap()).unwrap();
+    if reff["device"].as_str() == Some(g.device_string().as_str()) {
+        assert_eq!(off, reff["hashes"], "law off: state differs from the pre-port v0.2.3 engine");
+        println!("law off == pre-port v0.2.3 hashes ({})", reff["device"]);
+    } else {
+        println!("device differs from the reference ({}); skipping the cross-build comparison", reff["device"]);
+    }
+    let mut st0 = st.clone();
+    st0.meta.law_excitation = true;
+    st0.meta.estar = ark_engine::philox::estar_track_b(st.meta.chemistry["seed"].as_u64().unwrap(), st.meta.k, 3.0, 7.0);
+    st0.meta.other.entry("physics_overrides").or_insert(serde_json::json!({}))["p_x"] = serde_json::json!(0.0);
+    let mut sim = GpuSim::new_opts(g.clone(), &st0, SimOptions { wg: Some(128), ..Default::default() }).unwrap();
+    assert!(sim.xlaw.on && !sim.x_run);
+    sim.advance(600);
+    let a = state_hashes(&sim);
+    sim.advance_frozen(100);
+    let b = state_hashes(&sim);
+    assert_eq!(serde_json::json!({"after_600_steps": a, "after_100_frozen": b}), off, "law on with p_x = 0 differs");
+    assert_eq!(sim.read_xevents().unwrap().totals, [0; 9]);
+}
+
+fn excited_counts(sim: &GpuSim, st: &State) -> Vec<u64> {
+    sim.excited_by_type(&st.types)
+}
+
+fn type_counts(st: &State) -> Vec<u64> {
+    let mut c = vec![0u64; st.meta.k];
+    for &t in &st.types {
+        c[t as usize] += 1;
+    }
+    c
+}
+
+/// §8.3 on U_total (§4.4): the fixed-point identity holds exactly, and U_total agrees with a
+/// float64 recompute (U from positions and bonds + Σ e·E* in f64) to ≤ 1e-6 relative.
+fn check_ledger_x(sim: &GpuSim, st: &State) -> f64 {
+    let led = sim.read_ledger().unwrap();
+    assert_eq!(led.bad(), 0, "bad values / capacity overflow");
+    assert_eq!(led.q[Q_U], led.u_booked_fix(sim.u0_fix), "fixed-point identity on U_total broken");
+    let u = total_energy_f64(st, &to_f64(&sim.read_positions()), &sim.read_bonds())
+        + excited_energy_f64(&st.types, &sim.read_excited(), &st.meta.estar);
+    let rel = (led.u() - u).abs() / u.abs().max(1.0);
+    assert!(rel <= 1e-6, "U_total fixed {} vs f64 {} (rel {rel:e})", led.u(), u);
+    rel
+}
+
+/// ADR-0022 validation 3 (dead universe, uniform T = 2.5, spec G_x and p_x): the excited fraction
+/// of every type relaxes to 1/(1 + e^{E*_t/T}); flips and coupled moves carry no net flux; the
+/// ledger on U_total closes (exact fixed point, and ≤ 1e-6 against a float64 recompute).
+#[test]
+fn excitation_dead_universe() {
+    let g = need_gpu!();
+    let st = fixture("x_dead");
+    let mut sim = GpuSim::new(g, &st, None).unwrap();
+    assert!(sim.xlaw.on && sim.x_run && sim.reactions);
+    assert_eq!((sim.xlaw.p_x, sim.xlaw.g_x), (0.1, 8.0));
+    let t = st.meta.vents[0][3];
+    assert!(st.meta.vents.len() == 1 && st.meta.vents[0][2] > st.meta.l, "fixture must be uniform T");
+    let nt = type_counts(&st);
+    let k = st.meta.k;
+    sim.advance(2000);
+    check_ledger_x(&sim, &st);
+    let x0 = sim.read_xevents().unwrap();
+    let (nblk, per_blk, every) = (10usize, 20usize, 50u64);
+    let mut blocks = vec![vec![0.0f64; k]; nblk];
+    let mut worst_rel = 0.0f64;
+    for b in 0..nblk {
+        for _ in 0..per_blk {
+            sim.advance(every);
+            for (tt, c) in excited_counts(&sim, &st).iter().enumerate() {
+                blocks[b][tt] += *c as f64 / nt[tt] as f64 / per_blk as f64;
+            }
+        }
+        worst_rel = worst_rel.max(check_ledger_x(&sim, &st));
+    }
+    let x1 = sim.read_xevents().unwrap();
+    for tt in 0..k {
+        let v: Vec<f64> = blocks.iter().map(|b| b[tt]).collect();
+        let m = v.iter().sum::<f64>() / nblk as f64;
+        let sd = (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (nblk - 1) as f64).sqrt();
+        let se = sd / (nblk as f64).sqrt();
+        let p = 1.0 / (1.0 + (st.meta.estar[tt] / t).exp());
+        let z = (m - p) / se.max(1e-9);
+        println!("type {tt}: E* {:.3}, n {}, excited fraction {m:.4} ± {se:.4}, Boltzmann {p:.4}, z {z:.2}",
+                 st.meta.estar[tt], nt[tt]);
+        assert!(z.abs() < 5.0 && (m - p).abs() < 0.02, "type {tt}: fraction {m} vs 1/(1+e^(E*/T)) = {p}");
+    }
+    let d = |i: usize| (x1.totals[i] - x0.totals[i]) as f64;
+    let (up, down, cf, cb) = (d(5), d(6), d(7), d(8));
+    println!("window: flip up {up}, down {down}, coupled Form {cf}, Break {cb}; ledger worst rel {worst_rel:.2e}");
+    assert!(up > 1000.0 && cf > 50.0, "channel inactive");
+    assert!((up - down).abs() < 5.0 * (up + down).sqrt(), "net flip flux: up {up} down {down}");
+    assert!((cf - cb).abs() < 5.0 * (cf + cb).sqrt(), "net coupled flux: Form {cf} Break {cb}");
+    let ev = sim.read_events();
+    assert!(ev.totals[1] > 0 && ev.totals[2] > 0, "reactions inactive");
+}
+
+/// ADR-0022 validation 4a: the flip decay rate per excited atom at T0 is k_att·½·e^{−G_x}
+/// (uncatalysed), the same with no catalysis (λ = 0) and with every catalyst at the maximum
+/// λ = κ0 = 3 everywhere; the coupled channel does feel the catalysts.
+#[test]
+fn excitation_flip_decay_rate() {
+    let g = need_gpu!();
+    let base = fixture("x_decay");
+    assert!(base.exc.iter().all(|&x| x == 1) && base.meta.vents.is_empty());
+    let k = base.meta.k;
+    let expect = base.meta.physics.k_att * 0.5 * (-8.0f64).exp(); // per τ
+    let (steps, chunk) = (30_000u64, 250u64);
+    let mut rates = vec![];
+    for (label, lam) in [("export λ", None), ("λ = 0", Some(0.0)), ("λ = κ0 = 3 for all", Some(3.0))] {
+        let mut st = base.clone();
+        if let Some(v) = lam {
+            st.meta.lam = vec![vec![vec![v; k]; k]; k];
+        }
+        let mut sim = GpuSim::new(g.clone(), &st, None).unwrap();
+        let mut n_prev = sim.read_excited().iter().map(|&x| x as f64).sum::<f64>();
+        let mut exc_steps = 0.0;
+        for _ in 0..steps / chunk {
+            sim.advance(chunk);
+            let n = sim.read_excited().iter().map(|&x| x as f64).sum::<f64>();
+            exc_steps += 0.5 * (n_prev + n) * chunk as f64;
+            n_prev = n;
+        }
+        check_ledger_x(&sim, &st);
+        let x = sim.read_xevents().unwrap();
+        let down = x.totals[6] as f64;
+        let rate = down / exc_steps / st.meta.physics.dt;
+        let se = rate / down.sqrt();
+        println!("{label}: flip down {down}, rate {rate:.5} ± {se:.5} /τ (k_att·½·e^-G_x = {expect:.5}), \
+                  coupled Form {} Break {}, excited left {n_prev}", x.totals[7], x.totals[8]);
+        assert!((rate - expect).abs() < 4.0 * se, "{label}: flip decay rate {rate} vs {expect}");
+        rates.push((rate, se, x.totals[7]));
+    }
+    let (r0, s0, cf0) = rates[1];
+    let (r3, s3, cf3) = rates[2];
+    assert!((r0 - r3).abs() < 4.0 * (s0 * s0 + s3 * s3).sqrt(), "catalysts changed the flip rate: {r0} vs {r3}");
+    assert!(cf3 > 3 * cf0.max(1), "catalysts did not speed up coupled Forms: {cf0} vs {cf3}");
+}
+
+/// ADR-0022 validation 5 (engine port): statistical agreement with the oracle on a small driven
+/// system (x_cmp: N = 1000, a hot vent). Both codes run the same 12 run seeds for 3000 steps from
+/// the same state (oracle: sequential order, engine: coloured); per-seed means of the excited
+/// count per type and of the window's §6.7 and §6.2 event counts must agree within the combined
+/// statistical error (seed-to-seed spread).
+#[test]
+fn excitation_matches_oracle() {
+    let g = need_gpu!();
+    let base = fixture("x_cmp");
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata/x_cmp");
+    let rf: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("xref.json")).unwrap()).unwrap();
+    let (steps, every) = (rf["steps"].as_u64().unwrap(), rf["every"].as_u64().unwrap());
+    let k = base.meta.k;
+    let names: Vec<String> = (0..k)
+        .map(|t| format!("excited t{t}"))
+        .chain(["flip up", "flip down", "coupled Form", "coupled Break", "§6.2 Form", "§6.2 Break", "§6.2 Swap"]
+            .iter().map(|s| s.to_string()))
+        .collect();
+    let mut eng: Vec<Vec<f64>> = vec![];
+    let mut ora: Vec<Vec<f64>> = vec![];
+    for r in rf["runs"].as_array().unwrap() {
+        let seed = r["seed"].as_u64().unwrap();
+        let f = |key: &str, i: usize| r[key][i].as_f64().unwrap();
+        let mut o: Vec<f64> = (0..k).map(|t| f("excited_mean", t)).collect();
+        o.extend([f("xtotals", 5), f("xtotals", 6), f("xtotals", 7), f("xtotals", 8)]);
+        o.extend([f("totals", 1), f("totals", 2), f("totals", 3)]);
+        ora.push(o);
+        let mut st = base.clone();
+        st.meta.run_seed = seed;
+        st.meta.move_key = ark_engine::philox::derive_key(seed, ark_engine::philox::PURPOSE_MOVE);
+        let mut sim = GpuSim::new(g.clone(), &st, None).unwrap();
+        let mut acc = vec![0.0; k];
+        for _ in 0..steps / every {
+            sim.advance(every);
+            for (t, c) in excited_counts(&sim, &st).iter().enumerate() {
+                acc[t] += *c as f64 / (steps / every) as f64;
+            }
+        }
+        check_ledger_x(&sim, &st);
+        let x = sim.read_xevents().unwrap().totals;
+        let ev = sim.read_events().totals;
+        acc.extend([x[5], x[6], x[7], x[8], ev[1], ev[2], ev[3]].map(|v| v as f64));
+        eng.push(acc);
+    }
+    let stats = |v: &Vec<Vec<f64>>, i: usize| {
+        let n = v.len() as f64;
+        let m = v.iter().map(|r| r[i]).sum::<f64>() / n;
+        let sd = (v.iter().map(|r| (r[i] - m).powi(2)).sum::<f64>() / (n - 1.0)).sqrt();
+        (m, sd / n.sqrt())
+    };
+    let mut worst = 0.0f64;
+    for (i, nm) in names.iter().enumerate() {
+        let (me, se) = stats(&eng, i);
+        let (mo, so) = stats(&ora, i);
+        let z = (me - mo) / (se * se + so * so).sqrt().max(1e-9);
+        worst = worst.max(z.abs());
+        println!("{nm:>14}: engine {me:9.2} ± {se:6.2}   oracle {mo:9.2} ± {so:6.2}   z {z:+.2}");
+    }
+    assert!(worst < 4.0, "engine and oracle disagree (worst |z| = {worst:.2})");
+}
+
+/// ADR-0022 observation: the excitation histogram is observation only (law 6) and deterministic
+/// (§10.5), and the law-on engine is deterministic across launch settings:
+/// (a) histogram on vs off: positions, forces, energies, ledger, bonds, §6.2 and §6.7 counters and
+///     the excited state are bit-identical;
+/// (b) its counts per kind equal the §6.7 event totals;
+/// (c) identical across workgroup size, chunking, reorder schedule and subgroups;
+/// (d) channel alone (p_att = 0, frozen positions): Σ xdu = booked heat exactly and
+///     Σ xes = Δ Σ e·fix(E*) exactly;
+/// (e) the excited state survives a final-state write and reload.
+#[test]
+fn excitation_hist_observation_only() {
+    let g = need_gpu!();
+    let st = fixture("x_cmp");
+    let spec = HistSpec { width: 0.5, nbins: 80 };
+    let run = |hist: Option<HistSpec>, wg: u32, chunk: u32, reorder: u32, sg: bool| {
+        let opts = SimOptions { wg: Some(wg), subgroups: Some(sg), hist, ..Default::default() };
+        let mut sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+        sim.steps_per_submit = chunk;
+        sim.reorder_every = reorder;
+        sim.advance(1500);
+        let (f, e) = sim.read_forces();
+        (sim.read_positions(), f, e, sim.read_ledger().unwrap(), sim.read_bonds(), sim.read_events(),
+         sim.read_xevents().unwrap(), sim.read_excited(), sim.read_xhist(), sim.read_hist())
+    };
+    let bits = |v: &[[f32; 2]]| v.iter().flat_map(|p| [p[0].to_bits(), p[1].to_bits()]).collect::<Vec<_>>();
+    let off = run(None, 64, 250, 200, true);
+    let on = run(Some(spec), 64, 250, 200, true);
+    assert!(off.8.is_none() && on.8.is_some());
+    assert_eq!(bits(&off.0), bits(&on.0), "positions changed by the histogram");
+    assert_eq!(bits(&off.1), bits(&on.1), "forces changed by the histogram");
+    assert!(off.2.iter().zip(on.2.iter()).all(|(x, y)| x.to_bits() == y.to_bits()), "energies changed");
+    assert_eq!(off.3, on.3, "ledger changed by the histogram");
+    assert_eq!(off.4, on.4, "bonds changed by the histogram");
+    assert_eq!(off.5, on.5, "§6.2 counters changed by the histogram");
+    assert_eq!(off.6, on.6, "§6.7 counters changed by the histogram");
+    assert_eq!(off.7, on.7, "excited state changed by the histogram");
+    // (b)
+    let xh = on.8.clone().unwrap();
+    let (nv, nd) = (st.meta.vents.len().max(1), 80usize);
+    let ksum = |v: &[u64], kind: usize| v[kind * nv * nd..(kind + 1) * nv * nd].iter().sum::<u64>();
+    let t = on.6.totals;
+    assert!(t[5] > 0 && t[6] > 0 && t[7] > 0 && t[8] > 0, "channel inactive: {t:?}");
+    assert_eq!((ksum(&xh.cnt, 0), ksum(&xh.cnt, 1), ksum(&xh.cnt, 2), ksum(&xh.cnt, 3)), (t[5], t[6], t[7], t[8]));
+    assert_eq!(on.6.flip_up(), t[5]);
+    assert_eq!(on.6.xform(), t[7]);
+    assert_eq!(t[0], t[1] + t[2], "attempts != flip + coupled proposals");
+    assert_eq!(t[0], t[3] + t[4] + t[5] + t[6] + t[7] + t[8], "attempts != outcomes");
+    let used = (0..nd).filter(|&b| (0..4).any(|kd| xh.cnt[kd * nv * nd + b] > 0)).count();
+    assert!(used > 5, "only {used} distance bins used");
+    // (c)
+    for (wg, chunk, reorder, sg) in [(128, 37, 7, false), (256, 1, 0, true), (32, 50, 13, true)] {
+        let c = run(Some(spec), wg, chunk, reorder, sg);
+        let tag = format!("wg {wg}, chunk {chunk}, reorder {reorder}, subgroups {sg}");
+        assert_eq!(bits(&on.0), bits(&c.0), "positions differ: {tag}");
+        assert_eq!(on.3, c.3, "ledger differs: {tag}");
+        assert_eq!(on.4, c.4, "bonds differ: {tag}");
+        assert_eq!(on.6, c.6, "§6.7 counters differ: {tag}");
+        assert_eq!(on.7, c.7, "excited state differs: {tag}");
+        assert_eq!(on.8, c.8, "excitation histogram differs: {tag}");
+        assert_eq!(on.9, c.9, "reaction histogram differs: {tag}");
+    }
+    // (d) the channel alone with frozen positions
+    let opts = SimOptions { hist: Some(spec), p_att_override: Some(0.0), ..Default::default() };
+    let mut sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+    assert!(!sim.reactions && sim.x_run);
+    sim.advance(300);
+    let fixe = |e: &[u8]| -> i128 {
+        e.iter()
+            .zip(&st.types)
+            .filter(|(x, _)| **x != 0)
+            .map(|(_, &t)| ark_engine::philox::fix(st.meta.estar[t as usize] as f32).unwrap() as i128)
+            .sum()
+    };
+    let (l0, h0, e0) = (sim.read_ledger().unwrap(), sim.read_xhist().unwrap(), sim.read_excited());
+    sim.advance_frozen(2000);
+    let (l1, h1, e1) = (sim.read_ledger().unwrap(), sim.read_xhist().unwrap(), sim.read_excited());
+    let du: i128 = h1.du.iter().zip(&h0.du).map(|(a, b)| (*a as i128) - (*b as i128)).sum();
+    let des: i128 = h1.es.iter().zip(&h0.es).map(|(a, b)| (*a as i128) - (*b as i128)).sum();
+    assert_ne!(du, 0);
+    assert_eq!(du, l1.q_total_fix() - l0.q_total_fix(), "Σ xdu != booked heat of the channel");
+    assert_eq!(des, fixe(&e1) - fixe(&e0), "Σ xes != Δ Σ e·E*");
+    assert_eq!(l1.q[Q_U], l1.u_booked_fix(sim.u0_fix));
+    // (e) final-state round trip of e
+    let tmp = std::env::temp_dir().join(format!("ark_x_rt_{}", std::process::id()));
+    st.write_with(&tmp, &sim.read_positions(), &sim.read_bonds(), Some(&e1), sim.step).unwrap();
+    let back = State::load(&tmp).unwrap();
+    assert_eq!(back.exc, e1);
+    assert!(back.meta.law_excitation);
+    assert_eq!(back.meta.estar, st.meta.estar);
+    let sim2 = GpuSim::new(g.clone(), &back, None).unwrap();
+    assert_eq!(sim2.read_excited(), e1);
+    check_ledger_x(&sim2, &back);
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// ADR-0022 §3.6 (review R2) and the export bridge (CPU only): Track B E*_t in the exports equals
+/// the engine's own CHEM group-4 draw (= the oracle's); exports without the law carry E* but stay
+/// off; p_x = k_att·Δt (or a bounded test override, refused with the law off); G_x from physics.
+#[test]
+fn excitation_export_contract() {
+    for name in ["x_dead", "x_decay", "x_cmp"] {
+        let st = fixture(name);
+        assert!(st.meta.law_excitation && st.meta.spec_version == "v0.3-draft", "{name}");
+        let draw = ark_engine::philox::estar_track_b(3, st.meta.k, 3.0, 7.0);
+        for (a, b) in draw.iter().zip(&st.meta.estar) {
+            // ≤ 1 ulp: serde_json's float parsing is not guaranteed round-trip exact
+            assert!((a - b).abs() <= 2.0 * f64::EPSILON * a, "{name}: E* {b} vs CHEM group-4 draw {a}");
+        }
+        let x = st.meta.excitation(false, None).unwrap();
+        assert!(x.on && !x.test_override);
+        assert_eq!((x.p_x, x.g_x), (0.1, 8.0));
+        assert_eq!(st.meta.excitation(false, Some(150.0)).unwrap().p_x, 0.15);
+        assert!(st.meta.excitation(false, Some(300.0)).is_err(), "p_x = 0.3 > 0.2 must be refused");
+    }
+    // a v0.2.3 export: law off unless forced; with no E* it cannot be forced on
+    let st = fixture("n4000");
+    let x = st.meta.excitation(false, None).unwrap();
+    assert!(!x.on && x.p_x == 0.0);
+    assert!(st.meta.excitation(true, None).is_err());
+    let mut m = st.meta.clone();
+    m.other.entry("physics_overrides").or_insert(serde_json::json!({}))["p_x"] = serde_json::json!(0.05);
+    assert!(m.excitation(false, None).is_err(), "a p_x override with the law off must be refused");
+    // a tampered Track B E* is refused
+    let mut m = fixture("x_cmp").meta;
+    m.estar[0] += 1e-6;
+    assert!(m.excitation(false, None).is_err());
 }

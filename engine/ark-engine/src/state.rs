@@ -98,9 +98,35 @@ pub struct Meta {
     pub u_total: Option<f64>,
     #[serde(default)]
     pub traj: Vec<serde_json::Value>,
+    /// ADR-0022 (spec v0.3-draft, PROPOSED): the excitation law is on in this export
+    /// (oracle RunConfig.law_excitation). Absent = off; old exports read unchanged.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub law_excitation: bool,
+    /// §3.6 excitation energy E*_t per type: Track B the oracle's CHEM group-4 draw, Track A the
+    /// designed values (written by engine/tools/ark_export.py). Empty when not exported.
+    #[serde(default, rename = "Estar", skip_serializing_if = "Vec::is_empty")]
+    pub estar: Vec<f64>,
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
 }
+
+/// §2.5 / §6.7 resolved excitation law of a run (ADR-0022, spec v0.3-draft).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Excitation {
+    /// Law on: per-atom state e, U_total = U + Σ e·E* (§4.4), and the §6.7 channel when p_x > 0.
+    pub on: bool,
+    /// §6.7 attempt probability per visited atom per step (0 with the law off, §6.8).
+    pub p_x: f64,
+    /// true if p_x is an explicit test override (still ≤ 0.2), not k_att·Δt.
+    pub test_override: bool,
+    /// §9 flip barrier and uncatalysed coupled barrier.
+    pub g_x: f64,
+    /// §3.6 E*_t per type (empty with the law off).
+    pub estar: Vec<f64>,
+}
+
+/// §9 (v0.3-draft) default G_x.
+pub const G_X_DEFAULT: f64 = 8.0;
 
 #[derive(Clone, Debug)]
 pub struct State {
@@ -109,11 +135,17 @@ pub struct State {
     pub pos: Vec<[f64; 2]>,
     pub types: Vec<u32>,
     pub bonds: Vec<[i32; 4]>,
+    /// §2.5 excited state e per atom id (0 ground, 1 excited); all 0 unless the export has e.i8.
+    pub exc: Vec<u8>,
 }
 
 fn read_f64(p: &Path) -> Result<Vec<f64>> {
     let b = fs::read(p).with_context(|| format!("reading {}", p.display()))?;
     Ok(b.chunks_exact(8).map(|c| f64::from_le_bytes(c.try_into().unwrap())).collect())
+}
+
+fn read_u8(p: &Path) -> Result<Vec<u8>> {
+    fs::read(p).with_context(|| format!("reading {}", p.display()))
 }
 
 fn read_i32(p: &Path) -> Result<Vec<i32>> {
@@ -165,6 +197,62 @@ impl Meta {
         }
         Ok(Attempt { k_att: k, p_att: p, test_override: false })
     }
+
+    fn num(&self, key: &str) -> Option<f64> {
+        self.physics_overrides()
+            .get(key)
+            .and_then(|v| v.as_f64())
+            .or_else(|| self.physics.other.get(key).and_then(|v| v.as_f64()))
+    }
+
+    /// ADR-0022 §6.7 (spec v0.3-draft): the law is on if the export says so or `force_on`
+    /// (CLI). p_x = k_att·Δt (the §6.2 rate; k_att as in `attempt`), or an explicit "p_x"
+    /// test override (physics_overrides / physics), which must lie in [0, 0.2] and is refused
+    /// with the law off, as in the oracle (config.py Physics.p_x_eff, simulation.py).
+    pub fn excitation(&self, force_on: bool, k_att: Option<f64>) -> Result<Excitation> {
+        let on = self.law_excitation || force_on;
+        let over = self.num("p_x");
+        let g_x = self.num("G_x").unwrap_or(G_X_DEFAULT);
+        if !on {
+            if over.is_some() {
+                bail!("p_x override given but the excitation law (law_excitation) is off");
+            }
+            return Ok(Excitation { on, p_x: 0.0, test_override: false, g_x, estar: vec![] });
+        }
+        let (p_x, test_override) = match over {
+            Some(p) => (p, true),
+            None => (k_att.unwrap_or(self.physics.k_att) * self.physics.dt, false),
+        };
+        if !(0.0..=P_ATT_MAX).contains(&p_x) {
+            bail!("§6.7: p_x = {p_x} must be in [0, {P_ATT_MAX}]");
+        }
+        if self.estar.len() != self.k {
+            bail!(
+                "§3.6: the excitation law needs E*_t for all {} types, the export has {} (re-export with \
+                 engine/tools/export_oracle_state.py or export_from_run.py)",
+                self.k,
+                self.estar.len()
+            );
+        }
+        // Track B: the export's E* must be the §3.6 CHEM group-4 draw of its chemistry seed
+        let track_b = self.chemistry.get("track").and_then(|v| v.as_str()) == Some("B");
+        if track_b {
+            let seed = self.chemistry.get("seed").and_then(|v| v.as_u64()).unwrap_or(self.chem_seed);
+            let lo = self.physics.other.get("Estar_lo").and_then(|v| v.as_f64()).unwrap_or(3.0);
+            let hi = self.physics.other.get("Estar_hi").and_then(|v| v.as_f64()).unwrap_or(7.0);
+            let draw = crate::philox::estar_track_b(seed, self.k, lo, hi);
+            if draw.iter().zip(&self.estar).any(|(a, b)| (a - b).abs() > 1e-12 * a.abs()) {
+                bail!("§3.6: export E* {:?} is not the CHEM group-4 draw {draw:?} of chemistry seed {seed}", self.estar);
+            }
+        }
+        if !self.estar.iter().all(|&e| e > 0.0 && e.is_finite()) {
+            bail!("§3.6: E*_t must be > 0, got {:?}", self.estar);
+        }
+        if !(g_x >= 0.0 && g_x.is_finite()) {
+            bail!("§9: G_x = {g_x} must be finite and ≥ 0");
+        }
+        Ok(Excitation { on, p_x, test_override, g_x, estar: self.estar.clone() })
+    }
 }
 
 impl State {
@@ -186,7 +274,16 @@ impl State {
         if meta.k > 8 {
             bail!("K = {} > 8 not supported (spec §3.5: K ≤ 8)", meta.k);
         }
-        Ok(State { dir, meta, pos, types, bonds })
+        // ADR-0022 §2.5: per-atom excited state (int8 [N], 0/1); absent = all ground
+        let ep = dir.join("e.i8");
+        let exc = if ep.exists() { read_u8(&ep)? } else { vec![0u8; n] };
+        if exc.len() != n || exc.iter().any(|&x| x > 1) {
+            bail!("e.i8 must hold N = {n} values in {{0, 1}}");
+        }
+        if !meta.law_excitation && exc.iter().any(|&x| x != 0) {
+            bail!("export carries excited atoms (e.i8) but the excitation law is off");
+        }
+        Ok(State { dir, meta, pos, types, bonds, exc })
     }
 
     pub fn oracle_forces(&self) -> Result<(Vec<[f64; 2]>, Vec<f64>)> {
@@ -198,8 +295,16 @@ impl State {
     }
 
     /// Write this state (with new positions and step) as an export directory, so
-    /// a run can be resumed or handed back to the oracle.
-    pub fn write_with(&self, dir: &Path, pos: &[[f32; 2]], bonds: &[[i32; 4]], step: u64) -> Result<()> {
+    /// a run can be resumed or handed back to the oracle. `exc` (per atom id) is written as
+    /// e.i8 when given (ADR-0022 law on); with the law off the files are the v0.2.3 ones.
+    pub fn write_with(
+        &self,
+        dir: &Path,
+        pos: &[[f32; 2]],
+        bonds: &[[i32; 4]],
+        exc: Option<&[u8]>,
+        step: u64,
+    ) -> Result<()> {
         fs::create_dir_all(dir)?;
         let mut meta = self.meta.clone();
         meta.step = step;
@@ -217,6 +322,12 @@ impl State {
         fs::write(dir.join("types.i32"), tb)?;
         let bb: Vec<u8> = bonds.iter().flat_map(|r| r.iter().flat_map(|x| x.to_le_bytes())).collect();
         fs::write(dir.join("bonds.i32"), bb)?;
+        if let Some(e) = exc {
+            if !meta.law_excitation {
+                bail!("excited state given but the export's law_excitation flag is off");
+            }
+            fs::write(dir.join("e.i8"), e)?;
+        }
         fs::write(dir.join("meta.json"), serde_json::to_string_pretty(&meta)?)?;
         Ok(())
     }
