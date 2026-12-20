@@ -300,3 +300,20 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - R1 found a catalysed decay loop (coupled Form followed by plain Break, with Λ-sum saturation). Fixed with the max-catalyst rule; the residual loss counts as use and is measured.
   - R2–R5 applied. I also found and fixed a purpose-id collision (BEND = 10), so the new ids are 11–15.
 - Committed 38c28db. An Opus agent is implementing it in the oracle with validation tests (nesting, enumeration DB, dead universe, flip and catalysed-loss rates, ledger cycles).
+
+## 2026-12-20 02:45 EST — ADR-0022 implemented (oracle + engine), amendment A1, exp-012b drafted
+- Oracle: commit 8a53b81, then review fixes in eb6e491.
+  - Oracle-level Ember review: accept with changes.
+  - R3: an independent plain-Python reference reproduces all 4064 enumerated transitions to 1e-15. A negative control catches 4 deliberate errors.
+  - The 4c rate shortfall was an exposure artefact; the exact test agrees to 0.2%.
+  - Suite: 215 passed.
+- Engine port (eb6e491).
+  - Law off is hash-identical to the pre-port build.
+  - Dead-universe fractions are correct, flip decay is unaffected by catalysts, and oracle agreement has worst |z| 0.87.
+  - Excitation histogram is observation-only. GPU suite: 20 passed.
+  - About 30% slower with the law on.
+- exp-012b (Track A carrier proof) drafted. Ember review: agree with changes.
+  - Key finding: the R-x2 estimate ignored coupled loss, so at G_x = 8 a used carrier reaches only about 3σ.
+  - → **ADR-0022 amendment A1: G_x = 10**, set before any data. Re-reviewed: accepted. Predicted τ_eff ≈ 71 τ and ℓ ≈ 8σ with 20% catalysts.
+  - Committed 75f0748. Tests pass at the new default.
+- An Opus agent is building `engine/tools/exp012b.py`. The preregistration is committed with it, then the pilot runs.
