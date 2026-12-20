@@ -174,5 +174,22 @@ All constants are fixed in the runner ("preregistered constants"). The pipeline 
 
 ## Deviations (added after running; never edit the sections above)
 
+- **D1 (2026-12-20 05:55). Pilot row 1: G1 fails on one of six sub-tests. Debug plan defined here, before anything is computed.**
+  - **What failed:** 1109's E-arm vent H_x uptake: −0.0184 kT/τ, z = −2.59 (threshold 2.576), relative to S_x −0.0085 (floor 0.1).
+  - **What passed:** the other five (1109 near release z −1.46, use flux z −2.12; 1015 z 1.15, 0.59, −0.81).
+  - The smoke bit-identity holds. S_x z is 24 (1109) and 23 (1015).
+  - Six tests at α = 0.01 have about a 6% chance of one false fail, but the rule says stop and debug, so the main set does not start.
+  - **Debug steps:**
+    - **(a) Code.** At T_v = 1, T(x) must be exactly 1 everywhere, so the E dynamics cannot depend on where the vents are. Test: a 20 τ run of 1109-E with the vent lattice translated hashes identically to the untranslated run.
+    - **(b) Placebo.** Rerun 1109-E in full, with common random numbers, and with the vent lattice translated by (L/4, 0), (0, L/4) and (L/4, L/4).
+      - The lattice has period L/2, so these three region sets are disjoint from the original and from each other (spacing L/4 = 39.5σ > 2 × 9.6σ).
+      - If (a) holds, these are the same trajectory, only binned around other regions.
+      - Compute the identical three G1 statistics per offset. That gives 9 placebo z-values.
+    - **(c) Block sensitivity.** The original 1109 G1 z-values with 100 τ and 400 τ blocks.
+  - **Reading** (fixed now):
+    - **Bug:** (a) fails, or the original vent-uptake |z| exceeds 3× the placebo RMS z. → Engine debugging; no main set.
+    - **Miscalibrated SE:** placebo RMS z > 1.6. → All exp-012c inference uses 400 τ blocks (CIs and z). G1 is re-evaluated once with them and decides.
+    - **Chance:** otherwise, i.e. (a) holds, placebo RMS z ≤ 1.6, and the original is not an outlier. → G1 is treated as passed, and the main set runs after an Ember review of this deviation.
+
 ## Result
 Not run.
