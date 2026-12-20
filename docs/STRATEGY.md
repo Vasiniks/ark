@@ -26,7 +26,8 @@ What counts as progress is a result that moves one rung, or a clean negative res
 
 ## Ranked queue (by value of information per compute hour)
 1. ~~exp-009 decision~~ **Done, 2026-12-19.** ADR-0019 rejected (Ember: agree). The covalent-ring route is parked: uniform scaling cannot give the bond-strength contrast that persistent rings need. We declined the Swap-suppression follow-up because it fails the value-of-information gate.
-2. **exp-010 "drive reach": two parts.** Changed after the Ember review (docs/reviews/2026-12-19-strategy.md).
+2. **exp-010 "drive reach": two parts.**
+   - Status 2026-12-19 21:00: 010a ran in 10 s. Gate G1 failed narrowly, so the result was not interpreted. → **010b is being prepared on the GPU.** It measures net reaction flux against distance from the vents, with the equilibrium twin as an exact null and a reactions-off density control. Changed after the Ember review (docs/reviews/2026-12-19-strategy.md).
    - **exp-010a: reanalysis, about 0 compute.** It uses exp-003's saved final snapshots (pos, bonds, types; vents in config) for the 120 pairs of driven runs and equilibrium twins.
      - Measure the per-atom bond state against distance from the nearest vent, as driven-minus-twin, **normalised by local density**. Thermophoresis depletes atoms near vents (spec §5.2), so raw bond counts mislead.
      - Pool across chemistries.
