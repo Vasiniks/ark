@@ -179,4 +179,36 @@ Whether ADR-0022 is accepted into spec v0.3 for Track B use, revised, or rejecte
   - Expected, from the measured k_coupled ≈ 0.0077/τ per excited X and an excess excited fraction of about 0.005–0.02 at d ≥ 4.7σ: U_far ≈ 4e-5–1.5e-4 per X atom per τ, over about 2×10⁶ X-atom·τ per seed.
 
 ## Result
-Not run.
+(2026-12-20. Analysis commits: 38af0c7 (preregistered), caa6d96 (D1), this commit (D2).)
+
+- **Preregistered decision: row 3, sub-case 3a.**
+  - Total nominal-energy reach is ℓ = 0.65σ [0.59, 0.72].
+  - Source S = 8.17 kT/τ, z = 38. G1 passes (E uptake z 0.82, near-release z 0.62).
+  - Carriers live τ_eff = 101 τ [93, 109] in the bulk, against a prediction of 70 τ. Loss is 22% flip and 78% coupled. D_X = 0.65 σ²/τ, so √(D·τ) = 8.1σ.
+- **D1 (component split, defined before it was computed):**
+
+  | component | share of S | z | ℓ (σ) | 95% CI | G1 |
+  |---|---|---|---|---|---|
+  | H_x (excitation) | 0.22 | 14.8 | **7.10** | [6.42, 7.84] | pass |
+  | H_b (bonds) | 0.78 | 36.0 | 0.61 | [0.55, 0.66] | pass |
+
+  - The excess excited fraction e-folds over 7.42σ [6.58, 8.16]; per seed 8.1, 7.0, 6.8, 7.4.
+  - P_far, the share of vent energy released beyond 4.7σ, is 0.15 [0.09, 0.22]. Of that, 0.143 is from the carrier channel.
+  - **Reading (per D1):** the carrier meets its reach requirement. The row-3 failure of the total comes from the bond channel. This went to the Ember acceptance review, which gave **accept with limits** (docs/reviews/2026-12-20-adr-0022-acceptance.md).
+- **D2 (use flux, defined before it was computed):**
+  - Net coupled X–A Form − Break beyond 4.7σ, D − E: **U_far = 4.41e-5 per X atom per τ [3.56e-5, 5.34e-5]**.
+  - The null twin gives 5.8e-7 [−3.6e-6, 4.9e-6], consistent with 0 as detailed balance requires.
+  - Per seed: 5.0, 4.4, 3.7 and 4.5 e-5.
+  - Over all pairs: 4.82e-5 [3.83e-5, 5.85e-5]; X–A is 92% of it.
+  - Counts: D Form/Break 784/394, E 428/423.
+  - The profile falls from about 6e-4 at the vent edge to about 1e-4 at 10σ, and is near 0 beyond about 20σ (`media/use_flux.png`).
+  - It sits at the low end of the pre-stated expectation (4e-5 to 1.5e-4).
+  - **Reading (per D2): use is detected at distance.** Carriers pay for endergonic bonds beyond ℓ_S at a rate about 2× the reverse.
+- **What this does and does not show:**
+  - The law delivers vent energy beyond 4.7σ, and that energy drives a specific catalysed reaction there.
+  - The product is not *stored*: it breaks back within about 1 τ, so no standing excess is detectable (xa_excess, null).
+  - Whether drawn (Track B) chemistries turn this drive into persistent structure is exp-012c's question.
+- **Prediction scorecard:**
+  - Preregistered: ℓ ≈ 7.5–8.4σ, row 2. Wrong for the total (two-channel misspecification); about right for the carrier channel (7.1σ).
+  - τ_eff predicted 70 τ, measured 101 τ.
+

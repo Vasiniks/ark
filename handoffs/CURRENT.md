@@ -1,4 +1,4 @@
-# Current state — 2026-12-20 02:42 EST
+# Current state — 2026-12-20 04:05 EST
 
 ## Where we are
 - **Spec v0.2.3**, unchanged. ADRs 0001–0020.
@@ -16,19 +16,17 @@
 - **Owner:** on 2026-12-19 at 21:35, gave autonomy for the next few days with no check-ins expected.
 
 ## Next
-- **Status:**
-  - ADR-0021(a) is rejected (exp-012a).
-  - **ADR-0022 (excited-state carrier) is implemented** in the oracle (215 tests) and the engine (20 GPU tests), with amendment A1 (G_x = 10). Its status is still *proposed*: acceptance is decided by exp-012b.
-- **exp-012b is preregistered** (commit 322540c). The **pilot is running** on the GPU (seed 1, D and E). Logs: `runs/exp-012b-pilot.stdout`, `runs/exp-012b-*.log`.
-1. When the pilot is done:
-   - run `oracle/.venv/bin/python engine/tools/exp012b.py analyze --pilot`;
-   - apply the stopping rule: S z < 5 → window 1200 τ, via `--window-tau 1200`; record it in Deviations first;
-   - commit pilot-diagnostics.json;
-   - then `run --set main --jobs 4` (≈ 40 min, or ≈ 75 min if doubled).
-2. `analyze`, then the Ember review of the result, then apply rows 1–4.
-   - Row 2 → accept ADR-0022, write `docs/spec/spec-v0.3.md`, then preregister exp-012c (Track B reach + organisation, ≥ 5000 τ).
-   - Row 3 → constrained path in the README (at most one more amendment, G_x ≤ 12).
-3. Use `oracle/.venv/bin/python` for the exp012b tool.
+- **Spec v0.3 is current:** v0.2.3 plus the excited-state carrier (ADR-0022 + A1, G_x = 10), accepted with limits 2026-12-20.
+- **exp-012b is done** (Track A):
+  - carrier reach ℓ_x = 7.1σ;
+  - use at distance detected (D2);
+  - limits: P_far = 0.15, and no storage.
+- **Next: exp-012c, Track B on v0.3** (STRATEGY item 4).
+  1. Write the prereg (≥ 5000 τ; H_x/H_b split and P_far decision-relevant; 200 τ blocks; null twin E; pilot on 2 chemistries first).
+  2. Get an Ember review.
+  3. Build the runner, generalising engine/tools/exp012b.py (components and use flux for all pairs).
+  4. Pilot, then the main set. More than 4 h needs a stated reason.
+- exp-011a (vent geometry) is unparked by criterion, but queued behind exp-012c.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

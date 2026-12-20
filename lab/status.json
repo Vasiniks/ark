@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20T02:42:00-05:00",
- "current_focus": "ADR-0022 excited-state carrier is implemented in the oracle and engine, with G_x = 10 (amendment A1). exp-012b, the Track A existence proof (can a carrier deliver vent energy ≥ 4.7σ away?), has its pilot running on the GPU.",
+ "updated": "2026-12-20T04:05:00-05:00",
+ "current_focus": "Spec v0.3 accepted with limits: the excited-state carrier carries vent energy 7.1σ out (v0.2.3: 0.8σ) and drives catalysed bond formation there, but the products don't persist. Next: exp-012c, testing it in randomly drawn chemistries over ≥ 5000 τ.",
  "milestones": [
   {
    "id": "M0",
@@ -52,9 +52,9 @@
   }
  ],
  "next_steps": [
-  "exp-012b pilot → stopping rule → main set (≈ 40–75 min) → analyze → Ember review",
-  "Row 2: accept ADR-0022, write spec v0.3, preregister exp-012c (Track B, ≥ 5000 τ)",
-  "Row 3: constrained single amendment, or park the carrier route"
+  "exp-012c prereg + Ember review",
+  "exp-012c runner (generalise exp012b.py) + pilot on 2 chemistries",
+  "exp-012c main set → does distant drive change bulk organisation?"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

@@ -317,3 +317,18 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - → **ADR-0022 amendment A1: G_x = 10**, set before any data. Re-reviewed: accepted. Predicted τ_eff ≈ 71 τ and ℓ ≈ 8σ with 20% catalysts.
   - Committed 75f0748. Tests pass at the new default.
 - An Opus agent is building `engine/tools/exp012b.py`. The preregistration is committed with it, then the pilot runs.
+
+## 2026-12-20 03:48 — exp-012b done; ADR-0022 accepted with limits → spec v0.3
+- **Pilot:** source z = 24.7, so the window stays at 600 τ. Main set: 12/12 runs, no failures.
+- **Preregistered result: row 3a.**
+  - Total-H reach is ℓ = 0.65σ, but √(D_X·τ_eff) = 8.1σ (τ_eff = 101 τ, D_X = 0.65).
+  - Cause: two-channel misspecification. Bond relaxation is 78% of the source and stays at the vent edge.
+- **D1 (defined in 38af0c7, before computing):**
+  - Carrier channel ℓ_x = 7.10σ [6.42, 7.84].
+  - Excess excited fraction λ = 7.42σ.
+  - P_far = 0.15 [0.09, 0.22].
+- **Ember acceptance review:** accept with limits.
+  - My R3 change was accepted in round 2. The reviewer's stable-product design is impossible, because catalysis is symmetric, so use was measured from existing data instead.
+- **D2 (defined in ac59eeb, before computing):** use flux beyond 4.7σ is 4.41e-5 per X per τ [3.56, 5.34]e-5; the null twin gives 0. Use is detected at distance; the product is not stored.
+- Wrote docs/spec/spec-v0.3.md. ADR-0022 status updated.
+- **Next:** exp-012c, Track B on v0.3 at ≥ 5000 τ, pilot first.

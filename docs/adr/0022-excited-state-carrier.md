@@ -129,7 +129,7 @@ So R-x2 (ℓ ≥ ℓ_S in the bulk) fails at G_x = 8 in any chemistry where the 
 - **Requirements:** R-x1 to R-x4 are met (review).
 - **Limits** (review R1):
   - Reach without *detectable standing use*: the X–A product excess at 5–15σ is null. Its lifetime is about 1 τ, because catalysis is symmetric and the plain Break of an endergonic bond next to C has a barrier of 1.
-  - Use flux is measured separately in exp-012b D2.
+  - **Use flux is detected (D2):** net coupled X–A Form − Break beyond 4.7σ is 4.41e-5 per X per τ [3.56e-5, 5.34e-5], with the null twin at 0. So the stated limit is **use without storage**.
   - Kinetic *storage* of used energy is an open question for exp-012c.
 - **Next:**
   - exp-012b D2 (use flux, from existing data).

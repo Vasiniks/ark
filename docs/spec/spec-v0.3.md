@@ -3,7 +3,7 @@
 - Status: **current, v0.3** · 2026-12-20 · Supersedes v0.2.3 (spec-v0.2.md stays as the v0.2.3 record).
 - v0.3 = v0.2.3 plus **one law, the excited-state energy carrier** (ADR-0022, with amendment A1: G_x = 10).
   - Accepted 2026-12-20 **with limits** (docs/reviews/2026-12-20-adr-0022-acceptance.md).
-  - **Limit:** reach without detectable use. In exp-012b the carrier channel reaches ℓ_x = 7.1σ, but only 15% of vent energy is released beyond 4.7σ, and no standing excess of a used product was detected.
+  - **Limit:** use without storage. In exp-012b the carrier channel reaches ℓ_x = 7.1σ, and catalysed use is detected beyond 4.7σ (net coupled X–A flux 4.4e-5 per X per τ, D2). But only 15% of vent energy is released beyond 4.7σ, and the used product does not persist (no standing excess).
 - **Nesting:** with p_x = 0 (the law off), v0.3 is v0.2.3 bit for bit (§6.8). v0.2.3 results stay valid as v0.2.3 results. They are never pooled with v0.3 results (ADR-0021 Consequences).
 - Decisions behind this spec: ADR-0001, ADR-0003, ADR-0004, ADR-0005, ADR-0009–0015, ADR-0021, ADR-0022.
 - Section numbers (§) are cited by code and tests. §1–§12 are unchanged from v0.2.3, except that §12 no longer lists excited states as absent. The v0.3 additions follow at the end and carry their own § numbers.

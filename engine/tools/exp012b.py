@@ -9,6 +9,7 @@ engine, as preregistered in lab/experiments/exp-012b-carrier-trackA/README.md (s
     $PY engine/tools/exp012b.py status
     $PY engine/tools/exp012b.py analyze [--pilot] [--no-extension] [--out DIR]             # result.json + media/
     $PY engine/tools/exp012b.py analyze --components     # README Deviation D1 → result_components.json, components.png
+    $PY engine/tools/exp012b.py analyze --use-flux       # README Deviation D2 → result_useflux.json, use_flux.png
 
 GPU commands (smoke, run) need the Metal device: outside the Claude Code sandbox, under `caffeinate -i`.
 
@@ -429,7 +430,7 @@ class Run12:
     Hk [b, kind, bin] by KIND_NAMES; xc, xnX, xdu [b, 4, bin] coupled/flip counts (all types; X only) and booked ΔU;
     exc [b, K, bin] mean excited atoms (None unless the profile carries it); A [b, bin]; At, deg, ebond [b, K, bin];
     Hlo/Hhi: H with every coupled bond at min B / max B (pair-mix sensitivity)."""
-    ARR = ("H", "Hx", "Hb", "Hk", "Hlo", "Hhi", "bondc", "xc", "xnX", "xdu", "exc", "A", "At", "deg", "ebond", "tau", "t0")
+    ARR = ("H", "Hx", "Hb", "Hk", "xp", "Hlo", "Hhi", "bondc", "xc", "xnX", "xdu", "exc", "A", "At", "deg", "ebond", "tau", "t0")
 
     def __init__(self, **kw):
         for f in self.ARR:
@@ -497,6 +498,7 @@ def load_run12(rdir):
     Hlo = Hhi = None
     bond_c = np.zeros((nb, nd))
     Hx = np.zeros((nb, nd))
+    xp = None                                # [b, Form/Break, pair lo·K + hi, bin] coupled counts (README D2)
     if "xcnt" in lines[0]:
         f = lambda key: np.diff(np.array([x[key] for x in lines], dtype=np.int64).reshape(nl, 4, nv, nd),
                                 axis=0).sum(2)
@@ -546,7 +548,7 @@ def load_run12(rdir):
     info["k_att"] = float(cfg["physics"]["k_att"])
     info["G_x"] = float((cfg.get("excitation") or {}).get("G_x", G_X))
     info["dt"] = float(cfg["dt"])
-    return Run12(H=H, Hx=Hx, Hb=Hb, Hk=Hk, Hlo=Hlo, Hhi=Hhi, bondc=bond_c, xc=xc, xnX=xnX, xdu=xdu, exc=exc, A=R.A, At=R.atoms_t, deg=R.deg,
+    return Run12(H=H, Hx=Hx, Hb=Hb, Hk=Hk, xp=xp, Hlo=Hlo, Hhi=Hhi, bondc=bond_c, xc=xc, xnX=xnX, xdu=xdu, exc=exc, A=R.A, At=R.atoms_t, deg=R.deg,
                  ebond=R.ebond, tau=R.tau, t0=R.t0, info=info)
 
 
@@ -1262,6 +1264,137 @@ def plot_components(doc, media):
     plt.close(fig)
 
 
+# ============================================================================ README Deviation D2: use flux
+PAIR_NAMES = {0: "X-X", 1: "X-A", 2: "X-C", 4: "A-A", 5: "A-C", 8: "C-C"}   # bonded type pair index lo·K + hi
+
+
+def useflux_units(runs, bins):
+    """Per (seed, 100 τ) unit, the coupled Form and Break counts by pair [U, 9] and the X atom-time [U] over `bins`."""
+    per = BOOT_BLOCK_TAU // HIST_BLOCK_TAU
+    for r in runs:
+        if r.xp is None:
+            raise ValueError(f"{r.info.get('rdir')}: no xpair field; D2 needs the exact coupled pair counts")
+    F = np.concatenate([to_units(r.xp[:, 0][:, :, bins].sum(-1), per) for r in runs]).astype(float)
+    B = np.concatenate([to_units(r.xp[:, 1][:, :, bins].sum(-1), per) for r in runs]).astype(float)
+    Xt = np.concatenate([to_units((r.At[:, 0] * r.tau[:, None])[:, bins].sum(-1), per) for r in runs])
+    return F, B, Xt
+
+
+def useflux_stats(D, E, bins, W):
+    """U = Σ(coupled Form − coupled Break) / Σ X atom-time over `bins`, for D, E and D − E, per pair and all pairs;
+    bootstrap CIs with W (unit u of D and of E share a weight, as in D1)."""
+    FD, BD, XD = useflux_units(D, bins)
+    FE, BE, XE = useflux_units(E, bins)
+    q = lambda b: np.quantile(b, [0.025, 0.975]).tolist()
+    out = {"X_atom_time_D": float(XD.sum()), "X_atom_time_E": float(XE.sum())}
+    sel = [("all", slice(None))] + [(n, [p]) for p, n in PAIR_NAMES.items()]
+    for name, p in sel:
+        nD, nE = (FD - BD)[:, p].sum(1), (FE - BE)[:, p].sum(1)
+        uD, uE = nD.sum() / XD.sum(), nE.sum() / XE.sum()
+        bD, bE = (W @ nD) / (W @ XD), (W @ nE) / (W @ XE)
+        out[name] = {"U_D_minus_E": float(uD - uE), "ci95": q(bD - bE), "se": float(np.std(bD - bE, ddof=1)) if len(bD) > 1 else None,
+                     "U_D": float(uD), "U_D_ci95": q(bD), "U_E": float(uE), "U_E_ci95": q(bE),
+                     "form_D": int(FD[:, p].sum()), "break_D": int(BD[:, p].sum()),
+                     "form_E": int(FE[:, p].sum()), "break_E": int(BE[:, p].sum())}
+    return out
+
+
+def useflux_profile(D, E, geo, W, pair):
+    """Net coupled flux per X atom per τ in every bin (pair index, or None for all pairs): D, E, D − E with CI."""
+    per = BOOT_BLOCK_TAU // HIST_BLOCK_TAU
+
+    def u(runs):
+        net = np.concatenate([to_units((r.xp[:, 0] - r.xp[:, 1]).sum(1) if pair is None
+                                       else r.xp[:, 0, pair] - r.xp[:, 1, pair], per) for r in runs]).astype(float)
+        xt = np.concatenate([to_units(r.At[:, 0] * r.tau[:, None], per) for r in runs])
+        return net, xt
+    nD, xD = u(D)
+    nE, xE = u(E)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        pD, pE = nD.sum(0) / xD.sum(0), nE.sum(0) / xE.sum(0)
+        b = (W @ nD) / (W @ xD) - (W @ nE) / (W @ xE)
+        ci = np.full((2, b.shape[1]), np.nan)        # bins without X atoms (beyond the box corners) stay NaN
+        ok = np.isfinite(b).all(0)
+        ci[:, ok] = np.quantile(b[:, ok], [0.025, 0.975], axis=0)
+        return {"D": pD.tolist(), "E": pE.tolist(), "D_minus_E": (pD - pE).tolist(), "D_minus_E_ci95": ci.tolist()}
+
+
+def cmd_useflux(out_dir=None, root=None, use_extension=True):
+    """README Deviation D2: U_far, the net coupled X–A flux per X atom per τ at d ≥ ℓ_S (bin centres), D − E;
+    also all pairs, per pair, the E arm alone and the profile against d. Writes result_useflux.json and
+    media/use_flux.png only."""
+    t0 = time.time()
+    out_dir = pathlib.Path(out_dir or EXP_DIR)
+    root = root or RUNS
+    geo = geometry()
+    extended = bool(use_extension and extension_available(root))
+    D = [load_side("D", s, root, extended) for s in SEEDS]
+    E = [load_side("E", s, root, extended) for s in SEEDS]
+    far = np.where(geo["d"] >= ELL_S - 1e-9)[0]
+    nU = len(D) * (len(D[0].tau) * HIST_BLOCK_TAU // BOOT_BLOCK_TAU)
+    W = boot_weights(np.random.Generator(np.random.PCG64(BOOT_SEED)), nU)
+    st = useflux_stats(D, E, far, W)
+    xa = st["X-A"]
+    per_seed = {}
+    for i, s in enumerate(SEEDS):
+        one = useflux_stats([D[i]], [E[i]], far, np.ones((1, nU // len(SEEDS))))
+        per_seed[str(s)] = {"X-A": one["X-A"]["U_D_minus_E"], "all": one["all"]["U_D_minus_E"],
+                            "X-A_E": one["X-A"]["U_E"], "X_atom_time_D": one["X_atom_time_D"]}
+    doc = {"id": "exp-012b", "analysis": "Deviation D2: use flux (README 'Deviations')",
+           "analysis_git_commit": X.git_commit(), "extended": extended,
+           "definition": "U = Σ_far (coupled Form − coupled Break) / Σ_far X atom-time (profile atoms, type X); "
+                         "far = bins with centre d ≥ ℓ_S; U_far = U(D) − U(E); per X atom per τ",
+           "constants": {"ELL_S": ELL_S, "BOOT_SEED": BOOT_SEED, "N_BOOT": N_BOOT, "BOOT_BLOCK_TAU": BOOT_BLOCK_TAU},
+           "far_bins_from_r": float(geo["edges"][far[0]]), "far_bins_n": int(len(far)), "n_units": nU,
+           "mode_bond": sorted({r.info["mode_bond"] for r in D + E}),
+           "U_far_XA": xa["U_D_minus_E"], "U_far_XA_ci95": xa["ci95"],
+           "D2_rule_input_ci_excludes_0_positive": bool(xa["ci95"][0] > 0),
+           "far": st, "per_seed": per_seed,
+           "profile": {"d": geo["d"].tolist(), "X-A": useflux_profile(D, E, geo, W, 1),
+                       "all": useflux_profile(D, E, geo, W, None)},
+           "seconds": round(time.time() - t0, 1)}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "result_useflux.json").write_text(json.dumps(doc, indent=1, default=float))
+    try:
+        plot_useflux(doc, out_dir / "media")
+    except Exception as e:      # not a decision input
+        print(f"plot failed: {e}")
+    print(json.dumps({k: doc[k] for k in ("U_far_XA", "U_far_XA_ci95", "D2_rule_input_ci_excludes_0_positive",
+                                          "far_bins_from_r", "far_bins_n", "mode_bond", "per_seed")} |
+                     {"far": {k: ({kk: vv for kk, vv in v.items()} if isinstance(v, dict) else v)
+                              for k, v in st.items()}}, indent=1, default=float))
+    return doc
+
+
+def plot_useflux(doc, media):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    media.mkdir(parents=True, exist_ok=True)
+    d = np.array(doc["profile"]["d"])
+    m = d >= -2
+    fig, axs = plt.subplots(1, 2, figsize=(10, 4))
+    for ax, key, lab in ((axs[0], "X-A", "X–A pair"), (axs[1], "all", "all pairs")):
+        p = doc["profile"][key]
+        lo, hi = np.array(p["D_minus_E_ci95"])
+        ax.fill_between(d[m], lo[m], hi[m], color="0.85", label="D − E 95% CI ((seed, 100 τ) bootstrap)")
+        ax.plot(d[m], np.array(p["D"])[m], "-", color="tab:red", lw=0.8, label="D (driven)")
+        ax.plot(d[m], np.array(p["E"])[m], "-", color="tab:blue", lw=0.8, label="E (null twin)")
+        ax.plot(d[m], np.array(p["D_minus_E"])[m], "k.", ms=2.5, label="D − E")
+        ax.axvline(ELL_S, color="0.5", ls="--", lw=0.8)
+        ax.axhline(0, color="0.5", lw=0.5)
+        f = doc["far"][key]
+        ax.set_title(f"net coupled flux, {lab}; d ≥ ℓ_S: {f['U_D_minus_E']:.2e} "
+                     f"[{f['ci95'][0]:.2e}, {f['ci95'][1]:.2e}]", fontsize=8)
+        ax.set_xlabel("d = r − r_e (σ)")
+        ax.set_ylabel("(coupled Form − Break) per X atom per τ")
+        ax.set_ylim(np.nanquantile(lo[m], 0.02) * 1.5, np.nanquantile(hi[m], 0.98) * 1.5)
+        ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(media / "use_flux.png", dpi=120)
+    plt.close(fig)
+
+
 # ============================================================================ smoke (GPU)
 def engine_sps(rdir):
     """Median of metrics.csv steps_per_sec (the engine's own rate between rows; first row excluded)."""
@@ -1724,6 +1857,31 @@ def cmd_selftest(quick=False):
                 finally:
                     sys.stdout = so
             ef = cd["excess_excited_fraction_efold"]
+            if mode == "exact":
+                rc0 = (root / "out" / "result_components.json").read_bytes()
+                with open(os.devnull, "w") as dn:
+                    so, sys.stdout = sys.stdout, dn
+                    try:
+                        ud = cmd_useflux(root / "out", root)
+                    finally:
+                        sys.stdout = so
+                # independent count: X–A coupled Form − Break straight from the rxn_hist lines of the analysed window
+                r3 = load_side("E", 3, root)
+                fb = np.where(geometry()["d"] >= ELL_S - 1e-9)[0]
+                lines = [json.loads(x) for x in (root / run_id("E", 3) / "rxn_hist.jsonl").read_text().splitlines()]
+                xpr = np.diff(np.array([x["xpair"] for x in lines], np.int64).reshape(len(lines), 2, 9, -1), axis=0)
+                keep = [i for i in range(len(lines) - 1) if lines[i]["step"] * 0.001 >= r3.t0[0] - 1e-6
+                        and lines[i]["step"] * 0.001 <= r3.t0[-1] + 1e-6]
+                net3 = int((xpr[keep, 0, 1][:, fb] - xpr[keep, 1, 1][:, fb]).sum())
+                got3 = ud["per_seed"]["3"]["X-A_E"] * float((r3.At[:, 0] * r3.tau[:, None])[:, fb].sum())
+                check("[exact] D2 use flux: result_useflux.json + use_flux.png; the E-arm net X–A count matches the raw "
+                      "xpair lines; Σ pairs = all; result.json and result_components.json untouched",
+                      (root / "out" / "result_useflux.json").exists() and (root / "out" / "media" / "use_flux.png").exists()
+                      and abs(got3 - net3) < 1e-6 and len(keep) == len(r3.tau)
+                      and ud["far"]["all"]["form_D"] == sum(ud["far"][n]["form_D"] for n in PAIR_NAMES.values())
+                      and (root / "out" / "result_components.json").read_bytes() == rc0
+                      and json.loads((root / "out" / "result.json").read_text())["decision"] == doc["decision"],
+                      f"net {net3} vs {got3:.3f}; U_far {ud['U_far_XA']:.2e}")
             check(f"[{mode}] D1 components: result_components.json + components.png, split check ok, P_far in [0, 1], "
                   f"result.json untouched",
                   (root / "out" / "result_components.json").exists() and (root / "out" / "media" / "components.png").exists()
@@ -1770,6 +1928,37 @@ def cmd_selftest(quick=False):
     check("D1 in memory: H_x recovers ℓ = 6, H_b ℓ = 1, the single fit to H is pulled short",
           cx["ell_lo"] <= 6.0 <= cx["ell_hi"] and cb["ell_lo"] <= 1.0 <= cb["ell_hi"] + 0.1 and ct["ell"] < cx["ell"],
           f"ℓ_x {cx['ell']:.2f} [{cx['ell_lo']:.2f}, {cx['ell_hi']:.2f}] ℓ_b {cb['ell']:.2f} ℓ_H {ct['ell']:.2f}")
+    # D2 use flux in memory: injected net X–A flux 1e-3 per X atom per τ at d ≥ ℓ_S in D, 0 in E (and X–X 4e-4 in D)
+    nd_ = len(geo["d"])
+    farm = geo["d"] >= ELL_S - 1e-9
+    W2 = boot_weights(np.random.Generator(np.random.PCG64(99)), 4 * nb // 4, 2000)
+
+    def uf_runs(noise, rng, drive):
+        out = []
+        for _ in range(4):
+            xp = np.zeros((nb, 2, 9, nd_))
+            base = rng.poisson(50.0, (nb, nd_)) if noise else np.full((nb, nd_), 50.0)
+            extra = (rng.poisson(25.0, (nb, nd_)) if noise else np.full((nb, nd_), 25.0)) * farm * drive
+            xp[:, 0, 1] = base + extra
+            xp[:, 1, 1] = rng.poisson(50.0, (nb, nd_)) if noise else 50.0
+            xp[:, 0, 0] = 10.0 * farm * drive
+            At = np.zeros((nb, 3, nd_))
+            At[:, 0] = 1000.0
+            out.append(Run12(xp=xp, At=At, tau=np.full(nb, 25.0), info={}))
+        return out
+    rng = np.random.Generator(np.random.PCG64(5))
+    u0 = useflux_stats(uf_runs(False, rng, 1), uf_runs(False, rng, 0), np.where(farm)[0], W2)
+    check("D2 use flux, deterministic: X–A 1e-3 and all pairs 1.4e-3 recovered exactly; E arm 0",
+          abs(u0["X-A"]["U_D_minus_E"] - 1e-3) < 1e-15 and abs(u0["all"]["U_D_minus_E"] - 1.4e-3) < 1e-15
+          and u0["X-A"]["U_E"] == 0 and abs(u0["X-X"]["U_D_minus_E"] - 4e-4) < 1e-15,
+          f"{u0['X-A']['U_D_minus_E']:.3e} {u0['all']['U_D_minus_E']:.3e}")
+    cov = covE = 0
+    for _ in range(20):
+        u = useflux_stats(uf_runs(True, rng, 1), uf_runs(True, rng, 0), np.where(farm)[0], W2)
+        cov += u["X-A"]["ci95"][0] <= 1e-3 <= u["X-A"]["ci95"][1]
+        covE += u["X-A"]["U_E_ci95"][0] <= 0 <= u["X-A"]["U_E_ci95"][1]
+    check("D2 use flux, Poisson noise: 95% CI covers the injected 1e-3 (≥ 17/20) and the E arm's 0 (≥ 17/20)",
+          cov >= 17 and covE >= 17, f"{cov}/20, {covE}/20")
     st = pooled_synth("short ℓ = 2", 2.0, Ss)
     check("short ℓ = 2 → row 3", decide(st, False)["row"] == 3,
           f"ℓ̂ {st['ell']:.2f} [{st['ell_lo']:.2f}, {st['ell_hi']:.2f}]")
@@ -1830,6 +2019,7 @@ def main():
     p = sub.add_parser("analyze")
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--components", action="store_true", help="README Deviation D1: H_x / H_b re-analysis")
+    p.add_argument("--use-flux", action="store_true", help="README Deviation D2: net coupled flux at d ≥ ℓ_S")
     p.add_argument("--no-extension", action="store_true", help="ignore extension runs even if complete")
     p.add_argument("--out")
     a = ap.parse_args()
@@ -1844,7 +2034,9 @@ def main():
     elif a.cmd == "status":
         print(STATUS.read_text() if STATUS.exists() else "no runner status")
     elif a.cmd == "analyze":
-        if a.components:
+        if a.use_flux:
+            cmd_useflux(a.out, use_extension=not a.no_extension)
+        elif a.components:
             cmd_components(a.out, use_extension=not a.no_extension)
         else:
             cmd_analyze(a.pilot, a.out, use_extension=not a.no_extension)

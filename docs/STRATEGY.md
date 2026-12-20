@@ -38,16 +38,17 @@ What counts as progress is a result that moves one rung, or a clean negative res
    - ~~exp-012a (option a, constants)~~ **Done 2026-12-20: rejected, row 4** (Ember: agree).
      - B8 (barriers only) ℓ = 2.23σ; A8 (barriers and catalysis) ℓ = 0.72σ. Neither reaches 4.7σ.
      - **Catalysis limits carrier lifetime:** A8 is 0.97× base, B8 3.2×.
-   - **NEXT: ADR-0022, the excited-state law (option b).** Requirements from ADR-0021:
-     - decay is not lowered by catalysis (R-x1);
-     - bulk lifetime ≳ 25 τ (R-x2);
-     - fast excitation in the vent, set by E*/T (R-x3);
-     - catalysable coupled use (R-x4).
-   - Path:
-     1. spec draft + Ember review;
-     2. oracle implementation with dead-universe and detailed-balance tests (exp-001 style);
-     3. Track A existence proof of reach ≥ ℓ_S with the exp-010b pipeline (engine port required);
-     4. Track B checks at ≥ 5000 τ.
+   - ~~ADR-0022, the excited-state law~~ **Accepted with limits 2026-12-20 → spec v0.3.** exp-012b (Track A):
+     - The carrier channel reaches ℓ_x = 7.10σ [6.42, 7.84] (v0.2.3: 0.81σ).
+     - Use at distance is detected (D2: net coupled flux beyond 4.7σ, 4.4e-5 per X per τ, null twin 0).
+     - Limits: only 15% of vent energy goes beyond 4.7σ, and the used product is not stored (lifetime about 1 τ).
+     - Total-H reach was 0.65σ (row 3a): the bond channel dominates.
+   - **NEXT: exp-012c, Track B on v0.3.** Do drawn chemistries with drawn E* get carrier reach and distant use, and does the drive change bulk organisation against the null twin?
+     - ≥ 5000 τ (exp-010b D2 long-run modifier).
+     - Decision-relevant: the H_x/H_b split and P_far (acceptance review R4), with 200 τ bootstrap blocks.
+     - Pilot first (2 chemistries); the full set needs a > 4 h reason.
+     - Value of information: this decides whether v0.3 drive reaches organisation in drawn chemistry (→ condensate detector, exp-011a geometry), or whether storage needs its own law question.
+   - **exp-011a unpark criterion (ℓ_lo ≥ ℓ_S) is now met** for the carrier channel. It stays queued behind exp-012c, because geometry only matters if distant drive organises anything.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 
