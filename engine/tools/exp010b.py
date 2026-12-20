@@ -364,14 +364,24 @@ def cmd_run(which, jobs):
     for r in runs:
         if not (pathlib.Path(r["state"]) / "meta.json").exists():
             raise SystemExit(f"start state missing: {r['state']}")
-    LOG_ROOT.mkdir(parents=True, exist_ok=True)
-    todo = [r for r in runs if not run_done(RUNS / r["id"], START_STEP + r["steps"])]
+    return run_jobs(runs, jobs, engine_cmd, lambda r: run_done(RUNS / r["id"], START_STEP + r["steps"]),
+                    LOG_ROOT, STATUS, "exp-010b", which)
+
+
+def run_jobs(runs, jobs, make_cmd, is_done, log_root, status_path, experiment, which, prepare=None, finish=None,
+             log=None):
+    """Resumable job runner (shared with exp012a.py): runs whose is_done(r) is true are skipped; an incomplete run
+    directory is deleted and restarted from its start state; `jobs` engine processes run concurrently. Optional
+    hooks: prepare(r) before a run starts, finish(r) after it completed; log(msg) receives the progress lines."""
+    log_root.mkdir(parents=True, exist_ok=True)
+    todo = [r for r in runs if not is_done(r)]
     lock = threading.Lock()
     st = {"done": len(runs) - len(todo), "failed": [], "running": []}
+    say = log or (lambda msg: print(msg, flush=True))
 
     def status():
-        STATUS.write_text(json.dumps({"experiment": "exp-010b", "set": which, "updated": now_iso(), "jobs": jobs,
-                                      "total": len(runs), **st}, indent=1))
+        status_path.write_text(json.dumps({"experiment": experiment, "set": which, "updated": now_iso(),
+                                           "jobs": jobs, "total": len(runs), **st}, indent=1))
 
     queue = list(todo)
 
@@ -386,9 +396,13 @@ def cmd_run(which, jobs):
             rdir = RUNS / r["id"]
             shutil.rmtree(rdir, ignore_errors=True)   # an incomplete run restarts from its start state
             t0 = time.time()
-            with open(LOG_ROOT / f"{r['id']}.log", "w") as logf:
-                rc = subprocess.call(engine_cmd(r), stdout=logf, stderr=subprocess.STDOUT)
-            ok = rc == 0 and run_done(rdir, START_STEP + r["steps"])
+            if prepare is not None:
+                prepare(r)
+            with open(log_root / f"{r['id']}.log", "w") as logf:
+                rc = subprocess.call(make_cmd(r), stdout=logf, stderr=subprocess.STDOUT)
+            if rc == 0 and finish is not None:
+                finish(r)
+            ok = rc == 0 and is_done(r)
             with lock:
                 st["running"].remove(r["id"])
                 if ok:
@@ -396,8 +410,8 @@ def cmd_run(which, jobs):
                 else:
                     st["failed"].append(r["id"])
                 status()
-            print(f"[{now_iso()}] {r['id']}: {'done' if ok else f'FAILED rc={rc}'} ({time.time() - t0:.0f}s) "
-                  f"{st['done']}/{len(runs)}", flush=True)
+                say(f"[{now_iso()}] {r['id']}: {'done' if ok else f'FAILED rc={rc}'} ({time.time() - t0:.0f}s) "
+                    f"{st['done']}/{len(runs)}")
 
     status()
     ths = [threading.Thread(target=worker) for _ in range(jobs)]
@@ -406,7 +420,7 @@ def cmd_run(which, jobs):
     for t in ths:
         t.join()
     status()
-    print(f"finished: {st['done']}/{len(runs)}, failed: {st['failed']}")
+    say(f"finished: {st['done']}/{len(runs)}, failed: {st['failed']}")
     return not st["failed"]
 
 
@@ -579,8 +593,8 @@ class Analysis:
                         "ell_ci95": [float(np.quantile(ellb, 0.025)), float(np.quantile(ellb, 0.975))]})
         return out
 
-    def run(self, sizes):
-        rng = np.random.Generator(np.random.PCG64(BOOT_SEED))
+    def run(self, sizes, seed=BOOT_SEED):
+        rng = np.random.Generator(np.random.PCG64(seed))
         pc = self.per_chem(rng)
         n_c = len(pc)
         strata = sorted({c["stratum"] for c in pc})
@@ -718,7 +732,7 @@ def block_mean_se(x, nblocks=20):
     return b.mean(), b.std(ddof=1) / math.sqrt(nblocks)
 
 
-def long_check(dD, dE, analysis):
+def long_check(dD, dE, analysis, early=LONG_EARLY, late=LONG_LATE, nblocks=20):
     """dD/dE: run dirs of one long chemistry. Organisation D − E in the early and late windows; growth z;
     and ℓ̂ in each window (descriptive + threshold-crossing flag)."""
     tD, oD = org_series(dD)
@@ -726,9 +740,9 @@ def long_check(dD, dE, analysis):
     out = {"org": {}, "flag": False}
     for m in ORG:
         dd = {}
-        for nm, (a, b) in (("early", LONG_EARLY), ("late", LONG_LATE)):
-            mD, sD = block_mean_se(oD[m][(tD > a) & (tD <= b)])
-            mE, sE = block_mean_se(oE[m][(tE > a) & (tE <= b)])
+        for nm, (a, b) in (("early", early), ("late", late)):
+            mD, sD = block_mean_se(oD[m][(tD > a) & (tD <= b)], nblocks)
+            mE, sE = block_mean_se(oE[m][(tE > a) & (tE <= b)], nblocks)
             dd[nm] = (mD - mE, math.hypot(sD, sE))
         g = dd["late"][0] - dd["early"][0]
         se = math.hypot(dd["late"][1], dd["early"][1])
@@ -737,7 +751,7 @@ def long_check(dD, dE, analysis):
         out["flag"] |= abs(z) > LONG_Z
     D, E = load_run(dD), load_run(dE)
     ell = {}
-    for nm, (a, b) in (("early", LONG_EARLY), ("late", LONG_LATE)):
+    for nm, (a, b) in (("early", early), ("late", late)):
         Dw, Ew = D.window(a, b), E.window(a, b)
         HD, HE, _ = chem_arrays(Dw, Ew, analysis.area)
         S, p, _, _ = chem_stats(HD, HE, Dw.tau, analysis.area, analysis.ks, analysis.inner, analysis.near)
@@ -798,6 +812,21 @@ def git_commit():
         return None
 
 
+def pilot_sources(chems, an, seed=BOOT_SEED):
+    """README "Pilot": each chemistry's source S, its block-bootstrap z, the E baseline and the block count; no ℓ."""
+    rng = np.random.Generator(np.random.PCG64(seed))
+    diag = []
+    for c in chems:
+        HD, HE, h = chem_arrays(c["D"], c["E"], an.area)
+        tau = c["D"].tau
+        S = HD[:, an.inner].sum() / tau.sum()
+        idx = rng.integers(0, len(tau), size=(N_BOOT_CHEM, len(tau)))
+        Sb = HD[:, an.inner].sum(1)[idx].sum(1) / tau[idx].sum(1)
+        diag.append({"seed": c["seed"], "stratum": c["stratum"], "S": S, "S_z": S / Sb.std(ddof=1),
+                     "h_E_per_atom_tau": h, "blocks": len(tau)})
+    return diag
+
+
 def cmd_analyze(which, pilot, out_dir):
     t0 = time.time()
     out_dir = pathlib.Path(out_dir or EXP_DIR)
@@ -805,16 +834,7 @@ def cmd_analyze(which, pilot, out_dir):
     an = Analysis(chems)
     if pilot:
         # pilot: diagnostics only (README "Pilot"): source z per chemistry, histogram sanity, steps/s; no ℓ
-        rng = np.random.Generator(np.random.PCG64(BOOT_SEED))
-        diag = []
-        for c in chems:
-            HD, HE, h = chem_arrays(c["D"], c["E"], an.area)
-            tau = c["D"].tau
-            S = HD[:, an.inner].sum() / tau.sum()
-            idx = rng.integers(0, len(tau), size=(N_BOOT_CHEM, len(tau)))
-            Sb = HD[:, an.inner].sum(1)[idx].sum(1) / tau[idx].sum(1)
-            diag.append({"seed": c["seed"], "stratum": c["stratum"], "S": S, "S_z": S / Sb.std(ddof=1),
-                         "h_E_per_atom_tau": h, "blocks": len(tau)})
+        diag = pilot_sources(chems, an)
         rep = {"pilot": diag, "stop_rule_double_window": any(d["S_z"] < 5 for d in diag)}
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "pilot-diagnostics.json").write_text(json.dumps(rep, indent=1))
