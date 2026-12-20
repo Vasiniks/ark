@@ -1,7 +1,7 @@
 {
  "id": "exp-013",
- "created": "2026-12-20T15:47:11-05:00",
- "git_commit": "054a497de1689953545dd93607968ba59255eaee",
+ "created": "2026-12-20T16:19:33-05:00",
+ "git_commit": "f1c39c934f6694b24447a7f2f5ef624d7fcf91b0",
  "rule": {
   "dG_min": 6.0,
   "B_min": 1.5,
@@ -11,13 +11,12 @@
   "pairs": "a \u2264 b, homo-pairs included; fractions = the drawn \u00a73.5 Dirichlet fractions"
  },
  "seeds_screened": [
-  1000,
-  1119
+  1001,
+  1120
  ],
  "n_screened": 120,
- "n_qualifying": 27,
+ "n_qualifying": 26,
  "qualifying": [
-  1000,
   1003,
   1007,
   1011,
@@ -46,26 +45,25 @@
   1115
  ],
  "matches_README": true,
- "fraction": 0.225,
+ "fraction": 0.21666666666666667,
  "main": [
-  1000,
   1003,
   1007,
   1011,
   1016,
-  1029
+  1029,
+  1034
  ],
  "extension": [
-  1034,
   1037,
   1041,
   1043,
   1044,
-  1055
+  1055,
+  1060
  ],
  "main_matches_README": true,
  "two_pair_chemistries_in_main": [
-  1000,
   1007,
   1016,
   1029
@@ -76,9 +74,7 @@
    1120
   ],
   "n": 120,
-  "missing_for": [
-   1000
-  ],
+  "missing_for": [],
   "qualifying_with_start_state": [
    1003,
    1007,
@@ -111,51 +107,6 @@
  },
  "same_set_with_counts_over_N": true,
  "chemistries": [
-  {
-   "seed": 1000,
-   "K": 3,
-   "fractions": [
-    0.15537350364124378,
-    0.6554285128551284,
-    0.18919798350362788
-   ],
-   "valence": [
-    2,
-    3,
-    3
-   ],
-   "Estar": [
-    3.6516111836844085,
-    4.774165177295923,
-    5.51428054603895
-   ],
-   "pairs": [
-    {
-     "a": 0,
-     "b": 2,
-     "dG": 7.610847383339805,
-     "B": 3.4811082663088886,
-     "Estar_max": 5.51428054603895,
-     "f_min": 0.15537350364124378,
-     "scarce": 0
-    },
-    {
-     "a": 2,
-     "b": 2,
-     "dG": 8.98620437295892,
-     "B": 2.8394729585320477,
-     "Estar_max": 5.51428054603895,
-     "f_min": 0.18919798350362788,
-     "scarce": 2
-    }
-   ],
-   "primary": [
-    0,
-    2
-   ],
-   "scarce_type": 0,
-   "same_with_counts": true
-  },
   {
    "seed": 1003,
    "K": 7,

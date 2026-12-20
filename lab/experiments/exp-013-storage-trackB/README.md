@@ -167,6 +167,18 @@ Review: docs/reviews/2026-12-20-exp-013.md (second part), **agree with fixes F1�
   - (ii) **sparse:** coupled Forms exist, but the mean far D9 stock is < 10 bonds;
   - (iii) **undetected:** the stock is ≥ 10 bonds, but the floor or the z test fails.
 
+## Pre-run amendment A4 (calibration finding from the tool; added before any run)
+- **Finding (exp013.py selftest A21).** Over 15 blocks, the AR(1)-corrected z is still anti-conservative, because ρ̂ is biased low at n = 15. Under an AR(1) null, P(z ≥ 3.5) against a nominal 2.3e-4 is:
+  - ρ = 0.5: 0.005 (uncorrected 0.015);
+  - ρ = 0.7: 0.015 (uncorrected 0.056);
+  - ρ = 0.9: 0.040 (uncorrected 0.21).
+- Also, the 0.98 clip cannot bind at n = 15: the maximum lag-1 ρ̂ is cos(π/8) = 0.924. The n_eff ≥ 2 floor binds from ρ̂ > 0.765.
+- **Consequence.** The z test is a screen, not a calibrated error rate. The **bond floors (10 storage, 5 gradient) and the last-500 floor are the primary guard**, and the Result will say so.
+- **Added rule: replicate confirmation.** Every chemistry that meets "stores" in the main analysis is re-run with **run seed 2** (all four arms, same start states, same length). It counts as storing in the row decision only if the seed-2 replicate also clears the 10-bond floor and the 5% relative floor, with Δ of the same sign. No z is required for the replicate.
+  - This adds about 0.7 h of GPU per storing chemistry.
+  - It is stricter than the text above, and it can only move a chemistry from "stores" to "not stores".
+  - The row is decided after the replicates.
+
 ## Deviations (added after running; never edit the sections above)
 
 ## Result

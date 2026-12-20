@@ -1,10 +1,10 @@
 """exp-013 "Track B on spec v0.4: do drawn chemistries store carrier energy far from the vents, and does storage
 organise the bulk?" on the GPU engine, as preregistered in lab/experiments/exp-013-storage-trackB/README.md
-(commit 570885e; pre-run amendments R1–R5, commit 054a497). Spec v0.4 (ADR-0023 arm A, G1 = 9) with the v0.3
+(commit 570885e; pre-run amendments R1–R5, commit 054a497; A2, commit 16caa7d; A3, commit f1c39c9). Spec v0.4 (ADR-0023 arm A, G1 = 9) with the v0.3
 excitation channel on; drawn chemistries (Track B), nothing tuned.
 
     PY=oracle/.venv/bin/python        # screen / build need the oracle; the rest numpy (+ matplotlib for media)
-    $PY engine/tools/exp013.py screen                         # table-only screen of seeds 1000–1119 → screen.json
+    $PY engine/tools/exp013.py screen                         # table-only screen of seeds 1001–1120 → screen.json
     $PY engine/tools/exp013.py build [--force]                # D9, E9, D0, E0 exports per chemistry (CPU)
     $PY engine/tools/exp013.py selftest                       # synthetic known-answer tests + export checks (CPU)
     $PY engine/tools/exp013.py smoke                          # GPU: nesting, lock table, locked run, steps/s
@@ -29,44 +29,54 @@ Arms (README "Setup"), per chemistry s; export runs/exp-013-exports/<arm>-c<s>, 
   bit (§6.9); the smoke checks it against a lock-off twin. So D9/D0 (and E9/E0) share every random number.
   Runs: 3000 τ from step 700 000 (run seed 1, Philox counters continuing from the exp-003 state, as exp-012c),
   histogram with xpair every 25 τ (0.4 σ bins), profile with exc every τ, snapshots every 10 τ; only the late-window
-  snapshots ([1500, 3000] τ past the start, 151) are kept. Sets: pilot = 1000, 1003 (part of the main set); main =
-  1007, 1011, 1016, 1029 (the pilot runs count, they are not rerun); ext = 1034, 1037, 1041, 1043, 1044, 1055.
+  snapshots ([1500, 3000] τ past the start, 151) are kept. Sets (A2.1): pilot = 1003, 1007 (part of the main set);
+  main = 1011, 1016, 1029, 1034 (the pilot runs count, they are not rerun); ext = 1037, 1041, 1043, 1044, 1055, 1060.
 
-Analysis (README "Outcome → action", "Measurements", amendments R1–R5). t is τ past the start (700 τ).
+Analysis (README "Outcome → action", "Measurements", amendments R1–R5, A2, A3). t is τ past the start (700 τ).
   pair     primary pair of s: the storage-capable pair (screen rule) with the largest B, ties lower a then lower b;
            the others are secondary (descriptive). Scarce type (R5): the pair type with the smaller global
            (drawn) fraction, ties to the lower index; for a homo-pair a–a it is a.
   stock    per snapshot: far primary-pair bonds (bond midpoint, canonical torus midpoint, d ≥ ℓ_S = 4.7 σ from the
            vent edge r_e = 9.6 σ) / far scarce atoms (by position) in the same snapshot; block i = the snapshots in
            (1500 + 100i, 1600 + 100i] (10 each; exp-012c's end-labelled rule); block value = mean of its snapshots.
-  Δ_s      d_i = [D9 − E9] − [D0 − E0] per block i (paired by index across the four arms); Δ_s = mean d, t = mean /
-           (sd/√15), df 14, equivalent z (exp012c.z_equiv). floor = max(0.05 × mean D0 stock, 1e-3). Stores (R2) iff
-           Δ_s ≥ floor and z ≥ 3.5 and Δ_s over blocks 11–15 (last 500 τ) ≥ the same floor (no z on the last part).
+  z (A2.2, A3 F1/F2) every block-based z: ρ̂ = lag-1 autocorrelation of the block series d, clipped to [0, 0.98];
+           n_eff = n(1 − ρ̂)/(1 + ρ̂) ≥ 2; SE = sd/√n_eff; t = mean/SE, df = n_eff − 1 → equivalent z
+           (exp012c.z_equiv). The uncorrected z (n_eff = n = 15, df 14) is reported alongside; flags rho_clipped and
+           neff_floored per decision z (ar1_sample).
+  Δ_s      d_i = [D9 − E9] − [D0 − E0] per block i (paired by index across the four arms); Δ_s = mean d, z as above.
+           Floor (A2.3, F3): Δ_s ≥ 0.05 × mean D0 stock AND Δ_s × n_sc ≥ 10 bonds, n_sc = mean far scarce-atom count
+           per snapshot in D0. Stores (R2) iff floor and z ≥ 3.5 and Δ_s over blocks 11–15 (last 500 τ) passes the
+           same floor (no z on the last part). Null mode of a non-storing chemistry (F4): i_no_mechanism (0 far
+           coupled primary Forms in D9, whole run), ii_sparse (mean far D9 primary bonds < 10), else iii_undetected.
   O1–O3    far zone, d ≥ ℓ_S. O1 = bond ends of far atoms / (2 × far atoms), O3 = Σ B over those bond ends / (2 × far
            atoms), per type, composition-standardised to D0's far-zone type fractions (exp012c.std_series), block sums
            from the snapshots; decision versions EXCLUDE bonds of every storage-capable pair of s (R1); the versions
            that include them, and exp-012c's profile-based O1/O3 (100 τ units, incl.), are descriptive. O2 = bond-
            weighted mean size of molecules whose centroid is far (exp012c.o2_snapshot), block mean. Difference of
-           differences d_i = [D9 − D0] − [E9 − E0]; Δ = mean d / |mean D0|; t(14) → z. Effect iff |Δ| ≥ 0.02 (R1) and
+           differences d_i = [D9 − D0] − [E9 − E0]; Δ = mean d / |mean D0|; A2.2 z. Effect iff |Δ| ≥ 0.02 (R1) and
            |z| ≥ 3.8; chemistry s organises iff any of O1, O2, O3 has an effect.
   row 1    any run's ledger does not close (progress ledger_error 0, ledger.csv ok, nominal closure Σ H = Δ(Σ B +
            Σ e E*, E* at the engine's f32) within 1e-3 kT); the smoke's G1 = 0 / lock-off nesting is not bit-identical; or in E9 or E0 of any
-           chemistry the primary-pair near − far stock (per block, t(14) → z) has |z| > 3.
+           chemistry the primary-pair near − far stock (per block, A2.2 z) has |z| > 3 AND |mean near − far| × the
+           mean near-zone scarce-atom count of E0 ≥ 5 bonds (A2.4, F3).
   rows     n = number of storing main chemistries. n ≥ 3: row 2 if ≥ 1 storing chemistry organises, else row 3;
            n = 2: row 4 (run ext; then 12 chemistries: ≥ 6 → rows 2/3, ≤ 2 → row 5, else "stays mixed" with the
            storing fraction and its Clopper–Pearson 95% CI); n ≤ 1: row 5.
-  R3 power `analyze --pilot`: SE of d (sd/√15) for 1000 and 1003 and the minimum detectable Δ = 3.5 × SE.
+  R3 power `analyze --pilot`: SE of d (A2.2 SE, uncorrected alongside) for 1003 and 1007 and the minimum detectable
+           Δ = 3.5 × SE (and with the t critical value at df = n_eff − 1), per atom and in bonds.
 
 Resolved ambiguities (decided before any run; the lead may overrule):
   A1  Screen fractions are the drawn Dirichlet fractions of the chemistry (the table property); counts/N give the
-      same 27 seeds (selftest).
+      same 26 seeds (selftest).
   A2  G1 = 0 arms use the lock flag ON with physics_overrides G1 = 0 (arm A), which is what the smoke nesting
       tests against the lock-off twin. The lock-off twin is built for the smoke only.
   A3  Far/near: bonds by canonical midpoint, atoms by own position (exp-012e). "Near" for the row 1 gradient is
       everything not far (d < ℓ_S, vent interior included), as exp-012e.
-  A4  Row 1 gradient: E9 and E0 separately, primary pair, near − far stock per block, one-sample t(14) → z; any
-      |z| > 3 in any analysed chemistry gives row 1 (no multiplicity correction, as exp-012e).
-  A5  R2: "the same floor" is the full-window floor max(0.05 × mean D0 stock over 15 blocks, 1e-3).
+  A4  Row 1 gradient: E9 and E0 separately, primary pair, near − far stock per block, one-sample A2.2 z; any
+      firing (A2.4) in any analysed chemistry gives row 1 (no multiplicity correction, as exp-012e). F3: both E arms
+      use E0's near-zone scarce count for the 5-bond floor; the descriptive D arms use D0's.
+  A5  R2: "the same floor" is the full-window floor: last-500 Δ_s ≥ 0.05 × mean D0 stock over 15 blocks and
+      last-500 Δ_s × n_sc ≥ 10 bonds, with the full-window n_sc.
   A6  O1/O3 decision versions need per-pair bond ends, which the radial profile does not carry, so they are
       computed from the late-window snapshots (10 per block); f0 = D0's far type fractions over the same snapshots.
   A7  Row 2 needs an organisation effect in a STORING chemistry. If ≥ 3 store and only non-storing chemistries show
@@ -83,12 +93,27 @@ Resolved ambiguities (decided before any run; the lead may overrule):
   A12 Catalyst census: at far primary-pair bonds in every late snapshot, Λ = Σ λ over atoms within r_cat of the
       midpoint (participants excluded; §6.3, chemistry's λ table) and n = number of atoms with λ > 0 there.
   A13 Smoke R4 "suppressed": all-zone plain primary-pair Forms in 20 τ, D9/D0 < 0.1 with D0 > 0 (e^−ΔG reported).
-  A14 1e-3 floor in bonds (R5): ABS_FLOOR × mean far scarce atoms per snapshot of D0 (and the floor actually used ×
-      the same count).
+  A14 Counts per snapshot (n_sc, near counts, bond means) are means over the 150 block snapshots (t = 1500 is in no
+      block). The 1e-3 floor is gone (A2.3).
   A15 Nominal closure books E* at the engine's f32 value (exact to ~1e-12 in the smoke; with f64 E* it is off by
       n_excited(final) × (E*_f64 − E*_f32) ≈ 4e-6 kT at 60 excited atoms, bounded, reported as abs_diff_f64_Estar).
   A16 The engine's ΔG (config.json, final_state) can differ from the export's by 1 ULP (2.8e-17 seen; serde_json's
       default float parser). check_config accepts ≤ 1e-12 and identity after the f32 cast the kernels use.
+  A17 A zero-variance block series (all blocks identical, e.g. no bonds at all) is untestable: z = 0, flagged
+      zero_variance (it never stores, never organises, never fires row 1).
+  A18 F2 rho_clipped flags the 0.98 upper clip. The lower clip at 0 (negative ρ̂, about half of white-noise series
+      at n = 15) is recorded as rho_clipped_low, not flagged: it only stops n_eff exceeding n. Note: with the mean
+      removed, the lag-1 ρ̂ of 15 values cannot exceed cos(π/8) = 0.924, so the 0.98 clip never binds on the
+      15-block decision series (only on longer ones); the n_eff floor binds for ρ̂ > 13/17 = 0.765 (df = 1).
+  A21 Calibration (selftest, Monte Carlo of a 15-block AR(1) null): the correction cuts but does not remove the
+      excess false-positive rate, because ρ̂ is biased low at n = 15. P(z ≥ 3.5), nominal 2.3e-4: ρ = 0.5
+      uncorrected 0.015 / corrected 0.005; ρ = 0.7 0.056 / 0.015; ρ = 0.9 0.21 / 0.040. Implemented as
+      preregistered; reported to the lead.
+  A19 The AR(1) correction does not neutralise a frozen numerator over a white-noise denominator (k frozen bonds /
+      a fluctuating scarce count has ρ̂ ≈ 0 and a huge z); the bond floors (10 storage, 5 gradient) are the guard
+      there (selftest).
+  A20 F4 uses the whole-run far coupled Forms count (as the A10 stop rule) and the mean far primary bonds in D9 over
+      the block snapshots; a chemistry without a histogram gets null_mode "unknown_no_histogram".
 """
 from __future__ import annotations
 
@@ -129,16 +154,16 @@ os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
 
 # ============================================================================ preregistered constants (one block)
 # README "Storage-capable pairs", "Chemistries", "Outcome → action", "Setup", "Pilot", amendments R1–R5. Edit here.
-SCREEN_SEEDS = tuple(range(1000, 1120))                  # "exp-003's 120 seeds (1000–1119)" as written
-SCREEN_EXPECTED = (1000, 1003, 1007, 1011, 1016, 1029, 1034, 1037, 1041, 1043, 1044, 1055, 1060, 1062, 1071, 1073,
-                   1085, 1086, 1089, 1092, 1094, 1095, 1099, 1101, 1102, 1103, 1115)
-TWO_PAIR_EXPECTED = (1000, 1007, 1016, 1029)            # README: chemistries of the main set with two pairs
+SCREEN_SEEDS = tuple(range(1001, 1121))                  # A2.1: exp-003's 120 chemistry seeds (1001–1120)
+SCREEN_EXPECTED = (1003, 1007, 1011, 1016, 1029, 1034, 1037, 1041, 1043, 1044, 1055, 1060, 1062, 1071, 1073, 1085,
+                   1086, 1089, 1092, 1094, 1095, 1099, 1101, 1102, 1103, 1115)   # A2.1: 26 of 120
+TWO_PAIR_EXPECTED = (1007, 1016, 1029)                  # main-set chemistries with two pairs (A2.1 list; derived)
 DG_MIN = 6.0                                            # ΔG_ab ≥ 6 (⅔·G1)
 B_MIN = 1.5                                             # B_ab ≥ 1.5
 FRAC_MIN = 0.08                                         # min(f_a, f_b) ≥ 0.08
-MAIN = (1000, 1003, 1007, 1011, 1016, 1029)             # first six qualifying seeds in seed order
-PILOT = (1000, 1003)                                    # part of the main set
-EXTENSION = (1034, 1037, 1041, 1043, 1044, 1055)        # row 4 only
+MAIN = (1003, 1007, 1011, 1016, 1029, 1034)             # A2.1: first six qualifying seeds in seed order
+PILOT = (1003, 1007)                                    # A2.1: part of the main set
+EXTENSION = (1037, 1041, 1043, 1044, 1055, 1060)        # A2.1: row 4 only
 SETS = {"pilot": PILOT, "main": tuple(c for c in MAIN if c not in PILOT), "ext": EXTENSION}
 ARMS = ("D9", "E9", "D0", "E0")
 ARM_G1 = {"D9": 9.0, "E9": 9.0, "D0": 0.0, "E0": 0.0}
@@ -160,14 +185,18 @@ S_SPAN = 100.0                                          # S(100), non-overlappin
 HIST_EVERY = 25_000                                     # 25 τ histogram blocks, with xpair
 PROFILE_EVERY = 1_000                                   # profile with exc every τ
 N_OBS = 1_000
-REL_FLOOR, ABS_FLOOR = 0.05, 1e-3                       # storage floor
+REL_FLOOR = 0.05                                        # storage floor, relative to mean D0 stock
+BOND_FLOOR = 10.0                                       # A2.3/F3: Δ_s × mean far scarce atoms (D0) ≥ 10 bonds
+GRAD_BOND_FLOOR = 5.0                                   # A2.4/F3: |near − far| × near scarce atoms (E0) ≥ 5 bonds
+RHO_CLIP = (0.0, 0.98)                                  # A2.2/F1: lag-1 autocorrelation clip
+NEFF_MIN = 2.0                                          # A2.2: n_eff floor
 Z_STORE = 3.5                                           # one-sided, Bonferroni over 6 chemistries
 N_STORE_TESTS = 6
 ORG_DELTA = 0.02                                        # R1 (was 0.05)
 ORG_Z = 3.8                                             # two-sided, Bonferroni over 6 × 3
 N_ORG_TESTS = 18
 ORG_METRICS = ("O1", "O2", "O3")
-CHECK_Z = 3.0                                           # row 1: E-arm near − far gradient |z| > 3
+CHECK_Z = 3.0                                           # row 1: E-arm near − far gradient |z| > 3 (A2.2 z)
 ROW_STORE_MIN, ROW_MIXED, ROW_NONE_MAX = 3, 2, 1        # of 6
 EXT_STORE_MIN, EXT_NONE_MAX = 6, 2                      # of 12
 MDD_Z = 3.5                                             # R3: minimum detectable Δ = 3.5 × SE
@@ -989,64 +1018,178 @@ def stock_snap(S, p, ci, zone="far"):
     return ratio(S[f"pair_{zone}"][:, p], S[f"nt_{zone}"][:, sc])
 
 
-def storage_stat(D9, E9, D0, E0, tp, z_thr):
-    """Δ_s from block arrays (README; R2 last-500 part; A5 floor)."""
+def ar1_sample(d):
+    """A2.2 + A3 F1/F2: one-sample t of a block series with an AR(1) effective sample size.
+    ρ̂ = Σ(d_i − m)(d_{i+1} − m) / Σ(d_i − m)² (the usual lag-1 autocorrelation), clipped to RHO_CLIP = [0, 0.98];
+    n_eff = n(1 − ρ̂)/(1 + ρ̂), floored at NEFF_MIN = 2; SE = sd/√n_eff; df = n_eff − 1 (non-integer is fine for the
+    incomplete-beta t cdf); t → z (exp012c.z_equiv). Decision fields: se, t, df, z. The uncorrected values (n_eff = n)
+    are kept alongside (*_uncorrected). Flags (F2): rho_clipped = the 0.98 upper clip binds (A18: the lower clip at 0,
+    which only stops negative ρ̂ from raising n_eff above n, is recorded as rho_clipped_low, not flagged);
+    neff_floored = the n_eff ≥ 2 floor binds. A17: a zero-variance series (every block identical, e.g. no bonds at
+    all) has no ρ̂ and no error estimate; it is untestable: degenerate_zero_variance = True (flagged), n_eff = 2,
+    t = z = 0 (so it never passes a z test and never fires the row 1 check)."""
+    d = np.asarray(d, float)
+    u = Z.one_sample(d)
+    n = len(d)
+    out = {"mean": u["mean"], "sd": u["sd"], "n": n, "se_uncorrected": u["se"], "t_uncorrected": u["t"],
+           "df_uncorrected": u["df"], "z_uncorrected": u["z"], "degenerate_zero_variance": False}
+    if n < 2:
+        out.update(rho_hat_raw=None, rho_hat=None, rho_clipped=False, rho_clipped_low=False, n_eff_raw=float(n),
+                   n_eff=float(n), neff_floored=False, se=0.0, t=0.0, df=0.0, z=0.0)
+        return out
+    c = d - u["mean"]
+    den = float((c * c).sum())
+    if den <= 0.0 or u["sd"] == 0.0:
+        raw = None
+        rho = RHO_CLIP[1]
+        out["degenerate_zero_variance"] = True
+    else:
+        raw = float((c[:-1] * c[1:]).sum() / den)
+        rho = min(max(raw, RHO_CLIP[0]), RHO_CLIP[1])
+    neff_raw = n * (1.0 - rho) / (1.0 + rho)
+    neff = max(neff_raw, NEFF_MIN)
+    se = u["sd"] / math.sqrt(neff)
+    if out["degenerate_zero_variance"]:
+        t = z = 0.0
+    else:
+        m = u["mean"]
+        t = m / se if se > 0 else (0.0 if m == 0 else math.copysign(math.inf, m))
+        z = float(E.z_equiv(t, neff - 1.0))
+    dg = out["degenerate_zero_variance"]
+    out.update(rho_hat_raw=raw, rho_hat=None if dg else rho, rho_clipped=bool(not dg and raw > RHO_CLIP[1]),
+               rho_clipped_low=bool(not dg and raw < RHO_CLIP[0]), n_eff_raw=None if dg else neff_raw,
+               n_eff=neff, neff_floored=bool(not dg and neff_raw < NEFF_MIN), se=se, t=float(t), df=neff - 1.0, z=z)
+    return out
+
+
+def ar1_flags(r):
+    return {k: r.get(k) for k in ("rho_hat_raw", "rho_hat", "n_eff", "rho_clipped", "neff_floored", "rho_clipped_low",
+                                  "degenerate_zero_variance", "z", "z_uncorrected")}
+
+
+def t_for_z(z, df):
+    """The |t| at df whose two-sided equivalent z (exp012c.z_equiv) is z (bisection on log t)."""
+    lo, hi = 1e-6, 1e12
+    for _ in range(200):
+        mid = math.sqrt(lo * hi)
+        if E.z_equiv(mid, df) < z:
+            lo = mid
+        else:
+            hi = mid
+    return math.sqrt(lo * hi)
+
+
+def bmask(S, tp):
+    """Snapshots inside the late-window blocks (t = 1500 itself belongs to no block)."""
+    return block_index(S["t"], tp) >= 0
+
+
+def mean_count(S, key, t_, tp):
+    """Mean count per snapshot of type t_ (nt_far / nt_near) over the block snapshots."""
+    return float(np.asarray(S[key], float)[bmask(S, tp), t_].mean())
+
+
+def storage_stat(D9, E9, D0, E0, tp, z_thr, nsc):
+    """Δ_s from block arrays (README; R2 last-500 part; A2.2 AR(1) z; A2.3/F3 floor: Δ_s ≥ 0.05 × mean D0 stock AND
+    Δ_s × nsc ≥ 10 bonds, nsc = mean far scarce-atom count per snapshot in D0; the R2 last-500 check uses the same
+    floor)."""
     D9, E9, D0, E0 = (np.asarray(x, float) for x in (D9, E9, D0, E0))
     dd = (D9 - E9) - (D0 - E0)
-    r = Z.one_sample(dd)
+    r = ar1_sample(dd)
     base = float(D0.mean())
-    floor = max(REL_FLOOR * base, ABS_FLOOR)
+    nsc = float(nsc)
+    rel = REL_FLOOR * base
+    bond_pa = BOND_FLOOR / nsc if nsc > 0 else math.inf
+    floor = max(rel, bond_pa)
+
+    def floor_ok(x):
+        return bool(x >= rel and nsc > 0 and x * nsc >= BOND_FLOOR)
     nl = int(round(tp.last_part / tp.block))
-    rl = Z.one_sample(dd[-nl:])
+    rl = ar1_sample(dd[-nl:])
+    means = {"D9": float(D9.mean()), "E9": float(E9.mean()), "D0": base, "E0": float(E0.mean())}
     r.update({"delta": r["mean"], "X9": float((D9 - E9).mean()), "X0": float((D0 - E0).mean()),
-              "stock_means": {"D9": float(D9.mean()), "E9": float(E9.mean()), "D0": base, "E0": float(E0.mean())},
-              "base_D0": base, "rel_floor": REL_FLOOR * base, "abs_floor": ABS_FLOOR, "floor": floor,
-              "z_threshold": z_thr, "pass_floor": bool(r["mean"] >= floor), "pass_z": bool(r["z"] >= z_thr),
-              "last500": {"delta": rl["mean"], "n_blocks": rl["n"], "z_descriptive": rl["z"],
-                          "pass_floor": bool(rl["mean"] >= floor)},
-              "min_detectable_delta": MDD_Z * r["se"], "blocks_dd": dd.tolist()})
+              "stock_means": means, "stock_means_in_bonds": {a: v * nsc for a, v in means.items()},
+              "base_D0": base, "far_scarce_atoms_D0_mean": nsc,
+              "rel_floor": rel, "bond_floor_bonds": BOND_FLOOR, "bond_floor_per_atom": bond_pa, "floor": floor,
+              "delta_in_bonds": r["mean"] * nsc, "rel_floor_in_bonds": rel * nsc, "floor_in_bonds": floor * nsc,
+              "z_threshold": z_thr, "pass_rel_floor": bool(r["mean"] >= rel),
+              "pass_bond_floor": bool(nsc > 0 and r["mean"] * nsc >= BOND_FLOOR), "pass_floor": floor_ok(r["mean"]),
+              "pass_z": bool(r["z"] >= z_thr), "pass_z_uncorrected": bool(r["z_uncorrected"] >= z_thr),
+              "last500": {"delta": rl["mean"], "delta_in_bonds": rl["mean"] * nsc, "n_blocks": rl["n"],
+                          "z_descriptive": rl["z"], "z_uncorrected_descriptive": rl["z_uncorrected"],
+                          "rho_hat": rl["rho_hat"], "n_eff": rl["n_eff"], "pass_floor": floor_ok(rl["mean"])},
+              "min_detectable_delta": MDD_Z * r["se"], "min_detectable_delta_uncorrected": MDD_Z * r["se_uncorrected"],
+              "min_detectable_delta_tcrit": t_for_z(z_thr, r["df"]) * r["se"] if r["df"] > 0 else None,
+              "blocks_dd": dd.tolist()})
     r["pass_full"] = bool(r["pass_floor"] and r["pass_z"])
     r["stores"] = bool(r["pass_full"] and r["last500"]["pass_floor"])
     return r
 
 
-def drift_stat(E9, tp):
+def drift_stat(E9, tp, nsc=None):
+    """R2: E9 time course (per atom, and in bonds with the D0 far scarce count)."""
     E9 = np.asarray(E9, float)
     nl = int(round(tp.last_part / tp.block))
     m = float(E9.mean())
     first, last = float(E9[:nl].mean()), float(E9[-nl:].mean())
-    return {"time_course": E9.tolist(), "first_500": first, "last_500": last, "mean": m,
-            "drift_rel": (last - first) / abs(m) if m else None}
+    out = {"time_course": E9.tolist(), "first_500": first, "last_500": last, "mean": m,
+           "drift_rel": (last - first) / abs(m) if m else None}
+    if nsc is not None:
+        out["drift_in_bonds"] = (last - first) * float(nsc)
+    return out
 
 
-def gradient_stat(S, ci, tp):
-    """A4: near − far primary-pair stock per block, t(14) → z; fail iff |z| > 3."""
+def gradient_stat(S, ci, tp, n_near):
+    """A4 + A2.4/F3: near − far primary-pair stock per block, A2.2 z; fails iff |z| > 3 AND |mean near − far| ×
+    n_near ≥ 5 bonds, n_near = mean near-zone scarce-atom count per snapshot in E0 (the E arms; for the descriptive D
+    arms, D0)."""
     g = stock_snap(S, 0, ci, "near") - stock_snap(S, 0, ci, "far")
-    r = Z.one_sample(block_mean(S["t"], g, tp))
-    r["fail"] = bool(abs(r["z"]) > CHECK_Z)
-    # diagnostics (not decision inputs): the counts behind the gradient; a few frozen locked bonds make the block
-    # values nearly constant, and then |z| is large for a gradient of one bond
-    b = block_index(S["t"], tp) >= 0
+    r = ar1_sample(block_mean(S["t"], g, tp))
+    n_near = float(n_near)
+    r["near_scarce_atoms_ref_mean"] = n_near
+    r["gradient_in_bonds"] = r["mean"] * n_near
+    r["bond_floor_bonds"] = GRAD_BOND_FLOOR
+    r["pass_z"] = bool(abs(r["z"]) > CHECK_Z)
+    r["pass_bonds"] = bool(abs(r["gradient_in_bonds"]) >= GRAD_BOND_FLOOR)
+    r["fail"] = bool(r["pass_z"] and r["pass_bonds"])
+    r["fail_uncorrected_literal"] = bool(abs(r["z_uncorrected"]) > CHECK_Z)
+    # diagnostics (not decision inputs)
+    b = bmask(S, tp)
     r["near_bonds_mean"] = float(S["pair_near"][b, 0].mean())
     r["far_bonds_mean"] = float(S["pair_far"][b, 0].mean())
     r["near_bonds_range"] = [int(S["pair_near"][b, 0].min()), int(S["pair_near"][b, 0].max())]
     r["far_bonds_range"] = [int(S["pair_far"][b, 0].min()), int(S["pair_far"][b, 0].max())]
-    r["near_scarce_atoms_mean"] = float(S["nt_near"][b, ci["scarce"][0]].mean())
-    r["gradient_in_near_bonds"] = r["mean"] * r["near_scarce_atoms_mean"]
+    r["near_scarce_atoms_mean_own_arm"] = float(S["nt_near"][b, ci["scarce"][0]].mean())
     return r
 
 
 def org_stat(s4, z_thr):
-    """Difference of differences [D9 − D0] − [E9 − E0] of per-block metric values; Δ relative to |mean D0|."""
+    """Difference of differences [D9 − D0] − [E9 − E0] of per-block metric values; Δ relative to |mean D0|; A2.2 z."""
     D9, E9, D0, E0 = (np.asarray(s4[a], float) for a in ARMS)
     dd = (D9 - D0) - (E9 - E0)
-    r = Z.one_sample(dd)
+    r = ar1_sample(dd)
     base = float(D0.mean())
     delta = r["mean"] / abs(base) if base else float("nan")
     r.update({"delta": delta, "base_D0": base, "means": {a: float(np.mean(s4[a])) for a in ARMS},
               "z_threshold": z_thr, "delta_threshold": ORG_DELTA,
-              "effect": bool(np.isfinite(delta) and abs(delta) >= ORG_DELTA and abs(r["z"]) >= z_thr)})
+              "effect": bool(np.isfinite(delta) and abs(delta) >= ORG_DELTA and abs(r["z"]) >= z_thr),
+              "effect_uncorrected": bool(np.isfinite(delta) and abs(delta) >= ORG_DELTA
+                                         and abs(r["z_uncorrected"]) >= z_thr)})
     return r
+
+
+def null_mode(stores, far_cf_D9, d9_far_bonds_mean):
+    """A3 F4: why a chemistry does not store. (i) zero far coupled primary-pair Forms in D9 (whole run, as A10);
+    (ii) Forms > 0 but mean far D9 stock < 10 bonds; (iii) stock ≥ 10 bonds but the floor or the z test fails."""
+    if stores:
+        return None
+    if far_cf_D9 is None:
+        return "unknown_no_histogram"
+    if far_cf_D9 == 0:
+        return "i_no_mechanism"
+    if d9_far_bonds_mean < BOND_FLOOR:
+        return "ii_sparse"
+    return "iii_undetected"
 
 
 def std_blocks(at, x, f0):
@@ -1145,26 +1288,45 @@ def analyse_chem(chem, ci, runs, tp, z_s, z_o):
     blk = {}
     pair_res = []
     for p in range(len(ci["pairs"])):
+        sc = ci["scarce"][p]
+        nsc = mean_count(runs["D0"], "nt_far", sc, tp)          # F3 / R5: mean far scarce atoms per snapshot, D0
         b = {a: block_mean(runs[a]["t"], stock_snap(runs[a], p, ci), tp) for a in ARMS}
         blk[p] = b
-        r = storage_stat(b["D9"], b["E9"], b["D0"], b["E0"], tp, z_s)
+        r = storage_stat(b["D9"], b["E9"], b["D0"], b["E0"], tp, z_s, nsc)
         r["pair"] = list(ci["pairs"][p])
-        r["scarce_type"] = ci["scarce"][p]
+        r["scarce_type"] = sc
         r["role"] = "primary" if p == 0 else "secondary (descriptive)"
-        nsc = float(np.mean(runs["D0"]["nt_far"][:, ci["scarce"][p]]))
-        r["far_scarce_atoms_D0_mean"] = nsc
-        r["abs_floor_in_bonds"] = ABS_FLOOR * nsc
-        r["floor_in_bonds"] = r["floor"] * nsc
+        r["far_pair_bonds_mean"] = {a: float(np.asarray(runs[a]["pair_far"], float)[bmask(runs[a], tp), p].mean())
+                                    for a in ARMS}
+        r["far_scarce_atoms_mean"] = {a: mean_count(runs[a], "nt_far", sc, tp) for a in ARMS}
         r["blocks"] = {a: b[a].tolist() for a in ARMS}
         pair_res.append(r)
     out["storage"] = pair_res[0]
     out["secondary"] = pair_res[1:]
     out["stores"] = pair_res[0]["stores"]
-    out["E9_drift"] = drift_stat(blk[0]["E9"], tp)
-    out["gradient_E"] = {a: gradient_stat(runs[a], ci, tp) for a in ("E9", "E0")}
-    out["gradient_D_descriptive"] = {a: gradient_stat(runs[a], ci, tp) for a in ("D9", "D0")}
+    out["E9_drift"] = drift_stat(blk[0]["E9"], tp, pair_res[0]["far_scarce_atoms_D0_mean"])
+    sc0 = ci["scarce"][0]
+    n_near_E0 = mean_count(runs["E0"], "nt_near", sc0, tp)       # F3: near-zone scarce atoms of E0
+    n_near_D0 = mean_count(runs["D0"], "nt_near", sc0, tp)
+    out["gradient_E"] = {a: gradient_stat(runs[a], ci, tp, n_near_E0) for a in ("E9", "E0")}
+    out["gradient_D_descriptive"] = {a: gradient_stat(runs[a], ci, tp, n_near_D0) for a in ("D9", "D0")}
     out["organisation"] = organisation(runs, ci, tp, z_o)
     out["organises"] = out["organisation"]["effect"]
+    # F4: null mode of a non-storing chemistry
+    h9 = runs["D9"].get("hist")
+    far_cf = int(h9["far_cf_total"][0]) if h9 else None
+    out["null_mode"] = null_mode(out["stores"], far_cf, pair_res[0]["far_pair_bonds_mean"]["D9"])
+    out["null_mode_inputs"] = {"far_coupled_primary_forms_D9_whole_run": far_cf,
+                               "far_primary_bonds_D9_mean": pair_res[0]["far_pair_bonds_mean"]["D9"],
+                               "bond_floor": BOND_FLOOR}
+    # F2: flags of every decision z (corrected and uncorrected z side by side)
+    fl = {"storage": ar1_flags(pair_res[0])}
+    fl.update({m: ar1_flags(out["organisation"][m]) for m in ORG_METRICS})
+    fl.update({f"gradient_{a}": ar1_flags(out["gradient_E"][a]) for a in ("E9", "E0")})
+    out["ar1_flags"] = fl
+    out["rho_clipped"] = [k for k, v in fl.items() if v["rho_clipped"]]
+    out["neff_floored"] = [k for k, v in fl.items() if v["neff_floored"]]
+    out["zero_variance"] = [k for k, v in fl.items() if v["degenerate_zero_variance"]]
     out["ledger"] = {a: runs[a]["ledger"] for a in ARMS}
     out["ledger_ok"] = all(runs[a]["ledger"]["ok"] for a in ARMS)
     out["snapshot_errors"] = {a: runs[a]["snapshot_errors"] for a in ARMS if runs[a]["snapshot_errors"]}
@@ -1304,6 +1466,28 @@ def strip(x):
     return Z.strip_private(x)
 
 
+def chem_summary(pc):
+    """One line per chemistry: decision values with corrected and uncorrected z side by side (F1), flags (F2),
+    null mode (F4), stocks and floors in bonds (A2.3)."""
+    st = pc["storage"]
+    org = pc["organisation"]
+    return {"pair": pc["primary"], "scarce_type": pc["scarce"][0], "stores": pc["stores"], "null_mode": pc["null_mode"],
+            "delta": st["delta"], "delta_in_bonds": st["delta_in_bonds"], "z": st["z"],
+            "z_uncorrected": st["z_uncorrected"], "rho_hat": st["rho_hat"], "n_eff": st["n_eff"],
+            "floor": st["floor"], "floor_in_bonds": st["floor_in_bonds"], "pass_rel_floor": st["pass_rel_floor"],
+            "pass_bond_floor": st["pass_bond_floor"], "pass_z": st["pass_z"],
+            "last500": st["last500"]["delta"], "last500_in_bonds": st["last500"]["delta_in_bonds"],
+            "last500_pass_floor": st["last500"]["pass_floor"],
+            "far_primary_bonds_mean": st["far_pair_bonds_mean"], "far_scarce_atoms_D0": st["far_scarce_atoms_D0_mean"],
+            "E9_drift_rel": pc["E9_drift"]["drift_rel"], "E9_drift_in_bonds": pc["E9_drift"].get("drift_in_bonds"),
+            "org_effects": org["effect_metrics"],
+            "org": {m: {"delta": org[m]["delta"], "z": org[m]["z"], "z_uncorrected": org[m]["z_uncorrected"],
+                        "n_eff": org[m]["n_eff"]} for m in ORG_METRICS},
+            "gradient_E": {a: {"z": g["z"], "z_uncorrected": g["z_uncorrected"], "in_bonds": g["gradient_in_bonds"],
+                               "fail": g["fail"]} for a, g in pc["gradient_E"].items()},
+            "rho_clipped": pc["rho_clipped"], "neff_floored": pc["neff_floored"], "zero_variance": pc["zero_variance"]}
+
+
 def cmd_analyze(out_dir=None, root=None, jobs=4, tp=TP_MAIN):
     t0 = time.time()
     out_dir = pathlib.Path(out_dir or EXP_DIR)
@@ -1311,7 +1495,8 @@ def cmd_analyze(out_dir=None, root=None, jobs=4, tp=TP_MAIN):
     zs6, zo6 = z_store_thr(len(MAIN)), z_org_thr(len(MAIN))
     zs12, zo12 = z_store_thr(len(MAIN) + len(EXTENSION)), z_org_thr(len(MAIN) + len(EXTENSION))
     doc = {"id": "exp-013", "analysis_git_commit": X.git_commit(), "created": X.now_iso(),
-           "constants": {"REL_FLOOR": REL_FLOOR, "ABS_FLOOR": ABS_FLOOR, "Z_STORE_6": zs6, "Z_ORG_6": zo6,
+           "constants": {"REL_FLOOR": REL_FLOOR, "BOND_FLOOR": BOND_FLOOR, "GRAD_BOND_FLOOR": GRAD_BOND_FLOOR,
+                         "RHO_CLIP": list(RHO_CLIP), "NEFF_MIN": NEFF_MIN, "Z_STORE_6": zs6, "Z_ORG_6": zo6,
                          "Z_STORE_12": zs12, "Z_ORG_12": zo12, "ORG_DELTA": ORG_DELTA, "CHECK_Z": CHECK_Z,
                          "N_BOOT": N_BOOT, "BOOT_SEED": BOOT_SEED, "ELL_S": ELL_S, "R_E": R_E,
                          "time_plan": dataclasses.asdict(tp)}}
@@ -1329,12 +1514,7 @@ def cmd_analyze(out_dir=None, root=None, jobs=4, tp=TP_MAIN):
                           "snapshot_checks_ok": snap_ok, "pass": check_ok}
     main_complete = not missing
     doc["per_chemistry"] = {str(c): per[c] for c in per}
-    doc["summary"] = {str(c): {"pair": per[c]["primary"], "delta": per[c]["storage"]["delta"],
-                               "z": per[c]["storage"]["z"], "floor": per[c]["storage"]["floor"],
-                               "last500": per[c]["storage"]["last500"]["delta"], "stores": per[c]["stores"],
-                               "org_effects": per[c]["organisation"]["effect_metrics"],
-                               "org": {m: [per[c]["organisation"][m]["delta"], per[c]["organisation"][m]["z"]]
-                                       for m in ORG_METRICS}} for c in per}
+    doc["summary"] = {str(c): chem_summary(per[c]) for c in per}
     if not main_complete:
         doc["decision"] = {"row": None, "why": f"main set incomplete: missing {sorted(missing)}",
                            "row1_would_fail": not check_ok}
@@ -1353,6 +1533,7 @@ def cmd_analyze(out_dir=None, root=None, jobs=4, tp=TP_MAIN):
                 s12 = not any(r["snapshot_errors"] for r in per12.values())
                 ck12 = bool(l12 and g12 and nest is True and s12)
                 doc["extension"] = {"per_chemistry": {str(c): per12[c] for c in per12},
+                                    "summary": {str(c): chem_summary(per12[c]) for c in per12},
                                     "row1_checks": {"ledger_all_runs_ok": l12, "E_gradient_ok": g12, "pass": ck12},
                                     "decision": decide_ext(ck12, {c: per12[c]["stores"] for c in per12},
                                                            {c: per12[c]["organises"] for c in per12})}
@@ -1385,9 +1566,8 @@ def cmd_analyze_pilot(out_dir=None, root=None, jobs=4, tp=TP_MAIN):
         h9 = runs["D9"]["hist"]
         sel_types = sorted({t for pr in ci["pairs"] for t in pr})
         b = {a: block_mean(runs[a]["t"], stock_snap(runs[a], 0, ci), tp) for a in ARMS}
-        dd = (b["D9"] - b["E9"]) - (b["D0"] - b["E0"])
-        se = float(dd.std(ddof=1) / math.sqrt(len(dd)))
-        floor = max(REL_FLOOR * float(b["D0"].mean()), ABS_FLOOR)
+        nsc = mean_count(runs["D0"], "nt_far", ci["scarce"][0], tp)
+        r3 = storage_stat(b["D9"], b["E9"], b["D0"], b["E0"], tp, Z_STORE, nsc)
         doc["per_chemistry"][str(c)] = {
             "primary_pair": list(ci["pairs"][0]), "scarce_type": ci["scarce"][0],
             "ledger": {a: runs[a]["ledger"] for a in ARMS}, "ledger_ok": all(runs[a]["ledger"]["ok"] for a in ARMS),
@@ -1398,9 +1578,18 @@ def cmd_analyze_pilot(out_dir=None, root=None, jobs=4, tp=TP_MAIN):
             "excited_fraction_core_late": {a: {str(t): float(runs[a]["hist"]["exc"]["core_late"][t])
                                                for t in sel_types} for a in ARMS},
             "steps_per_sec": {a: runs[a].get("steps_per_sec") for a in ARMS},
-            "R3_power": {"block_SE_of_delta": se, "n_blocks": len(dd), "min_detectable_delta_z3.5": MDD_Z * se,
-                         "floor": floor, "mdd_exceeds_floor": bool(MDD_Z * se > floor),
-                         "note": "Δ_s itself is not computed in the pilot"}}
+            "R3_power": {"block_SE_of_delta": r3["se"], "block_SE_uncorrected": r3["se_uncorrected"],
+                         "rho_hat": r3["rho_hat"], "n_eff": r3["n_eff"], "n_blocks": r3["n"],
+                         "rho_clipped": r3["rho_clipped"], "neff_floored": r3["neff_floored"],
+                         "min_detectable_delta_z3.5": r3["min_detectable_delta"],
+                         "min_detectable_delta_z3.5_uncorrected": r3["min_detectable_delta_uncorrected"],
+                         "min_detectable_delta_tcrit": r3["min_detectable_delta_tcrit"],
+                         "min_detectable_delta_in_bonds": r3["min_detectable_delta"] * nsc,
+                         "far_scarce_atoms_D0_mean": nsc, "floor": r3["floor"], "floor_in_bonds": r3["floor_in_bonds"],
+                         "mdd_exceeds_floor": bool(r3["min_detectable_delta"] > r3["floor"]),
+                         "far_primary_bonds_mean": {a: float(np.asarray(runs[a]["pair_far"], float)[
+                             bmask(runs[a], tp), 0].mean()) for a in ARMS},
+                         "note": "Δ_s itself is not computed or reported in the pilot (SE and ρ̂ only)"}}
         if h9["far_cf_total"][0] == 0:
             zero.append(c)
     doc["stop"] = bool(len(have) == len(PILOT) and len(zero) == len(PILOT))
@@ -1612,7 +1801,13 @@ def cmd_smoke():
                                        "tp": TP_SMOKE, "start_step": START_STEP, "census": True})
         res = analyse_chem(chem, ci, runs, TP_SMOKE, z_store_thr(6), z_org_thr(6))
         rep["pipeline"] = {"ok": True, **strip({"storage": {k: res["storage"][k] for k in
-                                                            ("delta", "z", "floor", "n", "df", "stock_means")},
+                                                            ("delta", "z", "z_uncorrected", "rho_hat", "n_eff",
+                                                             "floor", "floor_in_bonds", "delta_in_bonds", "n", "df",
+                                                             "stock_means", "far_pair_bonds_mean")},
+                                                "null_mode": res["null_mode"], "neff_floored": res["neff_floored"],
+                                                "gradient_E": {a: {k: g[k] for k in ("z", "z_uncorrected",
+                                                                                     "gradient_in_bonds", "fail")}
+                                                               for a, g in res["gradient_E"].items()},
                                                 "S100": res["descriptive"]["S100"],
                                                 "census_D9": res["descriptive"]["census"]["D9"],
                                                 "coupled_D9": res["descriptive"]["coupled"].get("D9"),
@@ -1630,7 +1825,7 @@ def cmd_smoke():
 
 
 # ============================================================================ selftest (CPU, synthetic)
-def synth_runs(rng, tp, ci, stock, nsc=1000.0, noise=0.002, o_shift=None):
+def synth_runs(rng, tp, ci, stock, nsc=1000.0, noise=0.002, o_shift=None, trend=None):
     """Synthetic run summaries for the four arms: stock[arm] = mean far primary-pair bonds per far scarce atom."""
     K = ci["K"]
     times = np.array(tp.coarse_times())
@@ -1639,7 +1834,8 @@ def synth_runs(rng, tp, ci, stock, nsc=1000.0, noise=0.002, o_shift=None):
     for a in ARMS:
         nt = np.full((M, K), nsc)
         pf = np.zeros((M, len(ci["pairs"])))
-        pf[:, 0] = np.maximum(0, stock[a] + noise * rng.standard_normal(M)) * nsc
+        tr = (trend or {}).get(a)
+        pf[:, 0] = np.maximum(0, stock[a] + (tr(times) if tr else 0.0) + noise * rng.standard_normal(M)) * nsc
         if len(ci["pairs"]) > 1:
             pf[:, 1] = 0.01 * nsc
         sh = (o_shift or {}).get(a, 0.0)
@@ -1668,15 +1864,16 @@ def cmd_selftest():
     # --- screen and pairs
     rows = run_screen()
     q = [r["seed"] for r in rows if r["pairs"]]
-    check("screen 1000–1119: 27 qualify, exactly the README list", q == list(SCREEN_EXPECTED), f"{len(q)}: {q}")
-    check("screen: main = first six, extension = next six (README)", q[:6] == list(MAIN) and q[6:12] == list(EXTENSION))
+    check("screen 1001–1120 (A2.1): 26 qualify, exactly the A2.1 list", q == list(SCREEN_EXPECTED) and len(q) == 26,
+          f"{len(q)}: {q}")
+    check("screen: main = first six, extension = next six (A2.1)", q[:6] == list(MAIN) and q[6:12] == list(EXTENSION))
     two = [r["seed"] for r in rows if len(r["pairs"]) > 1 and r["seed"] in MAIN]
-    check("screen: two-pair main chemistries 1000, 1007, 1016, 1029", tuple(two) == TWO_PAIR_EXPECTED, str(two))
+    check("screen: two-pair main chemistries 1007, 1016, 1029", tuple(two) == TWO_PAIR_EXPECTED, str(two))
     check("screen: the same set with counts/N instead of drawn fractions (A1)",
           all(r.get("same_with_counts", True) for r in rows) and not any(r.get("counts_only") for r in rows))
     prim = {r["seed"]: tuple(r["primary"]) for r in rows if r["pairs"]}
-    check("primary pairs: 1000 (0,2), 1003 (4,5), 1007 (0,1), 1011 (1,1), 1016 (0,5), 1029 (2,6)",
-          [prim[c] for c in MAIN] == [(0, 2), (4, 5), (0, 1), (1, 1), (0, 5), (2, 6)], str([prim[c] for c in MAIN]))
+    check("primary pairs: 1003 (4,5), 1007 (0,1), 1011 (1,1), 1016 (0,5), 1029 (2,6), 1034 (6,6)",
+          [prim[c] for c in MAIN] == [(4, 5), (0, 1), (1, 1), (0, 5), (2, 6), (6, 6)], str([prim[c] for c in MAIN]))
     check("order_pairs: largest B, ties lower a then lower b", [(p["a"], p["b"]) for p in order_pairs(
         [{"a": 1, "b": 2, "B": 2.0}, {"a": 0, "b": 3, "B": 2.0}, {"a": 0, "b": 1, "B": 3.0}, {"a": 0, "b": 2, "B": 2.0}])]
           == [(0, 1), (0, 2), (0, 3), (1, 2)])
@@ -1684,8 +1881,10 @@ def cmd_selftest():
           scarce_type(0, 2, [0.3, 0.1, 0.2]) == 2 and scarce_type(1, 2, [0.1, 0.2, 0.2]) == 1
           and scarce_type(2, 1, [0.1, 0.2, 0.2]) == 1 and scarce_type(3, 3, [0.1] * 4) == 3)
     sc_main = {c: chem_info(c)["pairs"][0]["scarce"] for c in MAIN}
-    check("scarce types of the main primaries: 1000→0, 1003→5, 1007→0, 1011→1, 1016→5, 1029→2",
-          [sc_main[c] for c in MAIN] == [0, 5, 0, 1, 5, 2], str(sc_main))
+    check("scarce types of the main primaries: 1003→5, 1007→0, 1011→1, 1016→5, 1029→2, 1034→6",
+          [sc_main[c] for c in MAIN] == [5, 0, 1, 5, 2, 6], str(sc_main))
+    check("every main and extension chemistry has an exp-003 start state (A2.1)",
+          all(exp003_has(c) for c in MAIN + EXTENSION), str([c for c in MAIN + EXTENSION if not exp003_has(c)]))
     # screen rule edges
     tt = {"K": 2, "fractions": [0.5, 0.5], "Estar": [3.0, 4.0], "dG": np.array([[0, 6.0], [6.0, 0]]),
           "B": np.array([[0, 4.0], [4.0, 0]])}
@@ -1730,49 +1929,124 @@ def cmd_selftest():
     check("prune keeps only the keep set", left == [2_200_000, 3_700_000], str(left))
     # --- run plan
     pp, pm, pe = plan("pilot"), plan("main"), plan("ext")
-    check("plan: pilot 8 (1000, 1003), main 16 (1007, 1011, 1016, 1029; pilot not rerun), ext 24",
-          len(pp) == 8 and len(pm) == 16 and len(pe) == 24 and {r["chem"] for r in pm} == {1007, 1011, 1016, 1029}
-          and {r["chem"] for r in pp} == set(PILOT))
+    check("plan: pilot 8 (1003, 1007), main 16 (1011, 1016, 1029, 1034; pilot not rerun), ext 24 (1037 … 1060)",
+          len(pp) == 8 and len(pm) == 16 and len(pe) == 24 and {r["chem"] for r in pm} == {1011, 1016, 1029, 1034}
+          and {r["chem"] for r in pp} == {1003, 1007} and {r["chem"] for r in pe} == {1037, 1041, 1043, 1044, 1055, 1060})
     check("plan: every run 3 M steps from step 700 000, ids exp-013-c<s>-<arm>",
           all(r["start_step"] == 700_000 and r["steps"] == 3_000_000 for r in pp + pm + pe)
-          and pp[0]["id"] == "exp-013-c1000-D9" and pp[0]["state"].endswith("exp-013-exports/D9-c1000"))
+          and pp[0]["id"] == "exp-013-c1003-D9" and pp[0]["state"].endswith("exp-013-exports/D9-c1003"))
     cmd = engine_cmd(pp[0])
     check("engine command: hist 25 τ, 0.4 σ × 141 bins, profile 1 τ, snapshots 10 τ",
           cmd[cmd.index("--hist-every") + 1] == "25000" and cmd[cmd.index("--rxn-hist-width") + 1] == "0.4"
           and cmd[cmd.index("--rxn-hist-bins") + 1] == "141" and cmd[cmd.index("--profile-every") + 1] == "1000"
           and cmd[cmd.index("--snapshot-every") + 1] == "10000")
-    # --- storage statistic
+    # --- AR(1) effective sample size (A2.2, A3 F1/F2)
+    ar = np.zeros(20_000)
+    e_ = np.random.Generator(np.random.PCG64(41)).standard_normal(20_000)
+    for i in range(1, 20_000):
+        ar[i] = 0.6 * ar[i - 1] + e_[i]
+    r = ar1_sample(ar)
+    check("AR(1) ρ = 0.6 (n = 20 000): ρ̂ within 0.02; n_eff = n(1 − ρ̂)/(1 + ρ̂); SE = sd/√n_eff; df = n_eff − 1",
+          abs(r["rho_hat"] - 0.6) < 0.02 and abs(r["n_eff"] - 20_000 * (1 - r["rho_hat"]) / (1 + r["rho_hat"])) < 1e-6
+          and abs(r["se"] - r["sd"] / math.sqrt(r["n_eff"])) < 1e-15 and abs(r["df"] - (r["n_eff"] - 1)) < 1e-12
+          and not r["rho_clipped"] and not r["neff_floored"], f"ρ̂ {r['rho_hat']:.4f} n_eff {r['n_eff']:.0f}")
+    rg = np.random.Generator(np.random.PCG64(42))
+    fp_c = fp_u = 0
+    nrep = 3000
+    for _ in range(nrep):
+        x = np.zeros(15)
+        x[0] = rg.standard_normal() / math.sqrt(1 - 0.7 ** 2)
+        for i in range(1, 15):
+            x[i] = 0.7 * x[i - 1] + rg.standard_normal()
+        q_ = ar1_sample(x)
+        fp_c += abs(q_["z"]) > 1.96
+        fp_u += abs(q_["z_uncorrected"]) > 1.96
+    check("AR(1) ρ = 0.7, 15 blocks, null: corrected |z| > 1.96 rate under half the uncorrected one (A21: still "
+          "above 5%, ρ̂ is biased low at n = 15)", fp_u / nrep > 0.3 and fp_c < 0.5 * fp_u,
+          f"uncorrected {fp_u / nrep:.3f}, corrected {fp_c / nrep:.3f}")
+    ext_ = np.sin(2 * math.pi * (np.arange(15) + 1) / 16)       # extremal centred lag-1 vector for n = 15
+    r = ar1_sample(0.01 + 0.002 * ext_)
+    check("A18: at n = 15 the centred lag-1 ρ̂ cannot exceed cos(π/8) = 0.924 < 0.98 (upper clip unreachable); "
+          "the n_eff floor binds there (n_eff 0.6 → 2, df 1)",
+          abs(r["rho_hat_raw"] - math.cos(math.pi / 8)) < 1e-12 and not r["rho_clipped"] and r["neff_floored"]
+          and r["n_eff"] == 2.0 and abs(r["df"] - 1.0) < 1e-15 and abs(r["se"] - r["sd"] / math.sqrt(2)) < 1e-15,
+          f"ρ̂ raw {r['rho_hat_raw']:.5f} z {r['z']:.2f}")
+    hs = 0.01 + 0.002 * np.sin(2 * math.pi * (np.arange(200) + 1) / 201)
+    r = ar1_sample(hs)
+    check("ρ clip (F1) mechanics on a long smooth series (n = 200): ρ̂ 0.9998 → 0.98, flagged rho_clipped; "
+          "n_eff = 200 · 0.02/1.98 = 2.02 (not floored)",
+          r["rho_hat_raw"] > 0.98 and r["rho_hat"] == 0.98 and r["rho_clipped"] and not r["neff_floored"]
+          and abs(r["n_eff"] - 200 * 0.02 / 1.98) < 1e-12, f"ρ̂ raw {r['rho_hat_raw']:.5f}")
+    alt = 0.01 + 0.001 * np.array([1.0, -1.0] * 7 + [0.0])
+    r = ar1_sample(alt)
+    check("ρ clip low: alternating series ρ̂ < 0 → 0 (rho_clipped_low, not flagged); n_eff = 15, z = uncorrected z",
+          r["rho_hat_raw"] < 0 and r["rho_hat"] == 0.0 and r["rho_clipped_low"] and not r["rho_clipped"]
+          and r["n_eff"] == 15 and abs(r["z"] - r["z_uncorrected"]) < 1e-12)
+    ramp_ = 0.01 + 0.001 * np.arange(15) + 1e-4 * np.array([1.0, -1.0] * 7 + [0.0])
+    r = ar1_sample(ramp_)
+    check("n_eff floor (A2.2): ramp with 0.765 < ρ̂ < 0.98 → n_eff = 2, df = 1, flagged neff_floored only",
+          13 / 17 < r["rho_hat_raw"] < 0.98 and r["n_eff"] == 2.0 and r["neff_floored"] and not r["rho_clipped"]
+          and r["z"] < r["z_uncorrected"], f"ρ̂ {r['rho_hat_raw']:.3f} z {r['z']:.2f} vs {r['z_uncorrected']:.2f}")
+    tz = t_for_z(3.5, 1.0)
+    check("at the floor (df = 1) z ≥ 3.5 needs t ≈ 1.4e3 (A3 F2 note)", 1.3e3 < tz < 1.5e3 and
+          abs(E.z_equiv(tz, 1.0) - 3.5) < 1e-6, f"t {tz:.0f}")
+    r = ar1_sample(np.full(15, 0.005))
+    check("frozen constant offset (A17): zero variance → untestable, z = 0, flagged zero_variance",
+          r["degenerate_zero_variance"] and r["z"] == 0.0 and r["t"] == 0.0 and r["n_eff"] == 2.0
+          and not r["rho_clipped"] and not r["neff_floored"])
+    # --- storage statistic (nsc = mean far scarce atoms per snapshot in D0)
     nb = 15
     g = lambda m, sd, sh: m + sd * np.random.Generator(np.random.PCG64(sh)).standard_normal(nb)
     D9, E9, D0, E0 = g(0.10, 0.002, 1), g(0.0, 0.002, 2), g(0.02, 0.002, 3), g(0.02, 0.002, 4)
-    r = storage_stat(D9, E9, D0, E0, tp, 3.5)
+    r = storage_stat(D9, E9, D0, E0, tp, 3.5, 1000.0)
     dd = (D9 - E9) - (D0 - E0)
-    check("Δ_s = mean of (D9 − E9) − (D0 − E0); df 14; stores", abs(r["delta"] - dd.mean()) < 1e-15 and r["df"] == 14
-          and r["stores"], f"Δ {r['delta']:.4f} z {r['z']:.1f}")
-    check("Δ_s: SE = sd/√15 and min detectable Δ = 3.5 SE",
-          abs(r["se"] - dd.std(ddof=1) / math.sqrt(15)) < 1e-15 and abs(r["min_detectable_delta"] - 3.5 * r["se"]) < 1e-15)
-    r = storage_stat(g(1.03, 1e-4, 5), g(0, 1e-4, 6), g(1.0, 1e-4, 7), g(0, 1e-4, 8), tp, 3.5)
-    check("relative floor: Δ = 0.03 < 0.05 × 1.0 fails despite z ≫ 3.5", not r["stores"] and r["pass_z"]
-          and abs(r["floor"] - 0.05) < 1e-3)
-    r = storage_stat(g(0.0025, 1e-6, 9), g(0, 1e-6, 10), g(0.002, 1e-6, 11), g(0, 1e-6, 12), tp, 3.5)
-    check("absolute floor: Δ = 5e-4 < 1e-3 fails (relative floor 1e-4 would pass)", not r["stores"] and r["floor"] == ABS_FLOOR)
-    r = storage_stat(g(0.0040, 1e-6, 9), g(0, 1e-6, 10), g(0.002, 1e-6, 11), g(0, 1e-6, 12), tp, 3.5)
-    check("absolute floor: Δ = 2e-3 passes", r["stores"])
-    r = storage_stat(g(0.11, 0.2, 13), g(0, 0.2, 14), g(0, 0.2, 15), g(0, 0.2, 16), tp, 3.5)
+    check("Δ_s = mean of (D9 − E9) − (D0 − E0); df_uncorrected 14; stores",
+          abs(r["delta"] - dd.mean()) < 1e-15 and r["df_uncorrected"] == 14 and r["stores"],
+          f"Δ {r['delta']:.4f} z {r['z']:.1f} (uncorrected {r['z_uncorrected']:.1f}) ρ̂ {r['rho_hat']:.2f}")
+    check("Δ_s: SE = sd/√n_eff, uncorrected sd/√15, min detectable Δ = 3.5 SE (both), in bonds",
+          abs(r["se"] - dd.std(ddof=1) / math.sqrt(r["n_eff"])) < 1e-15
+          and abs(r["se_uncorrected"] - dd.std(ddof=1) / math.sqrt(15)) < 1e-15
+          and abs(r["min_detectable_delta"] - 3.5 * r["se"]) < 1e-15
+          and abs(r["min_detectable_delta_uncorrected"] - 3.5 * r["se_uncorrected"]) < 1e-15
+          and abs(r["delta_in_bonds"] - 1000 * r["delta"]) < 1e-9
+          and abs(r["stock_means_in_bonds"]["D9"] - 1000 * r["stock_means"]["D9"]) < 1e-9)
+    r = storage_stat(g(1.03, 1e-4, 5), g(0, 1e-4, 6), g(1.0, 1e-4, 7), g(0, 1e-4, 8), tp, 3.5, 1000.0)
+    check("relative floor: Δ = 0.03 < 0.05 × 1.0 fails despite z ≫ 3.5 and 30 bonds", not r["stores"] and r["pass_z"]
+          and r["pass_bond_floor"] and not r["pass_rel_floor"] and abs(r["floor"] - 0.05) < 1e-3)
+    r = storage_stat(g(0.0099, 1e-6, 9), g(0, 1e-6, 10), g(0.0, 1e-6, 11), g(0, 1e-6, 12), tp, 3.5, 1000.0)
+    check("bond floor (A2.3): Δ × 1000 atoms = 9.9 bonds fails (relative floor ≈ 0 passes)",
+          not r["stores"] and r["pass_rel_floor"] and not r["pass_bond_floor"] and r["pass_z"]
+          and abs(r["floor_in_bonds"] - 10.0) < 1e-6, f"{r['delta_in_bonds']:.2f} bonds")
+    r = storage_stat(g(0.0101, 1e-6, 9), g(0, 1e-6, 10), g(0.0, 1e-6, 11), g(0, 1e-6, 12), tp, 3.5, 1000.0)
+    check("bond floor: 10.1 bonds passes", r["stores"], f"{r['delta_in_bonds']:.2f} bonds")
+    r = storage_stat(g(0.0101, 1e-6, 9), g(0, 1e-6, 10), g(0.0, 1e-6, 11), g(0, 1e-6, 12), tp, 3.5, 0.0)
+    check("bond floor: no far scarce atoms in D0 → never stores", not r["stores"] and r["floor"] == math.inf)
+    nsc_b = 1000.0 + 15.0 * np.random.Generator(np.random.PCG64(43)).standard_normal(15)
+    r = storage_stat(3.0 / nsc_b, np.zeros(15), np.zeros(15), np.zeros(15), tp, 3.5, float(nsc_b.mean()))
+    check("frozen numerator (A19): 3 frozen far bonds over a fluctuating scarce count → z huge even corrected, "
+          "but 3 bonds < 10 → not stores", r["z"] > 3.5 and not r["stores"] and not r["pass_bond_floor"]
+          and abs(r["delta_in_bonds"] - 3.0) < 0.01, f"z {r['z']:.1f}, ρ̂ {r['rho_hat']}")
+    r = storage_stat(g(0.11, 0.2, 13), g(0, 0.2, 14), g(0, 0.2, 15), g(0, 0.2, 16), tp, 3.5, 1000.0)
     check("z < 3.5 fails although Δ is above both floors", not r["stores"] and r["pass_floor"] and not r["pass_z"],
           f"z {r['z']:.2f}")
-    ramp = np.concatenate([np.full(10, 0.2), np.full(5, 0.0)])
-    r = storage_stat(ramp + g(0, 1e-4, 17), g(0, 1e-4, 18), g(0.02, 1e-4, 19), g(0.02, 1e-4, 20), tp, 3.5)
-    check("R2: full window passes but last-500 Δ below the floor → not stores", r["pass_full"] and not r["stores"]
-          and r["last500"]["n_blocks"] == 5, f"last500 {r['last500']['delta']:.4f}")
-    ramp = np.concatenate([np.full(10, 0.2), 0.0021 + 0.5 * g(0, 1e-3, 21)[:5]])
-    r = storage_stat(ramp, np.zeros(15), np.full(15, 0.0), np.zeros(15), tp, 3.5)
-    check("R2: last-500 needs only Δ ≥ floor (no z)", r["stores"] and r["last500"]["delta"] >= r["floor"],
-          f"{r['last500']['delta']:.4f} z_last {r['last500']['z_descriptive']:.2f}")
-    r = storage_stat(np.full(15, -0.1) + g(0, 1e-3, 22), np.zeros(15), np.zeros(15), np.zeros(15), tp, 3.5)
+    ramp = np.concatenate([np.full(10, 0.2), np.full(5, 0.005)])
+    r = storage_stat(ramp + g(0, 1e-4, 17), g(0, 1e-4, 18), g(0.02, 1e-4, 19), g(0.02, 1e-4, 20), tp, 0.0, 1000.0)
+    check("R2 (z threshold 0 here): full window passes, last-500 Δ = 5 bonds below the bond floor → not stores",
+          r["pass_full"] and not r["stores"] and r["last500"]["n_blocks"] == 5,
+          f"last500 {r['last500']['delta_in_bonds']:.2f} bonds")
+    ramp = np.concatenate([np.full(10, 0.2), 0.0105 + g(0, 1e-4, 21)[:5]])
+    r = storage_stat(ramp, np.zeros(15), np.full(15, 0.0), np.zeros(15), tp, 0.0, 1000.0)
+    check("R2: last-500 needs only the floor (10.5 bonds), no z", r["stores"] and r["last500"]["pass_floor"],
+          f"{r['last500']['delta_in_bonds']:.2f} bonds, z_last {r['last500']['z_descriptive']:.2f}")
+    r = storage_stat(ramp, np.zeros(15), np.full(15, 0.0), np.zeros(15), tp, 3.5, 1000.0)
+    check("A2.2: the same 10-then-5 step series fails z ≥ 3.5 corrected (ρ̂ high) though uncorrected z passes",
+          not r["pass_z"] and r["pass_z_uncorrected"] and r["neff_floored"],
+          f"z {r['z']:.2f} vs {r['z_uncorrected']:.2f}, ρ̂ {r['rho_hat']:.2f}")
+    r = storage_stat(np.full(15, -0.1) + g(0, 1e-3, 22), np.zeros(15), np.zeros(15), np.zeros(15), tp, 3.5, 1000.0)
     check("negative Δ never stores (one-sided)", not r["stores"] and r["z"] < 0)
-    dr = drift_stat(np.concatenate([np.full(5, 1.0), np.full(5, 1.1), np.full(5, 1.2)]), tp)
-    check("E9 drift = (last 500 − first 500) / mean = 0.2/1.1", abs(dr["drift_rel"] - 0.2 / 1.1) < 1e-12)
+    dr = drift_stat(np.concatenate([np.full(5, 1.0), np.full(5, 1.1), np.full(5, 1.2)]), tp, 100.0)
+    check("E9 drift = (last 500 − first 500) / mean = 0.2/1.1; in bonds 0.2 × 100",
+          abs(dr["drift_rel"] - 0.2 / 1.1) < 1e-12 and abs(dr["drift_in_bonds"] - 20.0) < 1e-9)
     # --- organisation
     s4 = {"D9": np.full(15, 1.03), "D0": np.full(15, 1.0), "E9": np.full(15, 1.0), "E0": np.full(15, 1.0)}
     s4 = {a: v + 1e-3 * np.random.Generator(np.random.PCG64(30 + k)).standard_normal(15) for k, (a, v) in enumerate(s4.items())}
@@ -1848,10 +2122,24 @@ def cmd_selftest():
         check("exp012d importable for the brute-force Λ comparison", False, str(e))
     Sg = {"t": np.array(tp.coarse_times()), "pair_near": np.zeros((151, 1)), "pair_far": np.ones((151, 1)),
           "nt_near": np.full((151, 1), 100.0), "nt_far": 928.0 + np.tile([0.0, 1.0, -1.0, 2.0], 38)[:151, None]}
-    gr = gradient_stat(Sg, {"scarce": [0]}, tp)
-    check("gradient (prereg, literal): one frozen far bond, none near → |z| > 3 → row 1 (documented hazard)",
-          gr["fail"] and gr["far_bonds_range"] == [1, 1] and abs(gr["gradient_in_near_bonds"] + 100 / 928) < 1e-3,
-          f"z {gr['z']:.1f}, {gr['gradient_in_near_bonds']:.3f} near bonds")
+    gr = gradient_stat(Sg, {"scarce": [0]}, tp, 100.0)
+    check("gradient (A2.4): one frozen far bond, none near → |z| > 3 but 0.1 bond < 5 → does not fire",
+          not gr["fail"] and gr["pass_z"] and gr["fail_uncorrected_literal"] and gr["far_bonds_range"] == [1, 1]
+          and abs(gr["gradient_in_bonds"] + 100 / 928.5) < 1e-3,
+          f"z {gr['z']:.1f} (uncorrected {gr['z_uncorrected']:.1f}), {gr['gradient_in_bonds']:.3f} bonds")
+    rq = np.random.Generator(np.random.PCG64(44))
+    Sg2 = {**Sg, "pair_near": rq.poisson(10.0, (151, 1)).astype(float)}
+    gr = gradient_stat(Sg2, {"scarce": [0]}, tp, 100.0)
+    check("gradient: ~10 near bonds per 100 near atoms vs 1 far per 928 → |z| > 3 and ≈ 9.9 bonds → fires",
+          gr["fail"] and gr["pass_bonds"], f"z {gr['z']:.1f}, {gr['gradient_in_bonds']:.2f} bonds")
+    Sg3 = {**Sg, "pair_near": rq.poisson(14.0, (151, 1)).astype(float)}
+    Sg3["pair_near"][:76] = 0.0
+    gr3 = gradient_stat(Sg3, {"scarce": [0]}, tp, 100.0)
+    check("gradient: ≥ 5 bonds but a step (first half 0, second half ~14 near bonds) → corrected |z| ≤ 3 → no fire",
+          not gr3["fail"] and gr3["pass_bonds"] and abs(gr3["z"]) <= 3 and gr3["neff_floored"],
+          f"z {gr3['z']:.2f} (uncorrected {gr3['z_uncorrected']:.1f}), {gr3['gradient_in_bonds']:.2f} bonds")
+    check("gradient uses the reference (E0) near count, not the arm's own",
+          abs(gradient_stat(Sg2, {"scarce": [0]}, tp, 50.0)["gradient_in_bonds"] - gr["gradient_in_bonds"] / 2) < 1e-9)
     # --- census, coupled, CP, rows
     ser = [{"t": 0.0, "keys": np.arange(4), "far": np.array([1, 1, 1, 0], bool), "n": np.array([0, 1, 2, 5]),
             "lam": np.array([0.0, 3.0, 6.0, 9.0])}]
@@ -1870,17 +2158,17 @@ def cmd_selftest():
           and abs(clopper_pearson(6, 6)[0] - 0.5407) < 1e-3, str(cp))
     st6 = lambda k: {c: i < k for i, c in enumerate(MAIN)}
     no = {c: False for c in MAIN}
-    check("row 1 wins over everything", decide_main(False, st6(6), {**no, 1000: True})["row"] == 1)
-    check("row 2: ≥ 3 store and a storing chemistry organises", decide_main(True, st6(3), {**no, 1003: True})["row"] == 2)
+    check("row 1 wins over everything", decide_main(False, st6(6), {**no, MAIN[0]: True})["row"] == 1)
+    check("row 2: ≥ 3 store and a storing chemistry organises", decide_main(True, st6(3), {**no, MAIN[0]: True})["row"] == 2)
     check("row 3: ≥ 3 store, no organisation", decide_main(True, st6(4), no)["row"] == 3)
-    d7 = decide_main(True, st6(3), {**no, 1029: True})
+    d7 = decide_main(True, st6(3), {**no, MAIN[4]: True})
     check("row 3 + A7 flag: organisation only in a non-storing chemistry", d7["row"] == 3 and "flag_A7" in d7)
-    check("row 4: exactly 2 store", decide_main(True, st6(2), {**no, 1000: True})["row"] == 4)
+    check("row 4: exactly 2 store", decide_main(True, st6(2), {**no, MAIN[0]: True})["row"] == 4)
     check("row 5: ≤ 1 store", decide_main(True, st6(1), no)["row"] == 5 and decide_main(True, st6(0), no)["row"] == 5)
     st12 = lambda k: {c: i < k for i, c in enumerate(MAIN + EXTENSION)}
     no12 = {c: False for c in MAIN + EXTENSION}
     check("extension: ≥ 6 of 12 → row 2/3; ≤ 2 → row 5; 3–5 stays mixed with a CI",
-          decide_ext(True, st12(6), {**no12, 1000: True})["row"] == 2 and decide_ext(True, st12(7), no12)["row"] == 3
+          decide_ext(True, st12(6), {**no12, MAIN[0]: True})["row"] == 2 and decide_ext(True, st12(7), no12)["row"] == 3
           and decide_ext(True, st12(2), no12)["row"] == 5 and decide_ext(True, st12(4), no12)["row"] == "4 (stays mixed)"
           and decide_ext(False, st12(7), no12)["row"] == 1
           and np.allclose(decide_ext(True, st12(3), no12)["storing_fraction_ci95_clopper_pearson"], cp))
@@ -1888,21 +2176,52 @@ def cmd_selftest():
     cis = {"K": 3, "pairs": [(0, 1), (1, 2)], "scarce": [0, 1], "fractions": [0.2, 0.3, 0.5], "valence": [1, 2, 2]}
     rng = np.random.Generator(np.random.PCG64(77))
     runs = synth_runs(rng, tp, cis, {"D9": 0.10, "E9": 0.02, "D0": 0.03, "E0": 0.02}, noise=0.001)
-    out = analyse_chem(1000, cis, runs, tp, 3.5, 3.8)
+    out = analyse_chem(MAIN[0], cis, runs, tp, 3.5, 3.8)
     check("analyse_chem (synthetic): Δ ≈ 0.07, stores; secondary pair Δ ≈ 0, descriptive",
           abs(out["storage"]["delta"] - 0.07) < 0.002 and out["stores"] and abs(out["secondary"][0]["delta"]) < 1e-12
           and out["secondary"][0]["role"].startswith("secondary"), f"{out['storage']['delta']:.4f}")
-    check("analyse_chem: floor in bonds = floor × far scarce atoms (R5)",
-          abs(out["storage"]["floor_in_bonds"] - out["storage"]["floor"] * 1000) < 1e-9
-          and abs(out["storage"]["abs_floor_in_bonds"] - 1.0) < 1e-12)
-    check("analyse_chem: no organisation effect on null synthetic data; E gradient ok",
-          not out["organises"] and not out["gradient_E"]["E9"]["fail"], str(out["organisation"]["effect_metrics"]))
+    check("analyse_chem: n_sc = 1000 (D0 block snapshots); floor = max(0.05 × D0 stock, 10/1000); Δ ≈ 70 bonds; "
+          "stocks in bonds; null mode None when storing",
+          abs(out["storage"]["far_scarce_atoms_D0_mean"] - 1000) < 1e-9
+          and abs(out["storage"]["floor"] - max(0.05 * out["storage"]["base_D0"], 0.01)) < 1e-12
+          and abs(out["storage"]["delta_in_bonds"] - 70) < 2 and abs(out["storage"]["far_pair_bonds_mean"]["D9"] - 100) < 1
+          and out["null_mode"] is None, f"{out['storage']['delta_in_bonds']:.1f} bonds")
+    check("analyse_chem: no organisation effect on null synthetic data; E gradient ok (zero variance → untestable)",
+          not out["organises"] and not out["gradient_E"]["E9"]["fail"]
+          and "gradient_E9" in out["zero_variance"], str(out["organisation"]["effect_metrics"]))
+    want_k = {"storage", "O1", "O2", "O3", "gradient_E9", "gradient_E0"}
+    check("F2: ar1 flags for every decision z (storage, O1–O3, both E gradients) with z and z_uncorrected",
+          set(out["ar1_flags"]) == want_k and all({"rho_clipped", "neff_floored", "z", "z_uncorrected"} <= set(v)
+                                                    for v in out["ar1_flags"].values()))
+    sm = chem_summary(out)
+    check("summary: corrected and uncorrected z side by side, null mode, flags, bonds",
+          {"z", "z_uncorrected", "null_mode", "rho_clipped", "neff_floored", "delta_in_bonds", "floor_in_bonds"} <= set(sm)
+          and all("z_uncorrected" in v for v in sm["org"].values()))
+    trend = {"D9": lambda t: 0.04 * (t - 1500.0) / 1500.0}
+    runs = synth_runs(rng, tp, cis, {"D9": 0.10, "E9": 0.02, "D0": 0.03, "E0": 0.02}, noise=0.0005, trend=trend)
+    out = analyse_chem(MAIN[0], cis, runs, tp, 3.5, 3.8)
+    check("F2: a linear trend in the D9 stock (ρ̂ ≈ 0.8) → storage z flagged neff_floored (and n_eff = 2)",
+          "storage" in out["neff_floored"] and out["storage"]["n_eff"] == 2.0
+          and out["ar1_flags"]["storage"]["neff_floored"],
+          f"ρ̂ raw {out['storage']['rho_hat_raw']:.3f} z {out['storage']['z']:.1f} vs {out['storage']['z_uncorrected']:.1f}"
+          f"; clipped {out['rho_clipped']}")
     runs = synth_runs(rng, tp, cis, {"D9": 0.03, "E9": 0.02, "D0": 0.03, "E0": 0.02}, noise=0.001,
                       o_shift={"D9": 0.05})
-    out = analyse_chem(1000, cis, runs, tp, 3.5, 3.8)
-    check("analyse_chem: O1 shift of 5% in D9 → O1 and O3 effects, no storage",
+    out = analyse_chem(MAIN[0], cis, runs, tp, 3.5, 3.8)
+    check("analyse_chem: O1 shift of 5% in D9 → O1 and O3 effects, no storage; null mode unknown without a histogram",
           "O1" in out["organisation"]["effect_metrics"] and "O3" in out["organisation"]["effect_metrics"]
-          and not out["stores"], str(out["organisation"]["effect_metrics"]))
+          and not out["stores"] and out["null_mode"] == "unknown_no_histogram", str(out["organisation"]["effect_metrics"]))
+    check("F4 null modes: storing → None; 0 far coupled Forms → i; Forms > 0, < 10 bonds → ii; ≥ 10 bonds → iii",
+          null_mode(True, 0, 0.0) is None and null_mode(False, 0, 50.0) == "i_no_mechanism"
+          and null_mode(False, 3, 9.9) == "ii_sparse" and null_mode(False, 3, 10.0) == "iii_undetected"
+          and null_mode(False, None, 10.0) == "unknown_no_histogram")
+    runs = synth_runs(rng, tp, cis, {"D9": 0.005, "E9": 0.0, "D0": 0.0, "E0": 0.0}, noise=0.0)
+    runs["D9"]["hist"] = {"far_cf_total": [4, 0], "units": [u, u],
+                          "exc": {z_: np.zeros(cis["K"]) for z_ in ("core_late", "far_late", "core_all", "far_all")}}
+    out = analyse_chem(MAIN[0], cis, runs, tp, 3.5, 3.8)
+    check("F4 end to end: 5 frozen far bonds in D9, 4 far coupled Forms → not stores, null mode ii_sparse",
+          not out["stores"] and out["null_mode"] == "ii_sparse"
+          and abs(out["null_mode_inputs"]["far_primary_bonds_D9_mean"] - 5.0) < 1e-9, str(out["null_mode"]))
     # --- S(100) via exp-012e on a synthetic stationary stock
     rows = []
     for sd in (1, 2):
@@ -1925,8 +2244,8 @@ def cmd_selftest():
     dn = Y.nominal_energy(tmpd / "b", Bh, [4.25, 5, 6]) - Y.nominal_energy(tmpd / "a", Bh, [4.25, 5, 6])
     shutil.rmtree(tmpd)
     check("nominal energy: Δ(Σ B + Σ e E*) hand case = −1.25 + 4.25 − 2.5 = 0.5", abs(dn - 0.5) < 1e-15, f"{dn}")
-    check("pilot stop rule needs zero in both pilot chemistries (logic)", (lambda z: len(z) == len(PILOT))([1000, 1003])
-          and not (lambda z: len(z) == len(PILOT))([1000]))
+    check("pilot stop rule needs zero in both pilot chemistries (logic)", (lambda z: len(z) == len(PILOT))(list(PILOT))
+          and not (lambda z: len(z) == len(PILOT))([PILOT[0]]))
     # --- exports (if built)
     for c in all_chems():
         for arm in ARMS:
