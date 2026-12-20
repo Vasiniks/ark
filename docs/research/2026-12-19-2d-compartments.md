@@ -1,5 +1,7 @@
 # 2D compartments: vesicles, rings, condensates — literature check
 
+> **Citation check (2026-12-19 21:40):** every flagged citation was opened at its primary page; see docs/research/2026-12-19-citation-check.md. None was fabricated. Three were corrected: the PNAS 2017 vesicle paper is Huang, Quinn, Sadovsky, Suresh & Hsia, PNAS 114:2910 (doi:10.1073/pnas.1702065114); Sciortino is Sciortino, Giacometti & Pastore, PRL 103:237801 (2009); Zhang & Glotzer is Nano Lett. 4:1407 (2004), doi:10.1021/nl0493500. Three are cited with overstated framing: 2102.03439 is an active cell-ring model, 1202.3034 is a vesicle-hydrodynamics benchmark, and 1201.5440 shows stripes from anisotropic discs. Use the check file, not the text below, for any paper.
+
 > **Reviewer note (main session):** the scaling argument (in 2D, closing saves O(1) cap energy against an O(1/R) bending cost) is standard Helfrich reasoning. The report says no dedicated 2D paper was found, so treat it as reconstructed. Correction: the covalent-ring route is *not* ADR-0017 (that was the rejected bending law). Citations marked UNVERIFIED must be opened before use in a paper.
 
 Date: 2026-12-19. Trigger: simulation finding that 2D bilayer vesicles are unstable.

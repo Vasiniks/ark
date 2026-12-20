@@ -1,5 +1,7 @@
 # Minimal ingredients for persistent compartments in 2D/quasi-2D particle models
 
+> **Citation check (2026-12-19 21:40):** every flagged citation was opened at its primary page; see docs/research/2026-12-19-citation-check.md. None was fabricated. Three were corrected: the PNAS 2017 vesicle paper is Huang, Quinn, Sadovsky, Suresh & Hsia, PNAS 114:2910 (doi:10.1073/pnas.1702065114); Sciortino is Sciortino, Giacometti & Pastore, PRL 103:237801 (2009); Zhang & Glotzer is Nano Lett. 4:1407 (2004), doi:10.1021/nl0493500. Three are cited with overstated framing: 2102.03439 is an active cell-ring model, 1202.3034 is a vesicle-hydrodynamics benchmark, and 1201.5440 shows stripes from anisotropic discs. Use the check file, not the text below, for any paper.
+
 Date: 2026-12-19 · Ember agent report
 
 > **Reviewer note (main session):** the physics conclusions match standard knowledge, but citation checking was shallow (84 s, 16 tool calls). Treat the arXiv IDs 1401.7164, 1309.5225 and 2102.03439, the PNAS 2017 entry, and the Sciortino/Zhang–Glotzer entries as **unverified** until each is opened. Verify them before any of them is cited in a paper.

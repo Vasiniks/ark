@@ -256,3 +256,4 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 ## 2026-12-19 21:36 EST — Owner grants multi-day autonomy
 - Owner: "you have the next few days". Handoff rewritten (archived as handoffs/archive/2026-12-19-1555.md). The exp-010b pilot is running on the GPU.
 - 21:37 exp-010b pilot passed: source z 9.47 (c1111) and 9.31 (c1075), both above 5, so the window stays at 300 τ. E baseline ≈ 0. Main set and long runs launched together on the GPU.
+- 21:40 Citation check by Ember (docs/research/2026-12-19-citation-check.md): every flagged item was opened at its primary page. 0 fabricated, 3 corrected (PNAS 2017 authors, the Sciortino venue, the Zhang–Glotzer DOI), 3 with overstated framing. Notes were added at the top of both research files. The ACS and APS pages sat behind auth walls and were confirmed through publisher redirect metadata.
