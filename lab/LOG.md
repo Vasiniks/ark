@@ -379,3 +379,20 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - Clamping is set by type alignment, not density. The law-off arm is the same.
 - **Next:** draft ADR-0023 (drawn per-pair G₀), with A and F as the two arms of a Track A storage proof, then an Ember review.
   - The ADR review also covers exp-012d's interpretation, because the row itself is mechanical.
+
+## 2026-12-20 11:39 — ADR-0023 kinetic locks: oracle and engine ported; exp-012e running
+- **ADR-0023, proposed** (5a30ab9). Ember design review: agree with changes, R1–R7 applied (96aaa6b).
+  - The arm A leak in the catalyst tail is documented.
+  - E* < B does not store.
+  - "Stores" is defined, the attempt rates are corrected, and tests M1–M10 are added.
+- **Oracle** (62d9d04): 35 new tests, 250/250. G₁ = 0 is bit-identical to v0.3.
+  - Notes: arm F slows unlocked pairs too, so exp-012e is 2×2. The coupled attempt rate is half the plain rate.
+- **Engine** (ed27473): GPU suite 26/26. Nesting is hash-identical. The barriers are exact. M8 hazards are within 2.5σ. Oracle agreement: worst |z| 1.47. The lock has no throughput cost.
+- **exp-012e** (Track A storage proof), preregistered 36fb2b6. Ember prereg review: agree with fixes (c885cd1).
+  - R5 was modified: migration is not decay.
+  - The R3 floor was fixed before running (a7ea570).
+  - Decisive f_C 0.04 is matched to exp-012d's Track B tail, giving P(Λ ≥ 2κ₀) = 0.018.
+- Tool exp012e.py: selftest 60/60. In the smoke, nesting is bit-identical and far plain X–A Forms drop from 7342 to 2 under the lock.
+  - D1 applied the preregistered budget fallback (the crowd set goes from 8 to 4 runs; 22 runs, about 3.5 h).
+- **Pilot passed** the stop rule: 43 (A) and 71 (F) far coupled X–A Forms in 500 τ. The ledger is ok.
+- The main, crowd and control sets were launched at 11:38 as one detached chain, expected to finish around 14:50. The log is runs/exp-012e-chain.log.

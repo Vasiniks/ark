@@ -21,9 +21,14 @@
   - Use at distance is 1e-5 per atom per τ.
   - Organisation is 0/8 (far-zone changes < 0.6%, well powered).
 - **Diagnosis** (STRATEGY "Diagnosis: storage"). Uphill products break back over ≤ G₀ = 4, which gives about 0.5–1 τ. Storage needs bond barriers of about 11–12 kT that survive catalysis.
-1. **Storage design question:** reviewed (agree with changes). **exp-012d Λ census: row 3**, with far Λ heavy-tailed, so A vs F is decided by a Track A proof.
-2. **ADR-0023, kinetic locks** (proposed, 5a30ab9, docs/adr/0023-kinetic-locks.md). Its Ember design review was launched at about 10:35 and goes to docs/reviews/2026-12-20-adr-0023.md.
-3. After the review: apply its changes, then oracle implementation and tests (opus agent), then preregister the Track A storage proof (arms A and F plus a G₁ = 0 twin).
+1. **ADR-0023, kinetic locks:** proposed and reviewed. Oracle (62d9d04, 250 tests) and engine (ed27473, GPU 26/26) are ported behind `--law-kinetic-lock` / `--kinetic-lock-arm A|F`.
+2. **exp-012e, the Track A storage proof, is RUNNING.** The chain main → crowd → control started at 11:38 and should end around 14:50. Logs: runs/exp-012e-{main,crowd,control}.stdout and runs/exp-012e-chain.log.
+   - Then run `oracle/.venv/bin/python engine/tools/exp012e.py analyze` and apply the rows:
+     - 2 → accept arm A;
+     - 3 → accept arm F;
+     - 5 → reject, record D.
+   - Then an Ember result review, then the ADR-0023 status update, spec v0.4 if accepted, and Track B (exp-013 candidate).
+3. The README has implementation notes and D1 (crowd set cut to 4 runs).
 4. **Oracle tests:** run in parallel chunks with `ARK_TEST_REPORT=$TMPDIR/ark-tests/cN.json`, then merge into lab/tests.json. Currently 215 pass.
 
 ## Traps
