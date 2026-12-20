@@ -238,3 +238,17 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Fixed how experiment status and ids are read: exp-007b and 007c are now separate.
 - Verified in a browser at 1440 px with 0 console errors. Server restarted on 8420.
 - Full oracle suite: 189 passed.
+
+## 2026-12-19 21:32 EST — exp-010b preregistered (GPU, direct reach)
+- An Opus agent added an observation-only histogram of reaction events by distance from the nearest vent to the engine.
+  - It uses integer atomics, written into a buffer tail that no kernel reads.
+  - Test `rxn_hist_observation_only` shows bit-identical state with it on and off. GPU suite 14/14.
+- Preregistration:
+  - primary observable: net nominal bond-energy flux against distance;
+  - the E twin is an exact null;
+  - a K0 diffusion–relaxation fit gives ℓ;
+  - thresholds ℓ_S 4.7σ, ℓ_L 9.4σ, ℓ_P 18.7σ;
+  - a 6-row table with one extension and then a default action.
+- The observable was switched after a noise calibration on c1001. c1001 is outside the selected set, and the switch is disclosed.
+- Ember review: agree with changes. R1 (E-twin wording), R2 (ℓ = 0 bias for undetected sources) and R3 (M not required) were applied, and the quick selftest passes.
+- Budget about 1.5 GPU-hours.

@@ -390,3 +390,70 @@ pub fn bonds_consistent(bonds: &[[i32; 4]], types: &[u32], valence: &[i64]) -> s
     }
     Ok(())
 }
+
+/// exp-010b radially binned state (observation only, law 6): for every atom, the torus
+/// distance r of its position to the nearest vent centre (ties: lower index), bin =
+/// floor(r / width) clamped to the last bin (the same binning as the GPU event histogram).
+/// Sums over the samples added, each indexed [vent][type][bin]:
+///   atoms  — atom count;
+///   deg    — Σ bond count k_i (saturation = deg / (atoms · valence));
+///   ebond  — Σ over the atom's bonds of B[t_i][t_j] (mean bond energy per bond = ebond / deg).
+#[derive(Clone, Debug)]
+pub struct RadialProfile {
+    pub nv: usize,
+    pub k: usize,
+    pub nd: usize,
+    pub width: f64,
+    pub samples: u64,
+    pub atoms: Vec<u64>,
+    pub deg: Vec<u64>,
+    pub ebond: Vec<f64>,
+}
+
+impl RadialProfile {
+    pub fn new(nv: usize, k: usize, nd: usize, width: f64) -> RadialProfile {
+        let n = nv.max(1) * k * nd;
+        RadialProfile { nv: nv.max(1), k, nd, width, samples: 0, atoms: vec![0; n], deg: vec![0; n], ebond: vec![0.0; n] }
+    }
+
+    pub fn clear(&mut self) {
+        self.samples = 0;
+        self.atoms.iter_mut().for_each(|x| *x = 0);
+        self.deg.iter_mut().for_each(|x| *x = 0);
+        self.ebond.iter_mut().for_each(|x| *x = 0.0);
+    }
+
+    /// (bin, vent) of a point.
+    pub fn bin(&self, p: [f64; 2], vents: &[[f64; 4]], l: f64) -> (usize, usize) {
+        if vents.is_empty() {
+            return (self.nd - 1, 0);
+        }
+        let mut best = f64::INFINITY;
+        let mut bv = 0;
+        for (v, c) in vents.iter().enumerate() {
+            let dx = min_image(p[0] - c[0], l);
+            let dy = min_image(p[1] - c[1], l);
+            let d2 = dx * dx + dy * dy;
+            if d2 < best {
+                best = d2;
+                bv = v;
+            }
+        }
+        (((best.sqrt() / self.width) as usize).min(self.nd - 1), bv)
+    }
+
+    /// Add one sample (positions and bonds indexed by atom id).
+    pub fn add(&mut self, pos: &[[f32; 2]], types: &[u32], bonds: &[[i32; 4]], b: &[Vec<f64>], vents: &[[f64; 4]], l: f64) {
+        for (i, p) in pos.iter().enumerate() {
+            let (bin, v) = self.bin([p[0] as f64, p[1] as f64], vents, l);
+            let t = types[i] as usize;
+            let idx = (v * self.k + t) * self.nd + bin;
+            self.atoms[idx] += 1;
+            for &j in bonds[i].iter().take_while(|&&j| j >= 0) {
+                self.deg[idx] += 1;
+                self.ebond[idx] += b[t][types[j as usize] as usize];
+            }
+        }
+        self.samples += 1;
+    }
+}

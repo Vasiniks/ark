@@ -94,9 +94,9 @@ struct Params {
     fin_off: u32,       // k_finish reads fin_n partials (×NQ) starting at partials[fin_off]
     fin_n: u32,
     nclass: u32,        // bath classes in use (≤ MAX_CLASSES); unused Q slots are skipped
-    pad0: u32,
-    pad1: u32,
-    pad2: u32,
+    h_base: u32,        // exp-010b event histogram (observation only): first rxn word,
+    h_nd: u32,          // distance bins (0 = off), vents (≥ 1); bin width h_w (σ)
+    h_nv: u32,
     // ---- reactions (§6, §10.3)
     nc_r: u32,          // reaction cells per axis (side ≥ 2 r_react)
     ncol: u32,          // colours per axis (1, 2 or 3); colour classes = ncol²
@@ -111,7 +111,7 @@ struct Params {
     r_cat: f32,
     g0: f32,
     g0s: f32,
-    rpad: u32,
+    h_w: f32,
     rl_base: u32,       // rxn word of the proposer count; per-cell counts follow (nc_r² words)
     rl_list: u32,       // per-cell lists of record indices (rcap each)
     rl_glist: u32,      // global proposer list (gcap)
@@ -782,6 +782,67 @@ fn ev_inc(idx: u32) {   // 64-bit event counter idx
     }
 }
 
+// ---- exp-010b reaction-event histogram (observation only, law 6). Integer atomics only
+// (§10.5: the final counts do not depend on the order of the adds); no kernel ever reads
+// these words, so the trajectory does not depend on whether the histogram is on (P.h_nd = 0).
+// Layout (64-bit counters at rxn[P.h_base + 2·index]); see sim.rs HistLayout:
+//   cnt[kind][vent][bin], du[kind][vent][bin] (signed fixed point), pair[pk][K·K][bin].
+fn h_inc(idx: u32) {
+    let w = P.h_base + 2u * idx;
+    let old = atomicAdd(&rxn[w], 1u);
+    if (old == 0xffffffffu) {
+        atomicAdd(&rxn[w + 1u], 1u);
+    }
+}
+
+// (bin, vent) of point p: torus distance to the nearest vent centre (ties: lower index),
+// bin = floor(r / h_w) clamped to the last bin. Without vents: (last bin, 0).
+fn h_bin(p: vec2<f32>) -> vec2<u32> {
+    var best = 3.0e38;
+    var bv = 0u;
+    for (var v = 0u; v < P.nvents; v++) {
+        let o = OFF_VENT + 4u * v;
+        var dx = p.x - tables[o];
+        var dy = p.y - tables[o + 1u];
+        dx = dx - P.box_l * round(dx / P.box_l);
+        dy = dy - P.box_l * round(dy / P.box_l);
+        let d2 = dx * dx + dy * dy;
+        if (d2 < best) {
+            best = d2;
+            bv = v;
+        }
+    }
+    let last = P.h_nd - 1u;
+    var bin = last;
+    if (P.nvents > 0u) {
+        bin = u32(min(sqrt(best) / P.h_w, f32(last)));
+    }
+    return vec2<u32>(bin, bv);
+}
+
+fn h_pair(a: u32, b: u32) -> u32 {
+    return min(a, b) * P.k + max(a, b);
+}
+
+// kind 0 Form, 1 Break, 2 Swap; du = exact fixed-point ΔU of the event; pairs: Form/Break
+// pk = kind with pair0; Swap pk 2 (bond lost, pair0) and pk 3 (bond gained, pair1).
+fn hist_event(kind: u32, p: vec2<f32>, du: vec2<u32>, pair0: u32, pair1: u32) {
+    if (P.h_nd == 0u) {
+        return;
+    }
+    let bv = h_bin(p);
+    let nd = P.h_nd;
+    let ncnt = 3u * P.h_nv * nd;
+    let i = (kind * P.h_nv + bv.y) * nd + bv.x;
+    h_inc(i);
+    rx_add64(P.h_base + 2u * (ncnt + i), du);
+    let kk = P.k * P.k;
+    h_inc(2u * ncnt + (kind * kk + pair0) * nd + bv.x);
+    if (kind == 2u) {
+        h_inc(2u * ncnt + (3u * kk + pair1) * nd + bv.x);
+    }
+}
+
 // u53(w0, w1) < p exactly (p in f32): u53 = I · 2^-53 with I = (w0 >> 5) · 2^26 + (w1 >> 6),
 // and u < p <=> I < ceil(p · 2^53) for integer I. All f32 operations below are exact.
 fn u53_lt(w: vec4<u32>, p: f32) -> bool {
@@ -1275,6 +1336,8 @@ fn k_react(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: 
                 let wp = sorted[kp];
                 var bad = 0u;
                 let du = patch_pair(sb, sp, vec2<f32>(wb.x, wb.y), vec2<f32>(wp.x, wp.y), tb, tp, !bonded, &bad);
+                hist_event(select(0u, 1u, bonded), pair_midpoint(b, p, vec2<f32>(wb.x, wb.y), vec2<f32>(wp.x, wp.y)),
+                           du, lo * P.k + hi, 0u);
                 let cls = min(rrec[o + R_CLS], MAX_CLASSES - 1u);
                 qacc[cls] = add64(qacc[cls], du);
                 uacc = add64(uacc, du);
@@ -1336,6 +1399,7 @@ fn k_react(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: 
                 var bad = 0u;
                 var du = patch_pair(sa, sb, xa, xb, ta, tb, false, &bad);
                 du = add64(du, patch_pair(sb, sc, xb, xc, tb, tc_, true, &bad));
+                hist_event(2u, swap_centroid(xa, xb, xc), du, h_pair(ta, tb), h_pair(tb, tc_));
                 let cls = min(u32(tcl.y), MAX_CLASSES - 1u);
                 qacc[cls] = add64(qacc[cls], du);
                 uacc = add64(uacc, du);

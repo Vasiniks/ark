@@ -6,7 +6,8 @@ use ark_engine::gpu::Gpu;
 use ark_engine::observe::{to_f64, total_energy_f64};
 use ark_engine::philox::{fix, philox4x32_10};
 use ark_engine::observe::molecule_stats;
-use ark_engine::sim::{Events, GpuSim, SimOptions, Q_U};
+use ark_engine::observe::RadialProfile;
+use ark_engine::sim::{Events, GpuSim, HistSpec, SimOptions, Q_U};
 use std::collections::HashMap;
 use ark_engine::state::State;
 use ark_engine::validate;
@@ -379,6 +380,90 @@ fn determinism() {
         assert_eq!(a.4, c.4, "bonds differ: {tag}");
         assert_eq!(a.5, c.5, "events differ: {tag}");
     }
+}
+
+/// exp-010b reaction-event histogram (sim.rs HistSpec) is observation only (law 6) and
+/// deterministic (§10.5):
+/// (a) with it on, positions, forces, energies, ledger, bonds and event counters are
+///     bit-identical to a run with it off;
+/// (b) its counts add up to the event counters (per kind, and per type pair);
+/// (c) it is identical across workgroup size, chunking, reorder schedule and subgroups;
+/// (d) with positions frozen, Σ ΔU over all bins equals the ledger's reaction heat exactly
+///     (fixed point), so the ΔU columns are the booked reaction heat;
+/// (e) the host radial profile counts every atom once and every bond twice.
+#[test]
+fn rxn_hist_observation_only() {
+    let g = need_gpu!();
+    let st = fixture("n4000v");
+    assert!(st.meta.vents.len() >= 2);
+    let spec = HistSpec { width: 0.4, nbins: 160 };
+    let run = |hist: Option<HistSpec>, wg: u32, chunk: u32, reorder: u32, sg: bool| {
+        let opts = SimOptions { wg: Some(wg), subgroups: Some(sg), hist, ..Default::default() };
+        let mut sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+        sim.steps_per_submit = chunk;
+        sim.reorder_every = reorder;
+        sim.advance(600);
+        let pos = sim.read_positions();
+        let (f, e) = sim.read_forces();
+        (pos, f, e, sim.read_ledger().unwrap(), sim.read_bonds(), sim.read_events(), sim.read_hist(), sim.hist)
+    };
+    let bits = |v: &[[f32; 2]]| v.iter().flat_map(|p| [p[0].to_bits(), p[1].to_bits()]).collect::<Vec<_>>();
+    let off = run(None, 64, 250, 200, true);
+    let on = run(Some(spec), 64, 250, 200, true);
+    assert!(off.6.is_none());
+    assert_eq!(bits(&off.0), bits(&on.0), "positions changed by the histogram");
+    assert_eq!(bits(&off.1), bits(&on.1), "forces changed by the histogram");
+    assert!(off.2.iter().zip(on.2.iter()).all(|(x, y)| x.to_bits() == y.to_bits()), "energies changed");
+    assert_eq!(off.3, on.3, "ledger changed by the histogram");
+    assert_eq!(off.4, on.4, "bonds changed by the histogram");
+    assert_eq!(off.5, on.5, "event counters changed by the histogram");
+    // (b) totals
+    let h = on.6.clone().unwrap();
+    let lay = on.7.unwrap();
+    let (nv, nd, kk) = (lay.nv as usize, lay.nd as usize, (lay.k * lay.k) as usize);
+    assert_eq!((nv, nd), (st.meta.vents.len(), 160));
+    let kind_sum = |k: usize| h.cnt[k * nv * nd..(k + 1) * nv * nd].iter().sum::<u64>();
+    let pair_sum = |pk: usize| h.pair[pk * kk * nd..(pk + 1) * kk * nd].iter().sum::<u64>();
+    let t = on.5.totals;
+    assert!(t[1] > 0 && t[2] > 0 && t[3] > 0, "reactions inactive: {t:?}");
+    assert_eq!((kind_sum(0), kind_sum(1), kind_sum(2)), (t[1], t[2], t[3]), "histogram counts vs event totals");
+    assert_eq!((pair_sum(0), pair_sum(1), pair_sum(2), pair_sum(3)), (t[1], t[2], t[3], t[3]), "pair counts");
+    // Form/Break pair histograms summed over bins = the existing per-pair event counters
+    let k = st.meta.k;
+    for a in 0..k {
+        for b in a..k {
+            let pi = a * k + b;
+            let ev_f: u64 = on.5.form[pi * on.5.nbins..(pi + 1) * on.5.nbins].iter().sum();
+            let h_f: u64 = h.pair[pi * nd..(pi + 1) * nd].iter().sum();
+            assert_eq!(ev_f, h_f, "form pair ({a},{b})");
+        }
+    }
+    // events happen at several distances from the vents (the binning is not degenerate)
+    let used = (0..nd).filter(|&b| (0..nv).any(|v| h.cnt[v * nd + b] > 0)).count();
+    assert!(used > 20, "only {used} distance bins used");
+    // (c) deterministic across launch settings
+    for (wg, chunk, reorder, sg) in [(128, 37, 7, false), (256, 1, 0, true)] {
+        let c = run(Some(spec), wg, chunk, reorder, sg);
+        assert_eq!(bits(&on.0), bits(&c.0), "positions differ: wg {wg}");
+        assert_eq!(on.6, c.6, "histogram differs: wg {wg}, chunk {chunk}, reorder {reorder}, subgroups {sg}");
+    }
+    // (d) frozen sweeps: Σ ΔU = reaction heat booked in the ledger, exactly
+    let mut sim = GpuSim::new_opts(g.clone(), &st, SimOptions { hist: Some(spec), ..Default::default() }).unwrap();
+    sim.advance(200);
+    let l0 = sim.read_ledger().unwrap();
+    let h0 = sim.read_hist().unwrap();
+    sim.advance_frozen(400);
+    let l1 = sim.read_ledger().unwrap();
+    let h1 = sim.read_hist().unwrap();
+    let du: i128 = h1.du.iter().zip(&h0.du).map(|(a, b)| (*a as i128) - (*b as i128)).sum();
+    assert_ne!(du, 0);
+    assert_eq!(du, l1.q_total_fix() - l0.q_total_fix(), "Σ histogram ΔU != booked reaction heat");
+    // (e) host radial profile
+    let mut prof = RadialProfile::new(nv, k, nd, spec.width);
+    prof.add(&on.0, &st.types, &on.4, &st.meta.b, &st.meta.vents, st.meta.l);
+    assert_eq!(prof.atoms.iter().sum::<u64>(), st.meta.n as u64);
+    let nb = molecule_stats(&st.types, &on.4, k).n_bonds;
+    assert_eq!(prof.deg.iter().sum::<u64>(), 2 * nb);
 }
 
 /// §11 molecule observables (components, WL hashes) match the oracle's observe.summary,

@@ -44,6 +44,16 @@ Common options:
     engine refuses any p_att > 0.2, with no exemption for tests.
   - config.json records k_att, p_att and where p_att came from.
 - `--no-reactions`: p_att = 0, recorded as a physics override.
+- `--rxn-hist-width W [--rxn-hist-bins N] [--hist-every K] [--profile-every P]` (exp-010b; `run` only):
+  the reaction-event histogram. It is off by default and is observation only: no kernel reads it.
+  - Every accepted Form, Break and Swap is binned by the torus distance of its reaction point to the
+    nearest vent centre. The reaction point is the pair midpoint, or the Swap centroid.
+  - Recorded per bin: the count, Σ ΔU (exact fixed point) and the type pair.
+  - Counters are integer atomics (§10.5). Positions, bonds, ledger and events are bit-identical with
+    it on or off (test `rxn_hist_observation_only`).
+  - Every K steps, `rxn_hist.jsonl` gets the cumulative histogram. With `--profile-every P` it also
+    gets the window's host-side radial profile: atoms, bond count and Σ B, sampled every P steps.
+  - The layout is in `config.json` under `rxn_hist`.
 - `--colours 2|3`: colours per axis of the reaction grid.
 - `--run-seed S`.
 

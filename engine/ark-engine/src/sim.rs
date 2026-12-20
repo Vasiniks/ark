@@ -74,9 +74,11 @@ pub struct Params {
     pub fin_off: u32,
     pub fin_n: u32,
     pub nclass: u32,
-    pub pad0: u32,
-    pub pad1: u32,
-    pub pad2: u32,
+    /// exp-010b reaction-event histogram (observation only): first rxn word, distance bins
+    /// (0 = off), vents (≥ 1). These were padding words (0) before; off ⇒ identical bytes.
+    pub h_base: u32,
+    pub h_nd: u32,
+    pub h_nv: u32,
     pub nc_r: u32,
     pub ncol: u32,
     pub nbins: u32,
@@ -90,7 +92,8 @@ pub struct Params {
     pub r_cat: f32,
     pub g0: f32,
     pub g0s: f32,
-    pub rpad: u32,
+    /// Histogram bin width (σ) in distance to the nearest vent centre; 0 when off.
+    pub h_w: f32,
     pub rl_base: u32,
     pub rl_list: u32,
     pub rl_glist: u32,
@@ -189,6 +192,54 @@ pub fn reaction_grid(l: f64, r_react: f64, colours: u32) -> (u32, u32) {
     }
 }
 
+/// exp-010b reaction-event histogram (observation only, law 6; spec §10.5: integer atomics,
+/// order-independent). Accepted Form / Break / Swap events are binned by the torus distance
+/// of the reaction point (pair midpoint; Swap centroid of a, b, c — the points whose T the
+/// §6.4 acceptance uses) to the nearest vent centre. No kernel reads these words, so the
+/// trajectory is bit-identical with the histogram on or off (test `rxn_hist_observation_only`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HistSpec {
+    /// Bin width in σ.
+    pub width: f64,
+    /// Number of distance bins; the last bin also takes every r beyond it.
+    pub nbins: u32,
+}
+
+/// Resolved histogram layout in the rxn buffer (64-bit counters, two u32 words each):
+///   cnt[kind][vent][bin]        kind 0 Form, 1 Break, 2 Swap (accepted events)
+///   du [kind][vent][bin]        Σ ΔU of those events, signed int64 fixed point (2^-32 kT);
+///                               ΔU > 0 = energy taken from the bath (heat absorbed by chemistry)
+///   pair[pk][K*K][bin]          pk 0 Form, 1 Break, 2 Swap bond lost (a–b), 3 Swap bond gained (b–c);
+///                               type pair index lo*K + hi (lo ≤ hi)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HistLayout {
+    pub base_word: u32,
+    pub nd: u32,
+    pub nv: u32,
+    pub k: u32,
+    pub width: f64,
+}
+
+impl HistLayout {
+    pub fn n_cnt(&self) -> usize {
+        (3 * self.nv * self.nd) as usize
+    }
+    pub fn n_counters(&self) -> usize {
+        2 * self.n_cnt() + (4 * self.k * self.k * self.nd) as usize
+    }
+    pub fn words(&self) -> usize {
+        2 * self.n_counters()
+    }
+}
+
+/// Cumulative histogram read back from the GPU (layout as `HistLayout`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RxnHist {
+    pub cnt: Vec<u64>,
+    pub du: Vec<i64>,
+    pub pair: Vec<u64>,
+}
+
 /// Options fixed at construction.
 #[derive(Clone, Debug)]
 pub struct SimOptions {
@@ -202,11 +253,13 @@ pub struct SimOptions {
     pub k_att: Option<f64>,
     /// Explicit p_att override, tests only; must be ≤ 0.2 like any p_att (see `Meta::attempt`).
     pub p_att_override: Option<f64>,
+    /// exp-010b reaction-event histogram (None = off, the default).
+    pub hist: Option<HistSpec>,
 }
 
 impl Default for SimOptions {
     fn default() -> Self {
-        SimOptions { wg: None, subgroups: None, reactions: None, colours: 2, k_att: None, p_att_override: None }
+        SimOptions { wg: None, subgroups: None, reactions: None, colours: 2, k_att: None, p_att_override: None, hist: None }
     }
 }
 
@@ -248,6 +301,8 @@ pub struct GpuSim {
     steps_since_reorder: u64,
     /// Reaction sweep after every motion step (§6).
     pub reactions: bool,
+    /// exp-010b event histogram layout (None = off).
+    pub hist: Option<HistLayout>,
     /// Resolved §6.2 attempt probability (p_att = k_att·Δt, or a test override).
     pub attempt: crate::state::Attempt,
     /// Workgroups per colour dispatch of k_react.
@@ -391,7 +446,25 @@ impl GpuSim {
         let rl_base = rxn_words as u32;
         let rl_list = rl_base + 1 + ncell_r;
         let rl_glist = rl_list + ncell_r * rcap;
-        let rxn_total = (rl_glist + gcap) as usize;
+        let mut rxn_total = (rl_glist + gcap) as usize;
+        // histogram words go after everything else, so the layout is unchanged when it is off
+        let hist = match opts.hist {
+            Some(h) => {
+                if !(h.width > 0.0) || h.nbins == 0 {
+                    bail!("histogram needs width > 0 and nbins > 0");
+                }
+                let lay = HistLayout {
+                    base_word: rxn_total as u32,
+                    nd: h.nbins,
+                    nv: (m.vents.len() as u32).max(1),
+                    k: k as u32,
+                    width: h.width,
+                };
+                rxn_total += lay.words();
+                Some(lay)
+            }
+            None => None,
+        };
         let pthr = (att.p_att * 9007199254740992.0).ceil() as u64;
         let mut keys = [0u32; 12];
         for (q, p) in [PURPOSE_ORDER, PURPOSE_PROPOSE, PURPOSE_KIND, PURPOSE_PICK1, PURPOSE_PICK2, PURPOSE_ACCEPT]
@@ -435,9 +508,9 @@ impl GpuSim {
             fin_off,
             fin_n,
             nclass: m.class_t.len() as u32,
-            pad0: 0,
-            pad1: 0,
-            pad2: 0,
+            h_base: hist.map(|h| h.base_word).unwrap_or(0),
+            h_nd: hist.map(|h| h.nd).unwrap_or(0),
+            h_nv: hist.map(|h| h.nv).unwrap_or(0),
             nc_r,
             ncol,
             nbins,
@@ -451,7 +524,7 @@ impl GpuSim {
             r_cat: ph.r_cat as f32,
             g0: g0 as f32,
             g0s: g0s as f32,
-            rpad: 0,
+            h_w: hist.map(|h| h.width as f32).unwrap_or(0.0),
             rl_base,
             rl_list,
             rl_glist,
@@ -532,7 +605,11 @@ impl GpuSim {
         });
         let staging = dev.create_buffer(&wgpu::BufferDescriptor {
             label: Some("staging"),
-            size: (nu * 16).max(TEST_IO_WORDS * 4).max(rxn_words * 4).next_multiple_of(16) as u64,
+            size: (nu * 16)
+                .max(TEST_IO_WORDS * 4)
+                .max(rxn_words * 4)
+                .max(hist.map(|h| h.words() * 4).unwrap_or(0))
+                .next_multiple_of(16) as u64,
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -657,6 +734,7 @@ impl GpuSim {
             max_wg_dim: gpu.limits.max_compute_workgroups_per_dimension.min(65535),
             steps_since_reorder: 0,
             reactions,
+            hist,
             attempt: att,
             react_nwg,
             rebase_every: 10_000,
@@ -974,9 +1052,13 @@ impl GpuSim {
     }
 
     fn read_bytes(&self, src: &wgpu::Buffer, size: u64) -> Vec<u8> {
+        self.read_bytes_at(src, 0, size)
+    }
+
+    fn read_bytes_at(&self, src: &wgpu::Buffer, offset: u64, size: u64) -> Vec<u8> {
         let dev = &self.gpu.device;
         let mut enc = dev.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("readback") });
-        enc.copy_buffer_to_buffer(src, 0, &self.staging, 0, size);
+        enc.copy_buffer_to_buffer(src, offset, &self.staging, 0, size);
         self.gpu.queue.submit([enc.finish()]);
         let slice = self.staging.slice(0..size);
         slice.map_async(wgpu::MapMode::Read, |r| r.expect("map failed"));
@@ -1034,6 +1116,20 @@ impl GpuSim {
             brk: range(p.ev_break, p.ev_swap),
             swap: range(p.ev_swap, p.ev_swap + k * k * k * p.nbins * p.nbins),
         }
+    }
+
+    /// Cumulative exp-010b event histogram (None if it is off).
+    pub fn read_hist(&self) -> Option<RxnHist> {
+        let h = self.hist?;
+        let b = self.read_bytes_at(&self.rxn_buf, h.base_word as u64 * 4, h.words() as u64 * 4);
+        let w: &[u32] = bytemuck::cast_slice(&b);
+        let ctr = |i: usize| (w[2 * i + 1] as u64) << 32 | w[2 * i] as u64;
+        let nc = h.n_cnt();
+        Some(RxnHist {
+            cnt: (0..nc).map(ctr).collect(),
+            du: (nc..2 * nc).map(|i| ctr(i) as i64).collect(),
+            pair: (2 * nc..h.n_counters()).map(ctr).collect(),
+        })
     }
 
     /// Current bond table indexed by atom id (partner ids ascending, -1 padded).

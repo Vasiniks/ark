@@ -12,7 +12,8 @@ use ark_engine::observe::{max_local_density, molecule_stats, pair_bond_histogram
 use ark_engine::philox::{derive_key, PURPOSE_MOVE};
 use ark_engine::render;
 use ark_engine::rundir::{git_commit, timestamp_id, Cell, RunDir};
-use ark_engine::sim::{unfix128, Events, GpuSim, SimOptions, MAX_CLASSES, Q_U, TOTAL_NAMES};
+use ark_engine::observe::RadialProfile;
+use ark_engine::sim::{unfix128, Events, GpuSim, HistSpec, RxnHist, SimOptions, MAX_CLASSES, Q_U, TOTAL_NAMES};
 use ark_engine::state::State;
 use ark_engine::validate;
 use clap::{Parser, Subcommand};
@@ -98,6 +99,21 @@ enum Cmd {
         /// Keep only the last PNG frame after the mp4 has been written.
         #[arg(long)]
         prune_frames: bool,
+        /// exp-010b reaction-event histogram: bin width (σ) in distance to the nearest vent
+        /// centre (0 = off, the default). Observation only; the trajectory is unchanged.
+        #[arg(long, default_value_t = 0.0)]
+        rxn_hist_width: f64,
+        /// Number of histogram bins (0 = enough to cover the box: ceil(L/√2 / width) + 1).
+        #[arg(long, default_value_t = 0)]
+        rxn_hist_bins: u32,
+        /// Append the cumulative histogram (and the radial profile sums of the window) to
+        /// rxn_hist.jsonl every k steps (0 = only at the start and the end).
+        #[arg(long, default_value_t = 0)]
+        hist_every: u64,
+        /// Sample the radially binned atom count, bond count and bond energy every k steps
+        /// (host side, needs the histogram; 0 = off).
+        #[arg(long, default_value_t = 0)]
+        profile_every: u64,
         #[command(flatten)]
         sim: SimArgs,
     },
@@ -164,11 +180,16 @@ fn load_state(dir: &Path, seed: Option<u64>) -> Result<State> {
 }
 
 fn make_sim(gpu: &Arc<Gpu>, st: &State, a: &SimArgs) -> Result<GpuSim> {
+    make_sim_hist(gpu, st, a, None)
+}
+
+fn make_sim_hist(gpu: &Arc<Gpu>, st: &State, a: &SimArgs, hist: Option<HistSpec>) -> Result<GpuSim> {
     let opts = SimOptions {
         wg: a.wg,
         reactions: if a.no_reactions { Some(false) } else { None },
         colours: a.colours,
         k_att: a.k_att,
+        hist,
         ..Default::default()
     };
     let mut sim = GpuSim::new_opts(gpu.clone(), st, opts)?;
@@ -211,6 +232,10 @@ fn main() -> Result<()> {
             no_molecules,
             molecules_log,
             prune_frames,
+            rxn_hist_width,
+            rxn_hist_bins,
+            hist_every,
+            profile_every,
             sim,
         } => cmd_run(RunArgs {
             state,
@@ -227,6 +252,10 @@ fn main() -> Result<()> {
             no_molecules,
             molecules_log,
             prune_frames,
+            rxn_hist_width,
+            rxn_hist_bins,
+            hist_every,
+            profile_every,
             sim,
         }),
         Cmd::Sample { state, seeds, burn, steps, every, pair_hist, out, sim } => {
@@ -288,6 +317,10 @@ struct RunArgs {
     no_molecules: bool,
     molecules_log: bool,
     prune_frames: bool,
+    rxn_hist_width: f64,
+    rxn_hist_bins: u32,
+    hist_every: u64,
+    profile_every: u64,
     sim: SimArgs,
 }
 
@@ -305,11 +338,32 @@ fn events_json(ev: &Events) -> serde_json::Value {
     })
 }
 
+fn hist_line(step: u64, dt: f64, h: &RxnHist, prof: Option<&RadialProfile>) -> serde_json::Value {
+    let mut v = json!({"step": step, "time": step as f64 * dt, "cnt": h.cnt, "du": h.du, "pair": h.pair});
+    if let Some(p) = prof {
+        v["profile"] = json!({"samples": p.samples, "atoms": p.atoms, "deg": p.deg, "ebond": p.ebond});
+    }
+    v
+}
+
 fn cmd_run(a: RunArgs) -> Result<()> {
     let st = load_state(&a.state, a.sim.run_seed)?;
     let m = &st.meta;
     let gpu = Arc::new(Gpu::new()?);
-    let mut sim = make_sim(&gpu, &st, &a.sim)?;
+    let hist_spec = if a.rxn_hist_width > 0.0 {
+        let nb = if a.rxn_hist_bins > 0 {
+            a.rxn_hist_bins
+        } else {
+            (m.l / std::f64::consts::SQRT_2 / a.rxn_hist_width).ceil() as u32 + 1
+        };
+        Some(HistSpec { width: a.rxn_hist_width, nbins: nb })
+    } else {
+        if a.hist_every > 0 || a.profile_every > 0 {
+            bail!("--hist-every / --profile-every need --rxn-hist-width > 0");
+        }
+        None
+    };
+    let mut sim = make_sim_hist(&gpu, &st, &a.sim, hist_spec)?;
     let run_id = a.run_id.clone().unwrap_or_else(|| {
         format!(
             "{}-{}-c{}-s{}-gpu",
@@ -333,6 +387,14 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     if !sim.reactions {
         overrides.insert("p_att".into(), json!(0.0));
     }
+    let rxn_hist_cfg = match sim.hist {
+            Some(h) => json!({"on": true, "file": "rxn_hist.jsonl", "width": h.width, "nbins": h.nd, "nvents": h.nv, "K": h.k,
+                "hist_every": a.hist_every, "profile_every": a.profile_every, "du_quantum": 1.0 / 4294967296.0,
+                "binning": "torus distance of the reaction point (pair midpoint; Swap centroid of a, b, c) / atom position to the nearest vent centre; bin = floor(r/width), last bin open",
+                "layout": "cnt[kind][vent][bin], du[kind][vent][bin] (signed int64, quantum du_quantum kT; > 0 = heat absorbed by chemistry), pair[pk][K*K][bin] (pk 0 Form, 1 Break, 2 Swap bond lost a-b, 3 Swap bond gained b-c; pair lo*K+hi); kind 0 Form, 1 Break, 2 Swap; cumulative since the start of this run",
+                "profile": "sums over the samples taken in (previous line, this line]: atoms/deg/ebond [vent][type][bin] (observe.rs RadialProfile)"}),
+            None => json!({"on": false}),
+        };
     rd.write_config(&json!({
         "run_id": run_id, "experiment": a.experiment, "engine": "ark-engine (phase 2: motion + reactions)",
         "spec_version": ark_engine::SPEC_VERSION, "export_spec_version": m.spec_version,
@@ -355,6 +417,7 @@ fn cmd_run(a: RunArgs) -> Result<()> {
         "workgroup_size": sim.wg, "steps_per_submit": sim.steps_per_submit, "reorder_every": sim.reorder_every,
         "subgroups": sim.subgroups,
         "render_every": a.render_every, "render_size": a.render_size,
+        "rxn_hist": rxn_hist_cfg,
         "precision": "f32 physics, int64 fixed-point ledger (quantum 2^-32 kT, re-based into i128 host totals)",
         "reproducibility": "bit-exact per (engine build, backend, device) (ADR-0014)",
         "created": rd.started,
@@ -375,10 +438,30 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     let mut t_rate = Instant::now();
     let mut s_rate = s0;
     let mut last_progress = Instant::now();
+    let mut prof = sim.hist.map(|h| RadialProfile::new(h.nv as usize, m.k, h.nd as usize, h.width));
+    let hist_path = rd.dir.join("rxn_hist.jsonl");
+    let write_hist = |line: serde_json::Value| -> Result<()> {
+        use std::io::Write;
+        let mut f = std::fs::OpenOptions::new().create(true).append(true).open(&hist_path)?;
+        writeln!(f, "{line}")?;
+        Ok(())
+    };
 
     let result: Result<()> = (|| {
         loop {
             let step = sim.step;
+            if let Some(p) = prof.as_mut() {
+                let is_prof = a.profile_every > 0 && step > s0 && (step - s0) % a.profile_every == 0;
+                if is_prof {
+                    p.add(&sim.read_positions(), &st.types, &sim.read_bonds(), &m.b, &m.vents, m.l);
+                }
+                let is_hist = step == s0 || step == total || (a.hist_every > 0 && (step - s0) % a.hist_every == 0);
+                if is_hist {
+                    let h = sim.read_hist().expect("histogram on");
+                    write_hist(hist_line(step, dt, &h, if a.profile_every > 0 { Some(p) } else { None }))?;
+                    p.clear();
+                }
+            }
             let is_row = step == s0 || step % a.n_obs == 0 || step == total;
             let is_snap = a.snapshot_every > 0 && (step - s0) % a.snapshot_every == 0;
             let is_frame = a.render_every > 0 && (step - s0) % a.render_every == 0;
@@ -533,6 +616,13 @@ fn cmd_run(a: RunArgs) -> Result<()> {
             }
             if a.render_every > 0 {
                 target = target.min(s0 + next_mult(sim.step - s0, a.render_every));
+            }
+            if sim.hist.is_some() {
+                for k in [a.hist_every, a.profile_every] {
+                    if k > 0 {
+                        target = target.min(s0 + next_mult(sim.step - s0, k));
+                    }
+                }
             }
             sim.advance(target - sim.step);
         }
