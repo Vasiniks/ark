@@ -367,3 +367,15 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - The storage design question is written: docs/research/2026-12-20-storage-design-question.md.
   - Options: A, drawn per-pair G₀; B, A plus max-catalyst; C, bond excitation; D, stop and map. Plus a cheap Λ reanalysis of the saved snapshots to choose between A and B.
   - Next: an Ember review of that question.
+
+## 2026-12-20 10:05 — Storage question reviewed; exp-012d Λ census: row 3
+- **Storage design question** (docs/research/2026-12-20-storage-design-question.md). Ember: agree with changes.
+  - Structural claim confirmed: uphill products break over ≤ G₀ = 4, giving about 1–3 τ. Storage needs about 10 kT.
+  - Option F added: Λ capped at κ₀.
+- **exp-012d** (a reanalysis of the exp-012c snapshots) was preregistered in cd9106d. Prereg review: agree with fixes, R1–R4 applied (1ae16d2).
+  - Tool exp012d.py: selftest 49/49 (d8f426a). Analyze took 11 s.
+- **Result: row 3.** P (weighted median of the far bonded-pair p90 of Λ) is 3.58 [2.90, 5.57], which straddles κ₀. The candidate-pair row is the same.
+  - Λ is heavy-tailed: the median is ≈ 0, 3–29% are ≥ κ₀, and 0.5–8% are ≥ 2κ₀.
+  - Clamping is set by type alignment, not density. The law-off arm is the same.
+- **Next:** draft ADR-0023 (drawn per-pair G₀), with A and F as the two arms of a Track A storage proof, then an Ember review.
+  - The ADR review also covers exp-012d's interpretation, because the row itself is mechanical.

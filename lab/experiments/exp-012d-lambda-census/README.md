@@ -1,6 +1,6 @@
 # exp-012d: Λ census — does the §6.3 catalytic sum exceed one catalyst's effect in the bulk?
 
-- Preregistered: 2026-12-20 (commit before computing) · Spec: v0.3 · Track B (the exp-012c chemistries) · **Reanalysis of saved runs only; no new simulation**
+- Preregistered: 2026-12-20 (commit before computing) · Spec: v0.3 · Track B (the exp-012c chemistries) · **Reanalysis of saved runs only; no new simulation** · **Done: row 3**
 - Ember review: the design question review (docs/reviews/2026-12-20-storage-design-question.md, R1/R2) specified this step. The κ₀-anchored thresholds here replace that review's G_hi-dependent thresholds (p90 ≤ 5 vs ≥ 8), because G₀(a, b) does not exist yet. Prereg check: docs/reviews/2026-12-20-exp-012d.md, **agree with fixes**. R1–R4 are applied in "Pre-compute amendments" below, before anything is computed.
 
 ## Question
@@ -86,4 +86,39 @@ The rows above. Thresholds are in units of κ₀, a spec constant, and none is t
 ## Deviations (added after running; never edit the sections above)
 
 ## Result
-Not run.
+**Row 3: the ADR carries A (no cap) and F (Λ capped at κ₀) as two arms of the Track A storage proof.** Analysis: `exp012d.py analyze` at commit d8f426a, 11 s → `result.json`, `media/`. Brute-force gate passed (max |Δ| 3.6e-15). No chemistry was excluded.
+
+- **P = 3.58**, bootstrap 95% CI [2.90, 5.57]. κ₀ lies inside the CI and 2κ₀ does not.
+  - No cluster chemistry has p90 ≥ 2κ₀; the largest is 1015 at 5.77.
+  - The R4 candidate-pair row is also row 3 (P = 3.29), so bonded and candidate pairs agree.
+
+| chem | stratum | far bonded pair-instances | p50 | p90 | frac Λ ≥ κ₀ | frac ≥ 2κ₀ | frac ≥ 3κ₀ |
+|---|---|---|---|---|---|---|---|
+| 1109 | gas | 14,028 | 0.03 | 3.58 | 0.142 | 0.005 | 0.000 |
+| 1111 | gas | 72,749 | 0.00 | 4.88 | 0.210 | 0.027 | 0.002 |
+| 1024 | T1 | 437,503 | 0.40 | 5.57 | 0.175 | 0.081 | 0.043 |
+| 1042 | T1 | 1,009,647 | 0.00 | 2.18 | 0.028 | 0.006 | 0.001 |
+| 1015 | T2 | 627,976 | 0.00 | 5.77 | 0.286 | 0.065 | 0.006 |
+| 1044 | T2 | 428,624 | 0.09 | 3.20 | 0.109 | 0.009 | 0.002 |
+| 1088 | T3 | 497,970 | 0.01 | 2.90 | 0.050 | 0.009 | 0.001 |
+| 1062 | T3 | 665,189 | 2.36 | 4.94 | 0.185 | 0.029 | 0.002 |
+
+**The shape matters more than P** (`media/lambda_hist_far.png`).
+- Λ at far bonded pairs is **heavy-tailed and discrete**. The median is ≈ 0 in 6 of 8 chemistries: most bonds have no aligned catalyst nearby. But 3–29% have Λ ≥ κ₀, and 0.5–8% have Λ ≥ 2κ₀.
+- Λ is a sum of a few λ values that are **fixed per type triple**, so whether a bond is clamped depends on its types and its neighbours' types, not on density as such.
+- Under option A, then, a drawn high-G₀ pair either persists or is clamped, depending on which catalysts its chemistry happens to have near it. That is heterogeneous, drawn persistence, which is what a Track B map should measure.
+- Under option F, the clamped tail is cut to the single-catalyst bound.
+- Because the tail is 3–29% wide, the choice between A and F matters for a minority of pairs, not the bulk. That is why a side-by-side Track A test is the right next step, rather than a choice made on these numbers.
+
+**The law doesn't change Λ.** The D0 arms are near-identical: P is also 3.58, and per-chemistry fractions agree within 0.01. Identical p90 values arise because Λ takes discrete values. The number of pairs and the means differ.
+
+**Scorecard against the hypothesis.**
+
+| Prediction | Result |
+|---|---|
+| P in [3, 6] | ✓ 3.58 |
+| Row 3 (55%) | ✓ |
+| Gas p90 < κ₀ | ✗ It is 3.6 and 4.9. Sparse gas molecules still meet aligned catalysts, and there are few far pairs. |
+| Cluster p90 4–8 | Partly ✗: 2.2–5.8, lower than predicted. Density matters less than type alignment. |
+
+**Action (row 3).** Draft ADR-0023 (storage via drawn per-pair G₀). It carries A and F as the two arms of a Track A storage existence proof, gets an Ember review, and then a preregistration of that proof.
