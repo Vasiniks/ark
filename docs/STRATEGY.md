@@ -16,7 +16,7 @@ What counts as progress is a result that moves one rung, or a clean negative res
    - no persistent structure appears.
 
    Metabolism needs free energy that reaches the places where chemistry happens, in a form specific reactions can use. In v0.2.3 the only carrier is chemical disequilibrium: bonds broken or made in a hot vent that relax again after leaving it. If its reach ℓ ≈ √(D·τ_relax) is much smaller than the spacing between vents, the bulk stays at equilibrium. In that case no driven organisation can arise there, whatever the compartments do. **This is a hypothesis.** It can be measured cheaply from data we already have.
-3. **Compartments without driven chemistry inside are only containers.** Since 12-19 morning we have spent about seven experiments (exp-004 to exp-009) on 2D compartments. We learned real things:
+3. **Compartments without driven chemistry inside are only containers.** Since 12-19 morning we have spent eight experiments (exp-004, 005, 006, 007, 007b, 007c, 008, 009) on 2D compartments. We learned real things:
    - the 2D closure scaling;
    - the ring-lifetime law;
    - amphiphiles in 2D make micelles.
@@ -26,12 +26,20 @@ What counts as progress is a result that moves one rung, or a clean negative res
 
 ## Ranked queue (by value of information per compute hour)
 1. **exp-009 decision (in flight).** Apply the preregistered rule. Ember reviews the decision before it is adopted.
-2. **exp-010 "drive reach" — reanalysis only, about 0 compute.** It uses the saved `final_state` of exp-003's 120 driven/equilibrium pairs. It measures local bond-state disequilibrium against distance from the nearest vent, driven minus twin, and fits a reach ℓ for each chemistry.
-   - Decision it informs: is the bottleneck vent geometry (a world setting, no new law) or the coupling itself (a law question)?
-   - ℓ comparable to the vent spacing in a useful fraction of chemistries → exp-011.
-   - ℓ ≪ spacing almost everywhere → exp-012.
-3. **exp-011 — drive geometry, engine (GPU), only if exp-010 says geometry.** Many small vents, or a smooth gradient, at the same total heat input. If needed, time-cycled temperature (thermal cycling is a classic origin-of-life driver). That needs a small spec change: T(x, t). It gets its own ADR.
-4. **exp-012 — an energy-carrier law, only if exp-010 says coupling.** The candidate is the internal excited state from the approved plan's v0.1 sketch, left out by ADR-0005 until shown needed. An excited atom carries energy away from vents and can pay for a specific bond. It goes through ADR-0005: the evidence comes from exp-010, and a Track A existence proof comes first.
+2. **exp-010 "drive reach": two parts.** Changed after the Ember review (docs/reviews/2026-12-19-strategy.md).
+   - **exp-010a: reanalysis, about 0 compute.** It uses exp-003's saved final snapshots (pos, bonds, types; vents in config) for the 120 pairs of driven runs and equilibrium twins.
+     - Measure the per-atom bond state against distance from the nearest vent, as driven-minus-twin, **normalised by local density**. Thermophoresis depletes atoms near vents (spec §5.2), so raw bond counts mislead.
+     - Pool across chemistries.
+     - Also analyse by subgroup on the prior (§3.5 traits, gas vs clusters). This checks the alternative explanation that the skewed prior, not the drive, explains the weak organisation.
+     - Limitation: there is one snapshot per run, so ℓ is only bounded, not fitted per chemistry.
+   - **exp-010b: GPU, only if 010a is ambiguous.** Rerun about 12 exp-003 chemistries on the idle engine with time-series snapshots, plus a reactions-off control with the same vents. It also includes one longer run of the most organised chemistries, to test the "runs too short" alternative.
+   - Decision informed: is the bottleneck vent geometry (a world setting, no new law), the coupling itself (a law question), or the prior?
+     - ℓ comparable to the vent spacing in a useful fraction → exp-011a.
+     - ℓ ≪ spacing almost everywhere → exp-012.
+     - Prior-dominated → review of the §3.5 prior first.
+3. **exp-011a: vent geometry on the engine (GPU), no spec change.** Many small vents, or a smooth gradient, at the same total heat input.
+   **exp-011b: time-cycled temperature T(x, t)**, only if 011a falls short. This is a spec change, with its own ADR and an Ember review.
+4. **exp-012: an energy-carrier law, only if exp-010 says coupling.** The candidate is the internal excited state from the approved plan's v0.1 sketch, which ADR-0005 left out until shown needed. An excited atom carries energy away from vents and can pay for a specific bond. It goes through ADR-0005: the evidence comes from exp-010, and a Track A existence proof comes first.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. **Engine port of the ring tracker and scalings.** Only if exp-009 accepts a prior change and a Track B v0.3 sweep is planned.
 

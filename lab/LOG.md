@@ -196,3 +196,9 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - ADR-0020: every major decision gets an Ember review before adoption. The experiment template gains "decision informed", an outcome→action table, a compute budget, and a pilot/stopping rule.
 - Ember review of the strategy itself was launched (→ docs/reviews/2026-12-19-strategy.md).
 - Efficiency note: the GPU sat idle during exp-009's CPU sweep. From now on, screening runs on the engine and verification on the oracle.
+- 20:50 Ember strategy review: **agree with changes** (docs/reviews/2026-12-19-strategy.md). Applied all of it:
+  - exp-010 split into 010a (reanalysis, density-normalised, with prior-subgroup analysis) and 010b (GPU time series plus reactions-off control, only if 010a is ambiguous);
+  - exp-011 split into 011a (geometry, no law) and 011b (T(x,t), with an ADR);
+  - ADR-0020 gains a 30-minute time limit (reversible decisions only) and a fixed reviewer checklist;
+  - the experiment count was fixed (eight, not seven).
+- Checked: the 5.3 GB of saved runs is real (`du -sh runs`). exp-003 has a single final snapshot per run.

@@ -20,6 +20,12 @@ In one day we ran exp-004 through exp-009 on compartments. Each was preregistere
    - **Where the review is kept:** in `docs/reviews/YYYY-MM-DD-<topic>.md`, linked from the ADR or README. One LOG line notes it.
    - **If the reviewer objects:** we either fix the decision, or record why we proceed anyway. Proceeding over an objection on a spec or law change is flagged in CURRENT.md for the owner.
    - Bug fixes, tooling and the dashboard are not major and need no review.
+   - **Time limit:** a review that has not returned within 30 minutes does not block a reversible decision. We proceed, note "review pending" and revisit when it lands. A spec or law change always waits for its review.
+   - **The reviewer's prompt always asks:**
+     - (a) Is the claim supported, contradicted or untested by the evidence?
+     - (b) What is the cheapest alternative explanation, and what would test it?
+     - (c) Are there factual errors against the files?
+     - (d) Would the answer change the decision?
 2. **Experiment template** gains four required sections:
    - **Decision informed**;
    - **Outcome → action** table;
@@ -32,4 +38,5 @@ In one day we ran exp-004 through exp-009 on compartments. Each was preregistere
 ## Consequences
 - Each decision takes a few minutes longer.
 - Ember has made shallow citations before (docs/research reviewer notes). Its reviews are therefore of reasoning against our own files, not of the literature. Literature claims still need verification.
+- First review: docs/reviews/2026-12-19-strategy.md (agree with changes). It added the density-normalised exp-010a, the prior-subgroup and reactions-off checks, and the 011a/011b split.
 - Experiments already running (exp-009) keep their preregistration. Their decision still gets reviewed.
