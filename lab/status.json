@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20T01:20:00-05:00",
- "current_focus": "The drive reaches only 0.8σ (exp-010b). Raising barriers can't fix that, because catalysis spends stored energy (exp-012a: B8 2.2σ, A8 0.7σ; ADR-0021(a) rejected). Next: ADR-0022, an excited-state carrier whose decay is immune to catalysis. It needs a spec draft and review, oracle tests, then a Track A reach proof.",
+ "updated": "2026-12-20T02:42:00-05:00",
+ "current_focus": "ADR-0022 excited-state carrier is implemented in the oracle and engine, with G_x = 10 (amendment A1). exp-012b, the Track A existence proof (can a carrier deliver vent energy ≥ 4.7σ away?), has its pilot running on the GPU.",
  "milestones": [
   {
    "id": "M0",
@@ -52,9 +52,9 @@
   }
  ],
  "next_steps": [
-  "ADR-0022 excited-state law: spec draft (requirements R-x1..R-x4 in ADR-0021) → Ember review",
-  "Oracle implementation + dead-universe / detailed-balance tests",
-  "Engine port, then Track A reach proof (exp-010b pipeline), then Track B at ≥ 5000 τ"
+  "exp-012b pilot → stopping rule → main set (≈ 40–75 min) → analyze → Ember review",
+  "Row 2: accept ADR-0022, write spec v0.3, preregister exp-012c (Track B, ≥ 5000 τ)",
+  "Row 3: constrained single amendment, or park the carrier route"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

@@ -1,4 +1,4 @@
-# Current state — 2026-12-20 01:20 EST
+# Current state — 2026-12-20 02:42 EST
 
 ## Where we are
 - **Spec v0.2.3**, unchanged. ADRs 0001–0020.
@@ -16,17 +16,26 @@
 - **Owner:** on 2026-12-19 at 21:35, gave autonomy for the next few days with no check-ins expected.
 
 ## Next
-- **exp-012a: done, row 4** (commit pending this entry). ADR-0021 option (a) is rejected. B8 gives 2.23σ and A8 0.72σ; catalysis limits carrier lifetime.
-1. **ADR-0022, the excited-state law.**
-   - Draft the spec section. Requirements R-x1–R-x4 are in ADR-0021 Outcome. The key one: decay must not be catalysed.
-   - Get an Ember review before any code. This is a law change, so it waits for the review regardless of time.
-2. Implement it in the oracle (Opus agent). Tests: detailed balance with excitation, the dead universe at uniform T, ledger closure including E*.
-3. Port it to the engine. Then exp-012b: a Track A reach proof with the exp-010b pipeline, then Track B at ≥ 5000 τ.
+- **Status:**
+  - ADR-0021(a) is rejected (exp-012a).
+  - **ADR-0022 (excited-state carrier) is implemented** in the oracle (215 tests) and the engine (20 GPU tests), with amendment A1 (G_x = 10). Its status is still *proposed*: acceptance is decided by exp-012b.
+- **exp-012b is preregistered** (commit 322540c). The **pilot is running** on the GPU (seed 1, D and E). Logs: `runs/exp-012b-pilot.stdout`, `runs/exp-012b-*.log`.
+1. When the pilot is done:
+   - run `oracle/.venv/bin/python engine/tools/exp012b.py analyze --pilot`;
+   - apply the stopping rule: S z < 5 → window 1200 τ, via `--window-tau 1200`; record it in Deviations first;
+   - commit pilot-diagnostics.json;
+   - then `run --set main --jobs 4` (≈ 40 min, or ≈ 75 min if doubled).
+2. `analyze`, then the Ember review of the result, then apply rows 1–4.
+   - Row 2 → accept ADR-0022, write `docs/spec/spec-v0.3.md`, then preregister exp-012c (Track B reach + organisation, ≥ 5000 τ).
+   - Row 3 → constrained path in the README (at most one more amendment, G_x ≤ 12).
+3. Use `oracle/.venv/bin/python` for the exp012b tool.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.
 - Commit with explicit paths.
-- Use `date` for log times.
+- Use `date` for log times. (A 02:45 heading was written from estimate and corrected to 02:19.)
+- A sandboxed and an unsandboxed shell see different $TMPDIR. Put logs for unsandboxed runs in runs/.
+- `lab/tests.json` gets clobbered by partial pytest runs. Use ARK_NO_TEST_REPORT=1 for chunks; restore with git checkout if it changes.
 - The full oracle suite takes about 3.7 min. Split it, or run it in the background.
 - macOS photo analysis can steal the GPU. Use caffeinate.
 - Single-cluster detailed-balance test: TVD 0.019 against a 0.02 tolerance at seed 1 (correlated samples, not a bug).
