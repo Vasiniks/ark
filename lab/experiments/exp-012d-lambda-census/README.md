@@ -1,7 +1,7 @@
 # exp-012d: Λ census — does the §6.3 catalytic sum exceed one catalyst's effect in the bulk?
 
 - Preregistered: 2026-12-20 (commit before computing) · Spec: v0.3 · Track B (the exp-012c chemistries) · **Reanalysis of saved runs only; no new simulation**
-- Ember review: the design question review (docs/reviews/2026-12-20-storage-design-question.md, R1/R2) specified this step. The κ₀-anchored thresholds here replace that review's G_hi-dependent thresholds (p90 ≤ 5 vs ≥ 8), because G₀(a, b) does not exist yet. A short prereg check is filed as docs/reviews/2026-12-20-exp-012d.md.
+- Ember review: the design question review (docs/reviews/2026-12-20-storage-design-question.md, R1/R2) specified this step. The κ₀-anchored thresholds here replace that review's G_hi-dependent thresholds (p90 ≤ 5 vs ≥ 8), because G₀(a, b) does not exist yet. Prereg check: docs/reviews/2026-12-20-exp-012d.md, **agree with fixes**. R1–R4 are applied in "Pre-compute amendments" below, before anything is computed.
 
 ## Question
 In the far bulk of drawn v0.3 chemistries, how large is the §6.3 catalytic sum Λ(i, j) at bonded pairs, compared with κ₀ = 3, the largest effect a single catalyst can have?
@@ -55,6 +55,21 @@ None needed; this is a complete census of saved data. Stop and debug if the brut
 
 ## Pass / fail thresholds
 The rows above. Thresholds are in units of κ₀, a spec constant, and none is tuned. P is a property of the chemistries, not a noisy effect, so no z-threshold applies. A row boundary falling inside the bootstrap CI is reported as such.
+
+## Pre-compute amendments (prereg review R1–R4; added before any Λ was computed)
+- **R1. Scope of the rows.**
+  - P uses the **D arms only**. D0 is descriptive.
+  - The row 1 clause reads: "and no individual cluster chemistry (1015, 1024, 1042, 1044, 1062, 1088) has p90 ≥ 2κ₀".
+  - A chemistry with fewer than 100 far-zone bonded pairs over its 100 snapshots is excluded from P, and the weights of the rest are renormalised. If no chemistry remains, the result is row 3.
+- **R2. Pooling.** The weights are exp-012c's (result.json "weights", from `exp010b.strata_of`). The weighted median is the lower weighted median: the smallest p90 at which the cumulative normalised weight reaches ≥ 0.5, matching exp-012c's median rule. The bootstrap is descriptive only.
+- **R3. Locked details.**
+  - Midpoint: the canonical torus midpoint, x_i + ½·minimum-image(x_j − x_i), then wrapped, as in the oracle's `catalysis_pair`.
+  - Catalysts c ≠ i, j, with |x_c − m| < r_cat strictly. Candidate pairs: |x_i − x_j| < r_react strictly (minimum image).
+  - Zone: by the midpoint, using exp012c's function (d = distance to the nearest vent centre − r_e; far if d ≥ 4.7).
+  - Atom order: snapshot arrays are indexed by atom id, the same as final_state/types.i32. Sizes are checked to be N.
+- **R4.** Far-zone **candidate-pair** Λ fractions (≥ κ₀, ≥ 2κ₀) are a required secondary report.
+  - Reason: λ and the bond energy both depend on the φ angles, so bonded pairs are a type-biased sample relative to the pairs that a drawn high G₀ would apply to.
+  - If bonded and candidate pairs fall in different rows, that is reported. The row is still set by bonded pairs.
 
 ## Deviations (added after running; never edit the sections above)
 
