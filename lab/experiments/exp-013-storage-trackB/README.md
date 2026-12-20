@@ -156,6 +156,17 @@ The runner build (engine/tools/exp013.py, selftest 117/117, GPU smoke 14/14) fou
   - a 12-chemistry extension keeps the implied α (z 3.68 / 3.97).
 - **Expectation, stated now.** The primary pairs are endergonic, and start states hold 0–13 far bonds of them. A null in a chemistry may therefore mean "storage too sparse to see at N = 10⁴". The descriptive stocks in bonds will distinguish that from "no storage mechanism" (far coupled Forms, S(100)).
 
+## Pre-run amendment A3 (Ember review of A2; added before any run)
+Review: docs/reviews/2026-12-20-exp-013.md (second part), **agree with fixes F1–F4**.
+- **F1.** The ρ̂ upper clip is 0.98, not 0.95. Decision blocks stay 100 τ: 5 × 300 τ blocks would leave too few points to estimate ρ̂ at all. Corrected and uncorrected z are always reported side by side.
+- **F2.** Any decision z where the clip or the n_eff ≥ 2 floor binds is flagged per chemistry in the Result.
+  - Note on direction: at the floor, df = 1, and z ≥ 3.5 then needs t ≈ 10³. So a near-frozen series cannot pass. In practice the floor makes the test conservative, not anti-conservative.
+- **F3.** The floors are Δ × (mean far scarce-atom count per snapshot in **D0**, as defined in R5) ≥ 10 bonds for storage and ≥ 5 bonds for the row 1 gradient (near-zone count of D0's E twin, E0).
+- **F4.** Every non-storing chemistry is assigned one null mode, reported in the Result and carried into STRATEGY:
+  - (i) **no mechanism:** zero far coupled Forms of the primary pair in D9;
+  - (ii) **sparse:** coupled Forms exist, but the mean far D9 stock is < 10 bonds;
+  - (iii) **undetected:** the stock is ≥ 10 bonds, but the floor or the z test fails.
+
 ## Deviations (added after running; never edit the sections above)
 
 ## Result
