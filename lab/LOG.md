@@ -203,7 +203,7 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - the experiment count was fixed (eight, not seven).
 - Checked: the 5.3 GB of saved runs is real (`du -sh runs`). exp-003 has a single final snapshot per run.
 
-## 2026-12-19 21:05 EST — exp-009 result
+## 2026-12-19 20:50 EST — exp-009 result
 - 192 runs, 4 h 25 min, 115,392 invariant checks with 0 violations.
 - Ring-persistent fraction by arm:
   - base 0/48;
