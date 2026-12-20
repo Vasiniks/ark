@@ -47,3 +47,12 @@
 
 ## Optional advice
 - Use 200 τ bootstrap blocks for Track B, since the 100 τ blocks are about one τ_eff. Adopted for exp-012c.
+
+## Round 2 (modified R3, D2, spec header)
+- (1) **The modified R3 is acceptable, and required.**
+  - The original design is impossible: catalysis is symmetric (§6.3), and Λ̂ is shared.
+  - The product lifetime is about 1 τ by construction, so standing excess is bounded below the CI width.
+  - Reanalysing first has the higher value of information.
+- (2) **D2 is a valid measure of use.** It is zero at equilibrium by detailed balance, it is exactly the R-x4 definition, and it measures the use *rate*, not storage.
+- (3) **The spec header and the ADR Outcome are correct.**
+  - Minor: §8.3 should state the identity on U_total. Fixed.

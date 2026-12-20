@@ -1,6 +1,6 @@
-# ADR-0022: Excited-state energy carrier (spec v0.3) — PROPOSED
+# ADR-0022: Excited-state energy carrier (spec v0.3) — ACCEPTED WITH LIMITS
 
-- Date: 2026-12-20 · Status: **proposed**. Accepted only after the oracle invariant tests pass.
+- Date: 2026-12-20 · Status: **accepted with limits (2026-12-20)**, after exp-012b. Spec: docs/spec/spec-v0.3.md. Acceptance review: docs/reviews/2026-12-20-adr-0022-acceptance.md.
 - Oracle implementation: commit 8a53b81, 208 tests passing. Oracle-level Ember review: docs/reviews/2026-12-20-adr-0022-oracle.md, **accept with changes**. R1, R2 and R4 are applied here; R3 and R5 are test changes.
 - Ember review of the design: docs/reviews/2026-12-20-adr-0022.md, **agree with changes**. R1 (catalysed decay loop → Λ̂ = max for coupled moves), R2 (CHEM group 4), R3 (N_b definition) and R4 (ledger over cycles) applied. The R1 fix was re-checked by the reviewer.
 - Evidence that it is needed (ADR-0005):
@@ -119,3 +119,18 @@ So R-x2 (ℓ ≥ ℓ_S in the bulk) fails at G_x = 8 in any chemistry where the 
 **Decision:** G_x = 10 in §9. This is set before any vented law-on run. Ember re-review: **A1 accepted**; R6 (update the §9 table, R-x1/R-x2/R-x3 numbers and the lower bound to 7) is applied.
 - G_x is a physical constant (like G₀), not a drawn chemistry constant, so law 7 is not engaged.
 - The validation tests use explicit G_x values and the formula, so they remain valid. Code defaults change from 8 to 10.
+
+## Outcome (2026-12-20): accepted with limits
+- **exp-012b** (Track A, designed carrier X / acceptor A / catalyst C 20%, G_x = 10):
+  - The preregistered total-energy reach is 0.65σ (row 3, sub-case 3a). The bond channel, 78% of the source, relaxes at the vent edge.
+  - D1 component re-analysis, defined before it was computed: **carrier channel ℓ_x = 7.10σ [6.42, 7.84]**. The excess excited fraction e-folds over 7.42σ [6.58, 8.16], and G1 passes.
+  - Bulk τ_eff = 101 τ [93, 109], with 22% flip loss and 78% coupled loss. D_X = 0.65 σ²/τ.
+  - P_far = 0.15 [0.09, 0.22] of vent energy is released beyond 4.7σ, almost all of it through carriers. At v0.2.3 the reach was 0.8σ.
+- **Requirements:** R-x1 to R-x4 are met (review).
+- **Limits** (review R1):
+  - Reach without *detectable standing use*: the X–A product excess at 5–15σ is null. Its lifetime is about 1 τ, because catalysis is symmetric and the plain Break of an endergonic bond next to C has a barrier of 1.
+  - Use flux is measured separately in exp-012b D2.
+  - Kinetic *storage* of used energy is an open question for exp-012c.
+- **Next:**
+  - exp-012b D2 (use flux, from existing data).
+  - Then exp-012c: Track B reach and organisation at ≥ 5000 τ. The H_x/H_b split and P_far are decision-relevant (review R4), with 200 τ bootstrap blocks.
