@@ -157,7 +157,7 @@ def test_m1_nesting_track_A_moving_driven():
 def test_m1_flags_recording_and_engine_refusal(tmp_path):
     """Config semantics: arm F or a G1 override need the law on; unknown arm refused; config.json records
     spec v0.4-draft and the kinetic_lock block; law-off runs keep their v0.2.3 / v0.3-draft labels; the
-    engine export refuses a kinetic-lock run (no engine port yet)."""
+    engine export carries the law (flags, arm, χ, ΔG; engine port) and law-off exports carry no flags."""
     for bad in (dict(kinetic_lock_arm="F"), dict(physics_overrides={"G1": 0.0})):
         with pytest.raises(ValueError):
             Simulation(RunConfig(N=100, chemistry={"seed": 2}, **bad))
@@ -179,7 +179,7 @@ def test_m1_flags_recording_and_engine_refusal(tmp_path):
         if lock:
             kl = conf["kinetic_lock"]
             assert kl["arm"] == arm and kl["G1"] == 9.0 and kl["law_excitation"] == law_x
-            assert kl["engine_support"] is False and kl["dG_source"] == "chi"
+            assert kl["engine_support"] is True and kl["dG_source"] == "chi"
             assert kl["chi"] == list(Chemistry.draw_kinetic_angles(7, Chemistry.from_seed(7).K))
             assert np.array_equal(np.array(kl["dG"]), Chemistry.from_seed(7).lock_table())
             assert kl["kappa0_cap"] == (3.0 if arm == "F" else None)
@@ -189,12 +189,16 @@ def test_m1_flags_recording_and_engine_refusal(tmp_path):
           "--out", str(tmp_path), "--law-kinetic-lock", "--kinetic-lock-arm", "F"])
     conf = json.loads((tmp_path / "cli" / "config.json").read_text())
     assert conf["law_kinetic_lock"] is True and conf["kinetic_lock"]["arm"] == "F"
-    # engine export refuses (engine/tools, Python bridge)
+    # engine export carries the law (engine/tools, Python bridge; ADR-0023 engine port)
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "engine" / "tools"))
     import ark_export
-    with pytest.raises(NotImplementedError):
-        ark_export.export_meta(_lsim(N=100, chem={"seed": 7}), 7, [], {})
-    assert "kinetic" not in json.dumps(ark_export.export_meta(small_sim(N=100, chem={"seed": 7}), 7, [], {}))
+    s7 = _lsim(N=100, chem={"seed": 7}, arm="F")
+    m = ark_export.export_meta(s7, 7, [], {})
+    assert m["law_kinetic_lock"] is True and m["kinetic_lock_arm"] == "F" and m["spec_version"] == "v0.4-draft"
+    assert m["chi"] == list(s7.chi) and np.array_equal(np.array(m["dG"]), s7.dG)
+    m0 = ark_export.export_meta(small_sim(N=100, chem={"seed": 7}), 7, [], {})
+    assert "kinetic" not in json.dumps(m0) and m0["spec_version"] == SPEC_VERSION
+    assert np.array_equal(np.array(m0["dG"]), s7.dG)            # the table the law would use (G1 = 9)
 
 
 # =============================================================== M3. hash freeze, χ draw

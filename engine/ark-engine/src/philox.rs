@@ -61,6 +61,30 @@ pub fn estar_track_b(chem_seed: u64, k: usize, lo: f64, hi: f64) -> Vec<f64> {
         .collect()
 }
 
+/// §3.1 addition (spec v0.4-draft, ADR-0023) Track B kinetic angles: χ_t = 2π·u53(w0, w1) with
+/// w = Philox(counter (5, t, 0, 0), key (chem_seed, CHEM)); the oracle's
+/// chemistry.Chemistry.draw_kinetic_angles, bit for bit (float64, 2π = 6.283185307179586).
+pub fn chi_track_b(chem_seed: u64, k: usize) -> Vec<f64> {
+    let key = derive_key(chem_seed, PURPOSE_CHEM);
+    (0..k)
+        .map(|t| {
+            let w = philox4x32_10([5, t as u32, 0, 0], key);
+            let u = ((w[0] >> 5) as f64 * 67108864.0 + (w[1] >> 6) as f64) * (1.0 / 9007199254740992.0);
+            6.283185307179586 * u
+        })
+        .collect()
+}
+
+/// §3.7 (spec v0.4-draft, ADR-0023) lock table from kinetic angles: ΔG_ab = G1·max(0, cos(χ_a + χ_b))^n_cat
+/// (float64). Bit-symmetric (χ_a + χ_b is one commutative IEEE addition). Used only when an export carries
+/// no ΔG table; cos/pow come from the platform libm, so the values may differ from numpy's in the last
+/// ulp (an export's own table, the oracle's, is preferred).
+pub fn lock_table_from_chi(chi: &[f64], g1: f64, n_cat: i32) -> Vec<Vec<f64>> {
+    chi.iter()
+        .map(|&a| chi.iter().map(|&b| g1 * (a + b).cos().max(0.0).powf(n_cat as f64)).collect())
+        .collect()
+}
+
 /// §10.1 key derivation.
 pub fn derive_key(seed: u64, purpose: u32) -> [u32; 2] {
     [(seed & 0xffff_ffff) as u32, ((seed >> 32) as u32) ^ purpose]

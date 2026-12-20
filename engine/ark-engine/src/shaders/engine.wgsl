@@ -1,4 +1,4 @@
-// ARK engine (phase 2: motion + reactions). Spec v0.2.2.
+// ARK engine (phase 2: motion + reactions). Spec v0.2.2; proposed laws ADR-0022 (§6.7) and ADR-0023 (§3.7 / §6.3 kinetic locks) behind flags.
 //
 // One step (see sim.rs for the dispatch order):
 //   k_move        §5 Leimkuhler–Matthews move, §7.1 T(x_old), bin into cells (integer atomics)
@@ -51,6 +51,7 @@ const OFF_VCLASS: u32 = 192u;
 const OFF_LAM: u32 = 208u;    // lam[c][a][b] (§3.4), 8x8x8
 const OFF_VAL: u32 = 720u;    // valence[8]
 const OFF_ESTAR: u32 = 728u;  // §3.6 E*_t[8] (ADR-0022; zeros with the law off)
+const OFF_DG: u32 = 736u;     // §3.7 lock table ΔG[8][8] (ADR-0023; zeros with the law off)
 // rxn buffer (atomic u32 words): reaction ledger accumulators (folded into the ledger and
 // cleared by k_finish_*), error count, then cumulative 64-bit event counters.
 const RX_Q: u32 = 0u;         // Q per class, (lo, hi) × 4
@@ -146,9 +147,10 @@ struct Params {
     xl_glist: u32,
     xev: u32,           // 64-bit counters: totals[9], xflip[K][2], xform[K][K][nb], xbreak[K][K][nb]
     xh_base: u32,       // excitation histogram (with h_nd > 0): cnt, es, du [4][h_nv][h_nd], xpair [2][K·K][h_nd]
-    xpad0: u32,
-    xpad1: u32,
-    xpad2: u32,
+    // ---- §6.3 kinetic lock (ADR-0023, spec v0.4-draft); formerly padding, 0 with the law off
+    lock_on: u32,       // law on (informational: ΔG is read from tables, zeros with the law off)
+    lock_armf: u32,     // arm F: each Λ term capped at κ0; 0 = arm A / law off
+    kappa0: f32,        // §3.4 κ0 (the arm-F cap; 0 unless arm F)
     kxo0: u32,          // Philox keys for XORDER, XPROPOSE, XKIND, XPICK, XACCEPT (§10.1, 11..15)
     kxo1: u32,
     kxp0: u32,
@@ -982,6 +984,35 @@ fn catalysis(i: u32, j: u32, xi: vec2<f32>, xj: vec2<f32>, ti: u32, tj: u32, exc
     return lam;
 }
 
+// §6.3 barriers, spec v0.4-draft (ADR-0023; oracle reactions.pair_barrier / swap_barrier).
+// Arm F caps each Λ term at κ0; arm A (and the law off) uses Λ as is. ΔG comes from tables (zeros
+// with the law off), so with ΔG = 0 and arm A the arithmetic is the v0.3 barrier to the bit:
+// (G0 + 0.0) − Λ = G0 − Λ, and G0s + 0.0 − ½(Λab + Λbc) = G0s − ½(Λab + Λbc). This also holds if
+// the Metal compiler (fast math is its default) reassociates: G0 + (0.0 − Λ) = G0 − Λ exactly, and
+// ½(Λab + Λbc) is an exact halving, so a fused multiply-add gives the same value.
+fn lam_eff(lam: f32) -> f32 {
+    if (P.lock_armf != 0u) {
+        return min(lam, P.kappa0);
+    }
+    return lam;
+}
+
+fn lock_dg(ta: u32, tb: u32) -> f32 {
+    return tables[OFF_DG + ta * MAXK + tb];
+}
+
+// Form/Break: G‡ = max(0, G0 + ΔG[t_i][t_j] − Λ_eff(i, j)).
+fn pair_barrier(lam: f32, ti: u32, tj: u32) -> f32 {
+    return max(0.0, P.g0 + lock_dg(ti, tj) - lam_eff(lam));
+}
+
+// Swap a–b + c -> a + b–c: G‡ = max(0, G0s + max(ΔG_ab, ΔG_bc) − (Λ_eff(a, b) + Λ_eff(b, c))/2).
+// The max is over the broken and the formed pair, which the reverse Swap exchanges.
+fn swap_barrier(lab: f32, lbc: f32, ta: u32, tb: u32, tc: u32) -> f32 {
+    let lock = max(lock_dg(ta, tb), lock_dg(tb, tc));
+    return max(0.0, P.g0s + lock - 0.5 * (lam_eff(lab) + lam_eff(lbc)));
+}
+
 fn pair_midpoint(i: u32, j: u32, xi: vec2<f32>, xj: vec2<f32>) -> vec2<f32> {
     var xl = xi;
     var xh = xj;
@@ -1220,7 +1251,7 @@ fn k_rxn_prep(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nw
         rrec[o + R_R] = bitcast<u32>(r);
         rrec[o + R_DELTA] = bitcast<u32>(form_delta(r, tb, tp));
         if (pair_move) {
-            let G = max(0.0, P.g0 - catalysis(b, p, xb, xp, tb, tp, NONE));
+            let G = pair_barrier(catalysis(b, p, xb, xp, tb, tp, NONE), tb, tp);   // §6.3 (v0.4-draft)
             let tc = temp_class(pair_midpoint(b, p, xb, xp));
             rrec[o + R_G] = bitcast<u32>(G);
             rrec[o + R_T] = bitcast<u32>(tc.x);
@@ -1423,7 +1454,7 @@ fn k_react(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: 
                 lab = catalysis(a, b, xa, xb, ta, tb, c);
                 tcl = temp_class(swap_centroid(xa, xb, xc));
             }
-            let G = max(0.0, P.g0s - 0.5 * (lab + lbc));
+            let G = swap_barrier(lab, lbc, ta, tb, tc_);   // §6.3 (v0.4-draft)
             let T = tcl.x;
             if (u53_lt(wacc, exp(-(max(0.0, dE) + G) / T))) {
                 row_remove(sa, i32(b));
@@ -1953,4 +1984,30 @@ fn k_test_fix(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nw
     test_io[o] = q.x;
     test_io[o + 1u] = q.y;
     test_io[o + 2u] = fix_bad(x);
+}
+
+// §6.3 barrier test (ADR-0023): test_io[5m .. 5m+5] = (kind | t_c << 8, Λ1 bits, Λ2 bits, t_a, t_b) for
+// m < P.n; kind 0 = Form/Break of (t_a, t_b) with Λ1, kind 1 = Swap (t_a, t_b, t_c) with Λab = Λ1,
+// Λbc = Λ2. Output: G‡ (f32 bits) at 5 * P.n + m.
+@compute @workgroup_size(WG)
+fn k_test_barrier(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>,
+                  @builtin(local_invocation_id) lid: vec3<u32>) {
+    let m = linear_wg(wid, nwg) * WG + lid.x;
+    if (m >= P.n) {
+        return;
+    }
+    let a = 5u * m;
+    let kind = test_io[a] & 0xffu;
+    let tc = test_io[a] >> 8u;
+    let l1 = bitcast<f32>(test_io[a + 1u]);
+    let l2 = bitcast<f32>(test_io[a + 2u]);
+    let ta = test_io[a + 3u];
+    let tb = test_io[a + 4u];
+    var g = 0.0;
+    if (kind == 0u) {
+        g = pair_barrier(l1, ta, tb);
+    } else {
+        g = swap_barrier(l1, l2, ta, tb, tc);
+    }
+    test_io[5u * P.n + m] = bitcast<u32>(g);
 }

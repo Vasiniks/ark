@@ -80,6 +80,20 @@ Flags `law_kinetic_lock` and `kinetic_lock_arm` ∈ {A, F}, with the law off by 
 6. **No detailed-balance problem found.** The Swap max and the per-term cap are symmetric under reversal, checked by exact enumeration with negative controls.
    - Nesting relies on G₀ + 0.0 == G₀. The engine must keep the same operation order, with no fast-math reassociation.
 
+## Implementation notes (engine, 2026-12-20)
+GPU suite: 26 passed, 6 of them new.
+- **Nesting.** Law off, and law on at G₁ = 0 with arm A, are hash-identical to the pre-port build on three cases, with excitation on and off. At G₁ = 9 every hash changes.
+- **Barriers.** The §9 barrier values are exact on the GPU, and the Swap reversal is bit-symmetric.
+- **Rates.** The M8 hazard motifs (Break and Swap, bare and crowd, arms A and F) are within 2.5σ of prediction.
+- **Oracle agreement.** Worst |z| is 1.47.
+- **Determinism.** Arm F is deterministic across workgroup size, chunking and reorder schedule.
+- **Throughput.** At N = 10⁴ with excitation on: 2500 steps/s with the lock off, 2610 with arm A at G₁ = 9, 2640 with arm F at G₁ = 9. The lock costs nothing measurable, and locked pairs accept fewer reactions.
+- **Notes from the port:**
+  - The engine works in f32, as before, so agreement with the oracle is statistical, not bit-exact.
+  - Metal compiles with fast math, but nesting still holds exactly: G₀ + (0 − Λ) = G₀ − Λ, and ½(·) is an exact halving. The hash test confirms it.
+  - The ΔG table sits in the existing `tables` buffer at offset 736, because Metal's binding limit is reached.
+  - The engine CLI `--kinetic-lock-arm` can override an export's arm.
+
 ## Test plan (each step preregistered, with an Ember review)
 1. **Design review** of this ADR (Ember), before any code.
 2. **Oracle:** implement §3.7 and the §6.3 change for both arms, plus tests M1–M10 (R5):

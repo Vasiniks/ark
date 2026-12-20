@@ -6,6 +6,9 @@
 //!   ark-engine sample --state DIR --seeds 1,2,3 --burn 20000 --steps 100000 --every 100 --out stats.json
 //!   ark-engine bench --state DIR [--state DIR ...] --steps 1000 --wg 64,128,256
 
+// the run's config.json is one serde_json::json! literal, deeper than the default macro recursion limit
+#![recursion_limit = "256"]
+
 use anyhow::{bail, Result};
 use ark_engine::gpu::Gpu;
 use ark_engine::observe::{max_local_density, molecule_stats, pair_bond_histogram, to_f64, total_energy_f64};
@@ -55,6 +58,14 @@ struct SimArgs {
     /// does not; the export must carry E*_t. An export made with the law on always runs with it.
     #[arg(long)]
     law_excitation: bool,
+    /// Switch on the ADR-0023 kinetic-lock law (PROPOSED, spec v0.4-draft) although the export does
+    /// not; the export must carry χ or the ΔG table (any Track B export works: χ is re-derived).
+    /// An export made with the law on always runs with it.
+    #[arg(long)]
+    law_kinetic_lock: bool,
+    /// ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0 (needs the law on).
+    #[arg(long, value_parser = ["A", "F"])]
+    kinetic_lock_arm: Option<String>,
 }
 
 #[derive(Subcommand)]
@@ -174,6 +185,12 @@ enum Cmd {
         /// ADR-0022 excitation law on (the export must carry E*_t).
         #[arg(long)]
         law_excitation: bool,
+        /// ADR-0023 kinetic-lock law on (the export must carry χ or ΔG).
+        #[arg(long)]
+        law_kinetic_lock: bool,
+        /// ADR-0023 §6.3 arm (A default, F = Λ capped at κ0).
+        #[arg(long, value_parser = ["A", "F"])]
+        kinetic_lock_arm: Option<String>,
     },
 }
 
@@ -202,6 +219,8 @@ fn make_sim_hist(gpu: &Arc<Gpu>, st: &State, a: &SimArgs, hist: Option<HistSpec>
         k_att: a.k_att,
         hist,
         law_excitation: a.law_excitation,
+        law_kinetic_lock: a.law_kinetic_lock,
+        kinetic_lock_arm: a.kinetic_lock_arm.clone(),
         ..Default::default()
     };
     let mut sim = GpuSim::new_opts(gpu.clone(), st, opts)?;
@@ -290,9 +309,29 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        Cmd::Bench { state, steps, warm, wg, steps_per_submit, no_reactions, frozen, law_excitation } => {
-            cmd_bench(&state, steps, warm, &wg, steps_per_submit, no_reactions, frozen, law_excitation)
-        }
+        Cmd::Bench {
+            state,
+            steps,
+            warm,
+            wg,
+            steps_per_submit,
+            no_reactions,
+            frozen,
+            law_excitation,
+            law_kinetic_lock,
+            kinetic_lock_arm,
+        } => cmd_bench(
+            &state,
+            steps,
+            warm,
+            &wg,
+            steps_per_submit,
+            no_reactions,
+            frozen,
+            law_excitation,
+            law_kinetic_lock,
+            kinetic_lock_arm,
+        ),
     }
 }
 
@@ -435,7 +474,8 @@ fn cmd_run(a: RunArgs) -> Result<()> {
         });
     }
     let x = &sim.xlaw;
-    let spec_version = if x.on { ark_engine::SPEC_VERSION_EXCITATION } else { ark_engine::SPEC_VERSION };
+    let kl = &sim.lock;
+    let spec_version = ark_engine::spec_version(x.on, kl.on);
     let excitation_cfg = if x.on {
         json!({"on": true, "Estar": x.estar, "G_x": x.g_x, "p_x_effective": x.p_x,
                "p_x_source": if x.test_override { "explicit override (tests only)" } else { "k_att*dt (§6.7, the §6.2 rate)" },
@@ -445,15 +485,27 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     } else {
         json!({"on": false})
     };
-    let candidate_laws: Vec<&str> = if x.on {
-        vec!["ADR-0022 (proposed): excited-state carrier, §6.7 excitation channel (spec v0.3-draft)"]
+    let mut candidate_laws: Vec<String> = if x.on {
+        vec!["ADR-0022 (proposed): excited-state carrier, §6.7 excitation channel (spec v0.3-draft)".into()]
     } else {
         vec![]
+    };
+    // ADR-0023 (spec v0.4-draft): the same block as the oracle's config.json "kinetic_lock"
+    let kinetic_lock_cfg = if kl.on {
+        candidate_laws.push(format!("ADR-0023 (proposed): kinetic locks, §3.7 + §6.3 arm {} (spec v0.4-draft)", kl.arm));
+        json!({"G1": kl.g1, "arm": kl.arm, "chi": kl.chi, "dG": kl.dg,
+               "dG_source": kl.dg_source, "kappa0_cap": if kl.arm_f() { json!(kl.kappa0) } else { json!(null) },
+               "law_excitation": x.on, "engine_support": true,
+               "source": if m.law_kinetic_lock { "export (law_kinetic_lock)" } else { "--law-kinetic-lock" },
+               "dG_f32": "the kernels use ΔG rounded to f32 (tables[736..800])"})
+    } else {
+        json!(null)
     };
     rd.write_config(&json!({
         "run_id": run_id, "experiment": a.experiment, "engine": "ark-engine (phase 2: motion + reactions)",
         "spec_version": spec_version, "export_spec_version": m.spec_version,
         "law_excitation": x.on, "excitation": excitation_cfg, "candidate_laws": candidate_laws,
+        "law_kinetic_lock": kl.on, "kinetic_lock": kinetic_lock_cfg,
         "git_commit": git_commit(&repo_root()),
         "device": gpu.device_string(), "gpu": gpu.describe(),
         "state_dir": a.state.canonicalize().unwrap_or(a.state.clone()),
@@ -728,6 +780,16 @@ fn cmd_run(a: RunArgs) -> Result<()> {
         } else {
             None
         };
+        if sim.lock.on {
+            // ADR-0023: the final state carries the law, its arm and the ΔG table actually used
+            stf.meta.law_kinetic_lock = true;
+            stf.meta.kinetic_lock_arm = Some(sim.lock.arm.clone());
+            stf.meta.dg = sim.lock.dg.clone();
+            if let Some(c) = &sim.lock.chi {
+                stf.meta.chi = c.clone();
+            }
+            stf.meta.spec_version = ark_engine::SPEC_VERSION_KINETIC_LOCK.into();
+        }
         stf.write_with(&fs, &pos, &bonds, exc.as_deref(), sim.step)?;
         let mut evj = events_json(&sim.read_events());
         if let Some(xe) = sim.read_xevents() {
@@ -873,7 +935,9 @@ fn cmd_sample(
         "engine": "ark-engine", "device": gpu.device_string(), "git_commit": git_commit(&repo_root()),
         "state": dir, "N": st.meta.n, "L": st.meta.l, "K": st.meta.k, "colours": a.colours,
         "reactions": !a.no_reactions,
-        "spec_version": if st.meta.excitation(a.law_excitation, a.k_att)?.on { ark_engine::SPEC_VERSION_EXCITATION } else { ark_engine::SPEC_VERSION },
+        "spec_version": ark_engine::spec_version(st.meta.excitation(a.law_excitation, a.k_att)?.on,
+                                                 st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.on),
+        "kinetic_lock_arm": st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.arm,
         "k_att": st.meta.attempt(a.k_att, None)?.k_att, "p_att": st.meta.attempt(a.k_att, None)?.p_att,
         "runs": runs,
     });
@@ -891,11 +955,13 @@ fn cmd_bench(
     no_reactions: bool,
     frozen: bool,
     law_excitation: bool,
+    law_kinetic_lock: bool,
+    kinetic_lock_arm: Option<String>,
 ) -> Result<()> {
     let gpu = Arc::new(Gpu::new()?);
     println!("adapter: {}", gpu.describe());
-    println!("| N | L | wg | reactions | excitation | steps/s | atom-steps/s | ms/step |");
-    println!("|---|---|---|---|---|---|---|---|");
+    println!("| N | L | wg | reactions | excitation | kinetic lock | steps/s | atom-steps/s | ms/step |");
+    println!("|---|---|---|---|---|---|---|---|---|");
     for dir in states {
         let st = State::load(dir)?;
         for &wg in wgs {
@@ -903,6 +969,8 @@ fn cmd_bench(
                 wg: Some(wg),
                 reactions: if no_reactions { Some(false) } else { None },
                 law_excitation,
+                law_kinetic_lock,
+                kinetic_lock_arm: kinetic_lock_arm.clone(),
                 ..Default::default()
             };
             let mut sim = GpuSim::new_opts(gpu.clone(), &st, opts)?;
@@ -928,12 +996,13 @@ fn cmd_bench(
             let ev = sim.read_events();
             let r = steps as f64 / el;
             println!(
-                "| {} | {:.1} | {} | {} | {} | {:.0} | {:.3e} | {:.3} |",
+                "| {} | {:.1} | {} | {} | {} | {} | {:.0} | {:.3e} | {:.3} |",
                 st.meta.n,
                 st.meta.l,
                 wg,
                 sim.reactions,
                 sim.x_run,
+                if sim.lock.on { format!("arm {}", sim.lock.arm) } else { "off".into() },
                 r,
                 r * st.meta.n as f64,
                 1e3 / r

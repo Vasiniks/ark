@@ -15,7 +15,7 @@ use crate::philox::{
     derive_key, PURPOSE_ACCEPT, PURPOSE_KIND, PURPOSE_MOVE, PURPOSE_ORDER, PURPOSE_PICK1, PURPOSE_PICK2,
     PURPOSE_PROPOSE, PURPOSE_XACCEPT, PURPOSE_XKIND, PURPOSE_XORDER, PURPOSE_XPICK, PURPOSE_XPROPOSE,
 };
-use crate::state::{Excitation, State};
+use crate::state::{Excitation, KineticLock, State};
 use anyhow::{bail, Result};
 use bytemuck::{Pod, Zeroable};
 use std::sync::Arc;
@@ -29,11 +29,13 @@ pub const Q_U: usize = 6;
 pub const Q_BAD: usize = 7;
 const MAXK: usize = 8;
 const MAX_VENTS: usize = 16;
-const TABLE_LEN: usize = 736;
+const TABLE_LEN: usize = 800;
 const OFF_LAM: usize = 208;
 const OFF_VAL: usize = 720;
 /// §3.6 E*_t per type (f32), ADR-0022; zeros with the law off.
 const OFF_ESTAR: usize = 728;
+/// §3.7 lock table ΔG[8][8] (f32), ADR-0023; zeros with the law off.
+const OFF_DG: usize = 736;
 const TEST_IO_WORDS: usize = 1 << 16;
 /// rxn buffer: words before the event counters (see engine.wgsl RX_*).
 const RX_EV: usize = 16;
@@ -125,9 +127,14 @@ pub struct Params {
     pub xev: u32,
     /// First rxn word of the excitation histogram (with the exp-010b histogram on; else 0).
     pub xh_base: u32,
-    pub xpad0: u32,
-    pub xpad1: u32,
-    pub xpad2: u32,
+    // ---- §6.3 kinetic lock (ADR-0023, spec v0.4-draft). These were padding words (0) before;
+    // the law off (and on with arm A) leaves them 0, so the uniform bytes are unchanged.
+    /// Law on (informational: the kernels read ΔG from tables, zeros with the law off).
+    pub lock_on: u32,
+    /// Arm F: each Λ term is capped at κ0 (Λ_eff = min(Λ, κ0)); 0 = arm A or law off.
+    pub lock_armf: u32,
+    /// §3.4 κ0, the arm-F cap (0 unless arm F).
+    pub kappa0: f32,
     /// Philox keys for XORDER, XPROPOSE, XKIND, XPICK, XACCEPT (§10.1, purposes 11..15).
     pub xkeys: [u32; 10],
 }
@@ -194,6 +201,15 @@ impl Events {
     pub fn swap_events(&self) -> u64 {
         self.swap.iter().sum()
     }
+}
+
+/// A §6.3 barrier evaluation for `GpuSim::gpu_barriers` (test kernel k_test_barrier):
+/// Form/Break of a pair of types (ti, tj) with catalysis sum Λ, or Swap a–b + c -> a + b–c with
+/// Λ(a, b) and Λ(b, c).
+#[derive(Clone, Copy, Debug)]
+pub enum BarrierQuery {
+    Pair { lam: f32, ti: u32, tj: u32 },
+    Swap { lab: f32, lbc: f32, ta: u32, tb: u32, tc: u32 },
 }
 
 /// Cumulative §6.7 excitation event counters (oracle excitation.py layout; ADR-0022).
@@ -338,6 +354,11 @@ pub struct SimOptions {
     /// Switch the ADR-0022 excitation law on although the export does not (CLI
     /// --law-excitation; the export must carry E*_t). An export with law_excitation is always on.
     pub law_excitation: bool,
+    /// Switch the ADR-0023 kinetic-lock law on although the export does not (CLI
+    /// --law-kinetic-lock). An export with law_kinetic_lock is always on.
+    pub law_kinetic_lock: bool,
+    /// ADR-0023 §6.3 arm "A" or "F" (CLI --kinetic-lock-arm); None = the export's, else "A".
+    pub kinetic_lock_arm: Option<String>,
 }
 
 impl Default for SimOptions {
@@ -351,6 +372,8 @@ impl Default for SimOptions {
             p_att_override: None,
             hist: None,
             law_excitation: false,
+            law_kinetic_lock: false,
+            kinetic_lock_arm: None,
         }
     }
 }
@@ -379,6 +402,7 @@ struct Pipes {
     finish_frozen: wgpu::ComputePipeline,
     test_philox: wgpu::ComputePipeline,
     test_fix: wgpu::ComputePipeline,
+    test_barrier: wgpu::ComputePipeline,
 }
 
 pub struct GpuSim {
@@ -404,6 +428,8 @@ pub struct GpuSim {
     pub xlaw: Excitation,
     /// The §6.7 channel runs every step (law on and p_x > 0; p_x = 0 nests v0.2.3, §6.8).
     pub x_run: bool,
+    /// Resolved ADR-0023 kinetic-lock law (spec v0.4-draft); `lock.on` false = v0.3.
+    pub lock: KineticLock,
     /// Workgroups per colour dispatch of k_react.
     react_nwg: Vec<u32>,
     /// Re-base the GPU ledger into the host totals at least every this many steps.
@@ -533,6 +559,7 @@ impl GpuSim {
         if xlaw.on && !lam_ok_for(m) {
             bail!("the excitation law needs the catalysis table lam[K][K][K] (Λ̂, §6.7); re-export");
         }
+        let lock = m.kinetic_lock(opts.law_kinetic_lock, opts.kinetic_lock_arm.as_deref())?;
         let k = m.k;
         let lam_ok = m.lam.len() == k && m.lam.iter().all(|r| r.len() == k && r.iter().all(|c| c.len() == k));
         if reactions && !lam_ok {
@@ -685,9 +712,9 @@ impl GpuSim {
             xl_glist,
             xev,
             xh_base,
-            xpad0: 0,
-            xpad1: 0,
-            xpad2: 0,
+            lock_on: lock.on as u32,
+            lock_armf: lock.arm_f() as u32,
+            kappa0: if lock.arm_f() { lock.kappa0 as f32 } else { 0.0 },
             xkeys,
         };
         let mut tables = vec![0f32; TABLE_LEN];
@@ -717,6 +744,13 @@ impl GpuSim {
         }
         for (t, e) in xlaw.estar.iter().enumerate() {
             tables[OFF_ESTAR + t] = *e as f32;
+        }
+        if lock.on {
+            for a in 0..k {
+                for b in 0..k {
+                    tables[OFF_DG + a * MAXK + b] = lock.dg[a][b] as f32;
+                }
+            }
         }
 
         let dev = &gpu.device;
@@ -906,6 +940,7 @@ impl GpuSim {
             finish_frozen: mk("k_finish_frozen"),
             test_philox: mk("k_test_philox"),
             test_fix: mk("k_test_fix"),
+            test_barrier: mk("k_test_barrier"),
         };
 
         let mut sim = GpuSim {
@@ -920,6 +955,7 @@ impl GpuSim {
             hist,
             attempt: att,
             xlaw,
+            lock,
             x_run,
             react_nwg,
             rebase_every: 10_000,
@@ -1555,6 +1591,21 @@ impl GpuSim {
                 )
             })
             .collect()
+    }
+
+    /// GPU §6.3 barriers (ADR-0023, v0.4-draft) with this simulation's G0, G0s, ΔG table, arm and κ0,
+    /// through the kernels' own `pair_barrier` / `swap_barrier`. Each item is a `BarrierQuery`.
+    pub fn gpu_barriers(&self, items: &[BarrierQuery]) -> Vec<f32> {
+        assert!(items.len() * 6 <= TEST_IO_WORDS);
+        let input: Vec<u32> = items
+            .iter()
+            .flat_map(|q| match *q {
+                BarrierQuery::Pair { lam, ti, tj } => [0, lam.to_bits(), 0, ti, tj],
+                BarrierQuery::Swap { lab, lbc, ta, tb, tc } => [1 | (tc << 8), lab.to_bits(), lbc.to_bits(), ta, tb],
+            })
+            .collect();
+        let out = self.run_test_kernel(&self.pipes.test_barrier, items.len() as u32, &input, items.len());
+        out.iter().map(|w| f32::from_bits(*w)).collect()
     }
 
     /// GPU fixed-point conversion: (int64 value, bad flag) per input.

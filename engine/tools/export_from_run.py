@@ -29,14 +29,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
     d = np.load(pathlib.Path(a.run) / "final_state.npz")
     c = json.loads(str(d["config_json"]))
-    if c.get("law_kinetic_lock"):
-        raise SystemExit("this run uses the ADR-0023 kinetic-lock law (spec v0.4-draft); the engine does not "
-                         "implement it yet")
     L = float(np.float32(float(d["L"])))
     cfg = RunConfig(N=c["N"], L=L, run_seed=c["run_seed"], chemistry=c["chemistry"], vents=c.get("vents", []),
                     integrator=c.get("integrator", "lm"), dt=c.get("dt"),
                     physics_overrides=c.get("physics_overrides", {}),
-                    law_excitation=bool(c.get("law_excitation", False)))   # ADR-0022 (spec v0.3-draft)
+                    law_excitation=bool(c.get("law_excitation", False)),   # ADR-0022 (spec v0.3-draft)
+                    law_kinetic_lock=bool(c.get("law_kinetic_lock", False)),   # ADR-0023 (spec v0.4-draft)
+                    kinetic_lock_arm=str(c.get("kinetic_lock_arm", "A")))
     sim = Simulation(cfg)
     assert np.array_equal(sim.types, d["types"]), "type layout differs"
     sim.pos[:] = ax.to_f32_positions(np.asarray(d["pos"]) % L, L)

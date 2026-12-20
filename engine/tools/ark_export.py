@@ -29,11 +29,16 @@ oracle's own §3.6 CHEM group-4 draw for Track B, the designed values for Track 
 for every Track B export, so `ark-engine --law-excitation` can switch the law on later; G_x and an
 explicit p_x test override travel in physics / physics_overrides like every other constant.
 
-Only the oracle's public functions are used; nothing in oracle/ is modified.
+ADR-0023 kinetic-lock law (PROPOSED, spec v0.4-draft §3.7 and the §6.3 barrier change; engine
+support since the engine port): meta.json carries "law_kinetic_lock" and "kinetic_lock_arm" (the
+oracle RunConfig flags, written only with the law on), "chi" (χ_t per type: the oracle's §3.1 CHEM
+group-5 draw for Track B, the designed angles for Track A, absent if a Track A chemistry gives only a
+table) and "dG" (the §3.7 lock table ΔG[K][K]: the Simulation's own table with the law on, else the
+table it would use at the export's G1, absent if the chemistry gives neither χ nor a table). chi and
+dG are written for every export that can carry them, so `ark-engine --law-kinetic-lock` can switch
+the law on later. G1 and κ0 travel in physics / physics_overrides like every other constant.
 
-Not supported (the engine does not implement it yet): the ADR-0023 kinetic-lock law (spec
-v0.4-draft, §3.7 and the §6.3 barrier change). `export_meta` refuses a Simulation with the law on
-instead of exporting it as a lock-free state.
+Only the oracle's public functions are used; nothing in oracle/ is modified.
 """
 from __future__ import annotations
 
@@ -48,7 +53,8 @@ import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "oracle"))
 
-from ark_oracle.config import SPEC_VERSION, SPEC_VERSION_EXCITATION, RunConfig  # noqa: E402
+from ark_oracle.config import (SPEC_VERSION, SPEC_VERSION_EXCITATION, SPEC_VERSION_KINETIC_LOCK,  # noqa: E402
+                               RunConfig)
 from ark_oracle.observe import summary  # noqa: E402
 from ark_oracle.simulation import Simulation  # noqa: E402
 
@@ -75,13 +81,14 @@ def parse_vent(s: str, L: float) -> dict:
 
 
 def make_config(N, L, chem_seed, run_seed, vents, p_att=None, integrator="lm", dt=None, chemistry=None,
-                overrides=None, law_excitation=False) -> RunConfig:
+                overrides=None, law_excitation=False, law_kinetic_lock=False, kinetic_lock_arm="A") -> RunConfig:
     over = dict(overrides or {})
     if p_att is not None:
         over["p_att"] = float(p_att)
     chem = chemistry if chemistry is not None else {"seed": chem_seed}
     return RunConfig(N=N, L=L, run_seed=run_seed, chemistry=chem, vents=list(vents),
-                     integrator=integrator, dt=dt, physics_overrides=over, law_excitation=bool(law_excitation))
+                     integrator=integrator, dt=dt, physics_overrides=over, law_excitation=bool(law_excitation),
+                     law_kinetic_lock=bool(law_kinetic_lock), kinetic_lock_arm=str(kinetic_lock_arm or "A"))
 
 
 def read_export(d) -> dict:
@@ -97,20 +104,28 @@ def read_export(d) -> dict:
     return out
 
 
-def sim_from_export(d, p_att=0.0, threads=0, run_seed=None) -> Simulation:
+def sim_from_export(d, p_att=0.0, threads=0, run_seed=None, kinetic_lock_arm=None, overrides=None) -> Simulation:
     """Oracle Simulation continuing from an export (bonds frozen when p_att = 0; p_att=None
     keeps the export's physics). run_seed overrides the export's run seed (same convention
-    as `ark-engine run --run-seed`)."""
+    as `ark-engine run --run-seed`); kinetic_lock_arm overrides the export's ADR-0023 arm
+    (`--kinetic-lock-arm`); overrides update the export's physics_overrides (tests only)."""
     if threads:
         import numba
         numba.set_num_threads(int(threads))
     ex = read_export(d)
     m = ex["meta"]
     seed = m["run_seed"] if run_seed is None else int(run_seed)
+    over = dict(m.get("physics_overrides") or {})
+    over.update(overrides or {})
+    lock = bool(m.get("law_kinetic_lock", False))
+    arm = kinetic_lock_arm or m.get("kinetic_lock_arm") or "A"
     cfg = make_config(m["n"], m["l"], m["chem_seed"], seed, m["vents_cfg"], p_att=p_att,
                       integrator=m["integrator"], dt=m["physics"]["dt"], chemistry=m.get("chemistry_cfg"),
-                      overrides=m.get("physics_overrides"), law_excitation=m.get("law_excitation", False))
+                      overrides=over, law_excitation=m.get("law_excitation", False),
+                      law_kinetic_lock=lock, kinetic_lock_arm=arm)
     sim = Simulation(cfg)
+    if lock and "dG" in m and not overrides:      # ADR-0023: the export's table is the oracle's own
+        assert np.array_equal(sim.dG, np.asarray(m["dG"], dtype=np.float64)), "lock table differs from export"
     assert np.array_equal(sim.types, ex["types"]), "type layout differs from export"
     sim.pos[:] = ex["pos"]
     sim.bonds[:] = ex["bonds"]
@@ -152,16 +167,34 @@ def write_excited(out, sim: Simulation):
         write_bin(pathlib.Path(out) / "e.i8", sim.e, "i1")
 
 
-def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -> dict:
+def kinetic_lock_tables(sim: Simulation):
+    """ADR-0023 (χ, ΔG) for the export: the Simulation's own with the law on; else the §3.1 Track B
+    group-5 draw (or Track A angles) and the table the law would use at this physics (G1). Either is
+    None when the chemistry cannot give it (a Track A chemistry without chi / dG)."""
     if getattr(sim, "law_lock", False):
-        raise NotImplementedError("the engine does not yet implement the ADR-0023 kinetic-lock law "
-                                  "(spec v0.4-draft, §3.7 / §6.3)")
+        chi = None if sim.chi is None else [float(x) for x in sim.chi]
+        return chi, np.asarray(sim.dG, dtype=np.float64).tolist()
+    chem = sim.chem
+    if not hasattr(chem, "kinetic_angles"):
+        return None, None
+    chi = chem.kinetic_angles()
+    chi = None if chi is None else [float(x) for x in chi]
+    try:
+        dG = chem.lock_table(sim.phys).tolist()
+    except ValueError:
+        dG = None
+    return chi, dG
+
+
+def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -> dict:
     ph = sim.phys
     law_x = bool(getattr(sim, "law_x", False))
+    law_lock = bool(getattr(sim, "law_lock", False))
     st = summary(sim.pos, sim.types, sim.bonds, sim.L, sim.chem.K)
     meta = {
         "format": FORMAT,
-        "spec_version": SPEC_VERSION_EXCITATION if law_x else SPEC_VERSION,
+        "spec_version": (SPEC_VERSION_KINETIC_LOCK if law_lock
+                         else SPEC_VERSION_EXCITATION if law_x else SPEC_VERSION),
         "n": int(sim.N),
         "l": float(sim.L),
         "k": int(sim.chem.K),
@@ -193,5 +226,13 @@ def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -
     if law_x:
         meta["law_excitation"] = True
         meta["n_excited"] = int(np.count_nonzero(sim.e))
+    chi, dG = kinetic_lock_tables(sim)
+    if chi is not None:
+        meta["chi"] = chi
+    if dG is not None:
+        meta["dG"] = dG
+    if law_lock:
+        meta["law_kinetic_lock"] = True
+        meta["kinetic_lock_arm"] = sim.lock_arm
     meta.update(extra)
     return meta

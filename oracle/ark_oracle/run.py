@@ -39,9 +39,10 @@ Outputs in runs/<run_id>/:
                    excitation law on it also carries e, Estar and the §6.7 event counters
   ADR-0023 kinetic-lock law (spec v0.4-draft; law_kinetic_lock): config.json records
                    spec_version "v0.4-draft", and "kinetic_lock" = {G1, arm, chi, dG, kappa0_cap,
-                   law_excitation, engine_support: false}. The law has no state, so the other outputs
-                   are unchanged. The engine does NOT implement it yet: engine/tools/ark_export.py
-                   and export_from_run.py refuse a kinetic-lock run.
+                   law_excitation, engine_support: true}. The law has no state, so the other outputs
+                   are unchanged. The engine implements it (ADR-0023 engine port): a kinetic-lock run
+                   reaches it through engine/tools/ark_export.py (export_from_run.py for a run's
+                   final_state.npz), which writes the flags, the arm, χ and the ΔG table to meta.json.
 """
 from __future__ import annotations
 
@@ -172,7 +173,7 @@ class Runner:
                                  "chi": None if sim.chi is None else [float(x) for x in sim.chi],
                                  "dG": sim.dG.tolist(), "dG_source": "table" if sim.chem.dG is not None else "chi",
                                  "kappa0_cap": sim.phys.kappa0 if sim.lock_arm == "F" else None,
-                                 "law_excitation": bool(sim.law_x), "engine_support": False}
+                                 "law_excitation": bool(sim.law_x), "engine_support": True}
         atomic_json(self.dir / "config.json", d)
 
     def write_progress(self, status, error=None):

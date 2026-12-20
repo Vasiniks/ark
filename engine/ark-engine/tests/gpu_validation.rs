@@ -7,7 +7,7 @@ use ark_engine::observe::{excited_energy_f64, to_f64, total_energy_f64};
 use ark_engine::philox::{fix, philox4x32_10};
 use ark_engine::observe::molecule_stats;
 use ark_engine::observe::RadialProfile;
-use ark_engine::sim::{Events, GpuSim, HistSpec, SimOptions, Q_U};
+use ark_engine::sim::{BarrierQuery, Events, GpuSim, HistSpec, SimOptions, Q_U};
 use std::collections::HashMap;
 use ark_engine::state::State;
 use ark_engine::validate;
@@ -966,4 +966,601 @@ fn excitation_export_contract() {
     let mut m = fixture("x_cmp").meta;
     m.estar[0] += 1e-6;
     assert!(m.excitation(false, None).is_err());
+}
+
+// ------------------------------------------------------------------ ADR-0023 (spec v0.4-draft)
+
+/// `state_hashes` plus, with the excitation law on, the §2.5 excited state and the §6.7 counters.
+fn state_hashes_x(sim: &GpuSim) -> serde_json::Value {
+    let mut v = state_hashes(sim);
+    if let Some(x) = sim.read_xevents() {
+        let mut h = 0xcbf29ce484222325u64;
+        for c in x.totals.iter().chain(&x.flip).chain(&x.form).chain(&x.brk) {
+            fnv(&mut h, &c.to_le_bytes());
+        }
+        v["xevents"] = serde_json::json!(format!("{h:016x}"));
+        let mut h = 0xcbf29ce484222325u64;
+        fnv(&mut h, &sim.read_excited());
+        v["excited"] = serde_json::json!(format!("{h:016x}"));
+    }
+    v
+}
+
+/// ADR-0023 nesting reference runs (wg 128): `steps` full steps, then `frozen` frozen sweeps.
+fn lock_nesting_run(g: &Arc<Gpu>, st: &State, opts: SimOptions, steps: u64, frozen: u64) -> serde_json::Value {
+    let mut sim = GpuSim::new_opts(g.clone(), st, SimOptions { wg: Some(128), ..opts }).unwrap();
+    sim.advance(steps);
+    let a = state_hashes_x(&sim);
+    sim.advance_frozen(frozen);
+    let b = state_hashes_x(&sim);
+    serde_json::json!({"after_steps": a, "after_frozen": b})
+}
+
+/// The ADR-0023 nesting cases: (name, fixture, steps, frozen sweeps). x_off: v0.3 engine with the
+/// excitation law off (n4000v: vents, reactions); x_on: the law on (x_cmp: hot vent, channel active).
+const LOCK_NEST_CASES: [(&str, &str, u64, u64); 3] =
+    [("x_off", "n4000v", 600, 100), ("x_on", "x_cmp", 1500, 200), ("x_on_dead", "x_dead", 600, 100)];
+
+fn lock_nesting_ref_path() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata/nesting_v03.json")
+}
+
+/// Writes testdata/nesting_v03.json from the current build (run once on the pre-port engine).
+#[test]
+#[ignore]
+fn write_lock_nesting_reference() {
+    let g = need_gpu!();
+    let mut hashes = serde_json::Map::new();
+    for (name, fx, steps, frozen) in LOCK_NEST_CASES {
+        let st = fixture(fx);
+        hashes.insert(name.into(), lock_nesting_run(&g, &st, SimOptions::default(), steps, frozen));
+    }
+    let doc = serde_json::json!({
+        "device": g.device_string(),
+        "note": "v0.3 engine before the ADR-0023 port (git 62d9d04, unmodified src), wg 128; \
+                 x_off = n4000v 600 steps + 100 frozen sweeps, x_on = x_cmp 1500 + 200, x_on_dead = x_dead 600 + 100",
+        "hashes": hashes,
+    });
+    std::fs::write(lock_nesting_ref_path(), serde_json::to_string_pretty(&doc).unwrap()).unwrap();
+    println!("{doc}");
+}
+
+/// ADR-0023 §6.9 nesting (tests (a) and (b) of the engine port). Reference hashes were recorded from the
+/// unmodified v0.3 build (git 62d9d04) on this device (testdata/nesting_v03.json; ADR-0014: bit-exactness
+/// holds per build, backend and device, so another device skips the cross-build comparison), with the
+/// excitation law off (n4000v) and on (x_cmp, x_dead):
+/// (b) law off: hash-identical to the pre-port build;
+/// (a) law on with G1 = 0 and arm A: hash-identical too, both with the export's flag (ΔG computed here from
+///     the Track B χ draw) and with SimOptions (an explicit all-zero ΔG table in the export);
+/// and, as a control that the comparison has power, the law on at the default G1 = 9 changes the state.
+#[test]
+fn kinetic_lock_nesting() {
+    let g = need_gpu!();
+    let reff: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(lock_nesting_ref_path()).unwrap()).unwrap();
+    let same_device = reff["device"].as_str() == Some(g.device_string().as_str());
+    if !same_device {
+        println!("device differs from the reference ({}); skipping the cross-build comparison", reff["device"]);
+    }
+    for (name, fx, steps, frozen) in LOCK_NEST_CASES {
+        let st = fixture(fx);
+        // (b) law off
+        let off = lock_nesting_run(&g, &st, SimOptions::default(), steps, frozen);
+        if same_device {
+            assert_eq!(off, reff["hashes"][name], "{name}: law off differs from the pre-port v0.3 build");
+        }
+        // (a1) export flag, G1 = 0 override, ΔG from χ (Track B CHEM group-5 draw)
+        let mut st1 = st.clone();
+        st1.meta.law_kinetic_lock = true;
+        st1.meta.kinetic_lock_arm = Some("A".into());
+        st1.meta.other.entry("physics_overrides").or_insert(serde_json::json!({}))["G1"] = serde_json::json!(0.0);
+        {
+            let sim = GpuSim::new(g.clone(), &st1, Some(128)).unwrap();
+            assert!(sim.lock.on && !sim.lock.arm_f() && sim.lock.dg_source == "chi" && sim.lock.g1 == 0.0);
+            assert!(sim.lock.dg.iter().flatten().all(|&v| v == 0.0));
+            assert_eq!((sim.params.lock_on, sim.params.lock_armf, sim.params.kappa0), (1, 0, 0.0));
+            let chi = sim.lock.chi.clone().unwrap();
+            let seed = st.meta.chemistry["seed"].as_u64().unwrap();
+            assert_eq!(chi, ark_engine::philox::chi_track_b(seed, st.meta.k));
+        }
+        let on1 = lock_nesting_run(&g, &st1, SimOptions::default(), steps, frozen);
+        assert_eq!(on1, off, "{name}: law on (G1 = 0, arm A, export flag) differs from law off");
+        // (a2) SimOptions (CLI --law-kinetic-lock --kinetic-lock-arm A), explicit zero table
+        let mut st2 = st.clone();
+        st2.meta.dg = vec![vec![0.0; st.meta.k]; st.meta.k];
+        st2.meta.other.entry("physics_overrides").or_insert(serde_json::json!({}))["G1"] = serde_json::json!(0.0);
+        let o2 = SimOptions { law_kinetic_lock: true, kinetic_lock_arm: Some("A".into()), ..Default::default() };
+        assert_eq!(GpuSim::new_opts(g.clone(), &st2, o2.clone()).unwrap().lock.dg_source, "export");
+        let on2 = lock_nesting_run(&g, &st2, o2, steps, frozen);
+        assert_eq!(on2, off, "{name}: law on (G1 = 0, arm A, SimOptions) differs from law off");
+        if same_device {
+            assert_eq!(on1, reff["hashes"][name], "{name}: law on (G1 = 0, arm A) differs from the pre-port build");
+        }
+        // control: the default G1 = 9 does change the dynamics (every case has a locked pair)
+        {
+            let o9 = SimOptions { law_kinetic_lock: true, ..Default::default() };
+            let sim = GpuSim::new_opts(g.clone(), &st, o9.clone()).unwrap();
+            let maxdg = sim.lock.dg.iter().flatten().cloned().fold(0.0, f64::max);
+            assert!(maxdg > 1.0, "{name}: no locked pair to test with (max ΔG {maxdg})");
+            drop(sim);
+            let on9 = lock_nesting_run(&g, &st, o9, steps, frozen);
+            assert_ne!(on9["after_steps"]["bonds"], off["after_steps"]["bonds"], "{name}: G1 = 9 had no effect");
+        }
+        println!("{name}: law off == law on (G1 = 0, arm A) == pre-port v0.3 build: {}", same_device);
+    }
+}
+
+/// ADR-0023 §6.3 barrier values (test (c) of the engine port), evaluated by the kernels' own
+/// pair_barrier / swap_barrier (test kernel k_test_barrier), at the ADR's §9 numbers: G0 = 4, G0s = 3,
+/// a fully locked pair ΔG = G1 = 9, κ0 = 3.
+///   Form/Break of the locked pair: Λ = 0 -> 13, Λ = κ0 -> 10, Λ = 8 -> 5 (arm A) vs 10 (arm F);
+///   Swap breaking (or forming) it:   Λ̄ = 0 -> 12, Λ̄ = κ0 -> 9, Λ̄ = 8 -> 4 (arm A) vs 9 (arm F);
+/// plus unlocked pairs, the per-term cap with unequal Λs, Swap reversal symmetry (bit for bit), the
+/// clamp at 0, and with ΔG = 0 and arm A the v0.3 expressions bit for bit on random Λ.
+#[test]
+fn kinetic_lock_barrier_values() {
+    let g = need_gpu!();
+    let base = fixture("k_swap_locked"); // Track A, K = 3
+    assert_eq!(base.meta.k, 3);
+    let mut st = base.clone();
+    st.meta.physics.other.insert("G0".into(), serde_json::json!(4.0));
+    st.meta.physics.other.insert("G0s".into(), serde_json::json!(3.0));
+    st.meta.physics.other.insert("kappa0".into(), serde_json::json!(3.0));
+    st.meta.other.insert("physics_overrides".into(), serde_json::json!({"p_att": 0.2}));
+    st.meta.dg = vec![vec![0.0, 9.0, 0.0], vec![9.0, 0.0, 0.0], vec![0.0, 0.0, 0.0]];
+    let pair = |lam: f32, ti: u32, tj: u32| BarrierQuery::Pair { lam, ti, tj };
+    let swap = |lab: f32, lbc: f32, ta: u32, tb: u32, tc: u32| BarrierQuery::Swap { lab, lbc, ta, tb, tc };
+    // (query, arm A, arm F)
+    let cases: Vec<(BarrierQuery, f32, f32)> = vec![
+        (pair(0.0, 0, 1), 13.0, 13.0),
+        (pair(3.0, 0, 1), 10.0, 10.0),
+        (pair(8.0, 0, 1), 5.0, 10.0),
+        (pair(8.0, 1, 0), 5.0, 10.0),
+        (pair(20.0, 0, 1), 0.0, 10.0),
+        (pair(0.0, 1, 2), 4.0, 4.0),
+        (pair(3.0, 2, 2), 1.0, 1.0),
+        (pair(8.0, 0, 0), 0.0, 1.0),
+        (swap(0.0, 0.0, 0, 1, 2), 12.0, 12.0), // breaks the locked 0–1
+        (swap(0.0, 0.0, 2, 1, 0), 12.0, 12.0), // forms it (the reverse Swap)
+        (swap(3.0, 3.0, 0, 1, 2), 9.0, 9.0),
+        (swap(8.0, 8.0, 0, 1, 2), 4.0, 9.0),
+        (swap(8.0, 8.0, 2, 1, 0), 4.0, 9.0),
+        (swap(8.0, 0.0, 0, 1, 2), 8.0, 10.5), // per-term cap: F = 12 − (3 + 0)/2
+        (swap(0.0, 8.0, 2, 1, 0), 8.0, 10.5),
+        (swap(30.0, 0.0, 0, 1, 2), 0.0, 10.5),
+        (swap(1.0, 3.0, 1, 2, 2), 1.0, 1.0),   // unlocked: 3 − 2
+        (swap(8.0, 8.0, 2, 2, 1), 0.0, 0.0),   // unlocked, F: 3 − 3
+    ];
+    for arm in ["A", "F"] {
+        let opts = SimOptions { law_kinetic_lock: true, kinetic_lock_arm: Some(arm.into()), ..Default::default() };
+        let sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+        assert_eq!(sim.lock.arm, arm);
+        assert_eq!((sim.params.g0, sim.params.g0s), (4.0, 3.0));
+        let qs: Vec<BarrierQuery> = cases.iter().map(|c| c.0).collect();
+        let got = sim.gpu_barriers(&qs);
+        for (c, gv) in cases.iter().zip(&got) {
+            let want = if arm == "A" { c.1 } else { c.2 };
+            println!("arm {arm}: {:?} -> {gv} (want {want})", c.0);
+            assert_eq!(gv.to_bits(), want.to_bits(), "arm {arm}: {:?} gave {gv}, want {want}", c.0);
+        }
+        // Swap reversal symmetry, bit for bit, on random Λ (a <-> c exchanges Λab and Λbc)
+        let mut fwd = vec![];
+        let mut rev = vec![];
+        for i in 0..2000u32 {
+            let w = ark_engine::philox::philox4x32_10([i, 7, 0, 0], [3, 4]);
+            let lab = (w[0] >> 8) as f32 / 16_777_216.0 * 12.0;
+            let lbc = (w[1] >> 8) as f32 / 16_777_216.0 * 12.0;
+            let (ta, tb, tc) = (w[2] % 3, w[3] % 3, (w[2] >> 8) % 3);
+            fwd.push(swap(lab, lbc, ta, tb, tc));
+            rev.push(swap(lbc, lab, tc, tb, ta));
+        }
+        let (gf, gr) = (sim.gpu_barriers(&fwd), sim.gpu_barriers(&rev));
+        assert!(gf.iter().zip(&gr).all(|(a, b)| a.to_bits() == b.to_bits()), "arm {arm}: Swap barrier not reversal-symmetric");
+    }
+    // ΔG = 0, arm A: the v0.3 expressions, bit for bit (the §6.9 nesting at the level of the formula)
+    let mut st0 = st.clone();
+    st0.meta.dg = vec![vec![0.0; 3]; 3];
+    let sim = GpuSim::new_opts(g.clone(), &st0, SimOptions { law_kinetic_lock: true, ..Default::default() }).unwrap();
+    let (g0, g0s) = (sim.params.g0, sim.params.g0s);
+    let mut qs = vec![];
+    let mut want = vec![];
+    for i in 0..3000u32 {
+        let w = ark_engine::philox::philox4x32_10([i, 9, 0, 0], [5, 6]);
+        let lab = (w[0] >> 8) as f32 / 16_777_216.0 * 2f32.powi((w[2] % 5) as i32);
+        let lbc = (w[1] >> 8) as f32 / 16_777_216.0 * 2f32.powi((w[3] % 5) as i32);
+        qs.push(pair(lab, w[2] % 3, w[3] % 3));
+        want.push((g0 - lab).max(0.0));
+        qs.push(swap(lab, lbc, w[2] % 3, w[3] % 3, (w[2] >> 4) % 3));
+        want.push((g0s - 0.5 * (lab + lbc)).max(0.0));
+    }
+    let got = sim.gpu_barriers(&qs);
+    for (k, (a, b)) in got.iter().zip(&want).enumerate() {
+        assert_eq!(a.to_bits(), b.to_bits(), "ΔG = 0 arm A: {:?} gave {a}, v0.3 expression {b}", qs[k]);
+    }
+}
+
+/// Frozen sweeps from the fixture state; `expo` receives the bond table (by atom id) at the START of
+/// every sweep and returns that sweep's exposure counts; returns the summed exposures and the sim.
+fn lock_hazard_run(
+    g: &Arc<Gpu>,
+    st: &State,
+    opts: SimOptions,
+    nsweeps: u64,
+    expo: impl Fn(&[[i32; 4]]) -> Vec<u64>,
+) -> (Vec<u64>, GpuSim) {
+    let mut sim = GpuSim::new_opts(g.clone(), st, opts).unwrap();
+    let mut prev = st.bonds.clone();
+    let mut tot: Vec<u64> = vec![];
+    sim.frozen_bond_samples(nsweeps, 1, 500, |bonds| {
+        let e = expo(&prev);
+        if tot.is_empty() {
+            tot = vec![0; e.len()];
+        }
+        for (t, x) in tot.iter_mut().zip(e) {
+            *t += x;
+        }
+        prev.copy_from_slice(bonds);
+    });
+    (tot, sim)
+}
+
+fn motif_index(st: &State) -> Vec<Vec<usize>> {
+    st.meta.other["motif_index"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r.as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as usize).collect())
+        .collect()
+}
+
+/// Poisson agreement within k standard deviations.
+fn poisson_ok(n: u64, lam: f64, k: f64) -> bool {
+    (n as f64 - lam).abs() < k * lam.sqrt()
+}
+
+/// ADR-0023 M8 on the GPU (test (d) of the engine port): measured Break, Form and Swap hazards of a
+/// locked bond against the barrier prediction, arms A and F, from exact exposures (the bond table at the
+/// start of every frozen sweep). Fixtures from tools/make_lock_fixture.py (the oracle's M8 motifs).
+///   Break/Form (X–A, |N| = 1, ΔE_Break = +1): Break p_att·e^{−(1 + G‡)}, Form p_att·e^{−G‡},
+///     G‡ = max(0, G0 + ΔG − Λ_eff): bare 1 + 3 − 0 = 4; crowd (Λ = 5) arm A 3 + 3 − 5 = 1, arm F 3 + 3 − 3 = 3.
+///   Swap (a–b + c <-> a + b–c, ΔE = 0, only b's visit can Swap): p_att·¼·e^{−G‡} both ways,
+///     G‡ = max(0, G0s + max(ΔG_ab, ΔG_bc) − ½(Λab_eff + Λbc_eff)): locked 1 + 3 = 4, unlocked twin 1;
+///     crowd (Λab = Λbc = 5) arm A 3 + 3 − 5 = 1, arm F 3 + 3 − 3 = 3.
+#[test]
+fn kinetic_lock_hazards() {
+    let g = need_gpu!();
+    // ---- Break / Form
+    for (fx, arm, gs, nsweeps) in
+        [("k_break_bare", "A", 4.0f64, 5000u64), ("k_break_crowd", "A", 1.0, 2500), ("k_break_crowd", "F", 3.0, 2500)]
+    {
+        let st = fixture(fx);
+        let idx = motif_index(&st);
+        let m = idx.len() as u64;
+        let opts = SimOptions { kinetic_lock_arm: Some(arm.into()), ..Default::default() };
+        let (ex, sim) = lock_hazard_run(&g, &st, opts, nsweeps, |b| {
+            vec![idx.iter().filter(|r| b[r[0]][0] == r[1] as i32).count() as u64]
+        });
+        assert!(sim.lock.on && sim.lock.arm == arm && sim.lock.dg[0][1] == 3.0);
+        let (expo_b, expo_f) = (ex[0], m * nsweeps - ex[0]);
+        let ev = sim.read_events();
+        let k = st.meta.k;
+        let nb = ev.nbins;
+        let pair = |v: &Vec<u64>| v[(0 * k + 1) * nb..(0 * k + 1) * nb + nb].iter().sum::<u64>();
+        let (n_b, n_f) = (pair(&ev.brk), pair(&ev.form));
+        let pa = sim.attempt.p_att;
+        let (lam_b, lam_f) = (pa * (-(1.0 + gs)).exp() * expo_b as f64, pa * (-gs).exp() * expo_f as f64);
+        let dt = st.meta.physics.dt;
+        println!(
+            "{fx} arm {arm}: G‡ {gs}; breaks {n_b} vs {lam_b:.0}, forms {n_f} vs {lam_f:.0}; lifetime {:.3} τ \
+             (measured {:.3} τ)",
+            dt / (pa * (-(1.0 + gs)).exp()),
+            dt * expo_b as f64 / n_b.max(1) as f64
+        );
+        assert!(n_b > 300 && n_f > 300, "{fx} arm {arm}: too few events");
+        assert!(poisson_ok(n_b, lam_b, 4.0), "{fx} arm {arm}: breaks {n_b} vs {lam_b}");
+        assert!(poisson_ok(n_f, lam_f, 4.0), "{fx} arm {arm}: forms {n_f} vs {lam_f}");
+        assert_eq!(ev.totals[3], 0, "{fx}: unexpected Swaps");
+        let led = sim.read_ledger().unwrap();
+        assert_eq!(led.bad(), 0);
+        assert_eq!(led.q[Q_U], led.u_booked_fix(sim.u0_fix));
+    }
+    // ---- Swap
+    for (fx, arm, locked, gs, nsweeps) in [
+        ("k_swap_locked", "A", true, 4.0f64, 4500u64),
+        ("k_swap_locked", "A", false, 1.0, 1000),
+        ("k_swap_crowd", "A", true, 1.0, 1000),
+        ("k_swap_crowd", "F", true, 3.0, 2500),
+    ] {
+        let mut st = fixture(fx);
+        if !locked {
+            st.meta.dg = vec![vec![0.0; st.meta.k]; st.meta.k]; // unlocked twin (Track A table)
+        }
+        let idx = motif_index(&st);
+        let opts = SimOptions { kinetic_lock_arm: Some(arm.into()), ..Default::default() };
+        let (ex, sim) = lock_hazard_run(&g, &st, opts, nsweeps, |bd| {
+            let f = idx.iter().filter(|r| bd[r[1]][0] == r[0] as i32 && bd[r[2]][0] < 0).count() as u64;
+            let rv = idx.iter().filter(|r| bd[r[1]][0] == r[2] as i32 && bd[r[0]][0] < 0).count() as u64;
+            vec![f, rv]
+        });
+        let lock = sim.lock.dg[0][1].max(sim.lock.dg[1][2]);
+        assert_eq!(lock, if locked { 3.0 } else { 0.0 });
+        let ev = sim.read_events();
+        let k = st.meta.k;
+        let nb = ev.nbins;
+        let sw = |a: usize, b: usize, c: usize| {
+            let o = ((a * k + b) * k + c) * nb * nb;
+            ev.swap[o..o + nb * nb].iter().sum::<u64>()
+        };
+        let (n_f, n_r) = (sw(0, 1, 2), sw(2, 1, 0));
+        let h = sim.attempt.p_att * 0.25 * (-gs).exp();
+        println!(
+            "{fx} arm {arm} locked={locked}: G‡ {gs}; forward {n_f} vs {:.0}, reverse {n_r} vs {:.0}",
+            h * ex[0] as f64,
+            h * ex[1] as f64
+        );
+        assert!(n_f > 300 && n_r > 300, "{fx} arm {arm}: too few Swaps");
+        assert!(poisson_ok(n_f, h * ex[0] as f64, 4.0), "{fx} arm {arm} locked={locked}: forward {n_f}");
+        assert!(poisson_ok(n_r, h * ex[1] as f64, 4.0), "{fx} arm {arm} locked={locked}: reverse {n_r}");
+        assert_eq!(ev.totals[3], n_f + n_r);
+        let led = sim.read_ledger().unwrap();
+        assert_eq!(led.bad(), 0);
+        assert_eq!(led.q[Q_U], led.u_booked_fix(sim.u0_fix));
+    }
+}
+
+/// Bond count per unordered type pair (lo, hi), flattened lo·K + hi.
+fn pair_bond_counts(types: &[u32], bonds: &[[i32; 4]], k: usize) -> Vec<u64> {
+    let mut c = vec![0u64; k * k];
+    for (i, row) in bonds.iter().enumerate() {
+        for &j in row.iter().take_while(|&&j| j >= 0) {
+            if (i as i32) < j {
+                let (a, b) = (types[i] as usize, types[j as usize] as usize);
+                c[a.min(b) * k + a.max(b)] += 1;
+            }
+        }
+    }
+    c
+}
+
+/// ADR-0023 engine port test (e): statistical agreement with the oracle with the kinetic lock on (and the
+/// excitation law on), small driven systems (N = 1000, one hot vent), 12 run seeds × 3000 steps from the
+/// same state (oracle sequential order, engine coloured), references in testdata/<fx>/kref.json
+/// (tools/make_lock_fixture.py):
+///   k_cmp        Track B chemistry 6 (drawn χ; locked pairs (2,2), (2,3), (3,3)), G1 = 3, arm A;
+///   k_cmp_crowd  Track A X, A, catalyst C (λ_C(X,A) = κ0, Λ > κ0 common), G1 = 3, arms A and F.
+/// Compared per seed: §6.2 Form/Break/Swap totals, §6.7 flip up/down and coupled Form/Break, the mean
+/// excited count per type, and for every locked pair (ΔG ≥ 1) its mean bond count and Form / Break
+/// counts. Power check (oracle reference only): each locked pair's Form count moves by > 5 SE between
+/// G1 = 3 and the G1 = 0 twin, and the crowd's Form total by > 5 SE between arms A and F.
+#[test]
+fn kinetic_lock_matches_oracle() {
+    let g = need_gpu!();
+    let mut worst = 0.0f64;
+    for (fx, arms) in [("k_cmp", vec!["A"]), ("k_cmp_crowd", vec!["A", "F"])] {
+        let base = fixture(fx);
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata").join(fx);
+        let rf: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(dir.join("kref.json")).unwrap()).unwrap();
+        let (steps, every) = (rf["steps"].as_u64().unwrap(), rf["every"].as_u64().unwrap());
+        let k = base.meta.k;
+        assert!(base.meta.law_kinetic_lock && base.meta.law_excitation && base.meta.spec_version == "v0.4-draft");
+        let locked: Vec<(usize, usize)> =
+            (0..k).flat_map(|a| (a..k).map(move |b| (a, b))).filter(|&(a, b)| base.meta.dg[a][b] >= 1.0).collect();
+        assert!(!locked.is_empty());
+        let mut names: Vec<String> = ["§6.2 Form", "§6.2 Break", "§6.2 Swap", "flip up", "flip down", "coupled Form",
+                                      "coupled Break"].iter().map(|s| s.to_string()).collect();
+        names.extend((0..k).map(|t| format!("excited t{t}")));
+        for &(a, b) in &locked {
+            names.extend([format!("bonds ({a},{b})"), format!("Form ({a},{b})"), format!("Break ({a},{b})")]);
+        }
+        let cfg_of = |arm: &str, g1: f64| {
+            rf["configs"].as_array().unwrap().iter().find(|c| c["arm"] == arm && c["G1"].as_f64() == Some(g1)).unwrap()
+        };
+        let oracle_rows = |c: &serde_json::Value| -> Vec<Vec<f64>> {
+            c["runs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| {
+                    let f = |key: &str, i: usize| r[key][i].as_f64().unwrap();
+                    let mut o = vec![f("totals", 1), f("totals", 2), f("totals", 3)];
+                    o.extend([f("xtotals", 5), f("xtotals", 6), f("xtotals", 7), f("xtotals", 8)]);
+                    o.extend((0..k).map(|t| f("excited_mean", t)));
+                    for &(a, b) in &locked {
+                        o.push(r["pair_bonds_mean"][a][b].as_f64().unwrap());
+                        o.push(r["form_pairs"][a][b].as_f64().unwrap());
+                        o.push(r["break_pairs"][a][b].as_f64().unwrap());
+                    }
+                    o
+                })
+                .collect()
+        };
+        let stats = |v: &Vec<Vec<f64>>, i: usize| {
+            let n = v.len() as f64;
+            let m = v.iter().map(|r| r[i]).sum::<f64>() / n;
+            let sd = (v.iter().map(|r| (r[i] - m).powi(2)).sum::<f64>() / (n - 1.0)).sqrt();
+            (m, sd / n.sqrt())
+        };
+        let g1 = cfg_of("A", 3.0)["G1"].as_f64().unwrap();
+        // power checks on the oracle reference
+        {
+            let (on, off) = (oracle_rows(cfg_of("A", g1)), oracle_rows(cfg_of("A", 0.0)));
+            for (q, &(a, b)) in locked.iter().enumerate() {
+                let i = 7 + k + 3 * q + 1;
+                let ((m1, s1), (m0, s0)) = (stats(&on, i), stats(&off, i));
+                let z = (m1 - m0) / (s1 * s1 + s0 * s0).sqrt();
+                println!("{fx}: power, Form ({a},{b}) G1 = {g1}: {m1:.1} vs G1 = 0: {m0:.1} (z {z:+.1})");
+                assert!(z.abs() > 5.0, "{fx}: the lock does not move pair ({a},{b}) (z {z})");
+            }
+            if arms.contains(&"F") {
+                let fr = oracle_rows(cfg_of("F", g1));
+                let ((ma, sa), (mf, sf)) = (stats(&on, 0), stats(&fr, 0));
+                let z = (ma - mf) / (sa * sa + sf * sf).sqrt();
+                println!("{fx}: power, Form total arm A {ma:.0} vs arm F {mf:.0} (z {z:+.1})");
+                assert!(z.abs() > 5.0, "{fx}: arms A and F do not differ (z {z})");
+            }
+        }
+        for arm in arms {
+            let ora = oracle_rows(cfg_of(arm, g1));
+            let mut eng: Vec<Vec<f64>> = vec![];
+            for r in cfg_of(arm, g1)["runs"].as_array().unwrap() {
+                let seed = r["seed"].as_u64().unwrap();
+                let mut st = base.clone();
+                st.meta.run_seed = seed;
+                st.meta.move_key = ark_engine::philox::derive_key(seed, ark_engine::philox::PURPOSE_MOVE);
+                let opts = SimOptions { kinetic_lock_arm: Some(arm.into()), ..Default::default() };
+                let mut sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+                assert!(sim.lock.on && sim.lock.arm == arm && sim.lock.g1 == g1 && sim.lock.dg_source == "export");
+                let nsamp = (steps / every) as f64;
+                let mut exc = vec![0.0; k];
+                let mut pb = vec![0.0; k * k];
+                let ev0 = sim.read_events();
+                for _ in 0..steps / every {
+                    sim.advance(every);
+                    for (t, c) in excited_counts(&sim, &st).iter().enumerate() {
+                        exc[t] += *c as f64 / nsamp;
+                    }
+                    for (q, c) in pair_bond_counts(&st.types, &sim.read_bonds(), k).iter().enumerate() {
+                        pb[q] += *c as f64 / nsamp;
+                    }
+                }
+                // §8.3 on U_total: exact fixed-point identity; f32 vs f64 recompute ≤ 1e-6·max(|U|, N) (U ≈ 20 kT
+                // here from cancelling terms, so a relative test on U alone would measure f32 rounding of the parts)
+                let led = sim.read_ledger().unwrap();
+                assert_eq!(led.bad(), 0, "bad values / capacity overflow");
+                assert_eq!(led.q[Q_U], led.u_booked_fix(sim.u0_fix), "fixed-point identity on U_total broken");
+                let u = total_energy_f64(&st, &to_f64(&sim.read_positions()), &sim.read_bonds())
+                    + excited_energy_f64(&st.types, &sim.read_excited(), &st.meta.estar);
+                assert!((led.u() - u).abs() <= 1e-6 * u.abs().max(st.meta.n as f64), "U_total {} vs f64 {u}", led.u());
+                let x = sim.read_xevents().unwrap().totals;
+                let ev = sim.read_events();
+                let t = |i: usize| (ev.totals[i] - ev0.totals[i]) as f64;
+                let mut row = vec![t(1), t(2), t(3)];
+                row.extend([x[5], x[6], x[7], x[8]].map(|v| v as f64));
+                row.extend(exc);
+                let nb = ev.nbins;
+                for &(a, b) in &locked {
+                    let o = (a * k + b) * nb;
+                    let d = |v: &Vec<u64>, w: &Vec<u64>| (o..o + nb).map(|q| v[q] - w[q]).sum::<u64>() as f64;
+                    row.extend([pb[a * k + b], d(&ev.form, &ev0.form), d(&ev.brk, &ev0.brk)]);
+                }
+                eng.push(row);
+            }
+            for (i, nm) in names.iter().enumerate() {
+                let (me, se) = stats(&eng, i);
+                let (mo, so) = stats(&ora, i);
+                let z = (me - mo) / (se * se + so * so).sqrt().max(1e-9);
+                worst = worst.max(z.abs());
+                println!("{fx} arm {arm} {nm:>14}: engine {me:9.2} ± {se:6.2}   oracle {mo:9.2} ± {so:6.2}   z {z:+.2}");
+            }
+        }
+    }
+    println!("worst |z| = {worst:.2}");
+    assert!(worst < 4.0, "engine and oracle disagree (worst |z| = {worst:.2})");
+}
+
+/// ADR-0023 export bridge and flag semantics (CPU only), as the oracle's (simulation.py, run.py):
+/// Track B χ in the exports equals the engine's own CHEM group-5 draw; the export's ΔG (the oracle's
+/// table) equals G1·max(0, cos(χa + χb))^8 recomputed here (≤ 1e-12, and identical after the f32 cast the
+/// kernels use); arm F and a G1 override are refused with the law off; tampered tables are refused; a
+/// Track A chemistry without χ or ΔG cannot switch the law on; the flags survive a final-state round trip.
+#[test]
+fn kinetic_lock_export_contract() {
+    let st = fixture("k_cmp");
+    let m = &st.meta;
+    assert!(m.law_kinetic_lock && m.kinetic_lock_arm.as_deref() == Some("A") && m.spec_version == "v0.4-draft");
+    let seed = m.chemistry["seed"].as_u64().unwrap();
+    let draw = ark_engine::philox::chi_track_b(seed, m.k);
+    for (a, b) in draw.iter().zip(&m.chi) {
+        assert!((a - b).abs() <= 2.0 * f64::EPSILON * a.abs(), "χ {b} vs CHEM group-5 draw {a}");
+    }
+    let kl = m.kinetic_lock(false, None).unwrap();
+    assert!(kl.on && kl.arm == "A" && kl.g1 == 3.0 && kl.dg_source == "export" && kl.chi.is_some());
+    let f = ark_engine::philox::lock_table_from_chi(&m.chi, 3.0, 8);
+    let (mut worst, mut exact) = (0.0f64, 0);
+    for a in 0..m.k {
+        for b in 0..m.k {
+            worst = worst.max((f[a][b] - m.dg[a][b]).abs());
+            exact += (f[a][b].to_bits() == m.dg[a][b].to_bits()) as usize;
+            assert_eq!(f[a][b] as f32, m.dg[a][b] as f32, "ΔG[{a}][{b}] differs after the f32 cast");
+        }
+    }
+    println!("k_cmp: ΔG libm vs oracle (numpy): {exact}/{} entries bit-identical, worst |Δ| {worst:e}", m.k * m.k);
+    assert!(worst <= 1e-12);
+    assert_eq!(m.kinetic_lock(false, Some("F")).unwrap().arm, "F");
+    assert!(m.kinetic_lock(false, Some("B")).is_err());
+    // the export's table must follow the formula (Track B) and be symmetric and ≥ 0
+    let mut t = m.clone();
+    t.dg[2][3] += 1e-6;
+    assert!(t.kinetic_lock(false, None).is_err(), "asymmetric / off-formula table accepted");
+    let mut t = m.clone();
+    t.chi[0] += 1e-6;
+    assert!(t.kinetic_lock(false, None).is_err(), "tampered χ accepted");
+    let mut t = m.clone();
+    t.other.get_mut("physics_overrides").unwrap()["G1"] = serde_json::json!(4.0);
+    assert!(t.kinetic_lock(false, None).is_err(), "table at G1 = 3 accepted for G1 = 4");
+    t.dg.clear();
+    let kl4 = t.kinetic_lock(false, None).unwrap();
+    assert!(kl4.dg_source == "chi" && (kl4.dg[2][3] - 4.0 / 3.0 * m.dg[2][3]).abs() < 1e-12);
+    // law off: arm F and a G1 override are refused; zeros otherwise
+    let n = fixture("n4000").meta;
+    let off = n.kinetic_lock(false, None).unwrap();
+    assert!(!off.on && !off.arm_f() && off.dg.iter().flatten().all(|&v| v == 0.0));
+    assert!(n.kinetic_lock(false, Some("F")).is_err(), "arm F with the law off accepted");
+    let mut t = n.clone();
+    t.other.entry("physics_overrides").or_insert(serde_json::json!({}))["G1"] = serde_json::json!(0.0);
+    assert!(t.kinetic_lock(false, None).is_err(), "G1 override with the law off accepted");
+    // an old Track B export (no χ, no ΔG) can be switched on: χ re-derived, ΔG from the formula at G1 = 9
+    let on = n.kinetic_lock(true, Some("F")).unwrap();
+    assert!(on.on && on.arm_f() && on.g1 == 9.0 && on.kappa0 == 3.0 && on.dg_source == "chi");
+    assert_eq!(on.chi.unwrap(), ark_engine::philox::chi_track_b(n.chemistry["seed"].as_u64().unwrap(), n.k));
+    // Track A without χ or ΔG cannot switch the law on
+    let mut a = fixture("k_break_bare").meta;
+    assert_eq!(a.kinetic_lock(false, None).unwrap().dg[0][1], 3.0);
+    a.chi.clear();
+    a.dg.clear();
+    assert!(a.kinetic_lock(false, None).is_err());
+    let mut a = fixture("k_break_bare").meta;
+    a.dg[0][0] = -1.0;
+    assert!(a.kinetic_lock(false, None).is_err(), "negative ΔG accepted");
+    // spec labels (oracle run.py)
+    assert_eq!(ark_engine::spec_version(false, false), "v0.2.3");
+    assert_eq!(ark_engine::spec_version(true, false), "v0.3-draft");
+    assert_eq!(ark_engine::spec_version(false, true), "v0.4-draft");
+    assert_eq!(ark_engine::spec_version(true, true), "v0.4-draft");
+    // final-state round trip keeps the flags, the arm, χ and ΔG
+    let tmp = std::env::temp_dir().join(format!("ark_lock_rt_{}", std::process::id()));
+    let pos: Vec<[f32; 2]> = st.pos.iter().map(|p| [p[0] as f32, p[1] as f32]).collect();
+    let mut stf = st.clone();
+    stf.meta.kinetic_lock_arm = Some("F".into());
+    stf.write_with(&tmp, &pos, &st.bonds, Some(&st.exc), 7).unwrap();
+    let back = State::load(&tmp).unwrap();
+    assert!(back.meta.law_kinetic_lock && back.meta.kinetic_lock_arm.as_deref() == Some("F"));
+    assert_eq!((back.meta.chi.clone(), back.meta.dg.clone()), (m.chi.clone(), m.dg.clone()));
+    assert!(back.meta.kinetic_lock(false, None).unwrap().arm_f());
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// ADR-0023 (§10.5): with the lock on (arm F, excitation on, catalysts that engage the cap), runs are
+/// bit-identical across workgroup size, submit chunking, reorder schedule and subgroup vs workgroup
+/// reductions, and repeat bit for bit.
+#[test]
+fn kinetic_lock_determinism() {
+    let g = need_gpu!();
+    let st = fixture("k_cmp_crowd");
+    let run = |wg: u32, chunk: u32, reorder: u32, sg: bool| {
+        let opts =
+            SimOptions { wg: Some(wg), subgroups: Some(sg), kinetic_lock_arm: Some("F".into()), ..Default::default() };
+        let mut sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+        assert!(sim.lock.arm_f() && sim.params.kappa0 == 3.0);
+        sim.steps_per_submit = chunk;
+        sim.reorder_every = reorder;
+        sim.advance(1500);
+        state_hashes_x(&sim)
+    };
+    let a = run(64, 250, 200, true);
+    assert_eq!(a, run(64, 250, 200, true), "repeat differs");
+    for (wg, chunk, reorder, sg) in [(256, 37, 7, false), (128, 1, 0, true), (32, 50, 13, true)] {
+        assert_eq!(a, run(wg, chunk, reorder, sg), "wg {wg}, chunk {chunk}, reorder {reorder}, subgroups {sg}");
+    }
 }

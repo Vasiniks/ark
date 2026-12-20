@@ -20,6 +20,8 @@ Status (2026-12-19):
 - Phase 2 design, detailed-balance argument and results: `PHASE2.md`.
 - 2026-12-20: the ADR-0022 excitation law (PROPOSED, spec v0.3-draft) is ported; it is off
   unless the export or `--law-excitation` switches it on (see "Excitation law" below).
+- 2026-12-20: the ADR-0023 kinetic-lock law (PROPOSED, spec v0.4-draft, arms A and F) is ported; it
+  is off unless the export or `--law-kinetic-lock` switches it on (see "Kinetic-lock law" below).
 
 ## Build, test, run
 
@@ -271,6 +273,58 @@ p_x = 0 gives the same state.
     heat in the histogram, and the e round trip. It also checks xpair against the §6.7 counters
     (totals and per type pair), profile exc against e, and that the profile readbacks leave the
     trajectory bit-identical.
+
+## Kinetic-lock law (ADR-0023, spec v0.4-draft; PROPOSED)
+
+Off by default. With it off, and with it on at G1 = 0 and arm A, the engine is the v0.3 engine bit for
+bit: test `kinetic_lock_nesting` compares both against hashes recorded from the pre-port build
+(`testdata/nesting_v03.json`, git 62d9d04, this device only, ADR-0014), with the excitation law off
+(n4000v) and on (x_cmp, x_dead).
+
+- **Switching it on.** An export made with the law on (`meta.json` `"law_kinetic_lock": true` and
+  `"kinetic_lock_arm"`, from `export_oracle_state.py --law-kinetic-lock [--kinetic-lock-arm F]`,
+  `export_from_run.py` of a lock-on oracle run, or `tools/make_lock_fixture.py`) always runs with it.
+  `ark-engine run|sample|bench --law-kinetic-lock [--kinetic-lock-arm A|F]` switches it on for any
+  export that carries χ or ΔG; `--kinetic-lock-arm` also overrides the arm of a lock-on export. As in
+  the oracle, arm F and a `G1` override are refused with the law off. config.json then records
+  `spec_version` "v0.4-draft" (with or without the excitation law), `law_kinetic_lock`, a
+  `kinetic_lock` block (G1, arm, χ, ΔG, dG_source, kappa0_cap, law_excitation, engine_support) and the
+  candidate-law line; the final state carries the flags, the arm, χ and ΔG.
+- **Constants.** ΔG[K][K] is the export's `"dG"`: the oracle Simulation's own table, written for every
+  export that can carry it (Track B: the §3.7 formula on the CHEM group-5 χ draw at the export's G1;
+  Track A: the designed angles or table). The engine re-derives the Track B χ (`philox::chi_track_b`)
+  and refuses a mismatch, refuses a Track B table that is not G1·max(0, cos(χa + χb))^8 (≤ 1e-12), and
+  refuses any table that is not K×K, finite, ≥ 0 and exactly symmetric. Without a table (old exports
+  forced on) it computes ΔG from χ with the platform libm (bit-identical to numpy on the fixtures, test
+  `kinetic_lock_export_contract`). G1 (default 9) and κ0 (default 3) come from physics /
+  physics_overrides. ΔG sits in `tables[736..800]` as f32 (zeros with the law off); arm F and κ0 are
+  the former uniform padding words `lock_armf`, `kappa0` (0 with the law off or arm A, so the uniform
+  bytes are unchanged).
+- **Kernels.** `pair_barrier` (Form/Break, in `k_rxn_prep`) = max(0, G0 + ΔG[ti][tj] − Λ_eff);
+  `swap_barrier` (in `k_react`, both the recorded and the recomputed Λ path) = max(0, G0s +
+  max(ΔG[ta][tb], ΔG[tb][tc]) − ½(Λab_eff + Λbc_eff)); arm F caps each Λ term at κ0. The operation order
+  is the oracle's. Metal compiles with fast math by default (wgpu does not turn it off); nesting still
+  holds bit for bit because G0 + (0 − Λ) = G0 − Λ exactly and ½(Λab + Λbc) is an exact halving, so
+  neither reassociation nor a fused multiply-add can change the G1 = 0 values (and the hash test
+  confirms it). The §6.7 coupled barrier (G_x − Λ̂) is unchanged.
+- **Cost.** None measurable per step. At N = 10⁴ (chemistry 1, one vent, `ark-engine bench`, wg 128,
+  3000 timed steps, 3 repeats, spread ≤ 0.3%) the engine runs 3555 steps/s with the law off and 3550
+  with it on at G1 = 0 (the same trajectory, so the same work); with the excitation law, 2499 vs 2501.
+  At G1 = 9 it runs faster: 3768 (arm A) and 3820 (arm F) steps/s, or 2610 and 2637 with excitation,
+  because locked pairs accept 3.4× (arm A) to 6.4× (arm F) fewer reactions in this chemistry.
+- **Tests.** In `tests/gpu_validation.rs`, fixtures from `tools/make_lock_fixture.py`:
+  - `kinetic_lock_nesting`: (a) law on, G1 = 0, arm A and (b) law off, both equal to the pre-port
+    hashes, excitation off and on; and G1 = 9 does change the state (power);
+  - `kinetic_lock_barrier_values`: the kernels' barrier functions at the §9 numbers (Form/Break 13, 10,
+    5 vs 10; Swap 12, 9, 4 vs 9 for arms A vs F), the per-term cap, Swap reversal symmetry bit for bit,
+    and at ΔG = 0, arm A the v0.3 expressions bit for bit;
+  - `kinetic_lock_hazards` (oracle M8): locked Break, Form and Swap hazards from exact exposures, bare and
+    with a catalyst crowd (Λ = 5 > κ0), arms A and F, plus an unlocked Swap twin;
+  - `kinetic_lock_matches_oracle`: 12 seeds × 3000 steps against `testdata/k_cmp/kref.json` (Track B
+    chemistry 6, arm A) and `testdata/k_cmp_crowd/kref.json` (Track A crowd, arms A and F), excitation on;
+    with power checks from the oracle reference (G1 = 3 vs the G1 = 0 twin, arm A vs F);
+  - `kinetic_lock_determinism`: arm F, excitation on, bit-identical across launch settings;
+  - `kinetic_lock_export_contract` (CPU): χ / ΔG contract, refusals, round trip.
 
 ## Validation (essential checks; numbers from 2026-12-19, M2 Pro)
 

@@ -106,9 +106,55 @@ pub struct Meta {
     /// designed values (written by engine/tools/ark_export.py). Empty when not exported.
     #[serde(default, rename = "Estar", skip_serializing_if = "Vec::is_empty")]
     pub estar: Vec<f64>,
+    /// ADR-0023 (spec v0.4-draft, PROPOSED): the kinetic-lock law is on in this export (oracle
+    /// RunConfig.law_kinetic_lock). Absent = off; old exports read unchanged.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub law_kinetic_lock: bool,
+    /// ADR-0023 §6.3 arm ("A" or "F"; oracle RunConfig.kinetic_lock_arm), written with the law on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kinetic_lock_arm: Option<String>,
+    /// §3.1 kinetic angle χ_t per type: Track B the oracle's CHEM group-5 draw, Track A the designed
+    /// values (absent for a Track A chemistry that gives only a ΔG table).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub chi: Vec<f64>,
+    /// §3.7 lock table ΔG[K][K] (≥ 0, symmetric): the oracle Simulation's own table with the law on,
+    /// else the one it would use (the formula at the export's G1, or a Track A table). Empty when the
+    /// chemistry gives neither χ nor a table.
+    #[serde(default, rename = "dG", skip_serializing_if = "Vec::is_empty")]
+    pub dg: Vec<Vec<f64>>,
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
 }
+
+/// §3.7 / §6.3 resolved kinetic-lock law of a run (ADR-0023, spec v0.4-draft).
+#[derive(Clone, Debug, PartialEq)]
+pub struct KineticLock {
+    /// Law on: Form/Break G‡ = max(0, G0 + ΔG − Λ_eff), Swap G‡ = max(0, G0s + max(ΔG_ab, ΔG_bc) − ½(Λab_eff + Λbc_eff)).
+    pub on: bool,
+    /// "A" (Λ_eff = Λ) or "F" (Λ_eff = min(Λ, κ0), per Λ term).
+    pub arm: String,
+    /// §9 G1 (the export's physics / physics_overrides; default 9). Enters only a ΔG computed from χ.
+    pub g1: f64,
+    /// §3.4 κ0, the arm-F cap.
+    pub kappa0: f64,
+    /// ΔG[K][K] used by the kernels (zeros with the law off).
+    pub dg: Vec<Vec<f64>>,
+    /// χ_t (None: a Track A table without angles, or the law off).
+    pub chi: Option<Vec<f64>>,
+    /// Where ΔG came from: "export" (the oracle's table in meta.json) or "chi" (computed here).
+    pub dg_source: String,
+}
+
+impl KineticLock {
+    pub fn arm_f(&self) -> bool {
+        self.on && self.arm == "F"
+    }
+}
+
+/// §9 (v0.4-draft) default G1 = G_x + κ0 − G0 = 9 (ADR-0023; an anchor, not recomputed).
+pub const G1_DEFAULT: f64 = 9.0;
+/// §3.4 default κ0.
+pub const KAPPA0_DEFAULT: f64 = 3.0;
 
 /// §2.5 / §6.7 resolved excitation law of a run (ADR-0022, spec v0.3-draft).
 #[derive(Clone, Debug, PartialEq)]
@@ -252,6 +298,108 @@ impl Meta {
             bail!("§9: G_x = {g_x} must be finite and ≥ 0");
         }
         Ok(Excitation { on, p_x, test_override, g_x, estar: self.estar.clone() })
+    }
+}
+
+impl Meta {
+    /// ADR-0023 §3.7 / §6.3 (spec v0.4-draft): the law is on if the export says so or `force_on`
+    /// (CLI --law-kinetic-lock). The arm is `arm` (CLI --kinetic-lock-arm), else the export's, else
+    /// "A". As in the oracle (simulation.py): arm F and a G1 override are refused with the law off.
+    /// ΔG is the export's table (the oracle's own), else G1·max(0, cos(χa + χb))^n_cat from χ (the
+    /// export's, or the Track B CHEM group-5 draw). Track B: χ must equal the group-5 draw and the
+    /// table the formula (≤ 1e-12 relative, libm vs numpy); every table must be K×K, finite, ≥ 0 and
+    /// exactly symmetric.
+    pub fn kinetic_lock(&self, force_on: bool, arm: Option<&str>) -> Result<KineticLock> {
+        let on = self.law_kinetic_lock || force_on;
+        let arm = arm.map(|s| s.to_string()).or_else(|| self.kinetic_lock_arm.clone()).unwrap_or_else(|| "A".into());
+        let arm = arm.to_uppercase();
+        if arm != "A" && arm != "F" {
+            bail!("ADR-0023: kinetic_lock_arm must be A or F, got {arm:?}");
+        }
+        let g1 = self.num("G1").unwrap_or(G1_DEFAULT);
+        let kappa0 = self.num("kappa0").unwrap_or(KAPPA0_DEFAULT);
+        let k = self.k;
+        if !on {
+            if arm == "F" {
+                bail!("kinetic_lock_arm 'F' given but the kinetic-lock law (law_kinetic_lock) is off");
+            }
+            if self.physics_overrides().contains_key("G1") {
+                bail!("G1 override given but the kinetic-lock law (law_kinetic_lock) is off");
+            }
+            return Ok(KineticLock {
+                on,
+                arm,
+                g1,
+                kappa0,
+                dg: vec![vec![0.0; k]; k],
+                chi: None,
+                dg_source: "off".into(),
+            });
+        }
+        if !(g1 >= 0.0 && g1.is_finite()) {
+            bail!("§9: G1 = {g1} must be finite and ≥ 0");
+        }
+        if !(kappa0 >= 0.0 && kappa0.is_finite()) {
+            bail!("§3.4: κ0 = {kappa0} must be finite and ≥ 0");
+        }
+        let track_b = self.chemistry.get("track").and_then(|v| v.as_str()) == Some("B");
+        let n_cat = self.num("n_cat").unwrap_or(8.0) as i32;
+        let chi = if !self.chi.is_empty() {
+            if self.chi.len() != k {
+                bail!("§3.1: export has {} kinetic angles, K = {k}", self.chi.len());
+            }
+            Some(self.chi.clone())
+        } else if track_b {
+            let seed = self.chemistry.get("seed").and_then(|v| v.as_u64()).unwrap_or(self.chem_seed);
+            Some(crate::philox::chi_track_b(seed, k))
+        } else {
+            None
+        };
+        if track_b {
+            let seed = self.chemistry.get("seed").and_then(|v| v.as_u64()).unwrap_or(self.chem_seed);
+            let draw = crate::philox::chi_track_b(seed, k);
+            let c = chi.as_ref().unwrap();
+            if draw.iter().zip(c).any(|(a, b)| (a - b).abs() > 2.0 * f64::EPSILON * a.abs()) {
+                bail!("§3.1: export χ {c:?} is not the CHEM group-5 draw {draw:?} of chemistry seed {seed}");
+            }
+        }
+        let (dg, src) = if !self.dg.is_empty() {
+            (self.dg.clone(), "export")
+        } else if let Some(c) = &chi {
+            (crate::philox::lock_table_from_chi(c, g1, n_cat), "chi")
+        } else {
+            bail!(
+                "ADR-0023 §3.1: the kinetic-lock law needs the lock table dG[K][K] or the angles chi in the export \
+                 (a Track A chemistry must give chi or dG); re-export with engine/tools"
+            );
+        };
+        if dg.len() != k || dg.iter().any(|r| r.len() != k) {
+            bail!("§3.7: lock table must be {k}×{k}");
+        }
+        for a in 0..k {
+            for b in 0..k {
+                let v = dg[a][b];
+                if !(v >= 0.0 && v.is_finite()) {
+                    bail!("§3.7: lock ΔG[{a}][{b}] = {v} must be finite and ≥ 0");
+                }
+                if v.to_bits() != dg[b][a].to_bits() {
+                    bail!("§3.7: lock table must be symmetric (bit-exact): ΔG[{a}][{b}] = {v} vs {}", dg[b][a]);
+                }
+            }
+        }
+        // Track B: the table must follow the §3.7 formula at this G1 (the oracle draws it so)
+        if track_b && src == "export" {
+            let f = crate::philox::lock_table_from_chi(chi.as_ref().unwrap(), g1, n_cat);
+            for a in 0..k {
+                for b in 0..k {
+                    if (f[a][b] - dg[a][b]).abs() > 1e-12 * g1.max(1.0) {
+                        bail!("§3.7: export ΔG[{a}][{b}] = {} is not G1·max(0, cos(χa+χb))^n = {} (G1 = {g1})",
+                              dg[a][b], f[a][b]);
+                    }
+                }
+            }
+        }
+        Ok(KineticLock { on, arm, g1, kappa0, dg, chi, dg_source: src.into() })
     }
 }
 
