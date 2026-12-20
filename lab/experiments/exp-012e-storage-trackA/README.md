@@ -115,6 +115,26 @@ The crowd set, which is descriptive, should show A failing and F storing. That i
 ## Pass / fail thresholds
 The rows above. Persistence needs S(100) ≥ 0.5 with CI_lo ≥ 0.4. The excess needs the 0.05 relative floor and z ≥ 3. The check in row 1 uses |z| > 3.
 
+## Implementation notes (pre-run; no experiment data seen)
+**Tool:** `engine/tools/exp012e.py`, selftest 60/60 (64 before D1 removed 4 export checks). Exports are in runs/exp-012e-exports/.
+
+**Smoke:**
+- (a) At 20 τ, lock off is bit-identical to lock on at G₁ = 0 with arm A: positions, bonds, e, all snapshots and rxn_hist.
+- (b) The locked run's ledger closes exactly. Far plain X–A Forms drop from 7342 at G₁ = 0 to 2 at G₁ = 9, while X–X Forms are not suppressed.
+- (d) A run continued from a 10 τ final state is bit-identical to an unbroken 20 τ run.
+- (c) Throughput with 4 concurrent jobs: 1350–1390 steps/s per job, 5200–5450 in aggregate. 26 runs would take 4.0–4.2 h.
+
+**Resolved ambiguities** (the full list is in the tool's docstrings):
+1. The pilot runs are separate 0–500 τ directories. The main runs continue them from the pilot's final state.
+2. Snapshots come from one run at a 1 τ interval, with live pruning to the keep set (241 per main run).
+3. S_k is pooled as Σ survivors / Σ bonds over 30 (seed, window) units.
+4. Stock = far X–A (by midpoint) / far X (by position). Blocks are (t0, t0 + 100], following exp-012c's end-labelled rule. z ≥ +3 with the sign kept.
+5. The row 1 gradient check: for each decisive E condition, X–A per X near (d < ℓ_S) minus far, as paired blocks, then t → z. Any |z| > 3 gives row 1; there is no multiplicity correction.
+6. R2a drift = (last 500 τ − first 500 τ) / mean of the E, G₁ = 9 stock.
+7. R2b uses the gross coupled X–A Forms per far X per τ, from `xpair` in rxn_hist (far bins by bin centre, r ≥ 14.4σ). Births = coupled + plain + Swap-gained. The flag applies to the adopted arm.
+8. The control and the reduced crowd set have no G₁ = 0 twin, so their excess is D − E at G₁ = 9 (df 14). It is descriptive.
+9. KM births are taken from the 1 τ snapshots in [2900, 3000] τ, censored at 3000 τ.
+
 ## Pre-run amendments (prereg review; added before any run)
 - **R1. Continuity and independence.**
   - A bond counts as surviving a window only if it is present, with the same atom pair, at **every** 10 τ snapshot from t to t + 100 τ.
@@ -136,6 +156,8 @@ The rows above. Persistence needs S(100) ≥ 0.5 with CI_lo ≥ 0.4. The excess 
 - **R6. Closing the f_C loop.** In the Result, report the measured distribution of n (C atoms within r_cat) and of Λ at far X–A bonds in the decisive set, against the Poisson μ = 0.20 and the target P(Λ ≥ 2κ₀) = 0.018. Note any tail heavier than Poisson.
 
 ## Deviations (added after running; never edit the sections above)
+
+- **D1 (2026-12-20 11:29). The preregistered budget fallback is applied before any run.** The measured 4-job throughput projects 26 runs at 4.0–4.2 h, above the 4 h trigger in "Compute budget". As written there, the crowd set is cut to its arm A/F × G₁ = 9 × D/E runs: 4 instead of 8, 22 runs in total, projected 3.4–3.5 h. The crowd set is descriptive, so no decision input changes. Without its G₁ = 0 twins, the crowd excess is reported as D − E at G₁ = 9.
 
 ## Result
 Not run.
