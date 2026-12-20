@@ -79,7 +79,10 @@ RUN_STEPS = 4_300_000                                   # 4300 τ past the start
 END_STEP = START_STEP + RUN_STEPS
 REACH_WIN = (1000.0, 4300.0)                            # τ past the start: reach, use, P_far, λ_x, pilot
 LATE_WIN = (2300.0, 4300.0)                             # τ past the start: organisation
-UNIT_TAU = 200.0                                        # bootstrap / pairing unit (acceptance review R4)
+UNIT_TAU = 200.0                                        # pairing unit of O1–O3 (acceptance review R4); pilot G1
+REACH_UNIT_TAU = 400.0                                  # README D2 R1: reach, P_far, U_far and H_x G1 inference
+U_SHIFT = 1e-6                                          # README D2 R2: U_far sensitivity shift (per atom per τ)
+XTC_TAU = 200.0                                         # README D2 R3: excited-fraction time course step
 SNAP_EVERY = 20_000                                     # snapshots every 20 τ; only the late window is kept
 HIST_BLOCK_TAU = 25.0
 N_BOOT = 10_000
@@ -1013,16 +1016,22 @@ def d0_dir(chem, root=None):
     return None, "missing"
 
 
-def cmd_analyze(with_extension=False, out_dir=None, root=None):
+def cmd_analyze(with_extension=False, out_dir=None, root=None, only=None):
+    """README "Measurements" with Deviation D2: 400 τ units for reach / P_far / U_far / H_x G1 (R1); G1 decides on
+    H_x only (vent uptake and near release, both pilots), the use-flux G1 is descriptive; U_far also with the
+    +1e-6 shift (R2); excited-fraction time course (R3). Organisation: 10 paired 200 τ blocks, t(9). `only`: restrict
+    the chemistries (dry runs)."""
     root = root or RUNS
     out_dir = pathlib.Path(out_dir or EXP_DIR)
     t_start = time.time()
     pj = out_dir / "pilot-diagnostics.json"
     if not pj.exists():
+        pj = EXP_DIR / "pilot-diagnostics.json"
+    if not pj.exists():
         raise SystemExit("pilot-diagnostics.json missing: analyze --pilot first (README: commit it before this)")
-    pilot = json.loads(pj.read_text())
-    g1 = bool(pilot["G1_pass_all_pilots"])
     chems = list(PILOT) + [c for c in MAIN if X.run_done(root / run_id("D", c), END_STEP)]
+    if only is not None:
+        chems = [c for c in chems if c in only]
     dropped = [c for c in MAIN if c not in chems]
     if with_extension:
         chems += [c for c in EXTENSION if X.run_done(root / run_id("D", c), END_STEP)]
@@ -1030,15 +1039,22 @@ def cmd_analyze(with_extension=False, out_dir=None, root=None):
     geo = Y.geometry()
     rng = np.random.Generator(np.random.PCG64(BOOT_SEED))
     per = []
-    for c in chems:
+    for c in chems:           # the pilots come first: G1 (H_x, 400 τ, README D2) is known before the main set
         D = load_reach(c, "D", root)
         E = load_reach(c, "E", root) if c in PILOT else None
-        if c not in PILOT and not g1:
-            E = None       # row 1 decides anyway; h_E = 0 is only valid with pilot G1 (README)
-        r = chem_reach(D, E, geo, rng)
+        r = chem_reach(D, E, geo, rng, unit=REACH_UNIT_TAU)
+        if E is not None:
+            r["G1"]["use_flux"]["decides"] = False          # README D2 R1: descriptive only
+            r["G1"]["decides_on"] = "H_x vent uptake and near release (README D2)"
         r.update({"chem": c, "stratum": sw["stratum"][c], "weight": sw["weights"][c],
-                  "h_E_source": "E arm" if E is not None else "0 (pilot G1)", "lambda_x": excess_efold(D, geo)})
+                  "h_E_source": "E arm" if E is not None else "0 (pilot G1, README D2 R2)",
+                  "lambda_x": excess_efold(D, geo)})
+        u = r["U_far"]
+        u["shifted_sensitivity"] = {"shift": U_SHIFT, "U": u["U"] + U_SHIFT,
+                                    "ci95": [x + U_SHIFT for x in u["ci95"]]} if E is None else None
         per.append(r)
+    g1_chems = [r for r in per if r["chem"] in PILOT]
+    g1 = bool(len(g1_chems) == len(PILOT) and all(r["G1"]["pass"] for r in g1_chems))
     wt = np.array([r["weight"] for r in per])
     det = np.array([r["source_detected"] for r in per])
     ell = np.array([r["ell_x"] for r in per])
@@ -1046,6 +1062,12 @@ def cmd_analyze(with_extension=False, out_dir=None, root=None):
     med = two_level(ell, ellb, wt, det, rng, stat="median") if det.any() else None
     pooled_U = two_level(np.array([r["U_far"]["U"] for r in per]), np.array([r["U_far"]["_b"] for r in per]),
                          wt, np.ones(len(per), bool), rng, stat="mean")
+    shift_vec = np.array([0.0 if r["chem"] in PILOT else U_SHIFT for r in per])   # E-measured U_E: no shift
+    pooled_U["shifted_sensitivity"] = {
+        "shift_main_only": U_SHIFT, "U": float((wt * (np.array([r["U_far"]["U"] for r in per]) + shift_vec)).sum()
+                                             / wt.sum()),
+        "ci95": [pooled_U["ci95"][0] + float((wt * shift_vec).sum() / wt.sum()),
+                 pooled_U["ci95"][1] + float((wt * shift_vec).sum() / wt.sum())]}
     pooled_P = {k: two_level(np.array([r["P_far"][k]["P_far"] for r in per]),
                              np.array([r["P_far"][k]["_b"] for r in per]), wt, np.ones(len(per), bool), rng, stat="mean")
                 for k in ("H", "H_x")}
@@ -1075,12 +1097,30 @@ def cmd_analyze(with_extension=False, out_dir=None, root=None):
     effects = [c for c in chems if org.get(c, {}).get("effect")]
     extended = bool(with_extension and any(c in chems for c in EXTENSION))
     dec = decide(g1, smoke_flag(), [r["S_x_z"] for r in per if r["chem"] in PILOT], med, effects, extended)
+    # README D2 R2: the U_far shift cannot change the row (decide() takes no U_far input); stated and checked
+    dec_shift = decide(g1, smoke_flag(), [r["S_x_z"] for r in per if r["chem"] in PILOT], med, effects, extended)
+    u_shift_check = {"row_as_is": dec["row"], "row_with_shift": dec_shift["row"],
+                     "row_changes": dec_shift != dec, "why": "no row condition depends on U_far (decide() has no "
+                                                             "U_far input)"}
+    xtc = {}
+    for c in chems:
+        xtc[str(c)] = {"D": excited_timecourse(load_run(root / run_id("D", c)), geo)}
+        if c in PILOT:
+            xtc[str(c)]["E"] = excited_timecourse(load_run(root / run_id("E", c)), geo)
     doc = {"id": "exp-012c", "analysis_git_commit": X.git_commit(), "chemistries": chems, "dropped_main": dropped,
            "extended": extended, "strata": sw["stratum"], "weights": sw["weights"],
-           "constants": {"ELL_S": ELL_S, "REACH_WIN": REACH_WIN, "LATE_WIN": LATE_WIN, "UNIT_TAU": UNIT_TAU,
+           "deviations_applied": ["D2: R1 400 τ units for reach / P_far / U_far / H_x G1; use-flux G1 descriptive; "
+                                  "R2 U_far +1e-6 sensitivity; R3 excited-fraction time course"],
+           "U_far_shift_row_check": u_shift_check,
+           "excited_fraction_timecourse": xtc,
+           "constants": {"ELL_S": ELL_S, "REACH_WIN": REACH_WIN, "LATE_WIN": LATE_WIN, "UNIT_TAU_ORG": UNIT_TAU,
+                         "UNIT_TAU_REACH": REACH_UNIT_TAU, "U_SHIFT": U_SHIFT,
                          "BOOT_SEED": BOOT_SEED, "N_BOOT": N_BOOT, "SOURCE_Z": SOURCE_Z, "ORG_DELTA": ORG_DELTA,
                          "ORG_Z": ORG_Z, "G_X": G_X},
-           "pilot_G1": g1, "smoke_px0_identical": smoke_flag(),
+           "pilot_G1": g1, "pilot_G1_rule": "H_x vent uptake and near release, both pilots, 400 τ units (README D2 R1)",
+           "pilot_G1_z": {str(r["chem"]): {k: r["G1"][k]["z"] for k in ("E_vent_uptake", "E_near_release", "use_flux")}
+                          for r in g1_chems},
+           "smoke_px0_identical": smoke_flag(),
            "headline": {"median_ell_x": med, "P_far_pooled": pooled_P, "U_far_pooled": pooled_U,
                         "undetected_sources": [r["chem"] for r in per if not r["source_detected"]],
                         "organisation_effects": effects},
@@ -1093,8 +1133,44 @@ def cmd_analyze(with_extension=False, out_dir=None, root=None):
         plots(strip(doc), geo, out_dir / "media")
     except Exception as e:     # not a decision input
         print(f"plots failed: {e}")
+    try:
+        plot_xtc(xtc, out_dir / "media")
+    except Exception as e:     # not a decision input
+        print(f"excited time-course plot failed: {e}")
     print(json.dumps(strip({"decision": dec, "headline": doc["headline"]}), indent=1, default=float))
     return doc
+
+
+def excited_timecourse(R, geo, step=XTC_TAU):
+    """README D2 R3: excited fraction (all types) over the whole run in 200 τ steps, overall and bulk (d > 15 σ)."""
+    ids = np.floor((R.t0 - R.t0[0]) / step + 1e-9).astype(int)
+    out = {"t_past_start": [float(u * step) for u in range(ids.max() + 1)]}
+    for zone, b in (("all", np.arange(len(geo["d"]))), ("bulk", geo["bulk"])):
+        et = to_units((R.exc[:, :, b].sum((1, 2))) * R.tau, ids)
+        at = to_units((R.At[:, :, b].sum((1, 2))) * R.tau, ids)
+        out[zone] = (et / at).tolist()
+    return out
+
+
+def plot_xtc(xtc, media):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    media.mkdir(parents=True, exist_ok=True)
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    for ax, zone in zip(axs, ("all", "bulk")):
+        for c, v in xtc.items():
+            for arm, ls in (("D", "-"), ("E", "--")):
+                if arm in v:
+                    ax.plot(v[arm]["t_past_start"], v[arm][zone], ls, lw=0.9, label=f"c{c} {arm}")
+        ax.set_yscale("log")
+        ax.set_xlabel("τ past the start (200 τ steps)")
+        ax.set_ylabel("excited fraction")
+        ax.set_title("all space" if zone == "all" else "bulk (d > 15 σ)", fontsize=9)
+        ax.legend(fontsize=6, ncol=2)
+    fig.tight_layout()
+    fig.savefig(media / "excited_timecourse.png", dpi=120)
+    plt.close(fig)
 
 
 def plots(doc, geo, media):
@@ -1493,6 +1569,9 @@ def cmd_selftest(quick=False):
     ids = unit_ids(700 + 1000 + 25.0 * np.arange(132), 1700.0)
     check("reach window [1000, 4300] τ → 17 units of 200 τ, the last one 100 τ",
           ids.max() + 1 == 17 and np.bincount(ids).tolist() == [8] * 16 + [4], str(np.bincount(ids).tolist()))
+    ids = unit_ids(700 + 1000 + 25.0 * np.arange(132), 1700.0, REACH_UNIT_TAU)
+    check("README D2 R1: reach window → 9 units of 400 τ, the last one 100 τ",
+          np.bincount(ids).tolist() == [16] * 8 + [4], str(np.bincount(ids).tolist()))
     ids = unit_ids(3000 + 25.0 * np.arange(80), 3000.0)
     check("late window [2300, 4300] τ → 10 units of 8 blocks; 100 late snapshots, 10 per unit",
           np.bincount(ids).tolist() == [8] * 10 and len(late_snapshot_steps()) == 100
@@ -1598,6 +1677,22 @@ def cmd_selftest(quick=False):
         g = chem_reach(D, E, geo, rng, nboot=1000, pilot_only=True)["G1"]
         npass += g["pass_all"]
     check(f"G1 null (E without source or flux): passes in ≥ {int(0.85 * nrep)}/{nrep}", npass >= 0.85 * nrep,
+          f"{npass}/{nrep}")
+    D = synth_run(5.0, 10.0)
+    E = synth_run(5.0, 0.0)
+    D.xp = uf_run(0.0, True, rng).xp
+    E.xp = uf_run(3e-3, True, rng).xp
+    g = chem_reach(D, E, geo, rng, nboot=1000, unit=REACH_UNIT_TAU)["G1"]
+    check("README D2: G1 decides on H_x only — an E use flux fails its (descriptive) test, G1 still passes (400 τ)",
+          g["pass"] and not g["use_flux"]["pass"], f"use-flux z {g['use_flux']['z']:.1f}")
+    npass = 0
+    for _ in range(nrep):
+        D = synth_run(5.0, 10.0)
+        E = synth_run(5.0, 0.0)
+        D.xp = uf_run(0.0, True, rng).xp
+        E.xp = uf_run(0.0, True, rng).xp
+        npass += chem_reach(D, E, geo, rng, nboot=1000, pilot_only=True, unit=REACH_UNIT_TAU)["G1"]["pass"]
+    check(f"H_x G1 null with 400 τ units (9): passes in ≥ {int(0.85 * nrep)}/{nrep}", npass >= 0.85 * nrep,
           f"{npass}/{nrep}")
     D = synth_run(5.0, 10.0)
     E = synth_run(5.0, 4.0)
@@ -1715,7 +1810,14 @@ def cmd_selftest(quick=False):
               and all("O1" in rj["organisation"][str(c)]["far"] for c in PILOT + MAIN[:2])
               and rj["organisation"][str(PILOT[1])]["far"]["O2"]["available"] is False
               and rj["organisation"][str(PILOT[0])]["far"]["O2"]["available"] is True
-              and (out / "media" / "organisation.png").exists() and (out / "media" / "release_hx.png").exists(),
+              and (out / "media" / "organisation.png").exists() and (out / "media" / "release_hx.png").exists()
+              and (out / "media" / "excited_timecourse.png").exists()
+              and all(r["n_units"] == 9 for r in rj["per_chem"])
+              and rj["organisation"][str(PILOT[0])]["far"]["n_blocks"] == 10
+              and rj["U_far_shift_row_check"]["row_changes"] is False
+              and len(rj["excited_fraction_timecourse"][str(PILOT[0])]["E"]["all"]) == RUN_STEPS // 200_000 + 1
+              and "E" not in rj["excited_fraction_timecourse"][str(MAIN[0])]
+              and rj["per_chem"][2]["U_far"]["shifted_sensitivity"]["U"] == rj["per_chem"][2]["U_far"]["U"] + U_SHIFT,
               f"row {rj['decision']['row']}; forbidden {forbidden}")
     ok = all(v for _, v in res)
     print(f"selftest {'PASSED' if ok else 'FAILED'} ({time.time() - t_start:.0f}s): "
