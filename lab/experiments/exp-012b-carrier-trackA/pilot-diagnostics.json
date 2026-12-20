@@ -1,0 +1,67 @@
+{
+ "id": "exp-012b",
+ "pilot": "seed 1, D and E",
+ "window": [
+  400.0,
+  1000.0
+ ],
+ "source": {
+  "S_kT_per_tau": 8.384233962777778,
+  "S_se": 0.3398814678395628,
+  "S_z": 24.668111550981827,
+  "n_units": 6
+ },
+ "E_baseline_h_E_per_atom_tau": 2.333333333333333e-06,
+ "excited_fraction_X": {
+  "vent_core_r_le_6.4": 0.1543856215546205,
+  "bulk_d_gt_15": 0.010082504015892479,
+  "method": "exact (profile exc)",
+  "equilibrium_T_v": 0.15886910488091516,
+  "equilibrium_T0": 0.0066928509242848554
+ },
+ "tau_eff_bulk": {
+  "method": "exact (profile exc)",
+  "excited_X_atom_time": 16972.0,
+  "n_flip_down_X": 33,
+  "n_coupled_form_X": 126,
+  "n_coupled_break_X": 91,
+  "tau_eff_pred": 70.0,
+  "tau_flip_law": 440.52931589613434,
+  "tau_eff": 106.74213836477988,
+  "tau_eff_ci95": [
+   90.63095238095238,
+   125.44137931034483
+  ],
+  "k_flip_per_tau": 0.0019443789771388168,
+  "k_coupled_per_tau": 0.007423992458166392,
+  "loss_split": {
+   "flip": 0.20754716981132076,
+   "coupled": 0.7924528301886793
+  }
+ },
+ "cross_checks": {
+  "final_snapshot": {
+   "core_X": 38,
+   "core_X_excited": 7,
+   "bulk_X": 2836,
+   "bulk_X_excited": 33,
+   "all_X_excited": 77,
+   "excited_non_X": 0
+  },
+  "metrics_global": {
+   "metrics_mean_excited_X": 83.41666666666667,
+   "profile_mean_excited_X": 83.41666666666667,
+   "method": "exact (profile exc)",
+   "ratio": 1.0
+  },
+  "observable_mode": {
+   "mode_bond": "exact (xpair)",
+   "mode_exc": "exact (profile exc)"
+  }
+ },
+ "stopping_rule": {
+  "double_window": false,
+  "tau_eff_below_20": false,
+  "rule": "S z < 5 \u2192 window doubles for all runs before the main set (run --set main --window-tau 1200); \u03c4_eff < 20 \u03c4: noted, still runs"
+ }
+}
