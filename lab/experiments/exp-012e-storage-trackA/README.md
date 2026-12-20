@@ -1,0 +1,121 @@
+# exp-012e: Track A storage proof. Do kinetic locks let carrier-delivered energy persist, and with which catalysis arm?
+
+- Preregistered: 2026-12-20 (commit before running) · Spec: v0.4-draft (ADR-0023 kinetic locks, proposed) on top of v0.3 · **Track A** (designed chemistry, labelled)
+- Ember review: docs/reviews/2026-12-20-exp-012e.md (ADR-0020). Verdict: pending.
+- Builds on:
+  - exp-012b (the same carrier chemistry: reach 7.1σ, use at distance, product lifetime about 1 τ);
+  - exp-012d (far-zone Λ tail in drawn chemistry);
+  - ADR-0023 with its review and oracle notes. Note 1: arm F also slows unlocked pairs, which is why this is a 2×2 design.
+
+## Question
+In a chemistry built to give storage a fair chance, does locking the carrier's product bond (ΔG_XA = G₁ = 9) make carrier-delivered energy persist far from the vents? Does that hold with the §6.3 catalytic sum (arm A) or only with Λ capped at κ₀ (arm F)?
+
+## Decision informed
+Whether ADR-0023 is accepted (and with which arm) or rejected. This is an existence proof only; how often drawn chemistries store is a later Track B question.
+
+## Outcome → action
+"Stores" for arm k ∈ {A, F} (ADR-0023 R3) needs both of the following, on the **decisive set** (catalyst fraction matched to Track B, below):
+- **(i) Persistence:** S_k(100 τ) ≥ 0.5, where S is the fraction of far-zone X–A bonds present in a snapshot that are still present (same atom pair) 100 τ later. Pooled over seeds; the 95% CI lower bound must also be ≥ 0.4.
+- **(ii) Standing excess caused by the lock:**
+  - Define X_k(G₁) = [far-zone X–A bonds per X atom in D] − [the same in E], where D has vents at T_v = 3 and E has uniform T = 1.
+  - The excess is Δ_k = X_k(9) − X_k(0).
+  - It must satisfy Δ_k ≥ 0.05 × (far-zone X–A per X in D at G₁ = 0, arm k) and z ≥ 3. The z comes from paired 100 τ blocks over the late window and seeds, using a t-distribution with df = blocks − 1, converted to z.
+
+| Row | Condition | Action |
+|---|---|---|
+| 1 | **Check fails.** The ledger does not close, or D0-style sanity fails: the E arms' X–A profile shows a vent-centred gradient with \|z\| > 3, or the p_x = 0 / G₁ = 0 nesting smoke is not bit-identical. | Stop and debug. Nothing is interpreted. |
+| 2 | **A and F both store** | **Accept ADR-0023 with arm A**, the smaller change that nests v0.3. Spec v0.4. Next: Track B on v0.4 (exp-013 candidate). |
+| 3 | **Only F stores** | **Accept ADR-0023 with arm F.** Spec v0.4, re-labelled kinetics (ADR-0023 oracle note 1). Next: Track B on v0.4. |
+| 4 | **Only A stores** | Not expected, because F's barriers are ≥ A's. Treat as a pipeline error: debug once (Deviations). If it is confirmed, accept with arm A and record it. |
+| 5 | **Neither stores** | **Reject ADR-0023.** Record option D: v0.3, "drive without storage", is where this law set stops. STRATEGY turns to the §3.5 prior review. |
+
+## Hypothesis (predictions)
+Break attempts on a given X–A bond come at about 35 per τ (20–50; ADR-0023 R4). C atoms move in and out of r_cat on about a 1 τ timescale, so the hazard averages over the Poisson number n of C atoms within r_cat of the bond, with mean μ = f_C · 0.4 · π · r_cat².
+
+**Arm A** (barrier max(0, 13 − 3n)):
+
+| Set | f_C | μ | hazard | lifetime | S(100) |
+|---|---|---|---|---|---|
+| decisive | 0.04 | 0.20 | 35·Σ_n P(n)·e^{−max(0, 13−3n)} ≈ 0.0023/τ | ≈ 430 τ | ≈ 0.79 |
+| crowd | 0.20 | 1.0 | ≈ 0.37/τ, dominated by rare n ≥ 4 crowds | ≈ 3 τ | ≈ 0 |
+
+**Arm F** (barrier 13 − 3·min(n, 1)):
+
+| Set | hazard | lifetime |
+|---|---|---|
+| decisive | 35·[0.18·e^{−10} + 0.82·e^{−13}] ≈ 3.5e-4/τ | ≈ 2900 τ |
+| crowd | | ≈ 1000 τ |
+
+**Excess.**
+- Far-zone coupled X–A Forms in exp-012b were about 1e-5 to 4e-5 per atom per τ.
+- With a lifetime of 400–3000 τ, the standing stock is about 0.004–0.1 per atom. The G₁ = 0 stock is the T = 1 equilibrium, and its D − E far excess in exp-012b was null.
+- Prediction: Δ is well above the floor for both arms in the decisive set.
+
+**Prediction: row 2**, both store, at about 60%. Row 3 at about 25%: if the hazard is less annealed than assumed, i.e. C crowds persist around a bond, A leaks more. Row 5 at about 15%: if far-zone coupled formation is much slower than assumed.
+
+The crowd set, which is descriptive, should show A failing and F storing. That is the leak ADR-0023 R1 predicts.
+
+## Setup
+**Chemistry (Track A, designed; label "exp-012e storage").** K = 3, all valence 1, N = 10,000. It is exp-012b's chemistry with a lock on X–A, and C fractions set by catalyst exposure.
+
+| Type | Role | Decisive set | Crowd set (descriptive) | E* (kT₀) |
+|---|---|---|---|---|
+| X | carrier | 0.40 | 0.40 | 5 |
+| A | acceptor | 0.56 | 0.40 | 20 (effectively never excited) |
+| C | catalyst | 0.04 | 0.20 | 20 |
+
+- **Decisive f_C = 0.04.** The Poisson P(n ≥ 2) at μ = 0.2 is 0.018. That equals the median over the 8 exp-012c chemistries of the far-zone fraction of bonded pairs with Λ ≥ 2κ₀ (exp-012d: 0.005, 0.006, 0.009, 0.009, 0.027, 0.029, 0.065, 0.081 → median 0.018). So the catalyst crowding X–A sees matches the median Track B bond. The fraction is matched to measured data, not tuned to an outcome. The crowd set is exp-012b's own 20%.
+- **ε:** all 0 (a gas).
+- **B:** B_XA = +3, endergonic, the stored product. Every other pair +4. E*_X = 5 ≥ B_XA (ADR-0023 R2).
+- **λ:** λ_C(X, A) = 3 = κ₀; all others 0. A single C is the most one catalyst can do, so A and F differ only where n ≥ 2.
+- **ΔG table** (Track A sets ΔG directly; ADR-0023 oracle note 2): ΔG_XA = 9 in the locked arms, 0 elsewhere. G₁ = 0 twins use an all-zero table.
+- **World:** as exp-012b. L = 158.11σ, density 0.4, Δt = 0.001, k_att = 100/τ, p_x = 0.1, 4 vents with R_v = 8 at the quarter points, G_x = 10, G₀/G₀ₛ/κ₀ at the §9 values.
+- **Arms** per set: lock {G₁ = 0, 9} × catalysis {A, F} × drive {D: T_v = 3, E: T_v = 1}.
+  - Decisive set: run seeds 1 and 2, giving 16 runs.
+  - Crowd set: run seed 1 only, giving 8 runs.
+  - **E* < B control** (R2): B_XA = +6, decisive set, arm F, G₁ = 9, D and E, seed 1, giving 2 runs.
+  - **Total: 26 runs.**
+- **Start and length.**
+  - Start as in exp-012b: the oracle `initial_state`, all ground, no bonds.
+  - Total 3000 τ. The late window [1500, 3000] τ is the decision window, with 15 blocks of 100 τ per run.
+- **Snapshots** (bonds and positions):
+  - every 10 τ over [1500, 3000] τ, for S(100) and the stock;
+  - every 1 τ over [2900, 3000] τ, descriptive, to resolve short lifetimes in the crowd set.
+- **Far zone:** the bond midpoint at d ≥ ℓ_S = 4.7σ from the vent edge (exp-012c zone function). It is evaluated at the earlier snapshot of each pair.
+
+## Compute budget
+- 26 runs × 3 M steps = 78 M steps. The engine throughput with the lock on will be measured by the port, and is assumed to be about 2000 steps/s per job, 4 jobs. That gives about 2.7 h.
+- If the measured throughput makes this exceed 4 h: drop the crowd set to its arm A/F × G₁ = 9 D/E runs (4 runs), and record the reduction as a deviation before running.
+- Analysis takes minutes on the CPU.
+
+## Pilot and stopping rule
+**Pilot:** decisive set, seed 1, arms A and F, G₁ = 9, D only, the first 500 τ (part of the main runs, continued afterwards). Reported:
+- the far-zone coupled X–A Form count;
+- the X–A stock against d;
+- the excited fraction of X in the bulk;
+- that snapshot bond tracking works.
+
+**Stop** if there are zero far-zone coupled X–A Forms in either pilot run. In that case the design cannot test storage at this f_C. Redesign with an Ember review, keeping f_C matched to data. Nothing about storage is concluded from the pilot.
+
+## Measurements
+- **S_k(100 τ):** over all snapshot pairs (t, t + 100 τ) in the late window, the fraction of far-zone X–A bonds at t (by atom pair) still bonded at t + 100. It is pooled over seeds. The CI comes from a block bootstrap: 100 τ blocks by the start t, resampling (seed, block), 10,000 replicates, PCG64(12025).
+- **Stock:** far-zone X–A bonds per X atom per snapshot, block means for D and E, and the profile against d.
+- **Δ_k:** as defined in "Outcome → action", with paired blocks. Block i of X_k(9) is paired with block i of X_k(0) within a seed. df = 15·seeds − 1.
+- **Descriptive:**
+  - the S(Δ) curve, Δ = 10–1000 τ, and the 1 τ-resolution survival for Δ = 1–50 τ;
+  - Λ at every tracked far X–A bond (R1);
+  - lifetime against Λ;
+  - the excited fraction of X against d;
+  - coupled versus ordinary X–A formation counts;
+  - the E* < B control's S(100) and Δ;
+  - the crowd set's S(100) and Δ per arm;
+  - the arm-F-at-G₁ = 0 effect on unlocked kinetics (oracle note 1): the X–X and X–C bond counts in F(0) against A(0).
+- **Outputs:** `result.json`, `media/survival.png`, `media/stock_profile.png`, `media/lifetime_vs_lambda.png`, `pilot-diagnostics.json`.
+
+## Pass / fail thresholds
+The rows above. Persistence needs S(100) ≥ 0.5 with CI_lo ≥ 0.4. The excess needs the 0.05 relative floor and z ≥ 3. The check in row 1 uses |z| > 3.
+
+## Deviations (added after running; never edit the sections above)
+
+## Result
+Not run.
