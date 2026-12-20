@@ -191,5 +191,18 @@ All constants are fixed in the runner ("preregistered constants"). The pipeline 
     - **Miscalibrated SE:** placebo RMS z > 1.6. → All exp-012c inference uses 400 τ blocks (CIs and z). G1 is re-evaluated once with them and decides.
     - **Chance:** otherwise, i.e. (a) holds, placebo RMS z ≤ 1.6, and the original is not an outlier. → G1 is treated as passed, and the main set runs after an Ember review of this deviation.
 
+- **D1 outcome (2026-12-20 06:45): "chance".**
+  - (a) holds: all four 4300 τ E runs (original plus three translated vent lattices) end in bit-identical states.
+  - Placebo RMS z = 1.54 ≤ 1.6. The original |z| of 2.59 is below the outlier bound 3 × RMS = 4.63.
+  - Block sensitivity rotates which sub-test fails (100 τ: none; 200 τ: vent uptake; 400 τ: use flux z −3.21).
+  - Results: `debug-d1.json` (commit c7bc805).
+- **D2 (2026-12-20 07:00). Ember review of D1: proceed with changes** (docs/reviews/2026-12-20-exp-012c-d1.md). Applied before any main-set data exists:
+  - **R1. Block length.** All reach, P_far and use-flux inference uses **400 τ blocks**: 9 units over [1000, 4300] τ, the last one 100 τ. This applies to per-chemistry CIs, the pooled two-level bootstrap and the H_x G1.
+    - The organisation statistics keep the preregistered 10 paired 200 τ blocks with t(9). Pairing D with D0, which share random numbers and the e = 0 start, cancels common drift.
+    - **The use-flux G1 becomes descriptive.** Its placebo null is invalid: the far zone covers about 84% of the box under every vent offset, so the placebos are not independent. And all four 1109-E realisations show a common small negative U_E of −0.7 to −1.0e-6 per atom per τ. That fits residual loading from the all-ground start (τ_eff ≈ 226 τ in E).
+    - **H_x G1 passes with 400 τ blocks** in both pilots: 1109 z −2.27 and −2.57; 1015 z 1.31 and 0.73.
+  - **R2. No E arms for the main chemistries.** Taking U_E = 0 biases U_far *low*, by about 1e-6 per atom per τ (about 5% of the far-zone gross coupled-Form rate). So use detection is conservative. U_far is reported both as is and with the +1e-6 sensitivity shift; neither changes any row. The H_x bias is under 1% of S_x.
+  - **R3.** Report the time course of the excited fraction, D and E, in 200 τ steps over the whole run, as evidence of how loading decays.
+
 ## Result
 Not run.
