@@ -201,3 +201,21 @@ def test_scaling_applies_to_tables_and_is_recorded(tmp_path):
     assert snaps == [100, 150, 200]
     for row in open(d / "ledger.csv").read().splitlines()[1:]:
         assert row.split(",")[5] == "1"
+
+
+def test_barrier_overrides_base_bit_identical_and_recorded(tmp_path):
+    """exp-009 arms: explicit G0 = 4, G0s = 3 overrides (the §9 defaults) reproduce the v0.2.3 hash;
+    G0 = 7, G0s = 6 changes the trajectory and is recorded in config.json (physics + overrides)."""
+    import json
+    from ark_oracle.run import execute
+    sim = Simulation(RunConfig(N=500, run_seed=7, chemistry={"seed": 2}, physics_overrides={"G0": 4.0, "G0s": 3.0}))
+    sim.advance(1000)
+    assert _hash(sim) == "9d2875a8cdbb06240481de24789971044953830e601b9b6934db3aac999f04ca"
+    sim = Simulation(RunConfig(N=500, run_seed=7, chemistry={"seed": 2}, physics_overrides={"G0": 7.0, "G0s": 6.0}))
+    sim.advance(1000)
+    assert _hash(sim) != "9d2875a8cdbb06240481de24789971044953830e601b9b6934db3aac999f04ca"
+    cfg = RunConfig(run_id="g7", N=300, steps=100, n_obs=100, n_check=100, chemistry={"seed": 1003}, scale_B=2.0,
+                    physics_overrides={"G0": 7.0, "G0s": 6.0})
+    j = json.loads((execute(cfg, tmp_path, quiet=True) / "config.json").read_text())
+    assert j["physics"]["G0"] == 7.0 and j["physics"]["G0s"] == 6.0
+    assert j["physics_overrides"] == {"G0": 7.0, "G0s": 6.0} and j["scale_B"] == 2.0

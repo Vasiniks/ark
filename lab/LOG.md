@@ -202,3 +202,14 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - ADR-0020 gains a 30-minute time limit (reversible decisions only) and a fixed reviewer checklist;
   - the experiment count was fixed (eight, not seven).
 - Checked: the 5.3 GB of saved runs is real (`du -sh runs`). exp-003 has a single final snapshot per run.
+
+## 2026-12-19 21:05 EST — exp-009 result
+- 192 runs, 4 h 25 min, 115,392 invariant checks with 0 violations.
+- Ring-persistent fraction by arm:
+  - base 0/48;
+  - G 0/48;
+  - B 1/48;
+  - BG 3/48 (Wilson 95% upper bound 16.8%).
+- Every arm clears the turnover floor, and no arm reaches 20%. Under the preregistered rule, ADR-0019 is rejected.
+- Post-hoc finding: Swaps make up 45–64% of bond-breaking events. A ring lasting 100 τ needs bonds about 3–5 kT stronger or slower than the median bond, and scaling every bond together does not create that contrast.
+- Following ADR-0020, the decision waits for an Ember review (→ docs/reviews/2026-12-19-exp-009.md) before it is adopted.
