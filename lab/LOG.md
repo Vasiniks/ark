@@ -288,3 +288,15 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Row 4: ADR-0021 option (a) is rejected, and the excited-state law is shown to be needed. All my predictions held.
 - Key fact: per-chemistry ℓ ratio vs base is 0.97 for A8 and 3.2 for B8. Catalysis, not the bare barrier, limits carrier lifetime. So ADR-0022 must make decay immune to catalysis (R-x1).
 - Ember review: agree, with no changes.
+
+## 2026-12-20 01:50 EST — ADR-0022 proposed (excited-state carrier, spec v0.3 draft)
+- Law design:
+  - Per-atom state e ∈ {0,1} with a drawn E*_t (CHEM group 4).
+  - A separate excitation channel. Uncatalysed flips (G_x = 8) give τ_x ≈ 60 τ and ℓ_free ≈ 7.7σ.
+  - Coupled Form/Break spends or makes excitation, with its barrier lowered only by the single best catalyst (Λ̂ = max).
+  - p_x = 0 nests v0.2.3 exactly.
+- Ember review, 2 rounds: agree with changes.
+  - Detailed balance was verified by exact enumeration of a 2-atom kernel.
+  - R1 found a catalysed decay loop (coupled Form followed by plain Break, with Λ-sum saturation). Fixed with the max-catalyst rule; the residual loss counts as use and is measured.
+  - R2–R5 applied. I also found and fixed a purpose-id collision (BEND = 10), so the new ids are 11–15.
+- Committed 38c28db. An Opus agent is implementing it in the oracle with validation tests (nesting, enumeration DB, dead universe, flip and catalysed-loss rates, ledger cycles).
