@@ -29,6 +29,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     d = np.load(pathlib.Path(a.run) / "final_state.npz")
     c = json.loads(str(d["config_json"]))
+    if c.get("law_kinetic_lock"):
+        raise SystemExit("this run uses the ADR-0023 kinetic-lock law (spec v0.4-draft); the engine does not "
+                         "implement it yet")
     L = float(np.float32(float(d["L"])))
     cfg = RunConfig(N=c["N"], L=L, run_seed=c["run_seed"], chemistry=c["chemistry"], vents=c.get("vents", []),
                     integrator=c.get("integrator", "lm"), dt=c.get("dt"),

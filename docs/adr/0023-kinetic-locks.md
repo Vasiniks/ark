@@ -55,7 +55,9 @@ Real reactions differ in how hard they are to start, not only in how much energy
   - Arm F caps each Λ at κ₀, which gives Break ≥ 10 and Swap ≥ 9 everywhere.
   - Whether the tail matters for storage is exactly what the Track A arms measure. The Track A proof records Λ at every tracked locked bond.
 - **Carrier weaker than the bond (E* < B) does not store (R2).**
-  - A coupled Form of X–A is then uphill by B − E*, so the reverse coupled Break is downhill over only G_x − Λ̂ ∈ [7, 10]. The product lasts e^{7..10}/(20–50) ≈ 20–1100 τ and returns its energy to a carrier.
+  - A coupled Form of X–A is then uphill by B − E*, so the reverse coupled Break is downhill over only G_x − Λ̂ ∈ [7, 10].
+  - Only the atom whose state changes attempts a coupled move, so a coupled Break gets about 50/|N_b| attempts per τ, half the plain-Break rate (oracle note 4).
+  - The product therefore lasts e^{7..10}/(10–25) ≈ 44–2200 τ, and it returns its energy to a carrier. The oracle's M9 measures 21.9 τ at |N_b| = 1, Λ̂ = κ₀.
   - That is not a ledger problem: the cycle closes on U_total. It is a kinetic limit.
   - In Track B, with E* ~ U[3, 7] and B ∈ [−4, 4], it affects the strongly endergonic pairs.
   - The Track A proof uses E*_X ≥ B_XA, with an E* < B control.
@@ -66,6 +68,17 @@ Real reactions differ in how hard they are to start, not only in how much energy
    - Decay: the ordinary Break costs G₀(a, b) − Λ_eff. The coupled Break is uphill by E* − B on top of G_x − Λ̂. Both are slow.
 2. **Exergonic locked pairs** form at T = 1 on a timescale of e^{G₀(a,b)}/30 ≈ up to 10⁴ τ, longer than the runs. Within a run they appear only where the drive (vents at T = 3, or carriers) makes them, and then they stay. That is drive-dependent structure, which is the thing exp-012c could not find.
 3. **Cost.** Locked pairs are about 10% of pairs. The other 90% keep v0.3 kinetics, so equilibration speed and compute cost barely change.
+
+## Implementation notes (oracle, 2026-12-20)
+Flags `law_kinetic_lock` and `kinetic_lock_arm` ∈ {A, F}, with the law off by default. Tests: 35 new (M1–M10), 250/250 in total. M1 (G₁ = 0, arm A) is bit-identical to v0.3, with excitation on and off. Notes from the implementation:
+1. **Arm F also slows unlocked pairs.** Any pair with Λ > κ₀ is slowed by up to e^{Λ−κ₀}, whether locked or not. "The other 90% keep v0.3 kinetics" holds for arm A only.
+   - So the Track A proof is a **2×2 design**: arm {A, F} × G₁ {0, 9}. An A-vs-F difference in storage is then attributed to the lock only after the F twin at G₁ = 0 is subtracted.
+2. **A Track A table sets ΔG, not G₀(a, b).** Swap needs ΔG, so a table gives ΔG_ab = G₀(a, b) − G₀ ≥ 0. Negative entries are refused.
+3. **G₁ is the fixed constant 9.** It is not recomputed when G_x, κ₀ or G₀ are overridden. The anchor argument applies at the §9 defaults only.
+4. **Coupled moves attempt at half the plain rate** (see Known limits). If both ends of a bond could break it downhill, the rates add.
+5. **The spec label is "v0.4-draft" whenever the lock is on.** The excitation flag is recorded separately, because the lock is independent of §6.7.
+6. **No detailed-balance problem found.** The Swap max and the per-term cap are symmetric under reversal, checked by exact enumeration with negative controls.
+   - Nesting relies on G₀ + 0.0 == G₀. The engine must keep the same operation order, with no fast-math reassociation.
 
 ## Test plan (each step preregistered, with an Ember review)
 1. **Design review** of this ADR (Ember), before any code.

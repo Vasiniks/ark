@@ -35,6 +35,15 @@ Spec v0.3-draft, ADR-0022 (PROPOSED; only used when the run's law_excitation fla
   E*:         group 4, t, 0 -> E*_t = E*_lo + (E*_hi − E*_lo) · u53(w0, w1)
 Groups 0–3 are frozen, so K, traits, valences, fractions and the ε, B, λ tables of every seed
 are exactly the v0.2.3 ones (a test checks the hash). Track A gives "Estar" per type directly.
+
+Spec v0.4-draft, ADR-0023 (PROPOSED; only used when the run's law_kinetic_lock flag is on):
+§3.1 addition, a kinetic angle per type, drawn from the CHEM stream at another NEW group:
+  χ:          group 5, t, 0 -> χ_t = 2π · u53(w0, w1)
+§3.7 lock table ΔG[a, b] = G1 · max(0, cos(χ_a + χ_b))^n_cat (n_cat = 8, the §3.4 exponent), so
+G0(a, b) = G0 + ΔG_ab. Groups 0–4 are frozen: K, traits, valences, fractions, ε, B, λ and E* of
+every seed are exactly the v0.3 ones (a test checks the hash). Track A gives "chi" per type (the
+table then follows the formula with the run's G1) or the table "dG" (K×K, ≥ 0, symmetric; used as
+given, G1 does not enter). A G0(a, b) table is given as dG = G0(a, b) − G0.
 """
 from __future__ import annotations
 
@@ -86,6 +95,50 @@ class Chemistry:
     kappa: np.ndarray | None = None    # ADR-0017 Track A overrides (per type); None -> drawn / 0
     psi0: np.ndarray | None = None
     Estar: np.ndarray | None = None    # ADR-0022 §3.6 Track A override (per type); None -> drawn
+    chi: np.ndarray | None = None      # ADR-0023 §3.1 Track A kinetic angles (per type); None -> drawn
+    dG: np.ndarray | None = None       # ADR-0023 §3.7 Track A lock table ΔG[K, K]; overrides chi
+
+    # ---------------------------------------------------------------- ADR-0023
+    @staticmethod
+    def draw_kinetic_angles(seed: int, K: int) -> np.ndarray:
+        """§3.1 (v0.4-draft, ADR-0023) χ_t = 2π u53(w0, w1) from CHEM group 5, counter (5, t, 0, 0)."""
+        key = derive_key(seed, PURPOSE_CHEM)
+        out = np.zeros(K)
+        for t in range(K):
+            w = philox_py([5, t, 0, 0], key)
+            out[t] = TWO_PI * _u53(w[0], w[1])
+        return out
+
+    @staticmethod
+    def lock_from_angles(chi, G1: float, phys: Physics = DEFAULT_PHYSICS) -> np.ndarray:
+        """§3.7 ΔG_ab = G1 · max(0, cos(χ_a + χ_b))^n_cat. χ_a + χ_b is one IEEE addition (commutative),
+        so the table is bit-symmetric in (a, b)."""
+        c = np.asarray(chi, dtype=np.float64)
+        return float(G1) * np.maximum(0.0, np.cos(c[:, None] + c[None, :])) ** phys.n_cat
+
+    def kinetic_angles(self) -> np.ndarray | None:
+        """χ[K]: explicit Track A values, else the Track B §3.1 group-5 draw; None for a Track A
+        chemistry that gives neither χ (it may still give the table dG)."""
+        if self.chi is not None:
+            return np.asarray(self.chi, dtype=np.float64).reshape(self.K)
+        if self.track == "B":
+            return self.draw_kinetic_angles(int(self.seed), self.K)
+        return None
+
+    def lock_table(self, phys: Physics = DEFAULT_PHYSICS) -> np.ndarray:
+        """ΔG[K, K] for the §6.3 v0.4-draft barriers: an explicit Track A table, else the §3.7 formula
+        from χ (Track A values or the Track B draw) with G1 = phys.G1."""
+        if self.dG is not None:
+            dG = np.asarray(self.dG, dtype=np.float64).reshape(self.K, self.K)
+        else:
+            chi = self.kinetic_angles()
+            if chi is None:
+                raise ValueError("ADR-0023 §3.1: a Track A (designed) chemistry must give chi (per type) or the "
+                                 "lock table dG when the kinetic-lock law is on")
+            dG = self.lock_from_angles(chi, phys.G1, phys)
+        assert np.all(np.isfinite(dG)) and np.all(dG >= 0.0), "§3.7: lock ΔG_ab ≥ 0"
+        assert np.array_equal(dG, dG.T), "§3.7: lock table must be symmetric (bit-exact)"
+        return np.ascontiguousarray(dG)
 
     # ---------------------------------------------------------------- ADR-0022
     @staticmethod
@@ -182,7 +235,7 @@ class Chemistry:
     # ---------------------------------------------------------------- Track A
     @classmethod
     def designed(cls, valence, fractions=None, counts=None, *, traits=None, eps=None, B=None,
-                 lam=None, label="designed", kappa=None, psi0=None, Estar=None,
+                 lam=None, label="designed", kappa=None, psi0=None, Estar=None, chi=None, dG=None,
                  phys: Physics = DEFAULT_PHYSICS) -> "Chemistry":
         """Track A designed chemistry (always labelled as designed).
 
@@ -214,12 +267,20 @@ class Chemistry:
         assert np.allclose(lam, lam.transpose(0, 2, 1)), "§3.4: λ_c(a,b) must be symmetric in a,b"
         assert np.all(lam >= 0), "§3.4: catalytic lowering is non-negative"
         assert np.all((val >= 1) & (val <= 4)), "§2.3: valence in 1..4"
+        if dG is not None:                       # ADR-0023 Track A lock table: symmetric to the bit
+            dG = np.asarray(dG, dtype=np.float64).reshape(K, K)
+            assert np.allclose(dG, dG.T), "§3.7: lock table must be symmetric"
+            dG = 0.5 * (dG + dG.T)
+            assert np.all(dG >= 0.0), "§3.7: lock ΔG_ab ≥ 0"
+        if chi is not None:
+            chi = np.asarray(chi, dtype=np.float64).reshape(K)
         return cls(K=K, valence=val, fractions=fr, eps=eps, B=B, lam=lam, track="A", seed=None,
                    traits=traits, label=f"[Track A, designed] {label}",
                    counts_override=None if counts is None else [int(x) for x in counts],
                    kappa=None if kappa is None else np.asarray(kappa, dtype=np.float64),
                    psi0=None if psi0 is None else np.asarray(psi0, dtype=np.float64),
-                   Estar=None if Estar is None else np.asarray(Estar, dtype=np.float64))
+                   Estar=None if Estar is None else np.asarray(Estar, dtype=np.float64),
+                   chi=chi, dG=dG)
 
     # ---------------------------------------------------------------- misc
     def counts(self, N: int) -> np.ndarray:
@@ -247,6 +308,10 @@ class Chemistry:
             d["designed"]["psi0"] = np.asarray(self.psi0).tolist()
         if self.Estar is not None:
             d["designed"]["Estar"] = np.asarray(self.Estar).tolist()
+        if self.chi is not None:
+            d["designed"]["chi"] = np.asarray(self.chi).tolist()
+        if self.dG is not None:
+            d["designed"]["dG"] = np.asarray(self.dG).tolist()
         return d
 
     @classmethod
@@ -259,5 +324,5 @@ class Chemistry:
             return cls.designed(d["valence"], fractions=d.get("fractions"), counts=d.get("counts"),
                                 traits=d.get("traits"), eps=d.get("eps"), B=d.get("B"),
                                 lam=d.get("lam"), label=lab, kappa=d.get("kappa"), psi0=d.get("psi0"),
-                                Estar=d.get("Estar"), phys=phys)
+                                Estar=d.get("Estar"), chi=d.get("chi"), dG=d.get("dG"), phys=phys)
         return cls.from_seed(int(spec["seed"]), phys)

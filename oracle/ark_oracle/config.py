@@ -19,6 +19,9 @@ SPEC_VERSION = "v0.2.3"
 # Recorded instead of SPEC_VERSION when the proposed §6.7 excitation channel is switched on
 # (RunConfig.law_excitation, ADR-0022). With the law off the dynamics are v0.2.3 bit for bit (§6.8).
 SPEC_VERSION_EXCITATION = "v0.3-draft"
+# Recorded when the proposed §3.7 kinetic lock is switched on (RunConfig.law_kinetic_lock, ADR-0023),
+# with or without the §6.7 channel. With G1 = 0 and arm A the dynamics are v0.3 bit for bit (§6.9).
+SPEC_VERSION_KINETIC_LOCK = "v0.4-draft"
 
 
 @dataclass(frozen=True)
@@ -75,6 +78,11 @@ class Physics:
     Estar_lo: float = 3.0
     Estar_hi: float = 7.0
     p_x: float | None = None    # None -> k_att·dt (law on); ignored (0) with the law off
+    # Spec v0.4-draft, ADR-0023 (PROPOSED; used only when RunConfig.law_kinetic_lock is True).
+    # §3.7 kinetic lock ΔG_ab = G1·max(0, cos(χ_a + χ_b))^n_cat; §9: G1 = G_x + κ0 − G0 = 9 (an anchor,
+    # not derived at run time: overriding G_x does not change G1). G1 = 0 zeroes the lock table, so
+    # with arm A the dynamics are exactly v0.3 (§6.9 nesting).
+    G1: float = 9.0
 
     def __post_init__(self):
         pa = self.p_att_eff
@@ -117,6 +125,8 @@ class Physics:
         p[P_SIGS] = self.sigma_s
         p[P_PX] = 0.0                # set by Simulation from p_x_eff(law_on); 0 = §6.8 nesting
         p[P_GX] = self.G_x
+        p[P_KAPPA0] = self.kappa0     # §6.3 v0.4-draft arm F cap on each Λ term (read only when P_ARMF = 1)
+        p[P_ARMF] = 0.0               # set by Simulation: 1 = arm F (Λ_eff = min(Λ, κ0)), 0 = arm A / law off
         return p
 
     def replace(self, **kw) -> "Physics":
@@ -134,7 +144,9 @@ P_ATT_MAX = 0.2                 # §6.2 v0.2.3 requirement
 P_A, P_RC, P_KS, P_R0, P_RREACT, P_RCAT, P_G0, P_G0S, P_PATT, P_DT, P_T0, P_MU, P_HOT, P_SIGMA = range(14)
 P_AS, P_SIGS = 14, 15            # ADR-0017 candidate terms (read only when the law flag is on)
 P_PX, P_GX = 16, 17              # §6.7 v0.3-draft (ADR-0022): p_x (0 = channel off) and G_x
-N_PARAMS = 18
+P_KAPPA0, P_ARMF = 18, 19        # §6.3 v0.4-draft (ADR-0023): κ0 and the arm flag (1 = arm F cap)
+N_PARAMS = 20
+KINETIC_LOCK_ARMS = ("A", "F")   # ADR-0023 §6.3: A = Λ_eff = Λ (the §6.3 sum), F = Λ_eff = min(Λ, κ0)
 
 DEFAULT_PHYSICS = Physics()
 
@@ -174,6 +186,14 @@ class RunConfig:
     # (§3.6) and the §6.7 excitation channel with p_x = k_att·Δt. False = spec v0.2.3 exactly
     # (bit-identical, §6.8). Track A designed chemistries must give "Estar" per type.
     law_excitation: bool = False
+    # ADR-0023 proposed law (spec v0.4-draft): per-type kinetic angle χ_t (§3.1, CHEM group 5), the
+    # §3.7 lock table ΔG_ab and the §6.3 barrier change for Form/Break and Swap. Independent of
+    # law_excitation (the §6.7 coupled barrier is unchanged). False = the v0.3 code path exactly.
+    # Track A designed chemistries must give "chi" (per type) or "dG" (K×K) when it is on.
+    law_kinetic_lock: bool = False
+    # ADR-0023 §6.3 arm: "A" Λ_eff = Λ (nests v0.3 at G1 = 0); "F" Λ_eff = min(Λ, κ0) per Λ term
+    # (does not nest v0.3 wherever Λ > κ0). "F" requires law_kinetic_lock.
+    kinetic_lock_arm: str = "A"
     # exp-006 (Track A′, labelled prior-edge scan): global energy scalings applied to the drawn or
     # designed tables: B_ab -> scale_B·B_ab, ε_ab -> scale_eps·ε_ab. 1.0 = spec v0.2.3 exactly
     # (bit-identical; the multiplication is skipped).

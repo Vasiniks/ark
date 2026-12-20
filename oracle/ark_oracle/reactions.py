@@ -25,6 +25,15 @@ excluded: {i, j} for Form/Break, {a, b, c} for both halves of a Swap.
 Summation order: 3×3 cell stencil around the centre point, stencil order,
 ascending index within a cell.
 
+Kinetic lock (spec v0.4-draft §3.7/§6.3, ADR-0023; PROPOSED, active only when the run's
+law_kinetic_lock flag is on, otherwise dG ≡ 0 and arm A, which is the v0.3 arithmetic bit for bit):
+  Form/Break  G‡ = max(0, G0 + ΔG[t_i, t_j] − Λ_eff(i, j))
+  Swap        G‡ = max(0, G0s + max(ΔG[t_a, t_b], ΔG[t_b, t_c]) − (Λ_eff(a, b) + Λ_eff(b, c))/2)
+  arm A: Λ_eff = Λ (the §6.3 sum); arm F (P[P_ARMF] = 1): Λ_eff = min(Λ, κ0), per Λ term.
+ΔG depends only on types, Λ_eff only on positions and types, and the Swap max is over the broken
+and the formed pair, which the reverse Swap exchanges: every move and its reverse share G‡.
+The §6.7 coupled barrier (excitation.py) is unchanged: it does not read ΔG.
+
 Acceptance (§6.4): P = exp(−(max(0, ΔE) + G‡)/T); T at the pair midpoint or,
 for Swap, at the centroid of a, b, c (computed as x_b + (Δ_ba + Δ_bc)/3 with
 minimum-image Δ). ΔE (§6.5) from the changing terms only; booked as heat at that
@@ -51,7 +60,8 @@ from __future__ import annotations
 import numpy as np
 from numba import njit, prange
 
-from .config import P_A, P_G0, P_G0S, P_HOT, P_KS, P_PATT, P_R0, P_RC, P_RCAT, P_RREACT, P_SIGMA, P_T0
+from .config import (P_A, P_ARMF, P_G0, P_G0S, P_HOT, P_KAPPA0, P_KS, P_PATT, P_R0, P_RC, P_RCAT, P_RREACT,
+                     P_SIGMA, P_T0)
 from .bendseg import bond_extra, max_bond_length
 from .energy import u_b, u_nb
 from .rng import Purpose, derive_key, philox4x32_10, pick_index, u53
@@ -176,6 +186,34 @@ def swap_lambda(a, b, c, pos, types, lam, L, nc, cell_start, cell_atoms, rcat):
     return 0.5 * (Lab + Lbc)
 
 
+@njit(cache=True)
+def pair_barrier(i, j, pos, types, lam, dG, P, L, nc, cell_start, cell_atoms):
+    """§6.3 (v0.4-draft, ADR-0023) Form/Break G‡ = max(0, G0 + ΔG_{t_i t_j} − Λ_eff(i, j)).
+    With ΔG = 0 and arm A this is max(0, G0 − Λ), the v0.3 barrier, to the bit (G0 + 0.0 == G0)."""
+    Lam = catalysis_pair(i, j, pos, types, lam, L, nc, cell_start, cell_atoms, P[P_RCAT], -1)
+    if P[P_ARMF] != 0.0:
+        Lam = min(Lam, P[P_KAPPA0])       # arm F
+    return max(0.0, P[P_G0] + dG[types[i], types[j]] - Lam)
+
+
+@njit(cache=True)
+def swap_barrier(a, b, c, pos, types, lam, dG, P, L, nc, cell_start, cell_atoms):
+    """§6.3 (v0.4-draft, ADR-0023) Swap a–b + c -> a + b–c:
+    G‡ = max(0, G0s + max(ΔG_ab, ΔG_bc) − (Λ_eff(a, b) + Λ_eff(b, c))/2), each Λ about its own midpoint
+    excluding a, b, c (as swap_lambda). Symmetric under the reverse Swap (a <-> c). With ΔG = 0 and arm A
+    this is max(0, G0s − swap_lambda(...)), the v0.3 barrier, to the bit."""
+    rcat = P[P_RCAT]
+    Lab = catalysis_pair(a, b, pos, types, lam, L, nc, cell_start, cell_atoms, rcat, c)
+    Lbc = catalysis_pair(b, c, pos, types, lam, L, nc, cell_start, cell_atoms, rcat, a)
+    if P[P_ARMF] != 0.0:
+        k0 = P[P_KAPPA0]                  # arm F: cap each Λ term
+        Lab = min(Lab, k0)
+        Lbc = min(Lbc, k0)
+    tb = types[b]
+    lock = max(dG[types[a], tb], dG[tb, types[c]])
+    return max(0.0, P[P_G0S] + lock - 0.5 * (Lab + Lbc))
+
+
 @njit(cache=True, inline="always")
 def pair_dist(i, j, pos, L):
     dx = min_image(pos[i, 0] - pos[j, 0], L)
@@ -250,15 +288,13 @@ def propose_flags(step, N, k0, k1, p_att, flags):
 @njit(cache=True)
 def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms,
           vents, vent_class, keys, F, E, Q, Qc, S, Sc, form_cnt, break_cnt, swap_cnt, totals, buf,
-          bn, kap, bc0, bs0, kbuf):
+          bn, kap, bc0, bs0, kbuf, dG):
     """One §6 reaction sweep at step `step` (exact order in the module docstring).
-    bn != 0 switches on the ADR-0017 candidate terms (κ, cos ψ0, sin ψ0 per type in kap, bc0, bs0)."""
+    bn != 0 switches on the ADR-0017 candidate terms (κ, cos ψ0, sin ψ0 per type in kap, bc0, bs0).
+    dG[K, K] is the ADR-0023 §3.7 lock table (zeros with the law off); P[P_ARMF] selects arm F."""
     N = pos.shape[0]
     p_att = P[P_PATT]
     rreact = P[P_RREACT]
-    rcat = P[P_RCAT]
-    G0 = P[P_G0]
-    G0s = P[P_G0S]
     T0 = P[P_T0]
     hot = P[P_HOT]
     nb = form_cnt.shape[2]
@@ -314,7 +350,7 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
                 if bn:
                     dE += bond_extra(b, j, pos, types, bonds, L, kap, bc0, bs0, P, nc, cell_start, cell_atoms,
                                      lmax, kbuf, 0.0, F, E)
-            G = max(0.0, G0 - catalysis_pair(b, j, pos, types, lam, L, nc, cell_start, cell_atoms, rcat, -1))
+            G = pair_barrier(b, j, pos, types, lam, dG, P, L, nc, cell_start, cell_atoms)    # §6.3 (v0.4-draft)
             mx, my = pair_midpoint(b, j, pos, L)
             T, cls = temp_and_class(mx, my, vents, vent_class, T0, hot, L)
             if u_acc < acceptance(dE, G, T):
@@ -368,7 +404,7 @@ def sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, c
                                  lmax, kbuf, 0.0, F, E)
                 add_bond_row(bonds, a, b)             # restores the identical sorted rows
                 add_bond_row(bonds, b, a)
-            G = max(0.0, G0s - swap_lambda(a, b, c, pos, types, lam, L, nc, cell_start, cell_atoms, rcat))
+            G = swap_barrier(a, b, c, pos, types, lam, dG, P, L, nc, cell_start, cell_atoms)  # §6.3 (v0.4-draft)
             cx, cy = swap_centroid(a, b, c, pos, L)
             T, cls = temp_and_class(cx, cy, vents, vent_class, T0, hot, L)
             if u_acc < acceptance(dE, G, T):

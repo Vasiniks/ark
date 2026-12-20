@@ -18,6 +18,9 @@ sweep includes those terms in ΔE and in its cache patches, and recompute_U adds
 ADR-0022 proposed law (cfg.law_excitation; default off = v0.2.3 bit-identical, §6.8): after step 4
 the §6.7 excitation channel runs (excitation.excite_sweep) on the per-atom state e (int8, all
 ground initially); U is then U_total = U + Σ_i e_i E*_{t_i} (§4.4) in the identity below.
+ADR-0023 proposed law (cfg.law_kinetic_lock; default off = the v0.3 code path, §6.9): the §6.2 sweep
+reads the §3.7 lock table ΔG (zeros with the law off) and the arm flag P[P_ARMF] in its Form/Break
+and Swap barriers (reactions.pair_barrier, swap_barrier). No state, energy or ledger term changes.
 Identity (§8.3): U(t) − U(0) = Σ_class Q_class + R. All accumulators are Kahan.
 F and E are always consistent with the current (x, S) up to rounding, and a
 checkpoint stores them so resumed runs are bit-identical.
@@ -28,7 +31,7 @@ import numpy as np
 from numba import njit
 
 from .chemistry import Chemistry
-from .config import P_PX, RunConfig
+from .config import KINETIC_LOCK_ARMS, P_ARMF, P_PX, RunConfig
 from .dynamics import integrator_id, move
 from .bendseg import extra_energy, extra_forces
 from .energy import forces_energies, total_energy
@@ -45,7 +48,7 @@ def advance(nsteps, step0, do_move, pos, pos_new, types, bonds, F, E, F_new, E_n
             valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms, cell_fill,
             vents, vent_class, mk0, mk1, integrator, keys, Q, Qc, R, Rc, S, Sc,
             form_cnt, break_cnt, swap_cnt, totals, buf, bn, kap, bc0, bs0, kbuf,
-            e, Estar, xkeys, xflip_cnt, xform_cnt, xbreak_cnt, xtotals):
+            e, Estar, xkeys, xflip_cnt, xform_cnt, xbreak_cnt, xtotals, dG):
     N = pos.shape[0]
     for s in range(nsteps):
         step = step0 + s
@@ -68,7 +71,7 @@ def advance(nsteps, step0, do_move, pos, pos_new, types, bonds, F, E, F_new, E_n
             E[:] = E_new
         sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms,
               vents, vent_class, keys, F, E, Q, Qc, S, Sc, form_cnt, break_cnt, swap_cnt, totals, buf,
-              bn, kap, bc0, bs0, kbuf)
+              bn, kap, bc0, bs0, kbuf, dG)
         if P[P_PX] > 0.0:      # §6.7 excitation channel (v0.3-draft, ADR-0022); p_x = 0 -> v0.2.3
             excite_sweep(step, pos, types, bonds, e, Estar, valence, eps, Btab, lam, P, L, nc, cell_of,
                          cell_start, cell_atoms, vents, vent_class, xkeys, F, E, Q, Qc, S, Sc, xflip_cnt,
@@ -155,6 +158,21 @@ class Simulation:
         self.Estar = (np.ascontiguousarray(self.chem.excitation_energies(self.phys), dtype=np.float64)
                       if self.law_x else np.zeros(K))
         self.xkeys = excitation_keys(cfg.run_seed)
+        # ADR-0023 proposed law (spec v0.4-draft; default off). ΔG: §3.7 lock table, zeros with the law
+        # off; arm F caps each §6.3 Λ term at κ0 (P[P_ARMF] = 1). G1 = 0 with arm A nests v0.3 (§6.9).
+        self.law_lock = bool(cfg.law_kinetic_lock)
+        self.lock_arm = str(cfg.kinetic_lock_arm).upper()
+        if self.lock_arm not in KINETIC_LOCK_ARMS:
+            raise ValueError(f"ADR-0023: kinetic_lock_arm must be one of {KINETIC_LOCK_ARMS}, got {cfg.kinetic_lock_arm!r}")
+        if not self.law_lock:
+            if self.lock_arm != "A":
+                raise ValueError("kinetic_lock_arm 'F' given but the kinetic-lock law (law_kinetic_lock) is off")
+            if "G1" in cfg.physics_overrides:
+                raise ValueError("G1 override given but the kinetic-lock law (law_kinetic_lock) is off")
+        self.dG = (self.chem.lock_table(self.phys) if self.law_lock else np.zeros((K, K)))
+        self.dG = np.ascontiguousarray(self.dG, dtype=np.float64)
+        self.chi = self.chem.kinetic_angles() if self.law_lock else None
+        self.P[P_ARMF] = 1.0 if (self.law_lock and self.lock_arm == "F") else 0.0
         cut = max(self.phys.r_c, self.phys.r_react, self.phys.r_cat)
         if self.L < 2.0 * cut:
             raise ValueError(f"box L={self.L} too small for minimum image with cut-off {cut}")
@@ -211,7 +229,8 @@ class Simulation:
                 self.vents, self.vent_class, np.uint64(self.mk[0]), np.uint64(self.mk[1]), np.int64(self.integrator), self.keys,
                 self.Q, self.Qc, self.R, self.Rc, self.S, self.Sc, self.form_cnt, self.break_cnt, self.swap_cnt, self.totals,
                 self.buf, np.int64(self.bn), self.kappa, self.bc0, self.bs0, self.kbuf,
-                self.e, self.Estar, self.xkeys, self.xflip_cnt, self.xform_cnt, self.xbreak_cnt, self.xtotals)
+                self.e, self.Estar, self.xkeys, self.xflip_cnt, self.xform_cnt, self.xbreak_cnt, self.xtotals,
+                self.dG)
         self.step += int(nsteps)
 
     # ------------------------------------------------------------------ §8

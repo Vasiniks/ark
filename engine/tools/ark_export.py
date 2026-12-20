@@ -30,6 +30,10 @@ for every Track B export, so `ark-engine --law-excitation` can switch the law on
 explicit p_x test override travel in physics / physics_overrides like every other constant.
 
 Only the oracle's public functions are used; nothing in oracle/ is modified.
+
+Not supported (the engine does not implement it yet): the ADR-0023 kinetic-lock law (spec
+v0.4-draft, §3.7 and the §6.3 barrier change). `export_meta` refuses a Simulation with the law on
+instead of exporting it as a lock-free state.
 """
 from __future__ import annotations
 
@@ -149,6 +153,9 @@ def write_excited(out, sim: Simulation):
 
 
 def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -> dict:
+    if getattr(sim, "law_lock", False):
+        raise NotImplementedError("the engine does not yet implement the ADR-0023 kinetic-lock law "
+                                  "(spec v0.4-draft, §3.7 / §6.3)")
     ph = sim.phys
     law_x = bool(getattr(sim, "law_x", False))
     st = summary(sim.pos, sim.types, sim.bonds, sim.L, sim.chem.K)

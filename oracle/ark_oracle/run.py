@@ -37,6 +37,11 @@ Outputs in runs/<run_id>/:
                    final_state.npz), which writes e as e.i8 and E*_t as meta.json "Estar".
   final_state.npz  full state for replay/inspection (+ checkpoint.npz if enabled); with the
                    excitation law on it also carries e, Estar and the §6.7 event counters
+  ADR-0023 kinetic-lock law (spec v0.4-draft; law_kinetic_lock): config.json records
+                   spec_version "v0.4-draft", and "kinetic_lock" = {G1, arm, chi, dG, kappa0_cap,
+                   law_excitation, engine_support: false}. The law has no state, so the other outputs
+                   are unchanged. The engine does NOT implement it yet: engine/tools/ark_export.py
+                   and export_from_run.py refuse a kinetic-lock run.
 """
 from __future__ import annotations
 
@@ -53,7 +58,7 @@ import traceback
 
 import numpy as np
 
-from .config import SPEC_VERSION, SPEC_VERSION_EXCITATION, RunConfig
+from .config import SPEC_VERSION, SPEC_VERSION_EXCITATION, SPEC_VERSION_KINETIC_LOCK, RunConfig
 from .observe import event_totals, excitation_totals, excited_by_type, summary
 from .render import draw_frame, write_gif, write_mp4
 from .simulation import Simulation
@@ -135,7 +140,8 @@ class Runner:
     def write_config(self):
         d = self.cfg.to_dict()
         d.update({
-            "spec_version": SPEC_VERSION_EXCITATION if self.sim.law_x else SPEC_VERSION,
+            "spec_version": (SPEC_VERSION_KINETIC_LOCK if self.sim.law_lock
+                             else SPEC_VERSION_EXCITATION if self.sim.law_x else SPEC_VERSION),
             "git_commit": git_commit(),
             "chemistry_resolved": self.sim.chem.to_dict(),
             "type_counts": self.sim.initial_counts.tolist(),
@@ -158,6 +164,15 @@ class Runner:
                 "ADR-0022 (proposed): excited-state carrier, §6.7 excitation channel (spec v0.3-draft)")
             d["excitation"] = {"Estar": self.sim.Estar.tolist(), "p_x_effective": self.sim.p_x,
                                "G_x": self.sim.phys.G_x, "engine_support": True}
+        if self.sim.law_lock:
+            sim = self.sim
+            d.setdefault("candidate_laws", []).append(
+                f"ADR-0023 (proposed): kinetic locks, §3.7 + §6.3 arm {sim.lock_arm} (spec v0.4-draft)")
+            d["kinetic_lock"] = {"G1": sim.phys.G1, "arm": sim.lock_arm,
+                                 "chi": None if sim.chi is None else [float(x) for x in sim.chi],
+                                 "dG": sim.dG.tolist(), "dG_source": "table" if sim.chem.dG is not None else "chi",
+                                 "kappa0_cap": sim.phys.kappa0 if sim.lock_arm == "F" else None,
+                                 "law_excitation": bool(sim.law_x), "engine_support": False}
         atomic_json(self.dir / "config.json", d)
 
     def write_progress(self, status, error=None):
@@ -371,6 +386,10 @@ def main(argv=None):
                     help="switch on the ADR-0017 candidate terms (proposed; default off = spec v0.2.3)")
     ap.add_argument("--law-excitation", action="store_true", default=None,
                     help="switch on the ADR-0022 excitation channel (proposed, spec v0.3-draft; default off)")
+    ap.add_argument("--law-kinetic-lock", action="store_true", default=None,
+                    help="switch on the ADR-0023 kinetic locks (proposed, spec v0.4-draft; default off)")
+    ap.add_argument("--kinetic-lock-arm", choices=["A", "F"],
+                    help="ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0")
     ap.add_argument("--run-id")
     ap.add_argument("--experiment")
     ap.add_argument("--out", help="runs root (default: <repo>/runs)")
@@ -378,7 +397,7 @@ def main(argv=None):
     cfg = RunConfig.from_json(a.config) if a.config else RunConfig()
     for k in ["N", "steps", "run_seed", "density", "dt", "integrator", "render_every", "render_size", "n_obs", "threads",
               "checkpoint_every", "snapshot_every", "run_id", "experiment", "law_bend_noncross",
-              "law_excitation"]:
+              "law_excitation", "law_kinetic_lock", "kinetic_lock_arm"]:
         v = getattr(a, k)
         if v is not None:
             setattr(cfg, k, v)

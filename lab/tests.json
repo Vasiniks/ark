@@ -1,6 +1,6 @@
 {
- "time": "2026-12-20T04:13:36-05:00",
- "passed": 215,
+ "time": "2026-12-20T10:37:46-05:00",
+ "passed": 250,
  "failed": 0,
  "skipped": 0,
  "suite": "oracle",
@@ -18,27 +18,27 @@
   {
    "name": "tests/test_amphi.py::test_initial_molecules_geometry_and_determinism",
    "outcome": "passed",
-   "detail": "0.52s"
+   "detail": "0.55s"
   },
   {
    "name": "tests/test_amphi.py::test_prebuilt_rings_init",
    "outcome": "passed",
-   "detail": "1.20s"
+   "detail": "0.41s"
   },
   {
    "name": "tests/test_amphi.py::test_prebuilt_vesicle_init_geometry_and_detection",
    "outcome": "passed",
-   "detail": "0.48s"
+   "detail": "0.41s"
   },
   {
    "name": "tests/test_amphi.py::test_simulation_with_prebuilt_trimers_ledger_and_checks",
    "outcome": "passed",
-   "detail": "18.11s"
+   "detail": "0.84s"
   },
   {
    "name": "tests/test_amphi.py::test_vesicle_head_lined_and_tail_lined",
    "outcome": "passed",
-   "detail": "0.20s"
+   "detail": "1.59s"
   },
   {
    "name": "tests/test_bendseg.py::test_bend_draws_prior_and_separate_stream",
@@ -53,32 +53,32 @@
   {
    "name": "tests/test_bendseg.py::test_bond_states_boltzmann_with_law[1.0]",
    "outcome": "passed",
-   "detail": "89.52s"
+   "detail": "32.38s"
   },
   {
    "name": "tests/test_bendseg.py::test_bond_states_boltzmann_with_law[2.5]",
    "outcome": "passed",
-   "detail": "88.92s"
+   "detail": "29.49s"
   },
   {
    "name": "tests/test_bendseg.py::test_cached_forces_match_fresh_after_reactions",
    "outcome": "passed",
-   "detail": "1.45s"
+   "detail": "0.52s"
   },
   {
    "name": "tests/test_bendseg.py::test_energy_cell_list_equals_bruteforce",
    "outcome": "passed",
-   "detail": "0.16s"
+   "detail": "0.18s"
   },
   {
    "name": "tests/test_bendseg.py::test_flag_off_bit_identical_to_v023[0]",
    "outcome": "passed",
-   "detail": "1.04s"
+   "detail": "0.40s"
   },
   {
    "name": "tests/test_bendseg.py::test_flag_off_bit_identical_to_v023[1]",
    "outcome": "passed",
-   "detail": "1.03s"
+   "detail": "0.30s"
   },
   {
    "name": "tests/test_bendseg.py::test_forces_are_minus_gradient_with_law[polymer]",
@@ -88,27 +88,27 @@
   {
    "name": "tests/test_bendseg.py::test_forces_are_minus_gradient_with_law[random]",
    "outcome": "passed",
-   "detail": "4.65s"
+   "detail": "1.55s"
   },
   {
    "name": "tests/test_bendseg.py::test_law_determinism_threads_chunks_checkpoint",
    "outcome": "passed",
-   "detail": "3.03s"
+   "detail": "1.31s"
   },
   {
    "name": "tests/test_bendseg.py::test_law_with_zero_constants_equals_v023",
    "outcome": "passed",
-   "detail": "0.97s"
+   "detail": "0.63s"
   },
   {
    "name": "tests/test_bendseg.py::test_ledger_closure_polymer_with_segments",
    "outcome": "passed",
-   "detail": "4.46s"
+   "detail": "1.89s"
   },
   {
    "name": "tests/test_bendseg.py::test_ledger_closure_with_law_and_vent",
    "outcome": "passed",
-   "detail": "6.36s"
+   "detail": "2.42s"
   },
   {
    "name": "tests/test_bendseg.py::test_per_atom_energies_sum_to_U",
@@ -118,7 +118,7 @@
   {
    "name": "tests/test_bendseg.py::test_seg_pair_distance_and_forces",
    "outcome": "passed",
-   "detail": "2.46s"
+   "detail": "2.35s"
   },
   {
    "name": "tests/test_bendseg.py::test_seg_pair_minimum_image",
@@ -148,7 +148,7 @@
   {
    "name": "tests/test_chemistry.py::test_prior_ranges_and_determinism",
    "outcome": "passed",
-   "detail": "0.13s"
+   "detail": "0.00s"
   },
   {
    "name": "tests/test_compartments.py::test_atoms_as_walls_closes_a_one_bond_gap",
@@ -343,7 +343,7 @@
   {
    "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.927590651355011-centre0]",
    "outcome": "passed",
-   "detail": "2.72s"
+   "detail": "1.47s"
   },
   {
    "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[4.6606843177567026-centre15]",
@@ -383,7 +383,7 @@
   {
    "name": "tests/test_compartments.py::test_composition_inside_vs_outside",
    "outcome": "passed",
-   "detail": "0.13s"
+   "detail": "0.00s"
   },
   {
    "name": "tests/test_compartments.py::test_detector_never_mutates_inputs",
@@ -393,7 +393,7 @@
   {
    "name": "tests/test_compartments.py::test_detector_on_simulation_state_is_read_only",
    "outcome": "passed",
-   "detail": "14.54s"
+   "detail": "0.17s"
   },
   {
    "name": "tests/test_compartments.py::test_diagonal_diamond[0.0]",
@@ -433,7 +433,7 @@
   {
    "name": "tests/test_compartments.py::test_one_sigma_gap_at_spec_grid_mostly_leaks",
    "outcome": "passed",
-   "detail": "0.11s"
+   "detail": "0.12s"
   },
   {
    "name": "tests/test_compartments.py::test_open_chain_gives_zero",
@@ -443,7 +443,7 @@
   {
    "name": "tests/test_compartments.py::test_performance_n10k",
    "outcome": "passed",
-   "detail": "0.11s"
+   "detail": "0.12s"
   },
   {
    "name": "tests/test_compartments.py::test_ring_across_periodic_boundary",
@@ -453,7 +453,7 @@
   {
    "name": "tests/test_compartments.py::test_ring_area_converges_with_grid",
    "outcome": "passed",
-   "detail": "0.00s"
+   "detail": "0.01s"
   },
   {
    "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.0-centre41]",
@@ -673,7 +673,7 @@
   {
    "name": "tests/test_compartments.py::test_scanner_engine_run_with_snapshots",
    "outcome": "passed",
-   "detail": "0.04s"
+   "detail": "0.03s"
   },
   {
    "name": "tests/test_compartments.py::test_tracking_birth_and_death",
@@ -698,102 +698,102 @@
   {
    "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[1.0]",
    "outcome": "passed",
-   "detail": "123.31s"
+   "detail": "37.74s"
   },
   {
    "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[2.5]",
    "outcome": "passed",
-   "detail": "104.74s"
+   "detail": "35.17s"
   },
   {
    "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[euler]",
    "outcome": "passed",
-   "detail": "0.55s"
+   "detail": "0.28s"
   },
   {
    "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[lm]",
    "outcome": "passed",
-   "detail": "0.70s"
+   "detail": "0.29s"
   },
   {
    "name": "tests/test_determinism.py::test_different_seeds_differ[euler]",
    "outcome": "passed",
-   "detail": "0.34s"
+   "detail": "0.13s"
   },
   {
    "name": "tests/test_determinism.py::test_different_seeds_differ[lm]",
    "outcome": "passed",
-   "detail": "0.36s"
+   "detail": "0.13s"
   },
   {
    "name": "tests/test_determinism.py::test_integrators_differ",
    "outcome": "passed",
-   "detail": "0.02s"
+   "detail": "0.01s"
   },
   {
    "name": "tests/test_determinism.py::test_same_seeds_bit_identical[euler]",
    "outcome": "passed",
-   "detail": "1.32s"
+   "detail": "0.56s"
   },
   {
    "name": "tests/test_determinism.py::test_same_seeds_bit_identical[lm]",
    "outcome": "passed",
-   "detail": "1.40s"
+   "detail": "0.56s"
   },
   {
    "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[euler]",
    "outcome": "passed",
-   "detail": "1.11s"
+   "detail": "0.54s"
   },
   {
    "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[lm]",
    "outcome": "passed",
-   "detail": "1.12s"
+   "detail": "0.57s"
   },
   {
    "name": "tests/test_energy.py::test_forces_are_minus_gradient",
    "outcome": "passed",
-   "detail": "0.23s"
+   "detail": "0.13s"
   },
   {
    "name": "tests/test_energy.py::test_forces_bounded_by_core",
    "outcome": "passed",
-   "detail": "1.23s"
+   "detail": "0.67s"
   },
   {
    "name": "tests/test_energy.py::test_pair_terms_c1_at_cutoffs",
    "outcome": "passed",
-   "detail": "0.00s"
+   "detail": "0.02s"
   },
   {
    "name": "tests/test_energy.py::test_per_atom_energies_sum_to_U",
    "outcome": "passed",
-   "detail": "0.12s"
+   "detail": "0.07s"
   },
   {
    "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[0]",
    "outcome": "passed",
-   "detail": "0.70s"
+   "detail": "0.34s"
   },
   {
    "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[1]",
    "outcome": "passed",
-   "detail": "0.71s"
+   "detail": "0.33s"
   },
   {
    "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[2]",
    "outcome": "passed",
-   "detail": "0.76s"
+   "detail": "0.35s"
   },
   {
    "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[4]",
    "outcome": "passed",
-   "detail": "0.81s"
+   "detail": "0.48s"
   },
   {
    "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[8]",
    "outcome": "passed",
-   "detail": "0.95s"
+   "detail": "0.63s"
   },
   {
    "name": "tests/test_excitation.py::test_chem_groups_0_to_3_unchanged_and_estar_draw",
@@ -803,42 +803,42 @@
   {
    "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[clamp]",
    "outcome": "passed",
-   "detail": "1.96s"
+   "detail": "0.76s"
   },
   {
    "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[strong+8weak]",
    "outcome": "passed",
-   "detail": "6.48s"
+   "detail": "3.77s"
   },
   {
    "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[strong]",
    "outcome": "passed",
-   "detail": "4.85s"
+   "detail": "2.69s"
   },
   {
    "name": "tests/test_excitation.py::test_dead_universe_excited_fraction_flux_ledger",
    "outcome": "passed",
-   "detail": "15.93s"
+   "detail": "6.27s"
   },
   {
    "name": "tests/test_excitation.py::test_determinism_with_excitation",
    "outcome": "passed",
-   "detail": "2.07s"
+   "detail": "0.66s"
   },
   {
    "name": "tests/test_excitation.py::test_exact_detailed_balance_enumerated[1.0-plain]",
    "outcome": "passed",
-   "detail": "0.86s"
+   "detail": "0.21s"
   },
   {
    "name": "tests/test_excitation.py::test_exact_detailed_balance_enumerated[1.0-wrapped]",
    "outcome": "passed",
-   "detail": "0.11s"
+   "detail": "0.10s"
   },
   {
    "name": "tests/test_excitation.py::test_exact_detailed_balance_enumerated[2.5-plain]",
    "outcome": "passed",
-   "detail": "0.12s"
+   "detail": "0.11s"
   },
   {
    "name": "tests/test_excitation.py::test_exact_detailed_balance_enumerated[2.5-wrapped]",
@@ -848,42 +848,42 @@
   {
    "name": "tests/test_excitation.py::test_flip_decay_rate_uncatalysed[False]",
    "outcome": "passed",
-   "detail": "2.64s"
+   "detail": "1.29s"
   },
   {
    "name": "tests/test_excitation.py::test_flip_decay_rate_uncatalysed[True]",
    "outcome": "passed",
-   "detail": "2.96s"
+   "detail": "1.54s"
   },
   {
    "name": "tests/test_excitation.py::test_ledger_over_coupled_form_then_plain_break_cycles",
    "outcome": "passed",
-   "detail": "3.04s"
+   "detail": "0.99s"
   },
   {
    "name": "tests/test_excitation.py::test_neighbour_list_sorted_by_index_position_only",
    "outcome": "passed",
-   "detail": "2.22s"
+   "detail": "0.56s"
   },
   {
    "name": "tests/test_excitation.py::test_nesting_law_off_and_px0_bit_identical_to_v023",
    "outcome": "passed",
-   "detail": "21.04s"
+   "detail": "1.31s"
   },
   {
    "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[drop_estar_U]",
    "outcome": "passed",
-   "detail": "0.11s"
+   "detail": "0.10s"
   },
   {
    "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[drop_estar_dE]",
    "outcome": "passed",
-   "detail": "0.11s"
+   "detail": "0.10s"
   },
   {
    "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[naive_midpoint]",
    "outcome": "passed",
-   "detail": "0.11s"
+   "detail": "0.10s"
   },
   {
    "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[sum_not_max]",
@@ -893,47 +893,222 @@
   {
    "name": "tests/test_excitation.py::test_sampled_oracle_kernel_matches_boltzmann",
    "outcome": "passed",
-   "detail": "243.27s"
+   "detail": "85.23s"
   },
   {
    "name": "tests/test_excitation.py::test_spec_version_recorded_and_engine_export_carries_e_and_estar",
    "outcome": "passed",
-   "detail": "0.31s"
+   "detail": "0.13s"
   },
   {
    "name": "tests/test_invariants.py::test_ledger_closure_and_conservation_uniform_T",
    "outcome": "passed",
-   "detail": "2.71s"
+   "detail": "1.71s"
   },
   {
    "name": "tests/test_invariants.py::test_ledger_closure_with_hot_vent",
    "outcome": "passed",
-   "detail": "2.72s"
+   "detail": "1.70s"
   },
   {
    "name": "tests/test_invariants.py::test_no_bond_forms_beyond_r_react",
    "outcome": "passed",
-   "detail": "5.75s"
+   "detail": "2.62s"
   },
   {
    "name": "tests/test_invariants.py::test_valence_never_exceeded_and_bonds_sane",
    "outcome": "passed",
-   "detail": "9.47s"
+   "detail": "5.61s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m10_formation_contrast_coupled_vs_ordinary",
+   "outcome": "passed",
+   "detail": "1.01s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_flags_recording_and_engine_refusal",
+   "outcome": "passed",
+   "detail": "0.20s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[2-False]",
+   "outcome": "passed",
+   "detail": "1.08s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[2-True]",
+   "outcome": "passed",
+   "detail": "1.38s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[7-False]",
+   "outcome": "passed",
+   "detail": "2.18s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[7-True]",
+   "outcome": "passed",
+   "detail": "2.76s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_track_A_moving_driven",
+   "outcome": "passed",
+   "detail": "1.43s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_detailed_balance_locked_swap_exact[1.0-A]",
+   "outcome": "passed",
+   "detail": "0.03s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_detailed_balance_locked_swap_exact[1.0-F]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_detailed_balance_locked_swap_exact[2.5-A]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_detailed_balance_locked_swap_exact[2.5-F]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[cap_mean]",
+   "outcome": "passed",
+   "detail": "0.12s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[lock_form_only]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[swap_broken_only]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[swap_no_lock]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_sampled_real_sweep_locked_swap[A]",
+   "outcome": "passed",
+   "detail": "2.35s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_sampled_real_sweep_locked_swap[F]",
+   "outcome": "passed",
+   "detail": "0.84s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m3_v03_tables_frozen_and_chi_from_group_5",
+   "outcome": "passed",
+   "detail": "0.03s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m4_ledger_form_coupled_break_flip_cycle",
+   "outcome": "passed",
+   "detail": "2.34s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m5_adr_barrier_numbers_at_section9_constants",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m5_barrier_symmetry_random_configurations[A]",
+   "outcome": "passed",
+   "detail": "0.40s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m5_barrier_symmetry_random_configurations[F]",
+   "outcome": "passed",
+   "detail": "0.40s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[A-plain]",
+   "outcome": "passed",
+   "detail": "0.22s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[A-wrapped]",
+   "outcome": "passed",
+   "detail": "0.22s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[F-plain]",
+   "outcome": "passed",
+   "detail": "0.22s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[F-wrapped]",
+   "outcome": "passed",
+   "detail": "0.22s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m7_sampled_boltzmann_coupled_channel_and_locks[A]",
+   "outcome": "passed",
+   "detail": "4.63s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m7_sampled_boltzmann_coupled_channel_and_locks[F]",
+   "outcome": "passed",
+   "detail": "4.55s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m8_locked_bond_break_rate_matches_barrier[bare]",
+   "outcome": "passed",
+   "detail": "0.42s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m8_locked_bond_break_rate_matches_barrier[crowd-A]",
+   "outcome": "passed",
+   "detail": "0.21s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m8_locked_bond_break_rate_matches_barrier[crowd-F]",
+   "outcome": "passed",
+   "detail": "0.21s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m8_swap_rate_includes_max_lock[False]",
+   "outcome": "passed",
+   "detail": "0.12s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m8_swap_rate_includes_max_lock[True]",
+   "outcome": "passed",
+   "detail": "0.52s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m9_estar_below_B_control_decays_at_coupled_rate[3.0]",
+   "outcome": "passed",
+   "detail": "2.22s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m9_estar_below_B_control_decays_at_coupled_rate[5.0]",
+   "outcome": "passed",
+   "detail": "2.18s"
   },
   {
    "name": "tests/test_motion.py::test_euler_step_uses_noise_counter_n_only",
    "outcome": "passed",
-   "detail": "0.01s"
+   "detail": "0.00s"
   },
   {
    "name": "tests/test_motion.py::test_free_particle_step_statistics[euler-1.0-0.0]",
    "outcome": "passed",
-   "detail": "0.25s"
+   "detail": "0.12s"
   },
   {
    "name": "tests/test_motion.py::test_free_particle_step_statistics[lm-0.5-0.5]",
    "outcome": "passed",
-   "detail": "0.30s"
+   "detail": "0.18s"
   },
   {
    "name": "tests/test_motion.py::test_lm_step_uses_noise_counters_n_and_n_plus_1",
@@ -943,7 +1118,7 @@
   {
    "name": "tests/test_observe.py::test_observe_does_not_mutate_state",
    "outcome": "passed",
-   "detail": "2.68s"
+   "detail": "1.15s"
   },
   {
    "name": "tests/test_observe.py::test_wl_hash_isomorphism",
@@ -963,7 +1138,7 @@
   {
    "name": "tests/test_reach.py::test_local_count_matches_brute_force_on_torus",
    "outcome": "passed",
-   "detail": "0.77s"
+   "detail": "0.74s"
   },
   {
    "name": "tests/test_reach.py::test_standardise_removes_pure_density_confound",
@@ -978,7 +1153,7 @@
   {
    "name": "tests/test_reaction_rate.py::test_break_rate_per_tau_is_dt_invariant",
    "outcome": "passed",
-   "detail": "53.30s"
+   "detail": "32.86s"
   },
   {
    "name": "tests/test_reaction_rate.py::test_p_att_above_limit_is_an_error",
@@ -993,12 +1168,12 @@
   {
    "name": "tests/test_rings.py::test_barrier_overrides_base_bit_identical_and_recorded",
    "outcome": "passed",
-   "detail": "1.88s"
+   "detail": "0.89s"
   },
   {
    "name": "tests/test_rings.py::test_mcb_weight_matches_bruteforce",
    "outcome": "passed",
-   "detail": "0.38s"
+   "detail": "0.20s"
   },
   {
    "name": "tests/test_rings.py::test_ring_inside_polycyclic_block",
@@ -1008,12 +1183,12 @@
   {
    "name": "tests/test_rings.py::test_scaling_applies_to_tables_and_is_recorded",
    "outcome": "passed",
-   "detail": "0.30s"
+   "detail": "0.11s"
   },
   {
    "name": "tests/test_rings.py::test_scaling_one_is_v023_bit_identical",
    "outcome": "passed",
-   "detail": "0.81s"
+   "detail": "0.33s"
   },
   {
    "name": "tests/test_rings.py::test_short_rings_ignored_and_min_len",
@@ -1023,12 +1198,12 @@
   {
    "name": "tests/test_rings.py::test_synthetic_ring_detected_tracked_and_broken",
    "outcome": "passed",
-   "detail": "0.54s"
+   "detail": "0.52s"
   },
   {
    "name": "tests/test_rings.py::test_tracker_on_simulation_state_is_read_only_and_fast",
    "outcome": "passed",
-   "detail": "3.33s"
+   "detail": "2.05s"
   },
   {
    "name": "tests/test_rings.py::test_wrapping_chain_gives_no_ring",
@@ -1058,12 +1233,12 @@
   {
    "name": "tests/test_run_cli.py::test_run_writes_contract",
    "outcome": "passed",
-   "detail": "0.75s"
+   "detail": "0.81s"
   },
   {
    "name": "tests/test_run_cli.py::test_run_writes_engine_format_snapshots",
    "outcome": "passed",
-   "detail": "0.27s"
+   "detail": "0.15s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_catalysis_changes_rates_not_equilibria",
@@ -1073,12 +1248,12 @@
   {
    "name": "tests/test_swap_catalysis.py::test_catalysis_symmetric",
    "outcome": "passed",
-   "detail": "0.34s"
+   "detail": "0.19s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_swap_reversible",
    "outcome": "passed",
-   "detail": "1.02s"
+   "detail": "1.07s"
   }
  ]
 }
