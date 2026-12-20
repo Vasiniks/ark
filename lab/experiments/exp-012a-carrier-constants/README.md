@@ -148,5 +148,12 @@ Identical to exp-010b (its README, sections Measurements and Pass/fail, all cons
 
 ## Deviations (added after running; never edit the sections above)
 
+- **D1. The pilot stopping rule fires for B8** (2026-12-19 23:46, `pilot-diagnostics.json`).
+  - A8 pilot sources: S = 1.44 (z 5.5) and 5.74 (z 12.2). Both z ≥ 5, so A8 keeps the 300 τ window.
+  - B8 pilot sources: S = 1.03 (z 4.97) and 1.84 (z 4.15). Both z < 5 and neither < 2.5, so **B8's window becomes 600 τ**, for D and E (implementation note 6). The burn-in stays 200 τ: no source is negative.
+  - The B8 pilot runs are rerun at the new window.
+  - Extra compute is about 7 M steps (≈ 25 min). The worst case stays under 4 h.
+  - Not interpreted: pilot sources only. Both arms' pilot sources sit below exp-010b's base values for the same chemistries (S = 4.82 for 1111 and 6.0 for 1075). This bears on the median-S eligibility rule, which is decided on all 12 chemistries.
+
 ## Result
 Not run.
