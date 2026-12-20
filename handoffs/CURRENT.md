@@ -1,4 +1,4 @@
-# Current state — 2026-12-20 15:30 EST
+# Current state — 2026-12-20 16:20 EST
 
 ## Where we are
 - **Spec v0.4** (docs/spec/spec-v0.4.md) = v0.3 plus **ADR-0023 kinetic locks, arm A**, accepted 2026-12-20. ADRs 0001–0023.
@@ -15,12 +15,11 @@
 - **Owner:** gave multi-day autonomy on 2026-12-20 with no check-ins expected.
 
 ## Next
-1. **exp-013: Track B on v0.4** (STRATEGY item 4).
-   - Question: do drawn chemistries with locked pairs hold a far-bulk excess, or organise, against G₁ = 0 twins on the same seeds?
-   - First, at no compute cost, screen chemistry seeds from the tables for storage-capable pairs: B > 0, ΔG ≳ 6, and some carrier with E* ≥ B. Stratify on that.
-   - Reuse the exp-012c design and tools (engine/tools/exp012c.py) where possible.
-   - Preregister, get an Ember review, pilot, then run.
-2. **Small code follow-up:** lock-on arm A runs should carry the label "v0.4" instead of "v0.4-draft" (oracle chemistry/run metadata, engine export). Re-run test_kinetic_lock and the GPU kinetic_lock_* tests after the change.
+1. **exp-013 pilot RUNNING** (launched 16:19, about 1.5 h; runs/exp-013-pilot.stdout). The prereg and amendments R1–R5 and A2–A4 are in lab/experiments/exp-013-storage-trackB/README.md.
+   - Then run `oracle/.venv/bin/python engine/tools/exp013.py analyze --pilot` and commit pilot-diagnostics.json.
+   - Stop rule: zero far coupled primary-pair Forms in D9 for both chemistries → stop and diagnose.
+   - Otherwise write the R3 power note in Deviations, then launch detached: `nohup caffeinate -i oracle/.venv/bin/python engine/tools/exp013.py run --set main --jobs 4 >/dev/null 2>&1 &`. That is 16 more runs, about 3 h.
+2. After the main set: `analyze`, then a seed-2 replicate for any storing chemistry (A4), then the row decision, Ember result review, and STRATEGY update.
 3. Once driven organisation is found, the condensate detector and exp-011a come back.
 
 ## Traps

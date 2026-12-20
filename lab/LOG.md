@@ -410,3 +410,15 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - **Ember result review: accept row 2 with changes, R1–R4** (docs/reviews/2026-12-20-exp-012e-result.md). I checked the reviewer's fluxes and KM values against result.json.
 - **ADR-0023 accepted with arm A.** Spec v0.4 written (docs/spec/spec-v0.4.md). DECISIONS and STRATEGY updated; status.json milestone B6 is done, B7 (exp-013) is next.
 - **Next:** exp-013, Track B on v0.4. First screen drawn seeds from the tables for storage-capable pairs.
+
+## 2026-12-20 16:20 — exp-013 (Track B on v0.4) preregistered, amended, pilot running
+- **Table screen:** 26 of exp-003's 120 drawn chemistries (seeds 1001–1120) have a storage-capable pair: ΔG ≥ 6, B ≥ 1.5, max E* ≥ B, both types ≥ 8%. This is a Track B map entry from the tables alone.
+- **Prereg** 570885e: 2×2 lock × drive per chemistry, 6 chemistries, 3000 τ, difference of differences per far scarce atom.
+  - Ember review: agree with fixes, R1–R5 (054a497). The O1/O3 decision versions exclude the storage pairs' bonds, and the organisation floor is 0.02.
+- **Tool** exp013.py: selftest 142/142; GPU smoke on c1003 14/14. G₁ = 0 is bit-identical to lock-off. The exported ΔG equals the oracle's. Primary-pair plain Forms: 7 in D9 against 346 in D0.
+- **The tool build found my errors**, fixed before any run:
+  - A2: exp-003 seeds are 1001–1120, not 1000–1119 (seed 1000 has no start state). Frozen bonds need an autocorrelation-corrected z. Floors are now in bonds (≥ 10). The gradient check needs ≥ 5 bonds.
+  - Ember review of A2: F1–F4 adopted as A3, including three null modes.
+  - A4: Monte Carlo shows the corrected z is still anti-conservative at 15 blocks (0.04 against 2.3e-4 at ρ = 0.9). So the bond floors are the primary guard, and every storing chemistry gets a seed-2 replicate confirmation.
+- **Spec label:** arm A lock-on runs are now labelled "v0.4" (16caa7d). Oracle lock and excitation tests 61 pass; GPU kinetic_lock 6/6.
+- **Pilot** (1003, 1007; 8 runs) launched at 16:19, about 1.5 h. Log: runs/exp-013-pilot.stdout. Then `analyze --pilot` and the stop rule.
