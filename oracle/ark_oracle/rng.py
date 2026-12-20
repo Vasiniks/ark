@@ -52,6 +52,12 @@ class Purpose(IntEnum):
     PICK2 = 8    # §6.2 second pick (c for Swap)
     ACCEPT = 9   # §6.4 acceptance uniform
     BEND = 10    # ADR-0017 candidate: per-type κ_t, ψ0_t draws (keyed by chemistry seed)
+    # §6.7 excitation channel (spec v0.3-draft, ADR-0022); keyed by run seed. Id 10 is never reused.
+    XORDER = 11    # §6.7 visit order
+    XPROPOSE = 12  # §6.7 p_x attempt coin
+    XKIND = 13     # §6.7 flip vs coupled coin
+    XPICK = 14     # §6.7 coupled partner pick from N_b
+    XACCEPT = 15   # §6.7 acceptance uniform (§6.4 rule)
 
 
 PURPOSE_CHEM = int(Purpose.CHEM)

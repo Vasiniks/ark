@@ -22,6 +22,10 @@ Export directory format ("ark-export-v1"), all little-endian, row-major:
   philox.json      Philox / uniform / normal vectors from the oracle (rng.py)
 
 Only the oracle's public functions are used; nothing in oracle/ is modified.
+
+Not supported (the engine does not implement it yet): the ADR-0022 excitation law (spec
+v0.3-draft, §6.7). This format carries no per-atom excited state e, so `export_meta` refuses a
+Simulation with the law on instead of silently dropping e.
 """
 from __future__ import annotations
 
@@ -118,6 +122,9 @@ def write_meta(path, meta):
 
 
 def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -> dict:
+    if getattr(sim, "law_x", False):
+        raise NotImplementedError("ark-export-v1 carries no excited state e: the engine does not yet implement "
+                                  "the ADR-0022 excitation law (spec v0.3-draft, §6.7)")
     ph = sim.phys
     st = summary(sim.pos, sim.types, sim.bonds, sim.L, sim.chem.K)
     meta = {

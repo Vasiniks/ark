@@ -16,6 +16,9 @@ from typing import Any
 import numpy as np
 
 SPEC_VERSION = "v0.2.3"
+# Recorded instead of SPEC_VERSION when the proposed §6.7 excitation channel is switched on
+# (RunConfig.law_excitation, ADR-0022). With the law off the dynamics are v0.2.3 bit for bit (§6.8).
+SPEC_VERSION_EXCITATION = "v0.3-draft"
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,15 @@ class Physics:
     kappa_max: float = 20.0
     psi0_min: float = 2.0 * math.pi / 3.0
     psi0_max: float = math.pi
+    # Spec v0.3-draft, ADR-0022 (PROPOSED; used only when RunConfig.law_excitation is True).
+    # §6.7 excitation channel: a visited atom attempts with p_x = k_att·Δt (the §6.2 rate, no new
+    # rate constant). An explicit p_x overrides the derived value (tests only; ≤ P_ATT_MAX, recorded).
+    # §9: G_x is the flip barrier and the uncatalysed coupled barrier; §3.6 draws
+    # E*_t ~ U[Estar_lo, Estar_hi] (units of k_B T0).
+    G_x: float = 8.0
+    Estar_lo: float = 3.0
+    Estar_hi: float = 7.0
+    p_x: float | None = None    # None -> k_att·dt (law on); ignored (0) with the law off
 
     def __post_init__(self):
         pa = self.p_att_eff
@@ -74,6 +86,16 @@ class Physics:
     def p_att_eff(self) -> float:
         """§6.2 v0.2.3 proposal probability per visited atom per sweep."""
         return float(self.p_att) if self.p_att is not None else self.k_att * self.dt
+
+    def p_x_eff(self, law_on: bool) -> float:
+        """§6.7 (v0.3-draft, ADR-0022) attempt probability per visited atom per step:
+        0 with the law off (§6.8 nesting), else k_att·Δt or the explicit test override."""
+        if not law_on:
+            return 0.0
+        px = float(self.p_x) if self.p_x is not None else self.k_att * self.dt
+        if not (0.0 <= px <= P_ATT_MAX):
+            raise ValueError(f"§6.7: p_x = {px} must be in [0, {P_ATT_MAX}]")
+        return px
 
     def as_array(self) -> np.ndarray:
         p = np.zeros(N_PARAMS, dtype=np.float64)
@@ -93,6 +115,8 @@ class Physics:
         p[P_SIGMA] = self.sigma
         p[P_AS] = self.A_s
         p[P_SIGS] = self.sigma_s
+        p[P_PX] = 0.0                # set by Simulation from p_x_eff(law_on); 0 = §6.8 nesting
+        p[P_GX] = self.G_x
         return p
 
     def replace(self, **kw) -> "Physics":
@@ -109,7 +133,8 @@ P_ATT_MAX = 0.2                 # §6.2 v0.2.3 requirement
 # Indices into the flat parameter array passed to numba kernels.
 P_A, P_RC, P_KS, P_R0, P_RREACT, P_RCAT, P_G0, P_G0S, P_PATT, P_DT, P_T0, P_MU, P_HOT, P_SIGMA = range(14)
 P_AS, P_SIGS = 14, 15            # ADR-0017 candidate terms (read only when the law flag is on)
-N_PARAMS = 16
+P_PX, P_GX = 16, 17              # §6.7 v0.3-draft (ADR-0022): p_x (0 = channel off) and G_x
+N_PARAMS = 18
 
 DEFAULT_PHYSICS = Physics()
 
@@ -145,6 +170,10 @@ class RunConfig:
     # ADR-0017 candidate law (PROPOSED, exp-005): bond bending stiffness + soft non-crossing
     # bond segments. False = spec v0.2.3 exactly (bit-identical).
     law_bend_noncross: bool = False
+    # ADR-0022 proposed law (spec v0.3-draft): per-atom excited state e ∈ {0, 1}, energies E*_t
+    # (§3.6) and the §6.7 excitation channel with p_x = k_att·Δt. False = spec v0.2.3 exactly
+    # (bit-identical, §6.8). Track A designed chemistries must give "Estar" per type.
+    law_excitation: bool = False
     # exp-006 (Track A′, labelled prior-edge scan): global energy scalings applied to the drawn or
     # designed tables: B_ab -> scale_B·B_ab, ε_ab -> scale_eps·ε_ab. 1.0 = spec v0.2.3 exactly
     # (bit-identical; the multiplication is skipped).

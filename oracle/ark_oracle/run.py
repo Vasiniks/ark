@@ -17,6 +17,10 @@ Outputs in runs/<run_id>/:
                    n_bonds, n_molecules (size ≥ 2), n_distinct (distinct WL hashes,
                    size ≥ 2), largest_molecule, max_local_density, form_events,
                    break_events, swap_events, steps_per_sec.
+                   With the ADR-0022 excitation law on (spec v0.3-draft): U and U_booked are
+                   U_total = U + Σ e·E* (§4.4); extra columns U_excited, n_excited_t<k> (per type,
+                   instantaneous), flip_up_events, flip_down_events, xform_events, xbreak_events
+                   (cumulative §6.7 counts).
                    Q_*, R_integrator, entropy_prod and *_events are CUMULATIVE since
                    step 0; the others are instantaneous.
   SPEC-AMBIGUITY: the §8.3/§8.5 checks run at every metrics row (n_check = n_obs).
@@ -26,7 +30,11 @@ Outputs in runs/<run_id>/:
                    pos_<step>.f32 (float32 [N,2], little-endian, atom-id order) and
                    bonds_<step>.i32 (int32 [N,4], ascending partners, −1 padded): the
                    engine's snapshot format (engine/README.md "Run directory contract")
-  final_state.npz  full state for replay/inspection (+ checkpoint.npz if enabled)
+                   With the excitation law on also e_<step>.i8 (int8 [N], per-atom excited state).
+                   The engine does NOT yet implement §6.7: it reads pos/bonds only, and
+                   engine/tools/ark_export.py refuses to export an excitation-law run.
+  final_state.npz  full state for replay/inspection (+ checkpoint.npz if enabled); with the
+                   excitation law on it also carries e, Estar and the §6.7 event counters
 """
 from __future__ import annotations
 
@@ -43,8 +51,8 @@ import traceback
 
 import numpy as np
 
-from .config import SPEC_VERSION, RunConfig
-from .observe import event_totals, summary
+from .config import SPEC_VERSION, SPEC_VERSION_EXCITATION, RunConfig
+from .observe import event_totals, excitation_totals, excited_by_type, summary
 from .render import draw_frame, write_gif, write_mp4
 from .simulation import Simulation
 
@@ -125,7 +133,7 @@ class Runner:
     def write_config(self):
         d = self.cfg.to_dict()
         d.update({
-            "spec_version": SPEC_VERSION,
+            "spec_version": SPEC_VERSION_EXCITATION if self.sim.law_x else SPEC_VERSION,
             "git_commit": git_commit(),
             "chemistry_resolved": self.sim.chem.to_dict(),
             "type_counts": self.sim.initial_counts.tolist(),
@@ -143,6 +151,11 @@ class Runner:
             d["candidate_laws"] = ["ADR-0017 (proposed): bond bending stiffness + non-crossing bond segments"]
             d["bend_params"] = {"kappa": self.sim.kappa.tolist(), "psi0": self.sim.psi0.tolist(),
                                 "A_s": self.sim.phys.A_s, "sigma_s": self.sim.phys.sigma_s}
+        if self.sim.law_x:
+            d.setdefault("candidate_laws", []).append(
+                "ADR-0022 (proposed): excited-state carrier, §6.7 excitation channel (spec v0.3-draft)")
+            d["excitation"] = {"Estar": self.sim.Estar.tolist(), "p_x_effective": self.sim.p_x,
+                               "G_x": self.sim.phys.G_x, "engine_support": False}
         atomic_json(self.dir / "config.json", d)
 
     def write_progress(self, status, error=None):
@@ -170,6 +183,11 @@ class Runner:
         for k in ["n_bonds", "n_molecules", "n_distinct", "largest_molecule", "max_local_density"]:
             row[k] = st[k]
         row.update(event_totals(sim.form_cnt, sim.break_cnt, sim.swap_cnt))
+        if sim.law_x:                                  # ADR-0022 observables (read-only)
+            row["U_excited"] = sim.excited_U()
+            for t, c in enumerate(excited_by_type(sim.types, sim.e, sim.chem.K)):
+                row[f"n_excited_t{t}"] = int(c)
+            row.update(excitation_totals(sim.xflip_cnt, sim.xform_cnt, sim.xbreak_cnt))
         row["steps_per_sec"] = round(self.sps, 2)
         if not (chk["ledger_ok"] and chk["atoms_ok"] and chk["bonds_ok"]):
             row["_invariant_violation"] = 1
@@ -209,6 +227,8 @@ class Runner:
         s = int(self.sim.step)
         np.ascontiguousarray(self.sim.pos, dtype="<f4").tofile(sd / f"pos_{s}.f32")
         np.ascontiguousarray(self.sim.bonds, dtype="<i4").tofile(sd / f"bonds_{s}.i32")
+        if self.sim.law_x:     # ADR-0022: the engine does not yet read this (no §6.7 in the engine)
+            np.ascontiguousarray(self.sim.e, dtype="i1").tofile(sd / f"e_{s}.i8")
 
     def _load_ledger(self, step):
         path = self.dir / "ledger.csv"
@@ -347,13 +367,16 @@ def main(argv=None):
     ap.add_argument("--snapshot-every", type=int, help="engine-format pos/bonds snapshots every k steps (0 = off)")
     ap.add_argument("--law-bend-noncross", action="store_true", default=None,
                     help="switch on the ADR-0017 candidate terms (proposed; default off = spec v0.2.3)")
+    ap.add_argument("--law-excitation", action="store_true", default=None,
+                    help="switch on the ADR-0022 excitation channel (proposed, spec v0.3-draft; default off)")
     ap.add_argument("--run-id")
     ap.add_argument("--experiment")
     ap.add_argument("--out", help="runs root (default: <repo>/runs)")
     a = ap.parse_args(argv)
     cfg = RunConfig.from_json(a.config) if a.config else RunConfig()
     for k in ["N", "steps", "run_seed", "density", "dt", "integrator", "render_every", "render_size", "n_obs", "threads",
-              "checkpoint_every", "snapshot_every", "run_id", "experiment", "law_bend_noncross"]:
+              "checkpoint_every", "snapshot_every", "run_id", "experiment", "law_bend_noncross",
+              "law_excitation"]:
         v = getattr(a, k)
         if v is not None:
             setattr(cfg, k, v)

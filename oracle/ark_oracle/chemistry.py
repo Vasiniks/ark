@@ -29,6 +29,12 @@ SEPARATE Philox stream, key = derive_key(chemistry_seed, BEND = 10), counter (0,
 The CHEM stream above is not touched, so every v0.2.3 draw is unchanged. Track A may give
 "kappa" and "psi0" (radians) per type explicitly; a designed chemistry without them has
 κ = 0 (no bending; segment repulsion still applies when the flag is on).
+
+Spec v0.3-draft, ADR-0022 (PROPOSED; only used when the run's law_excitation flag is on):
+§3.6 excitation energy per type, drawn from the CHEM stream at a NEW group (review R2):
+  E*:         group 4, t, 0 -> E*_t = E*_lo + (E*_hi − E*_lo) · u53(w0, w1)
+Groups 0–3 are frozen, so K, traits, valences, fractions and the ε, B, λ tables of every seed
+are exactly the v0.2.3 ones (a test checks the hash). Track A gives "Estar" per type directly.
 """
 from __future__ import annotations
 
@@ -79,6 +85,30 @@ class Chemistry:
     counts_override: list | None = field(default=None)
     kappa: np.ndarray | None = None    # ADR-0017 Track A overrides (per type); None -> drawn / 0
     psi0: np.ndarray | None = None
+    Estar: np.ndarray | None = None    # ADR-0022 §3.6 Track A override (per type); None -> drawn
+
+    # ---------------------------------------------------------------- ADR-0022
+    @staticmethod
+    def draw_excitation(seed: int, K: int, phys: Physics = DEFAULT_PHYSICS) -> np.ndarray:
+        """§3.6 (v0.3-draft, ADR-0022) E*_t from CHEM group 4, counter (4, t, 0, 0)."""
+        key = derive_key(seed, PURPOSE_CHEM)
+        out = np.zeros(K)
+        for t in range(K):
+            w = philox_py([4, t, 0, 0], key)
+            out[t] = phys.Estar_lo + (phys.Estar_hi - phys.Estar_lo) * _u53(w[0], w[1])
+        return out
+
+    def excitation_energies(self, phys: Physics = DEFAULT_PHYSICS) -> np.ndarray:
+        """E*[K] for the §6.7 channel: explicit Track A values, else the Track B §3.6 draw."""
+        if self.Estar is not None:
+            es = np.asarray(self.Estar, dtype=np.float64).reshape(self.K)
+        elif self.track == "B":
+            es = self.draw_excitation(int(self.seed), self.K, phys)
+        else:
+            raise ValueError("ADR-0022 §3.6: a Track A (designed) chemistry must give Estar per type "
+                             "when the excitation law is on")
+        assert np.all(es > 0.0), "§3.6: E*_t > 0"
+        return es
 
     # ---------------------------------------------------------------- ADR-0017
     @staticmethod
@@ -152,7 +182,7 @@ class Chemistry:
     # ---------------------------------------------------------------- Track A
     @classmethod
     def designed(cls, valence, fractions=None, counts=None, *, traits=None, eps=None, B=None,
-                 lam=None, label="designed", kappa=None, psi0=None,
+                 lam=None, label="designed", kappa=None, psi0=None, Estar=None,
                  phys: Physics = DEFAULT_PHYSICS) -> "Chemistry":
         """Track A designed chemistry (always labelled as designed).
 
@@ -188,7 +218,8 @@ class Chemistry:
                    traits=traits, label=f"[Track A, designed] {label}",
                    counts_override=None if counts is None else [int(x) for x in counts],
                    kappa=None if kappa is None else np.asarray(kappa, dtype=np.float64),
-                   psi0=None if psi0 is None else np.asarray(psi0, dtype=np.float64))
+                   psi0=None if psi0 is None else np.asarray(psi0, dtype=np.float64),
+                   Estar=None if Estar is None else np.asarray(Estar, dtype=np.float64))
 
     # ---------------------------------------------------------------- misc
     def counts(self, N: int) -> np.ndarray:
@@ -214,6 +245,8 @@ class Chemistry:
             d["designed"]["kappa"] = np.asarray(self.kappa).tolist()
         if self.psi0 is not None:
             d["designed"]["psi0"] = np.asarray(self.psi0).tolist()
+        if self.Estar is not None:
+            d["designed"]["Estar"] = np.asarray(self.Estar).tolist()
         return d
 
     @classmethod
@@ -226,5 +259,5 @@ class Chemistry:
             return cls.designed(d["valence"], fractions=d.get("fractions"), counts=d.get("counts"),
                                 traits=d.get("traits"), eps=d.get("eps"), B=d.get("B"),
                                 lam=d.get("lam"), label=lab, kappa=d.get("kappa"), psi0=d.get("psi0"),
-                                phys=phys)
+                                Estar=d.get("Estar"), phys=phys)
         return cls.from_seed(int(spec["seed"]), phys)

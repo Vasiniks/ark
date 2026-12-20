@@ -15,6 +15,9 @@ One step s (0-based):
 ADR-0017 candidate law (cfg.law_bend_noncross; default off = v0.2.3 bit-identical): step 2
 adds bendseg.extra_forces (bending + segment forces and per-atom energies) to F', E', the
 sweep includes those terms in ΔE and in its cache patches, and recompute_U adds them.
+ADR-0022 proposed law (cfg.law_excitation; default off = v0.2.3 bit-identical, §6.8): after step 4
+the §6.7 excitation channel runs (excitation.excite_sweep) on the per-atom state e (int8, all
+ground initially); U is then U_total = U + Σ_i e_i E*_{t_i} (§4.4) in the identity below.
 Identity (§8.3): U(t) − U(0) = Σ_class Q_class + R. All accumulators are Kahan.
 F and E are always consistent with the current (x, S) up to rounding, and a
 checkpoint stores them so resumed runs are bit-identical.
@@ -25,10 +28,11 @@ import numpy as np
 from numba import njit
 
 from .chemistry import Chemistry
-from .config import RunConfig
+from .config import P_PX, RunConfig
 from .dynamics import integrator_id, move
 from .bendseg import extra_energy, extra_forces
 from .energy import forces_energies, total_energy
+from .excitation import N_XTOTALS, excitation_keys, excite_sweep, excited_energy
 from .ledger import bonds_consistent, booked_U, entropy_production, ledger_tolerance
 from .reactions import N_TOTALS, kahan_add, n_rbins, reaction_keys, sweep
 from .rng import PURPOSE_MOVE, derive_key
@@ -40,7 +44,8 @@ from .world import CellList, build_cells, initial_molecules, initial_rings, init
 def advance(nsteps, step0, do_move, pos, pos_new, types, bonds, F, E, F_new, E_new, T_old, cls_old,
             valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms, cell_fill,
             vents, vent_class, mk0, mk1, integrator, keys, Q, Qc, R, Rc, S, Sc,
-            form_cnt, break_cnt, swap_cnt, totals, buf, bn, kap, bc0, bs0, kbuf):
+            form_cnt, break_cnt, swap_cnt, totals, buf, bn, kap, bc0, bs0, kbuf,
+            e, Estar, xkeys, xflip_cnt, xform_cnt, xbreak_cnt, xtotals):
     N = pos.shape[0]
     for s in range(nsteps):
         step = step0 + s
@@ -64,6 +69,10 @@ def advance(nsteps, step0, do_move, pos, pos_new, types, bonds, F, E, F_new, E_n
         sweep(step, pos, types, bonds, valence, eps, Btab, lam, P, L, nc, cell_of, cell_start, cell_atoms,
               vents, vent_class, keys, F, E, Q, Qc, S, Sc, form_cnt, break_cnt, swap_cnt, totals, buf,
               bn, kap, bc0, bs0, kbuf)
+        if P[P_PX] > 0.0:      # §6.7 excitation channel (v0.3-draft, ADR-0022); p_x = 0 -> v0.2.3
+            excite_sweep(step, pos, types, bonds, e, Estar, valence, eps, Btab, lam, P, L, nc, cell_of,
+                         cell_start, cell_atoms, vents, vent_class, xkeys, F, E, Q, Qc, S, Sc, xflip_cnt,
+                         xform_cnt, xbreak_cnt, xtotals, buf, bn, kap, bc0, bs0, kbuf)
 
 
 class Simulation:
@@ -137,6 +146,15 @@ class Simulation:
         self.bc0 = np.cos(self.psi0)
         self.bs0 = np.sin(self.psi0)
         self.kbuf = np.zeros(1 << 15, dtype=np.int64)
+        # ADR-0022 proposed law (spec v0.3-draft; default off). e: §2.5 per-atom state, all ground.
+        self.law_x = bool(cfg.law_excitation)
+        self.p_x = self.phys.p_x_eff(self.law_x)
+        if self.phys.p_x is not None and not self.law_x:
+            raise ValueError("p_x override given but the excitation law (law_excitation) is off")
+        self.P[P_PX] = self.p_x
+        self.Estar = (np.ascontiguousarray(self.chem.excitation_energies(self.phys), dtype=np.float64)
+                      if self.law_x else np.zeros(K))
+        self.xkeys = excitation_keys(cfg.run_seed)
         cut = max(self.phys.r_c, self.phys.r_react, self.phys.r_cat)
         if self.L < 2.0 * cut:
             raise ValueError(f"box L={self.L} too small for minimum image with cut-off {cut}")
@@ -162,6 +180,11 @@ class Simulation:
         self.break_cnt = np.zeros((K, K, nb), dtype=np.int64)
         self.swap_cnt = np.zeros((K, K, K, nb, nb), dtype=np.int64)
         self.totals = np.zeros(N_TOTALS, dtype=np.int64)
+        self.e = np.zeros(N, dtype=np.int8)
+        self.xflip_cnt = np.zeros((K, 2), dtype=np.int64)
+        self.xform_cnt = np.zeros((K, K, nb), dtype=np.int64)
+        self.xbreak_cnt = np.zeros((K, K, nb), dtype=np.int64)
+        self.xtotals = np.zeros(N_XTOTALS, dtype=np.int64)
         self.buf = np.zeros(512, dtype=np.int64)
         self.step = 0
         self.initial_counts = np.bincount(self.types, minlength=K).astype(np.int64)
@@ -187,7 +210,8 @@ class Simulation:
                 self.Btab, self.lam, self.P, self.L, c.nc, c.cell_of, c.cell_start, c.cell_atoms, c.cell_fill,
                 self.vents, self.vent_class, np.uint64(self.mk[0]), np.uint64(self.mk[1]), np.int64(self.integrator), self.keys,
                 self.Q, self.Qc, self.R, self.Rc, self.S, self.Sc, self.form_cnt, self.break_cnt, self.swap_cnt, self.totals,
-                self.buf, np.int64(self.bn), self.kappa, self.bc0, self.bs0, self.kbuf)
+                self.buf, np.int64(self.bn), self.kappa, self.bc0, self.bs0, self.kbuf,
+                self.e, self.Estar, self.xkeys, self.xflip_cnt, self.xform_cnt, self.xbreak_cnt, self.xtotals)
         self.step += int(nsteps)
 
     # ------------------------------------------------------------------ §8
@@ -198,7 +222,15 @@ class Simulation:
         if self.bn:
             Ub, Us = self.extra_U()
             U += Ub + Us
+        if self.law_x:
+            U += self.excited_U()             # §4.4 U_total (v0.3-draft, ADR-0022)
         return U
+
+    def excited_U(self) -> float:
+        """§4.4 Σ_i e_i E*_{t_i} (0 when the excitation law is off)."""
+        if not self.law_x:
+            return 0.0
+        return float(excited_energy(self.types, self.e, self.Estar))
 
     def extra_U(self):
         """ADR-0017 (U_bend, U_seg) from scratch (0, 0 when the law is off)."""
@@ -241,7 +273,11 @@ class Simulation:
             "break_cnt": self.break_cnt, "swap_cnt": self.swap_cnt, "totals": self.totals,
             "step": np.array(self.step), "U0": np.array(self.U0), "initial_counts": self.initial_counts,
             "L": np.array(self.L), "class_T": self.class_T, "valence": self.valence,
-        }
+        } | ({
+            # ADR-0022 state (only with the law on, so v0.2.3 checkpoints/hashes are unchanged)
+            "e": self.e, "Estar": self.Estar, "xflip_cnt": self.xflip_cnt, "xform_cnt": self.xform_cnt,
+            "xbreak_cnt": self.xbreak_cnt, "xtotals": self.xtotals,
+        } if self.law_x else {})
 
     def save(self, path: str, extra: dict | None = None):
         arrs = dict(self.state_arrays())
@@ -258,6 +294,13 @@ class Simulation:
         for k in ["pos", "types", "bonds", "F", "E", "Q", "Qc", "R", "Rc", "S", "Sc", "form_cnt", "break_cnt",
                   "swap_cnt", "totals", "initial_counts"]:
             getattr(self, k)[...] = d[k]
+        if self.law_x:
+            if "e" not in d:
+                raise ValueError("checkpoint has no excitation state e, but the excitation law is on")
+            for k in ["e", "xflip_cnt", "xform_cnt", "xbreak_cnt", "xtotals"]:
+                getattr(self, k)[...] = d[k]
+        elif "e" in d and np.any(d["e"] != 0):
+            raise ValueError("checkpoint carries excited atoms, but the excitation law is off")
         self.step = int(d["step"])
         self.U0 = float(d["U0"])
         self.cells.build(self.pos, self.L)

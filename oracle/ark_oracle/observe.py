@@ -253,3 +253,14 @@ def event_totals(form_cnt, break_cnt, swap_cnt) -> dict:
     """§11.2 cumulative reaction event counts (summed over bins and types)."""
     return {"form_events": int(form_cnt.sum()), "break_events": int(break_cnt.sum()),
             "swap_events": int(swap_cnt.sum())}
+
+
+def excited_by_type(types: np.ndarray, e: np.ndarray, K: int) -> np.ndarray:
+    """ADR-0022 (v0.3-draft) observable: number of excited atoms (e = 1) per type (read-only)."""
+    return np.bincount(np.asarray(types)[np.asarray(e) != 0], minlength=K).astype(np.int64)
+
+
+def excitation_totals(xflip_cnt, xform_cnt, xbreak_cnt) -> dict:
+    """ADR-0022 cumulative §6.7 event counts: flips up/down, coupled Form/Break."""
+    return {"flip_up_events": int(xflip_cnt[:, 0].sum()), "flip_down_events": int(xflip_cnt[:, 1].sum()),
+            "xform_events": int(xform_cnt.sum()), "xbreak_events": int(xbreak_cnt.sum())}
