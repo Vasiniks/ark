@@ -50,11 +50,14 @@ What counts as progress is a result that moves one rung, or a clean negative res
      - exp-011a stays queued, and the condensate detector is not built.
    - ~~Storage design question~~ **Reviewed 2026-12-20** (Ember: agree with changes). Options A (drawn per-pair G₀), F (A + Λ capped at κ₀), B, C, D.
    - ~~exp-012d, Λ census~~ **Done: row 3.** Far-zone Λ is heavy-tailed (median ≈ 0; 3–29% ≥ κ₀), so the A-vs-F choice goes to a Track A proof.
-   - **NEXT: ADR-0023, kinetic locks (proposed, 5a30ab9).**
-     - Drawn kinetic angle χ_t; G₀(a,b) = G₀ + 9·max(0, cos(χ_a+χ_b))⁸, so about 10% of pairs are locked.
-     - The excitation channel is the route around a lock, which gives storage. The lock also applies to Swap. G₁ = 0 nests v0.3.
-     - Sequence: Ember design review → oracle + tests → Track A storage proof (arms A/F vs a G₁ = 0 twin) → Track B (exp-013 candidate).
-     - Value of information: this is the only identified route past "use without storage". If the Track A proof fails, record D (v0.3 is where the ladder stops) and turn to the §3.5 prior review.
+   - ~~ADR-0023, kinetic locks~~ **Accepted (arm A) 2026-12-20 → spec v0.4.** exp-012e (Track A) gave row 2 (Ember: accept with changes):
+     - Far carrier-made X–A bonds persist: S(100) is 0.81 in A and 0.86 in F.
+     - The drive holds a standing far excess over the G₁ = 0 twin: A 0.031 per X (z 11), F 0.050 (z 12). The excess reaches more than 40σ into the bulk; unlocked, it reaches about 2σ.
+     - Limits: arm A leaks in catalyst crowds (20% C: S = 0.06). An E* < B carrier stores weakly (S 0.63, excess 6× lower).
+     - Storage now exists as an existence proof. Whether drawn chemistry uses it is the next question.
+   - **NEXT: exp-013, Track B on v0.4.** Do drawn chemistries with locked pairs hold a far-bulk excess or organise, against G₁ = 0 twins on the same seeds?
+     - Expect most chemistries to have no endergonic locked pair (about 5% of pairs). So first, from the tables alone at no compute cost, find which chemistry seeds have a storage-capable pair (B > 0, ΔG ≳ 6, E* ≥ B for some carrier type), and stratify on that.
+     - Value of information: positive → condensate detector and exp-011a come back (driven chemistry worth looking for). Negative in capable chemistries → storage exists but is not organisational at this scale; then the §3.5 prior review, and the question of time-varying drive (exp-011b).
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 

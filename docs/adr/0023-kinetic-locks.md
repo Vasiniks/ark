@@ -1,6 +1,7 @@
-# ADR-0023: Kinetic locks — drawn per-pair bond barriers (spec v0.4-draft) — PROPOSED
+# ADR-0023: Kinetic locks — drawn per-pair bond barriers (spec v0.4) — ACCEPTED, arm A
 
-- Date: 2026-12-20 · Status: **proposed**, not accepted. Needs oracle tests and a Track A storage proof (two arms, A and F) before acceptance.
+- Date: 2026-12-20 · Status: **accepted (arm A)**, 2026-12-20, on exp-012e row 2 (see Outcome). It was proposed earlier the same day, pending oracle tests and a Track A storage proof with two arms, A and F.
+- Result review: docs/reviews/2026-12-20-exp-012e-result.md, **accept row 2 with changes**. R1–R4 are applied.
 - Ember design review: docs/reviews/2026-12-20-adr-0023.md, **agree with changes**. R1–R7 are applied below.
 - Evidence that a law is needed (ADR-0005):
   - exp-012c (row 5): v0.3 delivers energy about 10σ into the bulk and uses it there (U_far 1e-5 per atom per τ), but organisation is 0/8 at 5000 τ.
@@ -48,16 +49,18 @@ Real reactions differ in how hard they are to start, not only in how much energy
 **Ledger and energy (R7).** No energy term changes: U_b = B_ab + spring, and the §8.2 bookings and the §8.3 identity on U_total are as in v0.3. G₀(a, b) enters only G‡, never U.
 
 ## Known limits (R1, R2)
-- **Arm A leaks in the catalyst tail (R1).** Under the §6.3 sum, a locked bond whose Λ is high is not locked.
+- **Arm A leaks in the catalyst tail (R1).** Under the §6.3 sum, a locked bond whose Λ is high is not locked. exp-012e confirmed this: with 20% catalyst, arm A gives S(100) = 0.06 and arm F gives 0.67. At the measured Track B tail (4% catalyst), both arms store.
   - Break: 13 − Λ. At Λ = 8 that is 5, giving about 5 τ.
   - Swap: 12 − mean Λ. A mean Λ of 8 gives 4, about 2 τ.
   - exp-012d puts 0.5–8% of far bonded pairs at Λ ≥ 2κ₀.
   - Arm F caps each Λ at κ₀, which gives Break ≥ 10 and Swap ≥ 9 everywhere.
   - Whether the tail matters for storage is exactly what the Track A arms measure. The Track A proof records Λ at every tracked locked bond.
-- **Carrier weaker than the bond (E* < B) does not store (R2).**
+- **A carrier weaker than the bond (E* < B) stores weakly and briefly (R2; wording corrected after exp-012e).**
   - A coupled Form of X–A is then uphill by B − E*, so the reverse coupled Break is downhill over only G_x − Λ̂ ∈ [7, 10].
   - Only the atom whose state changes attempts a coupled move, so a coupled Break gets about 50/|N_b| attempts per τ, half the plain-Break rate (oracle note 4).
   - The product therefore lasts e^{7..10}/(10–25) ≈ 44–2200 τ, and it returns its energy to a carrier. The oracle's M9 measures 21.9 τ at |N_b| = 1, Λ̂ = κ₀.
+  - The lifetime depends on Λ̂: about 44–110 τ next to an aligned catalyst, and about 900–2200 τ with no catalyst nearby. The first draft said "does not store", which is true only of the catalysed end.
+  - exp-012e measured the control (B_XA = 6, E* = 5, arm F) in a gas with few catalysts. Persistence was S(100) = 0.63 [0.59, 0.67], close to the ≈ 0.7 obtained by averaging over the measured catalyst census. The D − E stock was 0.0085 per far X (z 6.9), about 6× below the E* ≥ B arm F.
   - That is not a ledger problem: the cycle closes on U_total. It is a kinetic limit.
   - In Track B, with E* ~ U[3, 7] and B ∈ [−4, 4], it affects the strongly endergonic pairs.
   - The Track A proof uses E*_X ≥ B_XA, with an E* < B control.
@@ -118,6 +121,16 @@ GPU suite: 26 passed, 6 of them new.
      - (ii) a standing far-zone X–A excess against the G₁ = 0 twin, by the TEMPLATE rule (effect floor plus z threshold).
    - The arm decision: if A stores and F stores, adopt A (the smaller change). If only F stores, adopt F. If neither stores, reject this ADR.
 4. **Track B** on v0.4 (exp-013 candidate): do drawn chemistries with locked pairs organise the far bulk, against G₁ = 0 twins? This is where the condensate detector and exp-011a come back.
+
+## Outcome (exp-012e, 2026-12-20)
+Track A storage proof: lab/experiments/exp-012e-storage-trackA/ (22 runs, 3000 τ each, late window [1500, 3000] τ). **Row 2: A and F both store, so arm A is adopted, as preregistered.**
+- **Checks.** The ledger closes exactly in all runs. The E-arm near/far gradient gives |z| < 3. Smoke nesting is bit-identical.
+- **Persistence S(100):** A 0.813 [0.806, 0.820]; F 0.859 [0.851, 0.868]. The thresholds were ≥ 0.5 with CI_lo ≥ 0.4.
+- **Excess** (paired difference of differences against the G₁ = 0 twin, per far X): A Δ = 0.031 (z 11.3), F Δ = 0.050 (z 12.2). The floor was 0.0018.
+  - R2a: the undriven (E, G₁ = 9) stock was still rising over the late window, by 12.7% in A and 21% in F. Δ taken from only the last 500 τ still passes: A 0.0295 (z 6.1), F 0.0496 (z 6.4).
+- **Carrier delivery (R2b)** is shown: the far coupled X–A flux in D is 5.6e-5 per far X per τ [5.1, 6.2]e-5, and coupled Forms are 49% of far X–A births in A and 69% in F. The flag is unset.
+- **The stock profile** (media/stock_profile.png): at G₁ = 0 the vent-made X–A excess returns to equilibrium within about 2σ of the vent edge. At G₁ = 9 it extends more than 40σ into the far bulk, at about twice the equilibrium stock.
+- **A stores less than F**, but passes every threshold. A nests v0.3 exactly. F would change unlocked kinetics wherever Λ > κ₀ (here a null effect: all |z| < 2) and would split v0.4 from all earlier results.
 
 ## Consequences if accepted
 - Spec v0.4. Every Track B chemistry seed keeps its v0.3 tables and gains χ.

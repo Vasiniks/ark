@@ -1,5 +1,6 @@
 # exp-012e: Track A storage proof. Do kinetic locks let carrier-delivered energy persist, and with which catalysis arm?
 
+- Status: **done — row 2, both arms store; ADR-0023 accepted with arm A (spec v0.4)** (result below)
 - Preregistered: 2026-12-20 (commit before running) · Spec: v0.4-draft (ADR-0023 kinetic locks, proposed) on top of v0.3 · **Track A** (designed chemistry, labelled)
 - Ember review: docs/reviews/2026-12-20-exp-012e.md (ADR-0020), **agree with fixes**. R1–R4 and R6 are applied in "Pre-run amendments" below. R5 is applied in a modified form, with the reason given.
 - Builds on:
@@ -159,5 +160,64 @@ The rows above. Persistence needs S(100) ≥ 0.5 with CI_lo ≥ 0.4. The excess 
 
 - **D1 (2026-12-20 11:29). The preregistered budget fallback is applied before any run.** The measured 4-job throughput projects 26 runs at 4.0–4.2 h, above the 4 h trigger in "Compute budget". As written there, the crowd set is cut to its arm A/F × G₁ = 9 × D/E runs: 4 instead of 8, 22 runs in total, projected 3.4–3.5 h. The crowd set is descriptive, so no decision input changes. Without its G₁ = 0 twins, the crowd excess is reported as D − E at G₁ = 9.
 
+- **D2 (2026-12-20, post-run; review R1). Analyzer label only.** The control's `expected` string in result.json said "S(100) ≈ 0.01". That value is oracle M9's catalysed case (|N_b| = 1, Λ̂ = κ₀). The label now quotes ADR-0023 R2's own range, 44–2200 τ, i.e. S(100) ∈ [0.10, 0.96]. No computation changed; the analysis was re-run and the decision fields are identical. The analysis git commit in result.json is a78ebff plus this label edit, which is committed with the Result.
+
 ## Result
-Not run.
+**Row 2: A and F both store. Accept ADR-0023 with arm A** (as preregistered). Spec v0.4. Next: Track B on v0.4 (exp-013 candidate).
+- Analysis: `engine/tools/exp012e.py analyze` → result.json, media/. Ember result review: docs/reviews/2026-12-20-exp-012e-result.md, **accept row 2 with changes**. R1–R4 are applied.
+- 22/22 runs completed with no failures.
+
+**Row 1 checks: pass.** The ledger closes exactly in every run (progress ledger error 0, all ledger CSV rows ok, nominal closure |diff| = 0). The near/far gradient in the E conditions gives |z| < 3; this check covers the E arms only, as preregistered. The smoke nesting is bit-identical.
+
+**Decisive set** (30 (seed, window) units per arm):
+
+| | Arm A | Arm F | Threshold |
+|---|---|---|---|
+| S(100) | **0.813** [0.806, 0.820] (n = 7114) | **0.859** [0.851, 0.868] (n = 8413) | ≥ 0.5, CI_lo ≥ 0.4 |
+| S(100), stayed far (R5, descriptive) | 0.750 | 0.793 | |
+| Stock per far X: D0 / E0 / D9 / E9 | 0.0355 / 0.0351 / 0.0654 / 0.0338 | 0.0358 / 0.0351 / 0.0773 / 0.0267 | |
+| Δ_k (difference of differences) | **0.0312**, z 11.3 | **0.0500**, z 12.2 | ≥ 0.0018 (5% rel.), ≥ 1e-3, z ≥ 3 |
+| Δ_k, last 500 τ (R2a) | 0.0295, z 6.1 | 0.0496, z 6.4 | |
+| E9 drift over [1500, 3000] (R2a) | +12.7% | +21.2% | > 10% is flagged |
+| Far coupled X–A flux, D9 (R2b) | 5.6e-5 [5.1, 6.2]e-5 | 6.1e-5 [5.6, 6.6]e-5 | CI excludes 0 |
+| Coupled share of far X–A births, D9 | 0.49 | 0.69 | |
+| KM survival of births at 100 τ (R4) | 0.80 (64 births, 9 events) | 0.84 (48 births, 3 events) | |
+
+- **R2a flag.** The undriven locked stock (E, G₁ = 9) is still relaxing over the late window, so the full-window Δ is slightly biased up. The last-500 τ Δ, the lower-bias value, passes for both arms. In A, E9 relaxes towards the unlocked equilibrium (≈ 0.035). In F it is still below it, because F slows formation more.
+- **R2b.** Carrier delivery is shown, so there is no flag. The absolute coupled flux is about the same at G₁ = 0 (5.3e-5 in A) as at G₁ = 9. The lock does not make the carrier deliver more; it makes the delivered product persist.
+- **Stock profile** (media/stock_profile.png): at G₁ = 0 the vent-made X–A excess falls to equilibrium within about 2σ of the vent edge. At G₁ = 9 it extends more than 40σ into the far bulk, at about 1.6–2× the equilibrium stock.
+- **R6 census.** The catalyst count at far X–A bonds (D9) has mean n = 0.156 (A) and 0.159 (F), against Poisson μ = 0.201. P(n ≥ 2) is 0.0095 (A) and 0.0099 (F), against Poisson 0.0177 and the 0.018 target: a tail lighter than Poisson, at 0.54–0.56×. The census at random far positions matches Poisson (P(n ≥ 2) = 0.016).
+  - So bonds in crowds are selected out, and the hazard model is conservative.
+  - S(100) does not depend on n at t: A gives 0.82 / 0.79 / 0.81 for n = 0 / 1 / 2, and F gives 0.86 / 0.86 / 0.83. This fits the annealed-hazard assumption, since catalysts move in and out of r_cat quickly.
+- **Arm-F effect at G₁ = 0** (oracle note 1): all bond-count differences F0 − A0 have |z| < 1.2 in D, so the effect is null and the 2×2 subtraction is clean.
+
+**Descriptive sets.** These have no G₁ = 0 twin (D1), so their excess is D − E at G₁ = 9 with df 14, not the difference of differences.
+
+| | S(100) | D − E at G₁ = 9 | Prediction |
+|---|---|---|---|
+| Crowd, arm A (f_C = 0.20) | **0.058** [0.046, 0.072] | — | ≈ 0 (lifetime ≈ 3 τ): hit |
+| Crowd, arm F | **0.671** [0.651, 0.690] | — | stores (≈ 1000 τ, S ≈ 0.9): hit, lower than the naive value |
+| E* < B control (B_XA = 6, arm F) | **0.632** [0.595, 0.667] | 0.0085, z 6.9 | see below |
+
+- **The crowd set confirms ADR-0023 R1.** In a catalyst crowd, arm A's lock is bypassed: there are 12,154 far plain X–A Forms against 516 coupled. Arm F holds.
+- **The control does not show what ADR-0023 R2's heading said** ("does not store"), but it does show what R2's own arithmetic says.
+  - Lifetime is e^{G_x − Λ̂}/(10–25): about 900–2200 τ with no catalyst near, and 44–110 τ next to one. Averaging over the far census gives S(100) ≈ 0.7. Measured: 0.63.
+  - The control's standing excess is about 6× below the E* ≥ B arm F, and its far X–A traffic is almost all coupled Forms and Breaks (161 against 171).
+  - The ADR text is corrected (review R2). It does not affect the row.
+
+**Scorecard.**
+
+| Prediction | Observed | |
+|---|---|---|
+| Row 2 (60%), row 3 (25%), row 5 (15%) | row 2 | hit (the mode) |
+| Decisive A: S(100) ≈ 0.79, lifetime ≈ 430 τ | 0.813 | hit |
+| Decisive F: lifetime ≈ 2900 τ (S ≈ 0.97) | 0.859 (lifetime ≈ 660 τ) | passes; the lifetime is about 4× shorter than predicted |
+| Δ well above the floor for both arms | 17× and 28× the floor | hit |
+| Crowd: A fails, F stores | 0.058 / 0.671 | hit |
+| Control (E* < B): "does not store" | 0.632 | miss, against the ADR R2 heading; consistent with R2's own lifetime range. The heading was wrong. |
+
+- **Why F falls short of its predicted lifetime (descriptive):**
+  - The F prediction used only the plain-Break hazard. It left out the coupled-Break route, which here is uphill by E* − B = 2 over G_x − Λ̂ (about e^{−12} per attempt at Λ̂ = 0).
+  - It also left out Swap at 12 − ⟨Λ⟩.
+  - Both shorten the lifetime. No re-analysis was done.
+

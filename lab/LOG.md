@@ -396,3 +396,17 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - D1 applied the preregistered budget fallback (the crowd set goes from 8 to 4 runs; 22 runs, about 3.5 h).
 - **Pilot passed** the stop rule: 43 (A) and 71 (F) far coupled X–A Forms in 500 τ. The ledger is ok.
 - The main, crowd and control sets were launched at 11:38 as one detached chain, expected to finish around 14:50. The log is runs/exp-012e-chain.log.
+
+## 2026-12-20 15:30 — exp-012e done: row 2, ADR-0023 accepted (arm A) → spec v0.4
+- The chain finished with 22/22 runs and no failures (main 14:05, crowd 14:42, control 15:02).
+- `exp012e.py analyze` gives **row 2**. All row 1 checks pass: exact ledger in every run, E-gradient |z| < 3, nesting smoke identical.
+  - Persistence S(100): A 0.813 [0.806, 0.820], F 0.859 [0.851, 0.868].
+  - Δ (difference of differences against the G₁ = 0 twin, per far X): A 0.031 (z 11.3), F 0.050 (z 12.2). The floor was 0.0018.
+  - R2a: the E9 stock drifts +13% / +21%, but the last-500 τ Δ passes (z 6.1 / 6.4).
+  - R2b: far coupled flux 5.6e-5 / 6.1e-5 per X per τ, CI excludes 0; coupled share of far births 0.49 / 0.69.
+- **Descriptive sets.** Crowd (20% C): A 0.058 fails, F 0.671 stores, confirming ADR R1. E* < B control: S 0.632, D − E 0.0085 (z 6.9).
+  - The control contradicts the ADR R2 heading ("does not store") but fits R2's own lifetime arithmetic, 44–2200 τ annealed over the census, ≈ 0.7.
+  - The analyzer label "≈ 0.01" was corrected (D2; label only, re-analysed, no number changed).
+- **Ember result review: accept row 2 with changes, R1–R4** (docs/reviews/2026-12-20-exp-012e-result.md). I checked the reviewer's fluxes and KM values against result.json.
+- **ADR-0023 accepted with arm A.** Spec v0.4 written (docs/spec/spec-v0.4.md). DECISIONS and STRATEGY updated; status.json milestone B6 is done, B7 (exp-013) is next.
+- **Next:** exp-013, Track B on v0.4. First screen drawn seeds from the tables for storage-capable pairs.

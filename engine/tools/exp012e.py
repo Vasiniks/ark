@@ -1435,8 +1435,10 @@ def cmd_analyze(out_dir=None, root=None, tp=TP_MAIN):
     doc["sets"] = strip_private(sets)
     if "ctl" in sets:
         c = sets["ctl"]["F"]
-        doc["control_EstarLtB"] = {"S100": c.get("S100"), "expected": "S(100) ≈ 0.01 (ADR-0023 R2: coupled Break "
-                                   "downhill over G_x − Λ̂)",
+        doc["control_EstarLtB"] = {"S100": c.get("S100"), "expected": "ADR-0023 R2 lifetime e^(G_x − Λ̂)/(10–25 per τ) = 44–2200 τ, so "
+                                   "S(100) ∈ [0.10, 0.96]; annealed over the far catalyst census ≈ 0.7. "
+                                   "(Pre-run label said ≈ 0.01, from oracle M9 at Λ̂ = κ₀ only; corrected "
+                                   "post-run, deviation D2, review R1.)",
                                    "X_D_minus_E": c.get("X9_D_minus_E")}
     if "crowd" in sets:
         doc["crowd"] = {a: {"S100": sets["crowd"][a].get("S100"), "excess": sets["crowd"][a].get("excess")}
