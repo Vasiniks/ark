@@ -257,3 +257,15 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Owner: "you have the next few days". Handoff rewritten (archived as handoffs/archive/2026-12-19-1555.md). The exp-010b pilot is running on the GPU.
 - 21:37 exp-010b pilot passed: source z 9.47 (c1111) and 9.31 (c1075), both above 5, so the window stays at 300 τ. E baseline ≈ 0. Main set and long runs launched together on the GPU.
 - 21:40 Citation check by Ember (docs/research/2026-12-19-citation-check.md): every flagged item was opened at its primary page. 0 fabricated, 3 corrected (PNAS 2017 authors, the Sciortino venue, the Zhang–Glotzer DOI), 3 with overstated framing. Notes were added at the top of both research files. The ACS and APS pages sat behind auth walls and were confirmed through publisher redirect metadata.
+
+## 2026-12-19 23:10 EST — exp-010b result: short reach (row 5)
+- Main 36/36 and long 4/4 runs done, with no failures. `analyze` took 6 s.
+- G1 passes: E twin z = 0.38 and 1.11. Source detected in 12/12 chemistries.
+- **Median ℓ = 0.81σ [0.72, 0.95]**, with every chemistry < 1.6σ (gas chemistries on the 0.5σ grid floor). Release is a spike within 2σ of the vent edge.
+- Row 5 → exp-012 (energy carrier). The prediction was ℓ 1.5–4σ; the reach is shorter than that.
+- The long-run modifier triggered (c1015 mean_size z = −3.94) on a negligible change (0.023 → −0.005). It is applied as written; the TEMPLATE now asks for effect-size floors.
+- Ember review: agree with changes. R1 (grid floor) and R2 (modifier magnitude) were applied as Deviations D1 and D2. The optional advice to relax the modifier was declined (post hoc).
+- Post-hoc reading: the reach is set by G₀ = 4, since an energy-holding bond relaxes in about 1 τ.
+- STRATEGY updated:
+  - exp-011a parked: geometry can't help when ℓ ≈ 0.8σ.
+  - exp-012 next, comparing (a) higher barriers plus stronger catalysis (no new law) with (b) an excited-state law, in ADR-0021.

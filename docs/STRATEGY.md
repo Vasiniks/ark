@@ -15,6 +15,8 @@ What counts as progress is a result that moves one rung, or a clean negative res
    - no chemistry changes outcome class;
    - no persistent structure appears.
 
+   **Measured 2026-12-19 (exp-010b): ℓ = 0.81σ [0.72, 0.95].** The hypothesis below is confirmed. Vents drive chemistry 6–8× harder inside, and essentially not at all beyond about 1σ outside the vent edge. The reach appears to be set by the bare barrier G₀ = 4: an energy-holding bond relaxes in about 1 τ.
+
    Metabolism needs free energy that reaches the places where chemistry happens, in a form specific reactions can use. In v0.2.3 the only carrier is chemical disequilibrium: bonds broken or made in a hot vent that relax again after leaving it. If its reach ℓ ≈ √(D·τ_relax) is much smaller than the spacing between vents, the bulk stays at equilibrium. In that case no driven organisation can arise there, whatever the compartments do. **This is a hypothesis.** It can be measured cheaply from data we already have.
 3. **Compartments without driven chemistry inside are only containers.** Since 12-19 morning we have spent eight experiments (exp-004, 005, 006, 007, 007b, 007c, 008, 009) on 2D compartments. We learned real things:
    - the 2D closure scaling;
@@ -26,21 +28,19 @@ What counts as progress is a result that moves one rung, or a clean negative res
 
 ## Ranked queue (by value of information per compute hour)
 1. ~~exp-009 decision~~ **Done, 2026-12-19.** ADR-0019 rejected (Ember: agree). The covalent-ring route is parked: uniform scaling cannot give the bond-strength contrast that persistent rings need. We declined the Swap-suppression follow-up because it fails the value-of-information gate.
-2. **exp-010 "drive reach": two parts.**
-   - Status 2026-12-19 21:00: 010a ran in 10 s. Gate G1 failed narrowly, so the result was not interpreted. → **010b is being prepared on the GPU.** It measures net reaction flux against distance from the vents, with the equilibrium twin as an exact null and a reactions-off density control. Changed after the Ember review (docs/reviews/2026-12-19-strategy.md).
-   - **exp-010a: reanalysis, about 0 compute.** It uses exp-003's saved final snapshots (pos, bonds, types; vents in config) for the 120 pairs of driven runs and equilibrium twins.
-     - Measure the per-atom bond state against distance from the nearest vent, as driven-minus-twin, **normalised by local density**. Thermophoresis depletes atoms near vents (spec §5.2), so raw bond counts mislead.
-     - Pool across chemistries.
-     - Also analyse by subgroup on the prior (§3.5 traits, gas vs clusters). This checks the alternative explanation that the skewed prior, not the drive, explains the weak organisation.
-     - Limitation: there is one snapshot per run, so ℓ is only bounded, not fitted per chemistry.
-   - **exp-010b: GPU, only if 010a is ambiguous.** Rerun about 12 exp-003 chemistries on the idle engine with time-series snapshots, plus a reactions-off control with the same vents. It also includes one longer run of the most organised chemistries, to test the "runs too short" alternative.
-   - Decision informed: is the bottleneck vent geometry (a world setting, no new law), the coupling itself (a law question), or the prior?
-     - ℓ comparable to the vent spacing in a useful fraction → exp-011a.
-     - ℓ ≪ spacing almost everywhere → exp-012.
-     - Prior-dominated → review of the §3.5 prior first.
-3. **exp-011a: vent geometry on the engine (GPU), no spec change.** Many small vents, or a smooth gradient, at the same total heat input.
+2. ~~exp-010 "drive reach"~~ **Done, 2026-12-19.**
+   - 010a was not interpretable (sham confound).
+   - 010b gives the direct measurement: median ℓ = **0.81σ** [0.72, 0.95]σ over 12 chemistries, every chemistry < 1.6σ, null gate passed. This is row 5, short reach (Ember: agree with changes).
+   - The long-run modifier triggered on a negligible effect (README D2). It is applied as written: exp-012's Track B checks use runs of ≥ 5000 τ.
+3. ~~exp-011a~~ **Parked by exp-010b.** With ℓ ≈ 0.8σ, no equal-area vent layout reaches 25% coverage (that needs ℓ ≥ 4.7σ). Geometry cannot fix a carrier that dies in 1 τ. It becomes worth running again once a carrier has ℓ ≥ ℓ_S. Original item: **exp-011a: vent geometry on the engine (GPU), no spec change.** Many small vents, or a smooth gradient, at the same total heat input.
    **exp-011b: time-cycled temperature T(x, t)**, only if 011a falls short. This is a spec change, with its own ADR and an Ember review.
-4. **exp-012: an energy-carrier law, only if exp-010 says coupling.** The candidate is the internal excited state from the approved plan's v0.1 sketch, which ADR-0005 left out until shown needed. An excited atom carries energy away from vents and can pay for a specific bond. It goes through ADR-0005: the evidence comes from exp-010, and a Track A existence proof comes first.
+4. **exp-012: NEXT (exp-010b row 5). An energy carrier that lives long enough to leave the vent.** Two candidates, compared in ADR-0021 before any spec change:
+   - (a) **No new law.** Constants or prior change: a higher bare barrier, with catalysis strong enough to keep catalysed paths fast. Bonds then become long-lived carriers, and catalysts decide where they are spent. This is "kinetic control", the way real metabolism uses ATP.
+   - (b) **New law.** An internal excited state, the original sketch below.
+
+   (a) is tried first if it can reach ℓ ≥ ℓ_S, because ADR-0005 prefers no new law. Its measurement reuses the exp-010b pipeline, at about 0.5 GPU-h per arm.
+
+   Original item: **exp-012: an energy-carrier law, only if exp-010 says coupling.** The candidate is the internal excited state from the approved plan's v0.1 sketch, which ADR-0005 left out until shown needed. An excited atom carries energy away from vents and can pay for a specific bond. It goes through ADR-0005: the evidence comes from exp-010, and a Track A existence proof comes first.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 

@@ -18,6 +18,7 @@ Expected hours, and on what (CPU oracle / GPU engine). Over 4 h: say why it can'
 ## Pilot and stopping rule
 ## Measurements
 ## Pass / fail thresholds
+Every trigger needs a practical effect-size floor as well as a z threshold. Use SEs that are robust to autocorrelation: blocks longer than the observable's correlation time, or a stated estimate of that time (exp-010b D2).
 ## Deviations (added after running; never edit the sections above)
 ## Result
 Link result.json and media.

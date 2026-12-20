@@ -258,5 +258,56 @@ All of this was on chemistry **c1001**, which is in neither the main set nor the
 
 ## Deviations (added after running; never edit the sections above)
 
+- **D1 (review R1). ℓ grid floor.** The fit grid is `geomspace(0.5, 60, 241)` (exp010b.py:86).
+  - The two gas chemistries, 1111 and 1103, sit exactly on the 0.5σ floor. Their true ℓ is ≤ 0.5σ.
+  - The median ℓ is therefore an upper bound. This only strengthens row 5.
+- **D2 (review R2). Long-run modifier: triggered as written, but practically negligible.**
+  - Chemistry 1015's D − E mean_size difference changed from 0.023 ± 0.005 (early) to −0.005 ± 0.005 (late), z = −3.94. That exceeds the preregistered |z| > 3.
+  - The absolute change is tiny next to chemistry 1109's difference of −7.4.
+  - The SE uses 20 × 50 τ blocks, and cluster-size autocorrelation is probably longer than that, so z is likely inflated.
+  - ℓ̂ did not cross ℓ_S in either long chemistry (1109: 0.61 → 0.50; 1015: 0.89 → 0.86).
+  - The modifier is **applied as written** anyway: the next experiment's Track B checks use runs of ≥ 5000 τ, and the exp-012 ADR must address "runs too short". Relaxing a trigger after seeing its value would defeat the preregistration.
+  - For future preregistrations, long-run triggers need a practical effect-size floor and an SE robust to autocorrelation (TEMPLATE updated).
+- **D3. Analysis commit.** The analysis ran at commit 4e08865, which is the preregistered code plus documentation-only commits. The run sets were not modified: main 36/36 and long 4/4 completed with no failures.
+
 ## Result
-Not run. Waiting for the Ember review.
+
+Analysed 2026-12-19 23:08. `python3 engine/tools/exp010b.py analyze` → `result.json` (6 s). Ember review: docs/reviews/2026-12-19-exp-010b-result.md, **agree with changes**.
+
+**Gate G1 passes.** The E twin is consistent with zero:
+- vent uptake 0.07 ± 0.20 kT/τ (z = 0.38);
+- near release 0.47 ± 0.43 kT/τ (z = 1.11).
+
+The D source is detected in 12/12 chemistries:
+- S_z ranges from 7.0 to 23.6;
+- the median source is 9.9 kT/τ across the four vents.
+
+**Reach.** Median ℓ = **0.81σ**, with 95% chemistry-bootstrap CI **[0.72, 0.95]σ**. The pooled profile fit gives 0.82σ [0.73, 0.97].
+
+Every chemistry's ℓ̂ is below 1.6σ:
+
+| Chemistries | ℓ̂ (σ) |
+|---|---|
+| gas | ≤ 0.5 (grid floor) |
+| clusters-T1 | 0.76–0.97 |
+| clusters-T2 | 0.79–1.53 |
+| clusters-T3 | 0.70–0.86 |
+
+- No chemistry reaches ℓ_L = 9.4σ (n_long = 0).
+- The release profile (media/release_profile.png) is a spike in the first 2σ outside r_e and indistinguishable from zero beyond about 3σ.
+
+**Decision (as fixed): row 5.** ℓ_hi = 0.95σ < ℓ_S = 4.7σ, with fewer than 2 long-reach chemistries.
+- Action: **exp-012**, an energy-carrier law (ADR-0005 path, with a Track A existence proof first).
+- The long-run modifier applies (D2): exp-012's Track B checks use runs of ≥ 5000 τ.
+
+**Prediction check.** I predicted median ℓ ∈ [1.5, 4]σ and row 5. The row was right, but the reach is about 2–5× shorter than predicted. I also predicted "no flag" for the long runs; the modifier did trigger, though on a negligible effect (D2).
+
+**Descriptive.** The D/E turnover ratio is 6–8 inside the vents and falls to about 1 by r ≈ 9σ (the vent edge). It does not rise again outside. The vents drive chemistry strongly where they are hot and essentially nowhere else.
+
+**Post-hoc interpretation (not preregistered; for the exp-012 ADR).** ℓ ≈ 0.8σ implies a carrier relaxation time τ_relax = ℓ²/D ≈ 0.6 τ for D ≈ 1 σ²/τ.
+- The only carriers in v0.2.3 are bonds. An endergonic bond made in a vent decays outside over the bare barrier G₀ = 4.
+- By the exp-008 rate law (k ≈ 38/τ per neighbour pair), its lifetime is about e^{G₀}/k ≈ 1.4 τ divided by the number of competing neighbours. That is the same order as τ_relax.
+- So the reach appears to be set by **G₀**: energy stored in a bond leaks out in about 1 τ.
+- Reaching ℓ_S = 4.7σ needs about a 35× longer carrier lifetime, i.e. a barrier about 3.5 kT higher for the carrier's decay, while keeping catalysed paths fast.
+- This makes the cheapest alternative to a new law concrete: **trait-dependent or higher barriers with stronger catalysis**, which is a constants or prior change rather than a new state variable. The exp-012 ADR must compare the two.
+

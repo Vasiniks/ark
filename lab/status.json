@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-19T21:09:00-05:00",
- "current_focus": "Does the hot-vent drive reach the bulk? exp-010a (snapshot reanalysis) failed its sham-vent gate, so it was not interpreted. exp-010b (GPU: net reaction flux vs distance from vents, with twin and reactions-off controls) is being prepared for Ember review. Covalent-ring compartments are parked (ADR-0019 rejected).",
+ "updated": "2026-12-19T23:10:00-05:00",
+ "current_focus": "exp-010b answered the drive question: the vents' chemical disequilibrium reaches only ℓ = 0.81σ [0.72, 0.95] (row 5). Next is exp-012, an energy carrier that outlives the vent. ADR-0021 compares higher barriers plus stronger catalysis (no new law) with an excited-state law; a Track A existence proof comes first.",
  "milestones": [
   {
    "id": "M0",
@@ -37,12 +37,18 @@
    "name": "Random-chemistry map pilot (exp-003)",
    "status": "done",
    "note": "120 chemistries: 10% gas / 90% clusters / 0 gel, drive never changes class; P3 held, P1/P2/P4 not"
+  },
+  {
+   "id": "B2",
+   "name": "Drive reach (exp-010)",
+   "status": "done",
+   "note": "exp-010b: ℓ = 0.81σ, short reach in 12/12 chemistries; vents drive 6–8× inside, ~nothing outside"
   }
  ],
  "next_steps": [
-  "exp-010b preregistration + engine support → Ember review → run on GPU",
-  "Depending on 010b: vent geometry (011a), energy-carrier law (012), or a review of the §3.5 prior",
-  "Verify UNVERIFIED citations"
+  "ADR-0021 (energy carrier: constants vs excited-state law) → Ember review",
+  "exp-012 Track A existence proof (reach ≥ 4.7σ with a designed carrier), then Track B checks at ≥ 5000 τ",
+  "Condensate detector once driven chemistry reaches the bulk"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
