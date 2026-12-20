@@ -25,7 +25,7 @@ What counts as progress is a result that moves one rung, or a clean negative res
 4. **The random prior is skewed.** 90% of chemistries are "clusters". The coarse classes may hide the differences we care about. A §3.5 prior review is still open; it is low cost and has moderate value.
 
 ## Ranked queue (by value of information per compute hour)
-1. **exp-009 decision (in flight).** Apply the preregistered rule. Ember reviews the decision before it is adopted.
+1. ~~exp-009 decision~~ **Done, 2026-12-19.** ADR-0019 rejected (Ember: agree). The covalent-ring route is parked: uniform scaling cannot give the bond-strength contrast that persistent rings need. We declined the Swap-suppression follow-up because it fails the value-of-information gate.
 2. **exp-010 "drive reach": two parts.** Changed after the Ember review (docs/reviews/2026-12-19-strategy.md).
    - **exp-010a: reanalysis, about 0 compute.** It uses exp-003's saved final snapshots (pos, bonds, types; vents in config) for the 120 pairs of driven runs and equilibrium twins.
      - Measure the per-atom bond state against distance from the nearest vent, as driven-minus-twin, **normalised by local density**. Thermophoresis depletes atoms near vents (spec §5.2), so raw bond counts mislead.
@@ -41,7 +41,7 @@ What counts as progress is a result that moves one rung, or a clean negative res
    **exp-011b: time-cycled temperature T(x, t)**, only if 011a falls short. This is a spec change, with its own ADR and an Ember review.
 4. **exp-012: an energy-carrier law, only if exp-010 says coupling.** The candidate is the internal excited state from the approved plan's v0.1 sketch, which ADR-0005 left out until shown needed. An excited atom carries energy away from vents and can pay for a specific bond. It goes through ADR-0005: the evidence comes from exp-010, and a Track A existence proof comes first.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
-6. **Engine port of the ring tracker and scalings.** Only if exp-009 accepts a prior change and a Track B v0.3 sweep is planned.
+6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 
 ## How we work efficiently
 - **Value-of-information gate.** Every preregistration states the decision the experiment informs and an outcome → action table. If every outcome leads to the same action, we don't run it.

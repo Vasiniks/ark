@@ -1,52 +1,52 @@
 {
-  "updated": "2026-12-19T15:55:17-0500",
-  "current_focus": "M3 in 2D: amphiphile vesicles geometrically disfavoured (exp-007/b/c). Strategy ADR-0018: covalent rings (exp-008 scaling test running) + strict condensates",
-  "milestones": [
-    {
-      "id": "M0",
-      "name": "Setup",
-      "status": "done",
-      "note": "Repo, CLAUDE.md, ADRs, log, handoff, dashboard"
-    },
-    {
-      "id": "M1",
-      "name": "Spec",
-      "status": "done",
-      "note": "v0.1 \u2192 v0.2 \u2192 v0.2.1 core \u2192 v0.2.2 integrator \u2192 v0.2.3 kinetics per time (ADR-0010..0015)"
-    },
-    {
-      "id": "M2",
-      "name": "Oracle + dead-universe test",
-      "status": "done",
-      "note": "exp-001 A2 6/7: all direct law tests pass; stationarity failed on 1 of 153 tests (slow relaxation). ADR-0013"
-    },
-    {
-      "id": "M3",
-      "name": "Compartments benchmark",
-      "status": "active",
-      "note": "No persistent compartments yet. Rejected: bending law (ADR-0017). 2D amphiphile vesicles unstable (exp-007c). Pursuing covalent rings (ADR-0018)"
-    },
-    {
-      "id": "M4",
-      "name": "Rust/wgpu engine",
-      "status": "done",
-      "note": "Phases 1-2: GPU motion + reactions validated; 3.6k steps/s at 1e4, 217 at 1e6"
-    },
-    {
-      "id": "B1",
-      "name": "Random-chemistry map pilot (exp-003)",
-      "status": "done",
-      "note": "120 chemistries: 10% gas / 90% clusters / 0 gel, drive never changes class; P3 held, P1/P2/P4 not"
-    }
-  ],
-  "next_steps": [
-    "exp-008 ring-lifetime scaling",
-    "Prior-constant ADR for persistent rings (if exp-008 passes)",
-    "Strict condensate detector",
-    "Verify UNVERIFIED citations"
-  ],
-  "alerts": [
-    "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
-    "exp-002: H1(c) failed; it revealed a spec flaw (kinetics depended on \u0394t), fixed in v0.2.3 (ADR-0015)."
-  ]
+ "updated": "2026-12-19T20:52:00-05:00",
+ "current_focus": "Strategy reset (docs/STRATEGY.md, ADR-0020). Covalent-ring compartments are parked: exp-009 rejected ADR-0019, best arm 3/48. Next question: does the hot-vent drive reach the bulk at all? (exp-010a reanalysis)",
+ "milestones": [
+  {
+   "id": "M0",
+   "name": "Setup",
+   "status": "done",
+   "note": "Repo, CLAUDE.md, ADRs, log, handoff, dashboard"
+  },
+  {
+   "id": "M1",
+   "name": "Spec",
+   "status": "done",
+   "note": "v0.1 → v0.2 → v0.2.1 core → v0.2.2 integrator → v0.2.3 kinetics per time (ADR-0010..0015)"
+  },
+  {
+   "id": "M2",
+   "name": "Oracle + dead-universe test",
+   "status": "done",
+   "note": "exp-001 A2 6/7: all direct law tests pass; stationarity failed on 1 of 153 tests (slow relaxation). ADR-0013"
+  },
+  {
+   "id": "M3",
+   "name": "Compartments benchmark",
+   "status": "active",
+   "note": "No persistent compartments yet. Rejected: bending law (ADR-0017). 2D amphiphile vesicles unstable (exp-007c). Pursuing covalent rings (ADR-0018)"
+  },
+  {
+   "id": "M4",
+   "name": "Rust/wgpu engine",
+   "status": "done",
+   "note": "Phases 1-2: GPU motion + reactions validated; 3.6k steps/s at 1e4, 217 at 1e6"
+  },
+  {
+   "id": "B1",
+   "name": "Random-chemistry map pilot (exp-003)",
+   "status": "done",
+   "note": "120 chemistries: 10% gas / 90% clusters / 0 gel, drive never changes class; P3 held, P1/P2/P4 not"
+  }
+ ],
+ "next_steps": [
+  "exp-010a drive-reach reanalysis (preregistration drafting, then Ember review)",
+  "Depending on 010a: vent geometry (011a), energy-carrier law (012), or a review of the §3.5 prior",
+  "Dashboard redesign (in progress)",
+  "Verify UNVERIFIED citations"
+ ],
+ "alerts": [
+  "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
+  "exp-002: H1(c) failed; it revealed a spec flaw (kinetics depended on Δt), fixed in v0.2.3 (ADR-0015)."
+ ]
 }

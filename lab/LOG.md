@@ -213,3 +213,6 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Every arm clears the turnover floor, and no arm reaches 20%. Under the preregistered rule, ADR-0019 is rejected.
 - Post-hoc finding: Swaps make up 45–64% of bond-breaking events. A ring lasting 100 τ needs bonds about 3–5 kT stronger or slower than the median bond, and scaling every bond together does not create that contrast.
 - Following ADR-0020, the decision waits for an Ember review (→ docs/reviews/2026-12-19-exp-009.md) before it is adopted.
+- 20:52 Ember review of exp-009 agrees: the rule was applied correctly; the reviewer recomputed the numbers from result.json. **ADR-0019 rejected; spec stays v0.2.3.**
+  - The reviewer proposed one more run that suppresses Swap. I declined it under the value-of-information gate: we would not slow Swap, because it is the energy-coupling move that metabolism needs, so every outcome leads to the same action.
+  - Covalent-ring route parked (kill rule: exp-004, 006, 009). The engine port of the ring tracker is dropped.
