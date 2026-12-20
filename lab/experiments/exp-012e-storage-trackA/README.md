@@ -1,7 +1,7 @@
 # exp-012e: Track A storage proof. Do kinetic locks let carrier-delivered energy persist, and with which catalysis arm?
 
 - Preregistered: 2026-12-20 (commit before running) · Spec: v0.4-draft (ADR-0023 kinetic locks, proposed) on top of v0.3 · **Track A** (designed chemistry, labelled)
-- Ember review: docs/reviews/2026-12-20-exp-012e.md (ADR-0020). Verdict: pending.
+- Ember review: docs/reviews/2026-12-20-exp-012e.md (ADR-0020), **agree with fixes**. R1–R4 and R6 are applied in "Pre-run amendments" below. R5 is applied in a modified form, with the reason given.
 - Builds on:
   - exp-012b (the same carrier chemistry: reach 7.1σ, use at distance, product lifetime about 1 τ);
   - exp-012d (far-zone Λ tail in drawn chemistry);
@@ -114,6 +114,23 @@ The crowd set, which is descriptive, should show A failing and F storing. That i
 
 ## Pass / fail thresholds
 The rows above. Persistence needs S(100) ≥ 0.5 with CI_lo ≥ 0.4. The excess needs the 0.05 relative floor and z ≥ 3. The check in row 1 uses |z| > 3.
+
+## Pre-run amendments (prereg review; added before any run)
+- **R1. Continuity and independence.**
+  - A bond counts as surviving a window only if it is present, with the same atom pair, at **every** 10 τ snapshot from t to t + 100 τ.
+  - The primary S(100) uses **non-overlapping** windows starting at t = 1500, 1600, …, 2900 τ: 15 per run, 30 per arm in the decisive set.
+  - The bootstrap resamples those (seed, window) units. Overlapping windows are used only for the descriptive S(Δ) curve.
+- **R2. Bias of Δ and the vent confound.**
+  - (a) Report the time course of the E arm's far X–A stock at G₁ = 9 over [1500, 3000] τ. If it drifts by more than 10%, the lock's E arm is still filling and Δ is overestimated. Report Δ from the last 500 τ alongside as a lower-bias value.
+  - (b) **Carrier attribution.** Measure the far-zone coupled X–A formation flux, the coupled Forms of X–A at d ≥ ℓ_S per X per τ in D, with a block CI. Report the coupled fraction of far X–A births.
+  - If a row 2 or 3 "stores" holds but the far coupled flux CI includes 0, the result is flagged **"stores, but carrier delivery not shown (thermally formed at the vents and exported)"**. The row and the ADR decision still stand, because storage by any drive-made route is what the law is for. The flag goes into the ADR outcome.
+- **R3. Absolute floor.** Δ_k must also be ≥ 1e-4 per X atom, about one stored bond per 4000 X. That is in addition to the 5% relative floor, where the baseline is always the same arm k at G₁ = 0. The absolute floor applies when the baseline is below 2e-3 per X (0.05 × 2e-3 = 1e-4).
+- **R4. Sampling bias, documented.** S on the stock is length-biased: long-lived bonds are over-represented. It overestimates the survival of a newly born bond, which is conservative against a false "fails" and anti-conservative for "stores". As an unbiased descriptive check, report the survival of bonds **born** inside the 1 τ-resolution window [2900, 3000] τ, with a KM estimate censored at 3000 τ.
+- **R5 (modified). Zone migration.**
+  - The review proposed counting a bond that leaves the far zone as lost. That is not adopted for the primary statistic.
+  - Persistence is a property of the bond, not of where it is. A stored X–A diffuses about 16σ in 100 τ, so the proposed rule would count transport as decay and could fail a real store.
+  - The primary S therefore conditions on the far zone at t only. Survival conditioned on the bond staying far at every snapshot is reported descriptively, as the review suggested.
+- **R6. Closing the f_C loop.** In the Result, report the measured distribution of n (C atoms within r_cat) and of Λ at far X–A bonds in the decisive set, against the Poisson μ = 0.20 and the target P(Λ ≥ 2κ₀) = 0.018. Note any tail heavier than Poisson.
 
 ## Deviations (added after running; never edit the sections above)
 
