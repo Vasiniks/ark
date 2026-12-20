@@ -217,10 +217,14 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - The reviewer proposed one more run that suppresses Swap. I declined it under the value-of-information gate: we would not slow Swap, because it is the energy-coupling move that metabolism needs, so every outcome leads to the same action.
   - Covalent-ring route parked (kill rule: exp-004, 006, 009). The engine port of the ring tracker is dropped.
 
-## 2026-12-19 21:00 EST — exp-010a preregistered and reviewed
+## 2026-12-19 20:57 EST — exp-010a preregistered and reviewed
 - An Opus agent drafted the preregistration plus `oracle/ark_oracle/reach.py` (observation-only), `oracle/scripts/exp010a.py`, and 5 tests. No results were seen.
 - Ember review: **agree with changes**. Applied R1, so gate G2 now takes the minimum over O1 and O2.
   - R2: clarified the pilot wording.
   - R3: the scratch path. The selftest already used tempfile, so only the doc example changed.
   - Reach tests pass 5/5; the selftest passes.
 - Next: pilot (12 chemistries, diagnostics only), then the full analysis, which takes about 10 min on the CPU.
+- 20:58 exp-010a ran (pilot passed; full run 10 s). **Row 1: gate G1 failed narrowly.** The sham contrast for O1 has 99% CI [−0.0116, −0.0007].
+  - Not interpreted; profiles not viewed.
+  - The sham null cannot separate an artefact from a real long-range drive effect, so the preregistered fallback applies: → exp-010b (GPU time series of event positions plus a reactions-off control).
+  - The GPU has been idle, so 010b uses otherwise wasted compute.

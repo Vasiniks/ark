@@ -193,7 +193,20 @@ All constants are fixed in `exp010a.py` (block "preregistered constants").
 - **Bin alignment:** 3.5 and 7 are bin edges, so "ℓ_lo ≥ 3.5" means the bins out to d = 3.5σ all have ρ ≥ 1/e.
 
 ## Deviations (added after running; never edit the sections above)
-(none yet)
+- **D1 (2026-12-19 20:58, after the gate result, before any profile was viewed).**
+  - The Ember review fixes R1–R3 were applied before the pilot (see the header).
+  - **Pilot:** beyond-edge coverage 0.986; in-vent coverage 0.87; about 99 D atoms per chemistry in the edge bin. All pass, so the full run went ahead unchanged.
 
 ## Result
-(pending: result.json, media/)
+- **Row 1: gate fail (G1).** Not interpreted. Data: result.json (120 chemistries, 10 s). The profile plots in media/ were **not looked at** for this decision.
+- **Gate values:**
+  - G2 coverage: 0.985, pass.
+  - G1 sham contrast, primary variant r_ρ = 3σ:
+    - O1 (sat): point −0.0060, 99% CI [−0.0116, −0.0007]. Excludes 0, so **fail**.
+    - O2 (meanB): point −0.0089, CI [−0.038, 0.016]. Pass.
+  - In the r_ρ = 2σ and 5σ variants and in type-only standardisation, O1 includes 0, but only narrowly: the upper bounds are +0.001 to +0.006.
+- **Why it can't be fixed within 010a.** The sham contrast compares the sham vent core with a band 3.5–15σ from the sham edge. That band is up to about 24σ closer to the real vents than the sham core is. So a real long-range effect of the drive, with reach of tens of σ, gives a nonzero sham contrast, just as an analysis artefact would.
+  - With one snapshot per run and no reactions-off control, we cannot tell these apart.
+  - Changing the sham placement or the band after seeing the gate fail would be moving the goalposts.
+  - The README's own fallback therefore applies: **→ exp-010b.** That means time series of reaction events by position on the GPU engine, plus a reactions-off control at the same geometry. It separates "drive reaches far" from "artefact" directly.
+- **What this does tell us:** a snapshot of bond state is too weak an instrument for this question. The weak and possibly long-range signal fits exp-003's 1.07 median turnover ratio, but it is not evidence for any reach value.
