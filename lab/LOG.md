@@ -186,3 +186,13 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - The factor-2 prefactor is explained post hoc by released spring strain (parameter-free prediction inside the 95% CI in 10/12 conditions).
 - Design rule: n = 20 needs |B_min| + G₀ ≳ 12 kT for 100 τ, ≳ 14 kT for 1000 τ. The §3.5 prior caps |B| at 4 (so ≤ 8 kT with G₀ = 4), which explains exp-006.
 - 183 tests pass; 4,812 checks, 0 violations.
+
+## 2026-12-19 20:38 EST — Owner asks for more strategy; ADR-0020; docs/STRATEGY.md
+- Owner: be more strategic and efficient, target what we actually want, put more thought into processes, and have an Ember agent check every major decision.
+- Wrote docs/STRATEGY.md:
+  - Diagnosis: the hot-vent drive (exp-003 median Break ratio 1.07, no class changes) is the likely bottleneck, ahead of compartments.
+  - New ranked queue: exp-009 decision → exp-010 "drive reach" reanalysis of saved exp-003 states (≈0 compute) → drive geometry or energy-carrier law depending on the result.
+  - Compartment work pauses after exp-009.
+- ADR-0020: every major decision gets an Ember review before adoption. The experiment template gains "decision informed", an outcome→action table, a compute budget, and a pilot/stopping rule.
+- Ember review of the strategy itself was launched (→ docs/reviews/2026-12-19-strategy.md).
+- Efficiency note: the GPU sat idle during exp-009's CPU sweep. From now on, screening runs on the engine and verification on the oracle.

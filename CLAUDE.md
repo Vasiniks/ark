@@ -47,6 +47,16 @@ runs/                  simulation outputs (git-ignored)
 ## Conventions
 
 - **Session end ritual:** append to `lab/LOG.md`, rewrite `handoffs/CURRENT.md` (archive the old one), commit, push.
+- **Strategy and review (ADR-0020):**
+  - Keep `docs/STRATEGY.md` current: diagnosis, plus the next experiments ranked by value of information per compute hour.
+  - Every major decision gets an independent Ember review before adoption, filed in `docs/reviews/`. Major means accepting or rejecting an ADR, a spec change, a preregistration, a headline interpretation, or a queue change.
+  - Give the reviewer the evidence files, not the conclusion.
+- **Efficiency:**
+  - Reanalyse saved runs before rerunning.
+  - Pilot before a sweep.
+  - Keep the CPU oracle and the GPU engine both busy.
+  - Budgets over 4 h need a reason.
+  - Don't run an experiment whose every outcome leads to the same action.
 - **Experiments:** create `lab/experiments/exp-NNN-name/README.md` from the template *before* any run; commit it; then run. Never edit the hypothesis afterwards — add a "deviations" section instead. Keep negative results.
 - **Reproducibility:** a run is fully identified by spec version + chemistry seed + run seed + git commit. RNG is counter-based (Philox) keyed by (seed, step, atom id). No floating-point atomics in reductions.
 - **Spec changes** bump the spec version and get an ADR. Code cites the spec section it implements.
