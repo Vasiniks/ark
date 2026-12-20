@@ -48,7 +48,13 @@ What counts as progress is a result that moves one rung, or a clean negative res
      - Use at distance: U_far 1.0e-5 per atom per τ, positive in all 8.
      - Organisation: 0/8. Far-zone bonds per atom and ΣB change by < 0.6%, and the design could have detected 0.1–1.4%.
      - exp-011a stays queued, and the condensate detector is not built.
-   - **NEXT: storage design question** (row 5 action). See "Diagnosis: storage" below and docs/research/2026-12-20-storage-design-question.md. It gets an Ember review before any ADR.
+   - ~~Storage design question~~ **Reviewed 2026-12-20** (Ember: agree with changes). Options A (drawn per-pair G₀), F (A + Λ capped at κ₀), B, C, D.
+   - ~~exp-012d, Λ census~~ **Done: row 3.** Far-zone Λ is heavy-tailed (median ≈ 0; 3–29% ≥ κ₀), so the A-vs-F choice goes to a Track A proof.
+   - **NEXT: ADR-0023, kinetic locks (proposed, 5a30ab9).**
+     - Drawn kinetic angle χ_t; G₀(a,b) = G₀ + 9·max(0, cos(χ_a+χ_b))⁸, so about 10% of pairs are locked.
+     - The excitation channel is the route around a lock, which gives storage. The lock also applies to Swap. G₁ = 0 nests v0.3.
+     - Sequence: Ember design review → oracle + tests → Track A storage proof (arms A/F vs a G₁ = 0 twin) → Track B (exp-013 candidate).
+     - Value of information: this is the only identified route past "use without storage". If the Track A proof fails, record D (v0.3 is where the ladder stops) and turn to the §3.5 prior review.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 

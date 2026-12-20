@@ -21,12 +21,9 @@
   - Use at distance is 1e-5 per atom per τ.
   - Organisation is 0/8 (far-zone changes < 0.6%, well powered).
 - **Diagnosis** (STRATEGY "Diagnosis: storage"). Uphill products break back over ≤ G₀ = 4, which gives about 0.5–1 τ. Storage needs bond barriers of about 11–12 kT that survive catalysis.
-1. **Storage design question:** docs/research/2026-12-20-storage-design-question.md.
-   - Options: A, drawn per-pair G₀; B, A plus max-catalyst Λ̂ for Form/Break; C, bond excitation; D, stop and map.
-   - Get an Ember review before any ADR.
-2. The cheap discriminating step, if the review agrees: the distribution of the §6.3 catalytic sum Λ at far-zone pairs, from the saved exp-012c snapshots.
-   - The snapshots are runs/exp-012c-c*-{D,D0}/snapshots (100 per run, late window). The catalysis formula is in oracle/ark_oracle/chemistry.py.
-3. Then an ADR for the chosen option, an Ember review, and a Track A existence proof. Preregister each step.
+1. **Storage design question:** reviewed (agree with changes). **exp-012d Λ census: row 3**, with far Λ heavy-tailed, so A vs F is decided by a Track A proof.
+2. **ADR-0023, kinetic locks** (proposed, 5a30ab9, docs/adr/0023-kinetic-locks.md). Its Ember design review was launched at about 10:35 and goes to docs/reviews/2026-12-20-adr-0023.md.
+3. After the review: apply its changes, then oracle implementation and tests (opus agent), then preregister the Track A storage proof (arms A and F plus a G₁ = 0 twin).
 4. **Oracle tests:** run in parallel chunks with `ARK_TEST_REPORT=$TMPDIR/ark-tests/cN.json`, then merge into lab/tests.json. Currently 215 pass.
 
 ## Traps

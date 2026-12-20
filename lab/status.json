@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20T09:51:13-05:00",
- "current_focus": "Storage design question: v0.3 delivers energy ~10σ into the bulk and uses it, but nothing persists (exp-012c row 5). Ember review of the options before any ADR.",
+ "updated": "2026-12-20T10:07:23-05:00",
+ "current_focus": "ADR-0023 (kinetic locks: drawn per-pair barriers) under Ember design review — the proposed route from 'use without storage' (exp-012c) to stored energy.",
  "milestones": [
   {
    "id": "M0",
@@ -55,12 +55,18 @@
    "name": "Carrier in drawn chemistry (exp-012c)",
    "status": "done",
    "note": "v0.3 reach ℓ_x 9.8σ [8.5, 11.0] in 8/8; use at distance 1e-5/atom/τ; organisation 0/8 at 5000 τ → storage question"
+  },
+  {
+   "id": "B5",
+   "name": "Λ census (exp-012d)",
+   "status": "done",
+   "note": "far-zone catalytic sum heavy-tailed (median ≈ 0, 3–29% ≥ κ₀) → A vs F decided by Track A proof"
   }
  ],
  "next_steps": [
-  "Ember review of docs/research/2026-12-20-storage-design-question.md",
-  "Λ (catalytic sum) reanalysis of the exp-012c far-zone snapshots to choose between option A (drawn G₀) and B (+ max-catalyst)",
-  "Draft an ADR for the chosen option → Ember review → Track A existence proof"
+  "Ember design review of ADR-0023",
+  "Oracle implementation + tests (nesting at G₁=0, detailed balance incl. locked Swap, hash freeze, ledger)",
+  "Preregister the Track A storage proof (arms A/F vs G₁=0 twin)"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
