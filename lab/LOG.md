@@ -301,7 +301,7 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - R2–R5 applied. I also found and fixed a purpose-id collision (BEND = 10), so the new ids are 11–15.
 - Committed 38c28db. An Opus agent is implementing it in the oracle with validation tests (nesting, enumeration DB, dead universe, flip and catalysed-loss rates, ledger cycles).
 
-## 2026-12-20 02:45 EST — ADR-0022 implemented (oracle + engine), amendment A1, exp-012b drafted
+## 2026-12-20 02:19 EST — ADR-0022 implemented (oracle + engine), amendment A1, exp-012b drafted
 - Oracle: commit 8a53b81, then review fixes in eb6e491.
   - Oracle-level Ember review: accept with changes.
   - R3: an independent plain-Python reference reproduces all 4064 enumerated transitions to 1e-15. A negative control catches 4 deliberate errors.
