@@ -44,7 +44,8 @@ def pytest_sessionfinish(session, exitstatus):
         "suite": "oracle",
         "tests": tests,
     }
-    p = REPO / "lab" / "tests.json"
+    # ARK_TEST_REPORT redirects the report (used to run the suite in parallel chunks and merge).
+    p = pathlib.Path(os.environ.get("ARK_TEST_REPORT", REPO / "lab" / "tests.json"))
     tmp = p.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(out, indent=1))
     os.replace(tmp, p)

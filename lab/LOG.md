@@ -332,3 +332,18 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - **D2 (defined in ac59eeb, before computing):** use flux beyond 4.7σ is 4.41e-5 per X per τ [3.56, 5.34]e-5; the null twin gives 0. Use is detected at distance; the product is not stored.
 - Wrote docs/spec/spec-v0.3.md. ADR-0022 status updated.
 - **Next:** exp-012c, Track B on v0.3 at ≥ 5000 τ, pilot first.
+
+## 2026-12-20 04:13 — exp-012c preregistered; pilot running
+- **exp-012c (Track B on v0.3), commit e0b63ea.**
+  - 8 drawn chemistries, 2 per stratum.
+  - Arms: D (law on); D0 (law off, with common random numbers); E (pilots only).
+  - 4300 τ past exp-003's 700 τ states, for a total age of 5000 τ.
+- Ember prereg review: agree with changes, R1–R7 applied.
+  - R1 caught that 1015 is T2, not T3.
+  - R4 added composition-standardised organisation metrics and 10 paired late blocks.
+- Runner exp012c.py: selftest 25/25. Smoke: p_x = 0 is bit-identical to v0.2.3.
+  - Throughput is 4590 steps/s aggregate, giving a 4.7 h total (> 4 h reason recorded).
+- Pilot launched 04:07: 1109 and 1015 × D, E, D0 rerun; about 1.8 h.
+- **lab/tests.json regenerated:**
+  - 215 passed. The full oracle suite was run in 4 parallel chunks via the new ARK_TEST_REPORT override in conftest.
+  - Wall time 5 min, against about 15 min serial.
