@@ -1,4 +1,4 @@
-# Current state — 2026-12-20 04:05 EST
+# Current state — 2026-12-20 05:05 EST
 
 ## Where we are
 - **Spec v0.2.3**, unchanged. ADRs 0001–0020.
@@ -16,17 +16,18 @@
 - **Owner:** on 2026-12-19 at 21:35, gave autonomy for the next few days with no check-ins expected.
 
 ## Next
-- **Spec v0.3 is current:** v0.2.3 plus the excited-state carrier (ADR-0022 + A1, G_x = 10), accepted with limits 2026-12-20.
-- **exp-012b is done** (Track A):
-  - carrier reach ℓ_x = 7.1σ;
-  - use at distance detected (D2);
-  - limits: P_far = 0.15, and no storage.
-- **Next: exp-012c, Track B on v0.3** (STRATEGY item 4).
-  1. Write the prereg (≥ 5000 τ; H_x/H_b split and P_far decision-relevant; 200 τ blocks; null twin E; pilot on 2 chemistries first).
-  2. Get an Ember review.
-  3. Build the runner, generalising engine/tools/exp012b.py (components and use flux for all pairs).
-  4. Pilot, then the main set. More than 4 h needs a stated reason.
-- exp-011a (vent geometry) is unparked by criterion, but queued behind exp-012c.
+- **Spec v0.3 is current:** v0.2.3 plus the excited-state carrier (ADR-0022 + A1), accepted with limits.
+  - exp-012b, Track A: carrier reach 7.1σ, use detected at distance, but no storage.
+- **exp-012c (Track B on v0.3) is preregistered** (e0b63ea); its review is docs/reviews/2026-12-20-exp-012c.md.
+  - The **pilot is running**: 1109 and 1015 × D, E, then the D0 reruns. Started 04:07; expect it done around 05:45.
+  - Log: runs/exp-012c-pilot.stdout. Tool: `oracle/.venv/bin/python engine/tools/exp012c.py`.
+1. When the pilot is done:
+   - run `exp012c.py analyze --pilot` and check that the D0 reruns' final hashes equal exp-010b-long;
+   - apply the stopping rule (G1 fails → row 1; S_x z < 2 in both → row 2, skip main);
+   - commit pilot-diagnostics.json.
+2. `run --set main --jobs 4` (about 3.1 h, detached with caffeinate).
+3. Then `analyze`, the Ember review of the result, and the rows. Row 6 → exp-013 + condensate detector; row 5 → storage design question.
+4. **Oracle tests:** run in parallel chunks with `ARK_TEST_REPORT=$TMPDIR/ark-tests/cN.json`, then merge into lab/tests.json (see LOG 2026-12-20 04:2x). Currently 215 pass.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20T04:05:00-05:00",
- "current_focus": "Spec v0.3 accepted with limits: the excited-state carrier carries vent energy 7.1σ out (v0.2.3: 0.8σ) and drives catalysed bond formation there, but the products don't persist. Next: exp-012c, testing it in randomly drawn chemistries over ≥ 5000 τ.",
+ "updated": "2026-12-20T05:05:00-05:00",
+ "current_focus": "exp-012c pilot running: does the spec v0.3 carrier reach and change the far bulk in randomly drawn chemistries over 5000 τ?",
  "milestones": [
   {
    "id": "M0",
@@ -52,9 +52,8 @@
   }
  ],
  "next_steps": [
-  "exp-012c prereg + Ember review",
-  "exp-012c runner (generalise exp012b.py) + pilot on 2 chemistries",
-  "exp-012c main set → does distant drive change bulk organisation?"
+  "exp-012c pilot → stopping rule → main set (≈ 3.1 h)",
+  "analyze → Ember review → row 5 (storage question) or row 6 (exp-013 organisation study)"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
