@@ -71,7 +71,7 @@ class Physics:
     # rate constant). An explicit p_x overrides the derived value (tests only; ≤ P_ATT_MAX, recorded).
     # §9: G_x is the flip barrier and the uncatalysed coupled barrier; §3.6 draws
     # E*_t ~ U[Estar_lo, Estar_hi] (units of k_B T0).
-    G_x: float = 8.0
+    G_x: float = 10.0  # ADR-0022 A1 (was 8)
     Estar_lo: float = 3.0
     Estar_hi: float = 7.0
     p_x: float | None = None    # None -> k_att·dt (law on); ignored (0) with the law off

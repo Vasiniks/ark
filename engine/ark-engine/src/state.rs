@@ -126,7 +126,7 @@ pub struct Excitation {
 }
 
 /// §9 (v0.3-draft) default G_x.
-pub const G_X_DEFAULT: f64 = 8.0;
+pub const G_X_DEFAULT: f64 = 10.0; // ADR-0022 A1 (was 8)
 
 #[derive(Clone, Debug)]
 pub struct State {

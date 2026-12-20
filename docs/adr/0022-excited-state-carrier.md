@@ -29,8 +29,8 @@ Both moves use the §6.4 Metropolis-with-barrier rule. Flips have a fixed, **unc
     - If b and j **are bonded** and **b is ground**: Break b–j and set e_b = 1. ΔE = ΔE_Break + E*_{t_b}.
     - Otherwise: reject (null rule).
     - Barrier G‡ = max(0, G_x − Λ̂(b, j)), where **Λ̂(b, j) = max over catalysts c within r_cat of the b–j midpoint of λ_{t_c}(t_b, t_j)**. That is the single best catalyst, not the §6.3 sum. Participants are excluded, as in §6.3. Λ̂ depends only on positions and types, so forward and reverse share the barrier. T = T(midpoint).
-    - **Lower bound (oracle review R2):** G‡ ≥ G_x − κ₀ = 5 holds for Track B, where λ ≤ κ₀. Track A tables may set λ > κ₀, and the barrier can then clamp to 0.
-    - *Why max, not sum (review R1):* with the §6.3 sum, a crowd of weakly aligned atoms in a dense cluster clamps the barrier to 0. The carrier is then spent on a coupled Form and dissipated by a plain Break, which is a catalysed decay loop. exp-012a A8 shows that sum-saturation is what limits carrier lifetime. With the max, a coupled move is faster than a flip by at most e^{κ₀} = e³ ≈ 20, and only next to one specifically aligned catalyst. The lowest coupled barrier is G_x − κ₀ = 5.
+    - **Lower bound (oracle review R2):** G‡ ≥ G_x − κ₀ = 7 (A1; was 5 at G_x = 8) holds for Track B, where λ ≤ κ₀. Track A tables may set λ > κ₀, and the barrier can then clamp to 0.
+    - *Why max, not sum (review R1):* with the §6.3 sum, a crowd of weakly aligned atoms in a dense cluster clamps the barrier to 0. The carrier is then spent on a coupled Form and dissipated by a plain Break, which is a catalysed decay loop. exp-012a A8 shows that sum-saturation is what limits carrier lifetime. With the max, a coupled move is faster than a flip by at most e^{κ₀} = e³ ≈ 20, and only next to one specifically aligned catalyst. The lowest coupled barrier is G_x − κ₀ = 7 (A1).
   - Acceptance follows §6.4 (purpose XACCEPT).
   - **Proposal symmetry.** Only b changes internal state, and b's visit proposes both directions with the same probabilities: same coin, same N_b, same pick. Positions do not change during the channel. So detailed balance holds exactly at uniform T. The reverse of a coupled Form from (b*, j) is the coupled Break from (b–j, b ground), proposed through b's visit.
 - **§6.8 Nesting.** With p_x = 0 the dynamics are exactly v0.2.3, bit for bit. This is a test.
@@ -39,7 +39,7 @@ Both moves use the §6.4 Metropolis-with-barrier rule. Flips have a fixed, **unc
 
   | Symbol | Value | Meaning |
   |---|---|---|
-  | G_x | 8 | flip barrier, and the uncatalysed coupled barrier |
+  | G_x | **10** (A1; was 8) | flip barrier, and the uncatalysed coupled barrier |
   | E*_lo, E*_hi | 3, 7 | prior range of excitation energy (kT₀) |
 
 - **§10.1** New purpose ids: XORDER = 11, XPROPOSE = 12, XKIND = 13, XPICK = 14, XACCEPT = 15. Id 10 is BEND, from the ADR-0017 candidate, and is never reused.
@@ -47,15 +47,16 @@ Both moves use the §6.4 Metropolis-with-barrier rule. Flips have a fixed, **unc
 
 ## Why these choices (and how they map to the requirements)
 - **R-x1: decay is immune to catalysis.** It holds fully for flips (no Λ term).
-  - **It holds partially for the coupled-then-break loop.** That loop (coupled Form, then a plain Break of the new bond) needs a specifically aligned catalyst for the b–j bond. Its barrier is ≥ G_x − κ₀ = 5, and a crowd of weak catalysts cannot lower it further (Λ̂ is a max).
-  - An excited atom's loss rate through this loop is at most 50 · e^{−5} ≈ 0.34/τ, and only when *every* neighbour is a perfectly catalysed valid partner. In typical bulk most neighbours are unaligned, at barrier 8.
+  - **It holds partially for the coupled-then-break loop.** That loop (coupled Form, then a plain Break of the new bond) needs a specifically aligned catalyst for the b–j bond. Its barrier is ≥ G_x − κ₀ = 7, and a crowd of weak catalysts cannot lower it further (Λ̂ is a max).
+  - An excited atom's loss rate through this loop is at most 50 · e^{−7} ≈ 0.046/τ, and only when *every* neighbour is a perfectly catalysed valid partner. In typical bulk most neighbours are unaligned, at barrier 10. (Values at G_x = 10, A1.)
   - This is the residual catalysed loss. It is also how a carrier is *used* (R-x4), so it cannot be removed without removing use. **It is measured, not assumed:** validation step 4b and exp-012b split carrier loss into flip and coupled.
 - **R-x2: bulk lifetime.**
-  - The decay rate at T₀ is k_att · ½ · e^{−G_x} = 100 · 0.5 · e^{−8} ≈ 0.017/τ, so τ_x ≈ 60 τ.
-  - For a free atom (D ≈ 1), ℓ ≈ 7.7σ, which is ≥ ℓ_S.
+  - The flip decay rate at T₀ is k_att · ½ · e^{−G_x} = 100 · 0.5 · e^{−10} ≈ 0.0023/τ, so τ_flip ≈ 440 τ.
+  - **Including coupled loss** (A1), τ_eff ≈ 315 τ with no catalysts and ≈ 71 τ with 20% catalysts. That gives ℓ ≈ 17σ and 8σ for a free atom (D ≈ 0.9), both ≥ ℓ_S.
+  - The original G_x = 8 figures (τ_x ≈ 60 τ, ℓ ≈ 7.7σ) omitted coupled loss; see A1.
   - Carriers inside slow clusters travel less. That is measured, not assumed.
 - **R-x3: fast loading in the vent.**
-  - The excitation rate at T_v = 3 is 50·e^{−(G_x + E*)/3}: 1.3/τ at E* = 3 and 0.34/τ at E* = 7. Either is fast against a vent residence time of ≈ 60 τ.
+  - The excitation rate at T_v = 3 is 50·e^{−(G_x + E*)/3}: 0.66/τ at E* = 3 and 0.17/τ at E* = 7 (G_x = 10). Either is fast against a vent residence time of ≈ 60 τ.
   - The stationary excited fraction is 1/(1 + e^{E*/T}):
     - at T_v = 3: 0.27 for E* = 3, 0.09 for E* = 7;
     - at T₀: 0.047 for E* = 3, 0.0009 for E* = 7.
@@ -93,3 +94,28 @@ Both moves use the §6.4 Metropolis-with-barrier rule. Flips have a fixed, **unc
    - Measure the driven formation of the target bond against distance.
    - Preregistered separately.
 7. Then Track B with runs of ≥ 5000 τ (exp-010b long-run modifier).
+
+## Amendment A1 (2026-12-20, pre-data): G_x = 8 → 10
+**Trigger.** Reviewing the exp-012b preregistration (docs/reviews/2026-12-20-exp-012b.md) showed that the R-x2 estimate above counted only flips. Coupled moves are a second loss channel, active wherever an acceptor neighbour is within r_react:
+- attempts: ½ · k_att = 50/τ, times the fraction of valid partners, about 0.4 at density 0.4;
+- acceptance: e^{−G‡}, with G‡ = G_x if no catalyst is aligned and G_x − κ₀ next to one.
+
+**Arithmetic.** Excited-carrier loss rate, for a mobile carrier at density 0.4 with D ≈ 0.9:
+
+| G_x | Catalyst share | Flip loss (/τ) | Coupled loss (/τ) | τ_eff | ℓ = √(D·τ_eff) |
+|---|---|---|---|---|---|
+| 8 | none | 0.0168 | 20·e⁻⁸ = 0.0067 | 42 τ | 6.2σ |
+| 8 | 20% (P(C in r_cat) = 0.63) | 0.0168 | 20·(0.63e⁻⁵ + 0.37e⁻⁸) = 0.087 | 9.7 τ | 3.0σ |
+| 10 | none | 0.0023 | 0.0009 | 315 τ | 17σ |
+| 10 | 20% | 0.0023 | 20·(0.63e⁻⁷ + 0.37e⁻¹⁰) = 0.0118 | 71 τ | 8.0σ |
+
+So R-x2 (ℓ ≥ ℓ_S in the bulk) fails at G_x = 8 in any chemistry where the carrier is actually used. At G_x = 10 it holds with a margin of about 1.7× even with dense catalysts.
+
+**Checks at G_x = 10:**
+- **R-x3, vent loading at T_v = 3:** 50·e^{−(10+E*)/3} = 0.34/τ for E* = 5 and 0.17/τ for E* = 7. Both are fast against a vent residence of about 60 τ. Decay in the vent is 50·e^{−10/3} = 1.8/τ.
+- **Use at a catalyst site:** 20·e^{−7} ≈ 0.018/τ per excited carrier. It is slow but nonzero. Use is concentrated where catalysts are, and catalysts make it 20× faster than elsewhere.
+- **Cost:** carriers equilibrate in hundreds of τ. Runs of ≥ 5000 τ are already required by the exp-010b modifier.
+
+**Decision:** G_x = 10 in §9. This is set before any vented law-on run. Ember re-review: **A1 accepted**; R6 (update the §9 table, R-x1/R-x2/R-x3 numbers and the lower bound to 7) is applied.
+- G_x is a physical constant (like G₀), not a drawn chemistry constant, so law 7 is not engaged.
+- The validation tests use explicit G_x values and the formula, so they remain valid. Code defaults change from 8 to 10.
