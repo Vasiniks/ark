@@ -124,7 +124,10 @@ The rows above. Persistence needs S(100) ≥ 0.5 with CI_lo ≥ 0.4. The excess 
   - (a) Report the time course of the E arm's far X–A stock at G₁ = 9 over [1500, 3000] τ. If it drifts by more than 10%, the lock's E arm is still filling and Δ is overestimated. Report Δ from the last 500 τ alongside as a lower-bias value.
   - (b) **Carrier attribution.** Measure the far-zone coupled X–A formation flux, the coupled Forms of X–A at d ≥ ℓ_S per X per τ in D, with a block CI. Report the coupled fraction of far X–A births.
   - If a row 2 or 3 "stores" holds but the far coupled flux CI includes 0, the result is flagged **"stores, but carrier delivery not shown (thermally formed at the vents and exported)"**. The row and the ADR decision still stand, because storage by any drive-made route is what the law is for. The flag goes into the ADR outcome.
-- **R3. Absolute floor.** Δ_k must also be ≥ 1e-4 per X atom, about one stored bond per 4000 X. That is in addition to the 5% relative floor, where the baseline is always the same arm k at G₁ = 0. The absolute floor applies when the baseline is below 2e-3 per X (0.05 × 2e-3 = 1e-4).
+- **R3. Absolute floor.**
+  - "Per X atom" means per X atom in the far zone at that snapshot, which is about 3400 of the 4000.
+  - Δ_k must also be ≥ **1e-3 per far X atom**, about 3 stored bonds. That is in addition to the 5% relative floor, where the baseline is always the same arm k at G₁ = 0.
+  - Correction made before running: the first draft of this amendment said 1e-4, which is about 0.3 bonds and meaningless.
 - **R4. Sampling bias, documented.** S on the stock is length-biased: long-lived bonds are over-represented. It overestimates the survival of a newly born bond, which is conservative against a false "fails" and anti-conservative for "stores". As an unbiased descriptive check, report the survival of bonds **born** inside the 1 τ-resolution window [2900, 3000] τ, with a KM estimate censored at 3000 τ.
 - **R5 (modified). Zone migration.**
   - The review proposed counting a bond that leaves the far zone as lost. That is not adopted for the primary statistic.
