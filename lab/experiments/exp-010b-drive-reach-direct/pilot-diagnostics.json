@@ -1,0 +1,21 @@
+{
+ "pilot": [
+  {
+   "seed": 1111,
+   "stratum": "gas",
+   "S": 4.824690328851134,
+   "S_z": 9.471535985440987,
+   "h_E_per_atom_tau": -6.391613639730627e-06,
+   "blocks": 12
+  },
+  {
+   "seed": 1075,
+   "stratum": "clusters-T3",
+   "S": 5.998919051271627,
+   "S_z": 9.305265804797488,
+   "h_E_per_atom_tau": -2.4567907618316716e-05,
+   "blocks": 12
+  }
+ ],
+ "stop_rule_double_window": false
+}
