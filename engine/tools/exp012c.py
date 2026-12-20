@@ -10,6 +10,7 @@ lab/experiments/exp-012c-carrier-trackB/README.md (spec v0.3-draft: ADR-0022 + A
     $PY engine/tools/exp012c.py status
     $PY engine/tools/exp012c.py analyze --pilot                  # pilot-diagnostics.json (README "Pilot" only)
     $PY engine/tools/exp012c.py analyze [--with-extension]       # result.json + media/ (README "Measurements")
+    $PY engine/tools/exp012c.py debug-d1 build|code-check|run|analyze   # README Deviation D1 (G1 debug; placebo)
 
 Detached: nohup caffeinate -i $PY engine/tools/exp012c.py run --set pilot --jobs 4 >> runs/exp-012c-logs/runner.log 2>&1 &
 GPU commands (smoke, throughput, run) need the Metal device: outside the Claude Code sandbox.
@@ -555,11 +556,11 @@ def baseline(E, attr):
     return float(getattr(E, attr).sum() / (E.A * E.tau[:, None]).sum())
 
 
-def chem_reach(D, E, geo, rng, nboot=N_BOOT, pilot_only=False):
+def chem_reach(D, E, geo, rng, nboot=N_BOOT, pilot_only=False, unit=UNIT_TAU):
     """One chemistry over the reach window. h_E from E (pilot) or exactly 0 (E is None: main). Bootstrap over 200 τ
     units (D and E jointly, same unit weights). pilot_only: S_x, z and G1 only (README "Pilot")."""
     w0 = D.t0[0]
-    ids = unit_ids(D.t0, w0)
+    ids = unit_ids(D.t0, w0, unit)
     if E is not None and (len(E.tau) != len(D.tau) or not np.allclose(E.t0, D.t0)):
         raise ValueError("D and E windows differ")
     hx = baseline(E, "Hx") if E is not None else 0.0
@@ -1165,6 +1166,188 @@ def plots(doc, geo, media):
     plt.close(fig)
 
 
+# ============================================================================ README Deviation D1: G1 debug (placebo)
+D1_OFFSETS = {"p1": (0.25, 0.0), "p2": (0.0, 0.25), "p3": (0.25, 0.25)}   # vent lattice translation, units of L
+D1_CHEM = 1109
+D1_SMOKE_STEPS = 20_000
+D1_BLOCKS = (100.0, 200.0, 400.0)
+D1_RMS_MAX = 1.6
+D1_OUTLIER = 3.0
+D1_DIR = RUNS / "exp-012c-debug-d1"
+
+
+def build_translated(off_key, chem=D1_CHEM):
+    """E-arm export with the vent lattice translated by (dx, dy)·L; nothing else differs (asserted)."""
+    src = export_dir("E", chem)
+    out = EXPORTS / f"E-c{chem}-{off_key}"
+    meta = json.loads((src / "meta.json").read_text())
+    L = meta["l"]
+    fx, fy = D1_OFFSETS[off_key]
+    sh = lambda v, f: float((v + f * L) % L) if f else v      # untranslated coordinates stay byte-identical
+    m = dict(meta)
+    m["vents_cfg"] = [{**v, "x": sh(v["x"], fx), "y": sh(v["y"], fy)} for v in meta["vents_cfg"]]
+    m["vents"] = [[sh(v[0], fx), sh(v[1], fy), v[2], v[3]] for v in meta["vents"]]
+    m["vent_translation_L"] = [fx, fy]
+    changed = sorted(k for k in set(m) | set(meta) if m.get(k) != meta.get(k))
+    assert set(changed) <= {"vents_cfg", "vents", "vent_translation_L"}, changed
+    assert all(v["T"] == 1.0 for v in m["vents_cfg"])
+    tmp = pathlib.Path(str(out) + ".tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    for f in ("pos.f64", "types.i32", "bonds.i32", "events.json", "e.i8"):
+        shutil.copyfile(src / f, tmp / f)
+    (tmp / "meta.json").write_text(json.dumps(m, indent=1))
+    shutil.rmtree(out, ignore_errors=True)
+    tmp.rename(out)
+    # region sets: the translated vent discs (r < r_e) are disjoint from the original and from each other
+    return {"dir": str(out), "vents": m["vents"]}
+
+
+def d1_plan():
+    return [{"id": f"{run_id('E', D1_CHEM)}-{k}", "arm": "E", "chem": D1_CHEM, "set": "debug-d1", "steps": RUN_STEPS,
+             "state": str(EXPORTS / f"E-c{D1_CHEM}-{k}"), "snapshots": False} for k in D1_OFFSETS]
+
+
+def final_hashes(rdir):
+    fs = pathlib.Path(rdir) / "final_state"
+    ev = json.loads((fs / "events.json").read_text())
+    out = {"pos": sha(fs / "pos.f64"), "bonds": sha(fs / "bonds.i32"),
+           "totals": {k: ev["totals"][k] for k in ("form", "break", "swap")},
+           "x_totals": (ev.get("excitation") or {}).get("totals")}
+    if (fs / "e.i8").exists():
+        out["e"] = sha(fs / "e.i8")
+    return out
+
+
+def d1_code_check():
+    """(a) 20 τ of 1109-E, untranslated and with each translated lattice: identical final state and counters."""
+    D1_DIR.mkdir(parents=True, exist_ok=True)
+    rep = {"steps": D1_SMOKE_STEPS, "runs": {}}
+    variants = [("p0", export_dir("E", D1_CHEM))] + [(k, EXPORTS / f"E-c{D1_CHEM}-{k}") for k in D1_OFFSETS]
+    for k, state in variants:
+        rid = f"a-{k}"
+        shutil.rmtree(D1_DIR / rid, ignore_errors=True)
+        r = {"state": str(state), "snapshots": False, "id": rid}
+        with open(D1_DIR / f"{rid}.log", "w") as lf:
+            rc = subprocess.call(engine_cmd(r, out=D1_DIR, steps=D1_SMOKE_STEPS), stdout=lf, stderr=subprocess.STDOUT)
+        rep["runs"][k] = {"rc": rc, **(final_hashes(D1_DIR / rid) if rc == 0 else {})}
+        cfg = json.loads((D1_DIR / rid / "config.json").read_text()) if rc == 0 else {}
+        rep["runs"][k]["vents"] = [[v["x"], v["y"], v["T"]] for v in cfg.get("vents", [])]
+    ref = rep["runs"]["p0"]
+    keys = ("pos", "bonds", "totals", "x_totals", "e")
+    rep["identical"] = all(v.get("rc") == 0 and all(v.get(x) == ref.get(x) for x in keys) for v in rep["runs"].values())
+    # the histograms must differ (they bin around different regions): otherwise the translation did not take effect
+    hs = {k: (D1_DIR / f"a-{k}" / "rxn_hist.jsonl").read_text().splitlines()[-1] for k in rep["runs"]}
+    rep["histograms_differ_from_p0"] = {k: hs[k] != hs["p0"] for k in D1_OFFSETS}
+    rep["engine_T_of_x"] = ("engine/ark-engine/src/shaders/engine.wgsl temp_class(): `var T = P.t0;` then per vent "
+                            "`let c = (tables[o + 3u] - P.t0) * smoothstep_q(q); T = T + c;` — with T_v = T0 = 1.0 "
+                            "(both exact in f32) c = 0.0 · s = 0 for every s ∈ [0, 1], so T = 1.0 exactly everywhere; "
+                            "the bath class is 0 everywhere (|T − T0| > hot_thr is false)")
+    (D1_DIR / "code_check.json").write_text(json.dumps(rep, indent=1))
+    return rep
+
+
+def g1_stats(D, E, geo, unit, seed=BOOT_SEED):
+    """The pilot's three G1 statistics for one D/E pair with a fresh PCG64(seed) stream (the pilot's 1109 stream:
+    1109 was the first chemistry it analysed) and `unit` τ blocks."""
+    rng = np.random.Generator(np.random.PCG64(seed))
+    r = chem_reach(D, E, geo, rng, pilot_only=True, unit=unit)
+    g = r["G1"]
+    return {"S_x": r["S_x"], "S_x_z": r["S_x_z"], "n_units": r["n_units"],
+            **{k: {kk: g[k][kk] for kk in ("z", "pass") if kk in g[k]} | {"relative": g[k].get("relative_to_S_x", g[k].get("relative")),
+                                                                       "point": g[k].get("point_kT_per_tau", g[k].get("U_E_far_per_atom_tau"))}
+               for k in ("E_vent_uptake", "E_near_release", "use_flux")},
+            "pass_all": bool(g["pass_all"])}
+
+
+def cmd_debug_d1(step, jobs=3):
+    if step == "build":
+        out = {k: build_translated(k) for k in D1_OFFSETS}
+        print(json.dumps(out, indent=1))
+        return True
+    if step == "code-check":
+        rep = d1_code_check()
+        print(json.dumps(rep, indent=1))
+        return rep["identical"]
+    if step == "run":
+        if not json.loads((D1_DIR / "code_check.json").read_text())["identical"]:
+            raise SystemExit("(a) failed: the placebo is not launched (README D1)")
+        LOG_ROOT.mkdir(parents=True, exist_ok=True)
+
+        def log(msg):
+            print(msg, flush=True)
+            with open(LOG_ROOT / "debug-d1.log", "a") as f:
+                f.write(msg + "\n")
+        log(f"[{X.now_iso()}] exp-012c debug-d1 placebo: {len(d1_plan())} runs, {jobs} jobs")
+        return X.run_jobs(d1_plan(), jobs, engine_cmd, is_done, LOG_ROOT, RUNS / "exp-012c-debug-d1-runner.json",
+                          "exp-012c", "debug-d1", log=log)
+    if step == "analyze":
+        return d1_analyze()
+    raise SystemExit(step)
+
+
+def d1_analyze(out_dir=None, root=None):
+    """(b) placebo z-values and hashes, (c) block sensitivity, and D1's reading rules → debug-d1.json."""
+    root = root or RUNS
+    out_dir = pathlib.Path(out_dir or EXP_DIR)
+    geo = Y.geometry()
+    code = json.loads((D1_DIR / "code_check.json").read_text())
+    D = load_reach(D1_CHEM, "D", root)
+    E = load_reach(D1_CHEM, "E", root)
+    doc = {"id": "exp-012c", "analysis": "Deviation D1 (README): G1 debug", "analysis_git_commit": X.git_commit(),
+           "a_code_check": {"identical": code["identical"], "runs": code["runs"],
+                            "histograms_differ_from_p0": code["histograms_differ_from_p0"],
+                            "engine_T_of_x": code["engine_T_of_x"]}}
+    orig = g1_stats(D, E, geo, UNIT_TAU)
+    doc["original_200tau"] = orig
+    # (c) block sensitivity: 1109 with 100 τ and 400 τ blocks (and both pilots' full G1 with 400 τ for the rule)
+    doc["c_block_sensitivity_1109"] = {f"{int(u)}tau": g1_stats(D, E, geo, u) for u in D1_BLOCKS}
+    g400 = {}
+    for c in PILOT:
+        g400[str(c)] = g1_stats(load_reach(c, "D", root), load_reach(c, "E", root), geo, 400.0)
+    doc["G1_400tau_both_pilots"] = {"per_chem": g400, "pass": all(v["pass_all"] for v in g400.values())}
+    # (b) placebo
+    ref = final_hashes(root / run_id("E", D1_CHEM))
+    pl = {}
+    for r in d1_plan():
+        rdir = root / r["id"]
+        if not X.run_done(rdir, END_STEP):
+            pl[r["id"]] = {"done": False}
+            continue
+        h = final_hashes(rdir)
+        Ep = load_run(rdir).window(*win_abs(REACH_WIN))
+        pl[r["id"]] = {"done": True, "final_state_identical_to_E": all(h.get(k) == ref.get(k) for k in ref),
+                       "G1_200tau": g1_stats(D, Ep, geo, UNIT_TAU)}
+    doc["b_placebo"] = pl
+    done = [v for v in pl.values() if v["done"]]
+    zs = [v["G1_200tau"][k]["z"] for v in done for k in ("E_vent_uptake", "E_near_release", "use_flux")]
+    rms = float(np.sqrt(np.mean(np.square(zs)))) if zs else None
+    doc["placebo_z"] = zs
+    doc["placebo_rms_z"] = rms
+    doc["placebo_complete"] = len(done) == len(pl)
+    # reading (README D1, fixed before computing)
+    if doc["placebo_complete"]:
+        z0 = orig["E_vent_uptake"]["z"]
+        hashes_ok = all(v["final_state_identical_to_E"] for v in done)
+        bug = (not code["identical"]) or (not hashes_ok) or abs(z0) > D1_OUTLIER * rms
+        if bug:
+            reading = {"case": "bug", "action": "engine debugging; no main set",
+                       "why": {"a_identical": code["identical"], "placebo_hashes_identical": hashes_ok,
+                               "abs_z_uptake": abs(z0), "3x_rms": D1_OUTLIER * rms}}
+        elif rms > D1_RMS_MAX:
+            reading = {"case": "miscalibrated SE", "action": "all exp-012c inference uses 400 τ blocks; G1 re-evaluated "
+                       "once with them and decides", "G1_400tau_pass": doc["G1_400tau_both_pilots"]["pass"]}
+        else:
+            reading = {"case": "chance", "action": "G1 treated as passed; the main set runs after an Ember review of D1"}
+        reading.update({"placebo_rms_z": rms, "threshold_rms": D1_RMS_MAX, "abs_z_uptake_original": abs(z0),
+                        "outlier_threshold": D1_OUTLIER * rms})
+        doc["reading"] = reading
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "debug-d1.json").write_text(json.dumps(strip(doc), indent=1, default=float))
+    print(json.dumps(strip(doc), indent=1, default=float))
+    return doc
+
+
 # ============================================================================ smoke / throughput (GPU)
 def cmd_smoke(steps=20_000):
     """README precondition: a 20 τ v0.3 run at p_x = 0 from exp-003-c1015-D (law on, override p_x = 0) hashes
@@ -1622,6 +1805,9 @@ def main():
     p.add_argument("--set", required=True, choices=("pilot", "main", "extension"))
     p.add_argument("--jobs", type=int, default=4)
     sub.add_parser("status")
+    p = sub.add_parser("debug-d1", help="README Deviation D1: G1 debug (build, code-check, run, analyze)")
+    p.add_argument("step", choices=("build", "code-check", "run", "analyze"))
+    p.add_argument("--jobs", type=int, default=3)
     p = sub.add_parser("analyze")
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--with-extension", action="store_true")
@@ -1637,6 +1823,8 @@ def main():
         cmd_throughput(tuple(int(x) for x in a.chems.split(",")), a.steps)
     elif a.cmd == "run":
         sys.exit(0 if cmd_run(a.set, a.jobs) else 1)
+    elif a.cmd == "debug-d1":
+        sys.exit(0 if cmd_debug_d1(a.step, a.jobs) else 1)
     elif a.cmd == "status":
         cmd_status()
     elif a.cmd == "analyze":

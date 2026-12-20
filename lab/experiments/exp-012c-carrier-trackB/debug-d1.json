@@ -1,0 +1,450 @@
+{
+ "id": "exp-012c",
+ "analysis": "Deviation D1 (README): G1 debug",
+ "analysis_git_commit": "2d822c3b096adcc58e305c7f9e6e0a272bdbf07f",
+ "a_code_check": {
+  "identical": true,
+  "runs": {
+   "p0": {
+    "rc": 0,
+    "pos": "80ed750aaec70193bc1dd1b3c27834f7394a6c438865acff42e5f0d622809ae7",
+    "bonds": "ca68068f3b630560393c6eafa3834ebea387d536a6e7558ff0454ee332812cc9",
+    "totals": {
+     "form": 17499,
+     "break": 17506,
+     "swap": 13933
+    },
+    "x_totals": {
+     "attempts": 19995668,
+     "coupled_proposals": 9996044,
+     "flip_down": 0,
+     "flip_proposals": 9999624,
+     "flip_up": 0,
+     "invalid": 9874965,
+     "rejected": 10120702,
+     "xbreak": 1,
+     "xform": 0
+    },
+    "e": "fe35e6c409fc0663751f04de105048af06edb42f847725d8edf0a0e86d25e148",
+    "vents": [
+     [
+      39.52846908569336,
+      39.52846908569336,
+      1.0
+     ],
+     [
+      118.58540725708008,
+      39.52846908569336,
+      1.0
+     ],
+     [
+      39.52846908569336,
+      118.58540725708008,
+      1.0
+     ],
+     [
+      118.58540725708008,
+      118.58540725708008,
+      1.0
+     ]
+    ]
+   },
+   "p1": {
+    "rc": 0,
+    "pos": "80ed750aaec70193bc1dd1b3c27834f7394a6c438865acff42e5f0d622809ae7",
+    "bonds": "ca68068f3b630560393c6eafa3834ebea387d536a6e7558ff0454ee332812cc9",
+    "totals": {
+     "form": 17499,
+     "break": 17506,
+     "swap": 13933
+    },
+    "x_totals": {
+     "attempts": 19995668,
+     "coupled_proposals": 9996044,
+     "flip_down": 0,
+     "flip_proposals": 9999624,
+     "flip_up": 0,
+     "invalid": 9874965,
+     "rejected": 10120702,
+     "xbreak": 1,
+     "xform": 0
+    },
+    "e": "fe35e6c409fc0663751f04de105048af06edb42f847725d8edf0a0e86d25e148",
+    "vents": [
+     [
+      79.05693817138672,
+      39.52846908569336,
+      1.0
+     ],
+     [
+      0.0,
+      39.52846908569336,
+      1.0
+     ],
+     [
+      79.05693817138672,
+      118.58540725708008,
+      1.0
+     ],
+     [
+      0.0,
+      118.58540725708008,
+      1.0
+     ]
+    ]
+   },
+   "p2": {
+    "rc": 0,
+    "pos": "80ed750aaec70193bc1dd1b3c27834f7394a6c438865acff42e5f0d622809ae7",
+    "bonds": "ca68068f3b630560393c6eafa3834ebea387d536a6e7558ff0454ee332812cc9",
+    "totals": {
+     "form": 17499,
+     "break": 17506,
+     "swap": 13933
+    },
+    "x_totals": {
+     "attempts": 19995668,
+     "coupled_proposals": 9996044,
+     "flip_down": 0,
+     "flip_proposals": 9999624,
+     "flip_up": 0,
+     "invalid": 9874965,
+     "rejected": 10120702,
+     "xbreak": 1,
+     "xform": 0
+    },
+    "e": "fe35e6c409fc0663751f04de105048af06edb42f847725d8edf0a0e86d25e148",
+    "vents": [
+     [
+      39.52846908569336,
+      79.05693817138672,
+      1.0
+     ],
+     [
+      118.58540725708008,
+      79.05693817138672,
+      1.0
+     ],
+     [
+      39.52846908569336,
+      0.0,
+      1.0
+     ],
+     [
+      118.58540725708008,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "p3": {
+    "rc": 0,
+    "pos": "80ed750aaec70193bc1dd1b3c27834f7394a6c438865acff42e5f0d622809ae7",
+    "bonds": "ca68068f3b630560393c6eafa3834ebea387d536a6e7558ff0454ee332812cc9",
+    "totals": {
+     "form": 17499,
+     "break": 17506,
+     "swap": 13933
+    },
+    "x_totals": {
+     "attempts": 19995668,
+     "coupled_proposals": 9996044,
+     "flip_down": 0,
+     "flip_proposals": 9999624,
+     "flip_up": 0,
+     "invalid": 9874965,
+     "rejected": 10120702,
+     "xbreak": 1,
+     "xform": 0
+    },
+    "e": "fe35e6c409fc0663751f04de105048af06edb42f847725d8edf0a0e86d25e148",
+    "vents": [
+     [
+      79.05693817138672,
+      79.05693817138672,
+      1.0
+     ],
+     [
+      0.0,
+      79.05693817138672,
+      1.0
+     ],
+     [
+      79.05693817138672,
+      0.0,
+      1.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   }
+  },
+  "histograms_differ_from_p0": {
+   "p1": true,
+   "p2": true,
+   "p3": true
+  },
+  "engine_T_of_x": "engine/ark-engine/src/shaders/engine.wgsl temp_class(): `var T = P.t0;` then per vent `let c = (tables[o + 3u] - P.t0) * smoothstep_q(q); T = T + c;` \u2014 with T_v = T0 = 1.0 (both exact in f32) c = 0.0 \u00b7 s = 0 for every s \u2208 [0, 1], so T = 1.0 exactly everywhere; the bath class is 0 everywhere (|T \u2212 T0| > hot_thr is false)"
+ },
+ "original_200tau": {
+  "S_x": 2.172957987770162,
+  "S_x_z": 24.038192174366376,
+  "n_units": 17,
+  "E_vent_uptake": {
+   "z": -2.5891741161883077,
+   "pass": false,
+   "relative": -0.008461094616207424,
+   "point": -0.018385603131567035
+  },
+  "E_near_release": {
+   "z": -1.45736803079352,
+   "pass": true,
+   "relative": -0.01084736671787871,
+   "point": -0.023570872155886748
+  },
+  "use_flux": {
+   "z": -2.124136088723815,
+   "pass": true,
+   "relative": -0.056137369681238385,
+   "point": -1.0227489364092893e-06
+  },
+  "pass_all": false
+ },
+ "c_block_sensitivity_1109": {
+  "100tau": {
+   "S_x": 2.1729579877701615,
+   "S_x_z": 19.880596422270365,
+   "n_units": 33,
+   "E_vent_uptake": {
+    "z": -2.1391756819484757,
+    "pass": true,
+    "relative": -0.008461094616207428,
+    "point": -0.01838560313156704
+   },
+   "E_near_release": {
+    "z": -1.1576143760900475,
+    "pass": true,
+    "relative": -0.010847366717878712,
+    "point": -0.023570872155886748
+   },
+   "use_flux": {
+    "z": -2.147595602529479,
+    "pass": true,
+    "relative": -0.056137369681238385,
+    "point": -1.0227489364092893e-06
+   },
+   "pass_all": true
+  },
+  "200tau": {
+   "S_x": 2.172957987770162,
+   "S_x_z": 24.038192174366376,
+   "n_units": 17,
+   "E_vent_uptake": {
+    "z": -2.5891741161883077,
+    "pass": false,
+    "relative": -0.008461094616207424,
+    "point": -0.018385603131567035
+   },
+   "E_near_release": {
+    "z": -1.45736803079352,
+    "pass": true,
+    "relative": -0.01084736671787871,
+    "point": -0.023570872155886748
+   },
+   "use_flux": {
+    "z": -2.124136088723815,
+    "pass": true,
+    "relative": -0.056137369681238385,
+    "point": -1.0227489364092893e-06
+   },
+   "pass_all": false
+  },
+  "400tau": {
+   "S_x": 2.172957987770162,
+   "S_x_z": 33.68326552079301,
+   "n_units": 9,
+   "E_vent_uptake": {
+    "z": -2.2734335545077045,
+    "pass": true,
+    "relative": -0.008461094616207428,
+    "point": -0.018385603131567042
+   },
+   "E_near_release": {
+    "z": -2.5716264775827073,
+    "pass": true,
+    "relative": -0.01084736671787871,
+    "point": -0.023570872155886748
+   },
+   "use_flux": {
+    "z": -3.210382521776855,
+    "pass": false,
+    "relative": -0.056137369681238385,
+    "point": -1.0227489364092893e-06
+   },
+   "pass_all": false
+  }
+ },
+ "G1_400tau_both_pilots": {
+  "per_chem": {
+   "1109": {
+    "S_x": 2.172957987770162,
+    "S_x_z": 33.68326552079301,
+    "n_units": 9,
+    "E_vent_uptake": {
+     "z": -2.2734335545077045,
+     "pass": true,
+     "relative": -0.008461094616207428,
+     "point": -0.018385603131567042
+    },
+    "E_near_release": {
+     "z": -2.5716264775827073,
+     "pass": true,
+     "relative": -0.01084736671787871,
+     "point": -0.023570872155886748
+    },
+    "use_flux": {
+     "z": -3.210382521776855,
+     "pass": false,
+     "relative": -0.056137369681238385,
+     "point": -1.0227489364092893e-06
+    },
+    "pass_all": false
+   },
+   "1015": {
+    "S_x": 1.6835757406330987,
+    "S_x_z": 20.173390086214262,
+    "n_units": 9,
+    "E_vent_uptake": {
+     "z": 1.3047053336967147,
+     "pass": true,
+     "relative": 0.006214144495756617,
+     "point": 0.01046198292184454
+    },
+    "E_near_release": {
+     "z": 0.7340195096166007,
+     "pass": true,
+     "relative": 0.007911940849935278,
+     "point": 0.013320351676275053
+    },
+    "use_flux": {
+     "z": -1.1682303463161594,
+     "pass": true,
+     "relative": -0.0678523574631349,
+     "point": -6.097545277322457e-07
+    },
+    "pass_all": true
+   }
+  },
+  "pass": false
+ },
+ "b_placebo": {
+  "exp-012c-c1109-E-p1": {
+   "done": true,
+   "final_state_identical_to_E": true,
+   "G1_200tau": {
+    "S_x": 2.172957987770162,
+    "S_x_z": 24.038192174366376,
+    "n_units": 17,
+    "E_vent_uptake": {
+     "z": 1.3817334317042262,
+     "pass": true,
+     "relative": 0.00384274937264378,
+     "point": 0.00835013294428508
+    },
+    "E_near_release": {
+     "z": -2.1321627964751233,
+     "pass": true,
+     "relative": -0.011822078141209499,
+     "point": -0.025688879128984207
+    },
+    "use_flux": {
+     "z": -1.7167748448984115,
+     "pass": true,
+     "relative": -0.040934422164498635,
+     "point": -7.457712566333811e-07
+    },
+    "pass_all": true
+   }
+  },
+  "exp-012c-c1109-E-p2": {
+   "done": true,
+   "final_state_identical_to_E": true,
+   "G1_200tau": {
+    "S_x": 2.172957987770162,
+    "S_x_z": 24.038192174366376,
+    "n_units": 17,
+    "E_vent_uptake": {
+     "z": 0.4308974563454312,
+     "pass": true,
+     "relative": 0.001666278770735499,
+     "point": 0.003620753764721549
+    },
+    "E_near_release": {
+     "z": 0.624608587848543,
+     "pass": true,
+     "relative": 0.003527313878654517,
+     "point": 0.007664704867994885
+    },
+    "use_flux": {
+     "z": -1.8630039906246731,
+     "pass": true,
+     "relative": -0.04637492011557784,
+     "point": -8.44889963558882e-07
+    },
+    "pass_all": true
+   }
+  },
+  "exp-012c-c1109-E-p3": {
+   "done": true,
+   "final_state_identical_to_E": true,
+   "G1_200tau": {
+    "S_x": 2.172957987770162,
+    "S_x_z": 24.038192174366376,
+    "n_units": 17,
+    "E_vent_uptake": {
+     "z": -1.8715343421237105,
+     "pass": true,
+     "relative": -0.008382876045548781,
+     "point": -0.018215637463662372
+    },
+    "E_near_release": {
+     "z": 0.3116354543438789,
+     "pass": true,
+     "relative": 0.0020771744856095875,
+     "point": 0.00451361289049773
+    },
+    "use_flux": {
+     "z": -2.0996090429713514,
+     "pass": true,
+     "relative": -0.05502142341723974,
+     "point": -1.0024178653050446e-06
+    },
+    "pass_all": true
+   }
+  }
+ },
+ "placebo_z": [
+  1.3817334317042262,
+  -2.1321627964751233,
+  -1.7167748448984115,
+  0.4308974563454312,
+  0.624608587848543,
+  -1.8630039906246731,
+  -1.8715343421237105,
+  0.3116354543438789,
+  -2.0996090429713514
+ ],
+ "placebo_rms_z": 1.5440685539436931,
+ "placebo_complete": true,
+ "reading": {
+  "case": "chance",
+  "action": "G1 treated as passed; the main set runs after an Ember review of D1",
+  "placebo_rms_z": 1.5440685539436931,
+  "threshold_rms": 1.6,
+  "abs_z_uptake_original": 2.5891741161883077,
+  "outlier_threshold": 4.63220566183108
+ }
+}
