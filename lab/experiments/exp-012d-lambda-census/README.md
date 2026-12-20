@@ -56,6 +56,18 @@ None needed; this is a complete census of saved data. Stop and debug if the brut
 ## Pass / fail thresholds
 The rows above. Thresholds are in units of κ₀, a spec constant, and none is tuned. P is a property of the chemistries, not a noisy effect, so no z-threshold applies. A row boundary falling inside the bootstrap CI is reported as such.
 
+## Implementation notes (pre-run; no census statistic computed)
+**Tool:** `engine/tools/exp012d.py`, selftest 49/49. Λ comes from the oracle's `catalysis_pair` on its `CellList`; zones, weights, the lower weighted median and the bootstrap come from exp012c.
+
+**Checks.** On the real data, cell-list Λ agrees with brute force to 3.6e-15 (1015-D, final snapshot). The snapshot at step 5,000,000 equals the final_state exactly, so atom order is the id order.
+
+**Ambiguities resolved:**
+1. The row 1 cluster clause applies to every cluster chemistry with a defined p90, including those excluded from P under R1. result.json also reports the row with the clause restricted to included chemistries.
+2. p90 pools all (pair, snapshot) instances over the 100 snapshots, using numpy's linear percentile. The ≥ 100 minimum counts instances.
+3. The bootstrap is exp012c's `two_level`: unstratified, keeping each chemistry's weight, with excluded chemistries at weight 0.
+4. Candidate pairs are all i < j with r < r_react, bonded or not. The R4 candidate row uses the same rule as the main row.
+5. Per-stratum medians include every chemistry with a defined p90. With 2 chemistries per stratum, the median is their mean.
+
 ## Pre-compute amendments (prereg review R1–R4; added before any Λ was computed)
 - **R1. Scope of the rows.**
   - P uses the **D arms only**. D0 is descriptive.
