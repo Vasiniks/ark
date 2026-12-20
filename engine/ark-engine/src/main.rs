@@ -475,7 +475,7 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     }
     let x = &sim.xlaw;
     let kl = &sim.lock;
-    let spec_version = ark_engine::spec_version(x.on, kl.on);
+    let spec_version = ark_engine::spec_version(x.on, kl.on, &kl.arm);
     let excitation_cfg = if x.on {
         json!({"on": true, "Estar": x.estar, "G_x": x.g_x, "p_x_effective": x.p_x,
                "p_x_source": if x.test_override { "explicit override (tests only)" } else { "k_att*dt (§6.7, the §6.2 rate)" },
@@ -788,7 +788,7 @@ fn cmd_run(a: RunArgs) -> Result<()> {
             if let Some(c) = &sim.lock.chi {
                 stf.meta.chi = c.clone();
             }
-            stf.meta.spec_version = ark_engine::SPEC_VERSION_KINETIC_LOCK.into();
+            stf.meta.spec_version = ark_engine::spec_version(sim.xlaw.on, true, &sim.lock.arm).into();
         }
         stf.write_with(&fs, &pos, &bonds, exc.as_deref(), sim.step)?;
         let mut evj = events_json(&sim.read_events());
@@ -936,7 +936,8 @@ fn cmd_sample(
         "state": dir, "N": st.meta.n, "L": st.meta.l, "K": st.meta.k, "colours": a.colours,
         "reactions": !a.no_reactions,
         "spec_version": ark_engine::spec_version(st.meta.excitation(a.law_excitation, a.k_att)?.on,
-                                                 st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.on),
+                                                 st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.on,
+                                                 &st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.arm),
         "kinetic_lock_arm": st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.arm,
         "k_att": st.meta.attempt(a.k_att, None)?.k_att, "p_att": st.meta.attempt(a.k_att, None)?.p_att,
         "runs": runs,

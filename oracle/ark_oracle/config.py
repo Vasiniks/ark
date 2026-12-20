@@ -22,6 +22,17 @@ SPEC_VERSION_EXCITATION = "v0.3-draft"
 # Recorded when the proposed §3.7 kinetic lock is switched on (RunConfig.law_kinetic_lock, ADR-0023),
 # with or without the §6.7 channel. With G1 = 0 and arm A the dynamics are v0.3 bit for bit (§6.9).
 SPEC_VERSION_KINETIC_LOCK = "v0.4-draft"
+# Spec v0.4 "Run label" (ADR-0023 accepted with arm A, 2026-12-20): a run with the lock on and arm A is
+# labelled v0.4. Arm F (not adopted) keeps "v0.4-draft"; lock-on runs made before acceptance keep theirs.
+SPEC_VERSION_LOCK_A = "v0.4"
+
+
+def spec_version_for(law_excitation: bool, law_kinetic_lock: bool, kinetic_lock_arm: str = "A") -> str:
+    """The spec label of a run: v0.4 (lock on, arm A), v0.4-draft (lock on, arm F), v0.3-draft (excitation law
+    only), else SPEC_VERSION."""
+    if law_kinetic_lock:
+        return SPEC_VERSION_LOCK_A if str(kinetic_lock_arm).upper() == "A" else SPEC_VERSION_KINETIC_LOCK
+    return SPEC_VERSION_EXCITATION if law_excitation else SPEC_VERSION
 
 
 @dataclass(frozen=True)

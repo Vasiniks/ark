@@ -59,7 +59,7 @@ import traceback
 
 import numpy as np
 
-from .config import SPEC_VERSION, SPEC_VERSION_EXCITATION, SPEC_VERSION_KINETIC_LOCK, RunConfig
+from .config import RunConfig, spec_version_for
 from .observe import event_totals, excitation_totals, excited_by_type, summary
 from .render import draw_frame, write_gif, write_mp4
 from .simulation import Simulation
@@ -141,8 +141,7 @@ class Runner:
     def write_config(self):
         d = self.cfg.to_dict()
         d.update({
-            "spec_version": (SPEC_VERSION_KINETIC_LOCK if self.sim.law_lock
-                             else SPEC_VERSION_EXCITATION if self.sim.law_x else SPEC_VERSION),
+            "spec_version": spec_version_for(self.sim.law_x, self.sim.law_lock, self.sim.lock_arm),
             "git_commit": git_commit(),
             "chemistry_resolved": self.sim.chem.to_dict(),
             "type_counts": self.sim.initial_counts.tolist(),

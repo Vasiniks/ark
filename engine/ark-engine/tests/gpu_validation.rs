@@ -1343,7 +1343,7 @@ fn kinetic_lock_matches_oracle() {
             serde_json::from_str(&std::fs::read_to_string(dir.join("kref.json")).unwrap()).unwrap();
         let (steps, every) = (rf["steps"].as_u64().unwrap(), rf["every"].as_u64().unwrap());
         let k = base.meta.k;
-        assert!(base.meta.law_kinetic_lock && base.meta.law_excitation && base.meta.spec_version == "v0.4-draft");
+        assert!(base.meta.law_kinetic_lock && base.meta.law_excitation && base.meta.spec_version.starts_with("v0.4"));
         let locked: Vec<(usize, usize)> =
             (0..k).flat_map(|a| (a..k).map(move |b| (a, b))).filter(|&(a, b)| base.meta.dg[a][b] >= 1.0).collect();
         assert!(!locked.is_empty());
@@ -1468,7 +1468,7 @@ fn kinetic_lock_matches_oracle() {
 fn kinetic_lock_export_contract() {
     let st = fixture("k_cmp");
     let m = &st.meta;
-    assert!(m.law_kinetic_lock && m.kinetic_lock_arm.as_deref() == Some("A") && m.spec_version == "v0.4-draft");
+    assert!(m.law_kinetic_lock && m.kinetic_lock_arm.as_deref() == Some("A") && m.spec_version.starts_with("v0.4"));
     let seed = m.chemistry["seed"].as_u64().unwrap();
     let draw = ark_engine::philox::chi_track_b(seed, m.k);
     for (a, b) in draw.iter().zip(&m.chi) {
@@ -1524,10 +1524,12 @@ fn kinetic_lock_export_contract() {
     a.dg[0][0] = -1.0;
     assert!(a.kinetic_lock(false, None).is_err(), "negative ΔG accepted");
     // spec labels (oracle run.py)
-    assert_eq!(ark_engine::spec_version(false, false), "v0.2.3");
-    assert_eq!(ark_engine::spec_version(true, false), "v0.3-draft");
-    assert_eq!(ark_engine::spec_version(false, true), "v0.4-draft");
-    assert_eq!(ark_engine::spec_version(true, true), "v0.4-draft");
+    assert_eq!(ark_engine::spec_version(false, false, "A"), "v0.2.3");
+    assert_eq!(ark_engine::spec_version(true, false, "A"), "v0.3-draft");
+    assert_eq!(ark_engine::spec_version(false, true, "F"), "v0.4-draft");
+    assert_eq!(ark_engine::spec_version(true, true, "F"), "v0.4-draft");
+    assert_eq!(ark_engine::spec_version(false, true, "A"), "v0.4");     // spec v0.4 run label (arm A)
+    assert_eq!(ark_engine::spec_version(true, true, "A"), "v0.4");
     // final-state round trip keeps the flags, the arm, χ and ΔG
     let tmp = std::env::temp_dir().join(format!("ark_lock_rt_{}", std::process::id()));
     let pos: Vec<[f32; 2]> = st.pos.iter().map(|p| [p[0] as f32, p[1] as f32]).collect();

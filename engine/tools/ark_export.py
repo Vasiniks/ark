@@ -53,8 +53,7 @@ import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "oracle"))
 
-from ark_oracle.config import (SPEC_VERSION, SPEC_VERSION_EXCITATION, SPEC_VERSION_KINETIC_LOCK,  # noqa: E402
-                               RunConfig)
+from ark_oracle.config import RunConfig, spec_version_for  # noqa: E402
 from ark_oracle.observe import summary  # noqa: E402
 from ark_oracle.simulation import Simulation  # noqa: E402
 
@@ -193,8 +192,7 @@ def export_meta(sim: Simulation, chem_seed: int, vents_cfg: list, extra: dict) -
     st = summary(sim.pos, sim.types, sim.bonds, sim.L, sim.chem.K)
     meta = {
         "format": FORMAT,
-        "spec_version": (SPEC_VERSION_KINETIC_LOCK if law_lock
-                         else SPEC_VERSION_EXCITATION if law_x else SPEC_VERSION),
+        "spec_version": spec_version_for(law_x, law_lock, getattr(sim, "lock_arm", "A")),
         "n": int(sim.N),
         "l": float(sim.L),
         "k": int(sim.chem.K),

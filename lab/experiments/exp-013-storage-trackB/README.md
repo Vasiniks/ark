@@ -130,6 +130,32 @@ The rows above.
   - For a homo-pair (a = a), the stock is a–a bonds per far a atom.
 - **Not adopted.** A random sample instead of seed order: seeds are already Philox draws, so seed order is a random order. The global (not far-zone) fraction in the screen is kept: it is a property of the tables, fixed before any run. Far-zone fractions are reported descriptively.
 
+## Pre-run amendment A2 (tool build and smoke findings; added before any run)
+The runner build (engine/tools/exp013.py, selftest 117/117, GPU smoke 14/14) found four problems in the text above. No experiment data has been seen; the smoke is 20 τ of chemistry 1003.
+- **A2.1 Seeds.**
+  - exp-003's chemistry seeds are **1001–1120**, not 1000–1119 (exp003.py), so seed 1000 has no start state. This was my error in the screen.
+  - Rescreened over 1001–1120 with the same rule: **26 of 120 qualify (21.7%)**: 1003, 1007, 1011, 1016, 1029, 1034, 1037, 1041, 1043, 1044, 1055, 1060, 1062, 1071, 1073, 1085, 1086, 1089, 1092, 1094, 1095, 1099, 1101, 1102, 1103, 1115.
+  - **Main set: 1003, 1007, 1011, 1016, 1029, 1034. Pilot: 1003, 1007. Extension: 1037, 1041, 1043, 1044, 1055, 1060.** The rule is unchanged: the first qualifying seeds in seed order.
+- **A2.2 Autocorrelation.** Locked bonds live of order 10³ τ (the smoke D9 shows S(100) ≈ 0.95), so 100 τ blocks are not independent, and a t(14) z overstates significance.
+  - Every block-based z in this experiment (Δ_s, the last-500 check, O1–O3, the row 1 gradient) uses an **AR(1)-corrected effective sample size**.
+  - For the paired-difference block series d_1…d_n: ρ̂ is its lag-1 autocorrelation, clipped to [0, 0.95]. Then n_eff = n·(1 − ρ̂)/(1 + ρ̂), floored at 2. SE = sd(d)/√n_eff, df = n_eff − 1, and t → z as before.
+  - The uncorrected z is reported alongside.
+- **A2.3 Floor in bonds.** The 1e-3 per far scarce atom floor is about 1–3 bonds, which is meaningless for frozen bonds.
+  - It is replaced by **Δ_s × (mean far scarce-atom count in D) ≥ 10 bonds**, together with the 5% relative floor (both required). The R2 last-500 check uses the same floor.
+  - Stocks, Δ_s and floors are reported in bonds as well as per atom.
+- **A2.4 Row 1 gradient check.** One frozen bond in a near zone with few bonds gives |z| ≫ 3 with no gradient (selftest: z = −15.9 at 0.1 near bonds).
+  - The check fires only if |z| > 3 (A2.2-corrected) **and** the near−far difference in per-atom stock, times the near-zone scarce-atom count, is ≥ 5 bonds.
+- **A2.5 α wording.** z ≥ 3.5 one-sided over 6 tests is a family-wise α of about 0.0014, and z ≥ 3.8 two-sided over 18 is about 0.0026, not "about 0.01" as written. The thresholds stand. They are stricter than the text said.
+- **A2.6 Budget.** Measured throughput with 4 concurrent jobs is about 1140 steps/s per job, so the main set projects to 4.4 h, the pilot to 1.5 h.
+  - Reason for exceeding 4 h: the 2×2 is the minimum design (the E arms carry the start-state memory, review item 4), and six chemistries is the minimum for the 3-of-6 rows. The pilot gates the main set.
+- **A2.7 Resolved ambiguities in the tool** (exp013.py docstring A1–A16) are adopted as written, among them:
+  - the G₁ = 0 arms run lock-on with a G₁ = 0 override, which is bit-identical to lock-off (smoke);
+  - bonds are zoned by midpoint;
+  - the decision versions of O1/O3 come from snapshots;
+  - "≥ 3 store but only non-storing chemistries organise" is recorded as row 3 with a flag;
+  - a 12-chemistry extension keeps the implied α (z 3.68 / 3.97).
+- **Expectation, stated now.** The primary pairs are endergonic, and start states hold 0–13 far bonds of them. A null in a chemistry may therefore mean "storage too sparse to see at N = 10⁴". The descriptive stocks in bonds will distinguish that from "no storage mechanism" (far coupled Forms, S(100)).
+
 ## Deviations (added after running; never edit the sections above)
 
 ## Result

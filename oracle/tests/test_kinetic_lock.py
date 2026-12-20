@@ -32,7 +32,7 @@ from numba import njit
 
 from ark_oracle.chemistry import Chemistry
 from ark_oracle.config import (DEFAULT_PHYSICS, P_ARMF, SPEC_VERSION, SPEC_VERSION_EXCITATION,
-                               SPEC_VERSION_KINETIC_LOCK, RunConfig)
+                               SPEC_VERSION_KINETIC_LOCK, SPEC_VERSION_LOCK_A, RunConfig)
 from ark_oracle.excitation import X_CBREAK, X_CFORM
 from ark_oracle.reactions import (T_BREAK, T_FORM, T_SWAP, acceptance, catalysis_pair, form_delta, pair_barrier,
                                   pair_dist, pair_midpoint, swap_barrier, swap_centroid, swap_delta)
@@ -156,7 +156,7 @@ def test_m1_nesting_track_A_moving_driven():
 
 def test_m1_flags_recording_and_engine_refusal(tmp_path):
     """Config semantics: arm F or a G1 override need the law on; unknown arm refused; config.json records
-    spec v0.4-draft and the kinetic_lock block; law-off runs keep their v0.2.3 / v0.3-draft labels; the
+    spec v0.4 (arm A; v0.4-draft for arm F) and the kinetic_lock block; law-off runs keep their v0.2.3 / v0.3-draft labels; the
     engine export carries the law (flags, arm, χ, ΔG; engine port) and law-off exports carry no flags."""
     for bad in (dict(kinetic_lock_arm="F"), dict(physics_overrides={"G1": 0.0})):
         with pytest.raises(ValueError):
@@ -168,7 +168,7 @@ def test_m1_flags_recording_and_engine_refusal(tmp_path):
                              chemistry={"designed": {"valence": [1], "eps": [[0.0]], "B": [[0.0]]}}))
     from ark_oracle.run import execute, main
     cases = ((False, False, "A", SPEC_VERSION), (True, False, "A", SPEC_VERSION_EXCITATION),
-             (False, True, "F", SPEC_VERSION_KINETIC_LOCK), (True, True, "A", SPEC_VERSION_KINETIC_LOCK))
+             (False, True, "F", SPEC_VERSION_KINETIC_LOCK), (True, True, "A", SPEC_VERSION_LOCK_A))
     for law_x, lock, arm, want in cases:
         cfg = RunConfig(run_id=f"k{int(law_x)}{int(lock)}", N=100, steps=20, n_obs=10, n_check=10,
                         chemistry={"seed": 7}, law_excitation=law_x, law_kinetic_lock=lock, kinetic_lock_arm=arm)
@@ -183,7 +183,7 @@ def test_m1_flags_recording_and_engine_refusal(tmp_path):
             assert kl["chi"] == list(Chemistry.draw_kinetic_angles(7, Chemistry.from_seed(7).K))
             assert np.array_equal(np.array(kl["dG"]), Chemistry.from_seed(7).lock_table())
             assert kl["kappa0_cap"] == (3.0 if arm == "F" else None)
-    assert want == "v0.4-draft"
+    assert want == "v0.4" and SPEC_VERSION_KINETIC_LOCK == "v0.4-draft"   # spec v0.4 run label
     # CLI flags reach the RunConfig
     main(["--N", "100", "--steps", "10", "--n-obs", "10", "--chem-seed", "7", "--run-id", "cli",
           "--out", str(tmp_path), "--law-kinetic-lock", "--kinetic-lock-arm", "F"])
