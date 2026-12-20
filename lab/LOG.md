@@ -228,3 +228,13 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - Not interpreted; profiles not viewed.
   - The sham null cannot separate an artefact from a real long-range drive effect, so the preregistered fallback applies: → exp-010b (GPU time series of event positions plus a reactions-off control).
   - The GPU has been idle, so 010b uses otherwise wasted compute.
+
+## 2026-12-19 21:09 EST — Dashboard redesign (owner request)
+- A Fable agent rebuilt tools/dashboard:
+  - left navigation with views for Overview, Strategy, Experiments, Runs, Samples, Decisions, Lab log, Tests, Commits and Documents;
+  - calm typography, one accent colour, dark mode;
+  - new read-only API fields for strategy, reviews, docs and run groups.
+- /api/state shrank from 2.3 MB to about 115 KB and now answers 304 when nothing changed.
+- Fixed how experiment status and ids are read: exp-007b and 007c are now separate.
+- Verified in a browser at 1440 px with 0 console errors. Server restarted on 8420.
+- Full oracle suite: 189 passed.

@@ -8,43 +8,122 @@
 </head>
 <body>
 
-<header id="top">
-  <div class="headline">
-    <h1>ARK</h1>
-    <span id="conn" class="dim">loading…</span>
+<aside id="side">
+  <a id="brand" href="#/overview"><strong>ARK</strong><span>research dashboard</span></a>
+  <nav id="nav" aria-label="Views"></nav>
+  <div id="side-foot">
+    <p id="conn">Loading…</p>
+    <p id="root" class="mono"></p>
   </div>
-  <div id="head"></div>
-</header>
+</aside>
 
-<nav id="toc" aria-label="Sections"></nav>
+<main id="main">
 
-<main>
-  <section id="milestones"><h2>Milestones</h2><div id="milestones-body"></div></section>
-  <section id="runs"><h2>Live runs</h2><div id="runs-body"></div></section>
-  <section id="experiments"><h2>Experiments</h2><div id="experiments-body"></div></section>
-  <section id="samples"><h2>Samples</h2><div id="samples-body"></div></section>
-  <section id="tests"><h2>Tests</h2><div id="tests-body"></div></section>
-  <section id="decisions"><h2>Decisions</h2><div id="decisions-body"></div></section>
-  <section id="handoff"><h2>Handoff</h2><div id="handoff-body"></div></section>
-  <section id="log"><h2>Lab log</h2><div id="log-body"></div></section>
-  <section id="commits"><h2>Recent commits</h2><div id="commits-body"></div></section>
+  <div class="view" id="v-overview">
+    <h1 class="sr">Overview</h1>
+    <div id="ov-attention"></div>
+    <section id="ov-focus" class="first"></section>
+    <section id="ov-vitals"></section>
+    <section id="ov-running"></section>
+    <div class="cols">
+      <div>
+        <section id="ov-queue"></section>
+        <section id="ov-next"></section>
+        <section id="ov-log"></section>
+      </div>
+      <div>
+        <section id="ov-alerts"></section>
+        <section id="ov-decisions"></section>
+        <section id="ov-reviews"></section>
+      </div>
+    </div>
+    <section id="ov-milestones"></section>
+  </div>
+
+  <div class="view" id="v-strategy" hidden>
+    <header class="vh"><h1>Strategy</h1><p id="st-meta" class="dim"></p></header>
+    <div class="reader">
+      <article id="st-doc" class="md prose"></article>
+      <aside>
+        <section id="st-toc" class="first"></section>
+        <section id="st-reviews"></section>
+      </aside>
+    </div>
+  </div>
+
+  <div class="view" id="v-experiments" hidden>
+    <header class="vh"><h1>Experiments</h1><p id="ex-meta" class="dim"></p></header>
+    <div id="ex-list"></div>
+  </div>
+
+  <div class="view" id="v-experiment" hidden>
+    <div id="ex-detail"></div>
+  </div>
+
+  <div class="view" id="v-runs" hidden>
+    <header class="vh"><h1>Runs</h1><p id="ru-meta" class="dim"></p></header>
+    <section id="ru-live" class="first"></section>
+    <section id="ru-groups"></section>
+    <section id="ru-recent"></section>
+  </div>
+
+  <div class="view" id="v-group" hidden>
+    <div id="gr-head"></div>
+    <section id="gr-runs"></section>
+  </div>
+
+  <div class="view" id="v-samples" hidden>
+    <header class="vh"><h1>Samples</h1><p id="sa-meta" class="dim"></p></header>
+    <div id="sa-body"></div>
+  </div>
+
+  <div class="view" id="v-decisions" hidden>
+    <header class="vh"><h1>Decisions</h1><p id="de-meta" class="dim"></p></header>
+    <section id="de-list" class="first"></section>
+    <section id="de-reviews"></section>
+  </div>
+
+  <div class="view" id="v-log" hidden>
+    <header class="vh"><h1>Lab log</h1><p id="lo-meta" class="dim"></p></header>
+    <div id="lo-body"></div>
+  </div>
+
+  <div class="view" id="v-tests" hidden>
+    <header class="vh"><h1>Tests</h1><p id="te-meta" class="dim"></p></header>
+    <div id="te-body"></div>
+  </div>
+
+  <div class="view" id="v-commits" hidden>
+    <header class="vh"><h1>Commits</h1><p id="co-meta" class="dim"></p></header>
+    <div id="co-body"></div>
+  </div>
+
+  <div class="view" id="v-docs" hidden>
+    <header class="vh"><h1>Documents</h1><p id="do-meta" class="dim"></p></header>
+    <div class="reader">
+      <article id="do-handoff"></article>
+      <aside id="do-library"></aside>
+    </div>
+  </div>
+
+  <div class="view" id="v-doc" hidden>
+    <div id="dc-head"></div>
+    <div class="reader">
+      <article id="dc-body" class="md prose"></article>
+      <aside><section id="dc-toc" class="first"></section></aside>
+    </div>
+  </div>
+
 </main>
 
-<footer id="foot" class="dim"></footer>
-
-<div id="doc" class="overlay" hidden>
-  <div class="panel" role="dialog" aria-modal="true" aria-label="Document">
-    <div class="panel-head">
-      <span id="doc-path" class="mono dim"></span>
-      <button type="button" data-close>Close</button>
-    </div>
-    <div id="doc-body" class="md"></div>
-  </div>
-</div>
-
-<div id="light" class="overlay dark" hidden>
+<div id="light" class="overlay" hidden>
   <div id="light-media"></div>
-  <div class="light-foot"><span id="light-cap"></span> <button type="button" data-close>Close</button></div>
+  <div class="light-foot">
+    <button type="button" data-step="-1" aria-label="Previous">Previous</button>
+    <span id="light-cap"></span>
+    <button type="button" data-step="1" aria-label="Next">Next</button>
+    <button type="button" data-close>Close</button>
+  </div>
 </div>
 
 <noscript>This page needs JavaScript to read the dashboard API.</noscript>

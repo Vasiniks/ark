@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-19T20:52:00-05:00",
- "current_focus": "Strategy reset (docs/STRATEGY.md, ADR-0020). Covalent-ring compartments are parked: exp-009 rejected ADR-0019, best arm 3/48. Next question: does the hot-vent drive reach the bulk at all? (exp-010a reanalysis)",
+ "updated": "2026-12-19T21:09:00-05:00",
+ "current_focus": "Does the hot-vent drive reach the bulk? exp-010a (snapshot reanalysis) failed its sham-vent gate, so it was not interpreted. exp-010b (GPU: net reaction flux vs distance from vents, with twin and reactions-off controls) is being prepared for Ember review. Covalent-ring compartments are parked (ADR-0019 rejected).",
  "milestones": [
   {
    "id": "M0",
@@ -24,7 +24,7 @@
    "id": "M3",
    "name": "Compartments benchmark",
    "status": "active",
-   "note": "No persistent compartments yet. Rejected: bending law (ADR-0017). 2D amphiphile vesicles unstable (exp-007c). Pursuing covalent rings (ADR-0018)"
+   "note": "No persistent compartments. Rejected: bending law (ADR-0017), prior bond scale (ADR-0019). 2D amphiphile vesicles unstable (exp-007c). Covalent rings parked; paused until the drive question (exp-010) is answered."
   },
   {
    "id": "M4",
@@ -40,9 +40,8 @@
   }
  ],
  "next_steps": [
-  "exp-010a drive-reach reanalysis (preregistration drafting, then Ember review)",
-  "Depending on 010a: vent geometry (011a), energy-carrier law (012), or a review of the §3.5 prior",
-  "Dashboard redesign (in progress)",
+  "exp-010b preregistration + engine support → Ember review → run on GPU",
+  "Depending on 010b: vent geometry (011a), energy-carrier law (012), or a review of the §3.5 prior",
   "Verify UNVERIFIED citations"
  ],
  "alerts": [
