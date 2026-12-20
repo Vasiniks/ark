@@ -1,6 +1,6 @@
 # exp-012c: Track B on spec v0.3 — does the carrier reach, and does distant drive organise the bulk?
 
-- Date: 2026-12-20 · Status: **preregistered, not run**
+- Date: 2026-12-20 · Status: **done — row 5, drive without organisation at 5000 τ** (preregistered in e0b63ea; result below)
 - Spec: v0.3 (ADR-0022 + A1, G_x = 10). Track B: drawn chemistries, with E*_t drawn from U[3, 7] (§3.6). Nothing is tuned.
 - Builds on:
   - exp-010b (v0.2.3 reach ℓ = 0.81σ; long runs c1109 and c1015 to 5000 τ; long-run modifier D2 → Track B checks run ≥ 5000 τ);
@@ -205,4 +205,69 @@ All constants are fixed in the runner ("preregistered constants"). The pipeline 
   - **R3.** Report the time course of the excited fraction, D and E, in 200 τ steps over the whole run, as evidence of how loading decays.
 
 ## Result
-Not run.
+**Row 5: drive without organisation at 5000 τ.** Analysis: `exp012c.py analyze` at commit 440b922 → `result.json`, `media/`. 12/12 main runs finished with no failures, and every run closed its ledger with error 0.0. Ember review: accept row 5 as stated, with caveats (docs/reviews/2026-12-20-exp-012c-result.md). Its R1–R5 are applied below. Two of its numbers were corrected against result.json: the O1 Δ range, and the O2 power for 1015, 1024 and 1042.
+
+**Gates.**
+- G1 passes under D2: H_x with 400 τ blocks gives 1109 z −2.27 and −2.57, and 1015 z 1.31 and 0.73.
+- p_x = 0 is bit-identical to v0.2.3.
+- Both D0 reruns of the pilot chemistries hash identically to the exp-010b long runs.
+
+**Carrier source.** Detected in 8/8 chemistries, with S_x z from 17 to 51.
+
+**Reach** (400 τ units, D2 R1). The weighted median ℓ_x is **9.77σ, 95% CI [8.49, 11.01]**. CI_lo is above ℓ_S = 4.7σ, so reach holds.
+
+| chem | stratum | S_x z | ℓ_x (σ) [95% CI] | P_far(H_x) [95% CI] | U_far (per atom per τ) [95% CI] |
+|---|---|---|---|---|---|
+| 1109 | gas | 33.7 | 9.77 [8.49, 10.79] | 0.277 [0.248, 0.309] | 1.38e-5 [1.27, 1.54]e-5 |
+| 1111 | gas | 51.1 | 12.16 [10.79, 13.71] | 0.355 [0.305, 0.411] | 3.39e-5 [2.80, 3.93]e-5 |
+| 1024 | T1 | 19.2 | 10.58 [9.39, 11.69] | 0.227 [0.210, 0.246] | 1.40e-5 [1.21, 1.60]e-5 |
+| 1042 | T1 | 17.1 | 9.02 [8.16, 9.77] | 0.075 [0.059, 0.089] | 5.8e-6 [3.8, 7.5]e-6 |
+| 1015 | T2 | 20.2 | 9.20 [8.16, 10.37] | 0.095 [0.078, 0.113] | 5.1e-6 [3.2, 7.0]e-6 |
+| 1044 | T2 | 28.3 | 11.92 [10.37, 13.71] | 0.159 [0.145, 0.173] | 1.03e-5 [0.92, 1.13]e-5 |
+| 1088 | T3 | 37.9 | 9.96 [9.20, 10.79] | 0.094 [0.085, 0.102] | 8.1e-6 [7.0, 9.1]e-6 |
+| 1062 | T3 | 23.2 | 8.16 [7.24, 9.20] | 0.069 [0.062, 0.076] | 7.6e-6 [6.5, 8.7]e-6 |
+
+- **Pooled P_far:** H_x 0.139 [0.095, 0.199]; total H 0.182 [0.127, 0.250].
+- **Pooled U_far:** 1.00e-5 [0.71, 1.44]e-5 per atom per τ. It is positive in every chemistry. With the +1e-6 sensitivity shift (D2 R2) it is 1.08e-5 [0.79, 1.52]e-5, and the row does not change.
+- **Comparison with Track A** (descriptive only; not pooled, per R4): ℓ_x is longer than exp-012b's Track A 7.1σ [6.4, 7.8], which fits weaker coupled loss when drawn λ ≪ κ₀. P_far(H_x) is similar (0.14 here vs 0.15).
+- **Excited fraction** (`media/excited_timecourse.png`, D2 R3):
+  - D arms load within about 400 τ and then stay flat. Bulk excited fractions run from about 0.005 (1109) to 0.04 (1111).
+  - The pilot E arms settle around 0.002–0.003. That is the residual from the all-ground start, and it accounts for the small negative U_E.
+
+**Organisation: 0/8 chemistries show an effect** (`media/organisation.png`). Far zone, late window [2300, 4300] τ, 10 paired 200 τ blocks, t(9):
+
+| metric | Δ range over chemistries | z range | Δ detectable at \|z\| = 3.5 |
+|---|---|---|---|
+| O1 bonds/atom (std.) | −0.0054 … +0.0015 | −2.46 … +0.55 | 0.001–0.014 |
+| O2 bond-weighted size | −0.034 … +0.017 | −1.74 … +0.68 | 0.005–0.13 |
+| O3 ΣB/atom (std.) | −0.0013 … +0.0018 | −0.69 … +1.98 | 0.002–0.017 |
+
+- **O1 and O3 are well powered.** The design could have detected effects 3–30× smaller than the 0.05 floor, and the observed effects are at most about 0.5%. Signs are mixed (O1: 4 positive, 4 negative), with no trend by stratum. The O1 time course in 500 τ blocks shows no growth. Every block in every chemistry is within ±1.3%. 1111 sits slightly negative throughout, at about −0.5%.
+- **O2 is underpowered for some chemistries:** 1042 (0.13; a giant cluster dominates, with mean size about 130), 1024 (0.06) and 1015 (0.07). For those three, the null on O2 is weak.
+- **Vent and near zones** (descriptive, not counted, per the preregistration):
+  - 1015, vent zone: O3 +7.2% (z 4.0) and O1 −5.4% (z −3.1), i.e. fewer, more energetic bonds at the vents. In the near zone O1 is −2.4% (z −3.3).
+  - This is vent-zone chemistry under the law. It is not distant drive.
+- **v0.2.3 D−E controls** for 1109 and 1015 (exp-010b data) are also null (1109 O1 z 2.4).
+
+**Scorecard against the hypothesis.**
+
+| Prediction | Result |
+|---|---|
+| Carrier source detected | ✓ |
+| Reach ≈ 8σ median, holds | ✓ 9.8σ, a little longer than predicted |
+| U_far positive, 1e-5 to 1e-4 | ✓ at the low end, 5e-6 to 3.4e-5 |
+| Row 5 (70%) | ✓ |
+
+**Caveats** (R3).
+- D and D0 share all random numbers (run seed 1, counters from step 700,000). That sharpens the contrast, and the paired SEs are the right ones.
+- U_E = 0 is assumed for the main chemistries, which biases U_far low by about 1e-6 (conservative).
+- Reach, P_far and U_far use 400 τ blocks (D2 R1).
+- There are only 8 chemistries, so the coverage of the two-level bootstrap is approximate.
+- **Scope of the claim:** far zone d ≥ 4.7σ, total age 3000–5000 τ, 4 vents with R_v = 8 and T_v = 3, G_x = 10, E* in [3, 7]. It is not "no organisation ever".
+
+**Interpretation.** Under v0.3, vent energy reaches the bulk about 10σ out and is used there. That use leaves no persistent structure at the 1% level. This matches ADR-0022's limit "use without storage": with symmetric catalysis, a carrier-driven Form is undone at the same catalysed rate as it was made. So the binding constraint is persistence, not delivery.
+
+**Action (row 5).**
+- The condensate detector is not built.
+- exp-011a stays queued.
+- STRATEGY gets a storage design question: how could used energy persist without breaking detailed balance? It gets an Ember review before any ADR.

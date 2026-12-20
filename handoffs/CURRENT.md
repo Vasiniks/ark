@@ -1,7 +1,7 @@
-# Current state — 2026-12-20 05:05 EST
+# Current state — 2026-12-20 09:51 EST
 
 ## Where we are
-- **Spec v0.2.3**, unchanged. ADRs 0001–0020.
+- **Spec v0.3** (v0.2.3 + ADR-0022 excited-state carrier, accepted with limits). ADRs 0001–0022.
 - **Process (ADR-0020, docs/STRATEGY.md).** Every major decision gets an Ember review in docs/reviews/. Experiments state the decision they inform, an outcome→action table, a budget and a pilot. Reanalyse saved runs before rerunning, and keep both the CPU and the GPU busy.
 - **Diagnosis.** The hot-vent drive is the likely bottleneck, not compartments.
 - **Compartments.**
@@ -16,18 +16,18 @@
 - **Owner:** on 2026-12-19 at 21:35, gave autonomy for the next few days with no check-ins expected.
 
 ## Next
-- **Spec v0.3 is current:** v0.2.3 plus the excited-state carrier (ADR-0022 + A1), accepted with limits.
-  - exp-012b, Track A: carrier reach 7.1σ, use detected at distance, but no storage.
-- **exp-012c (Track B on v0.3) is preregistered** (e0b63ea); its review is docs/reviews/2026-12-20-exp-012c.md.
-  - The **pilot is running**: 1109 and 1015 × D, E, then the D0 reruns. Started 04:07; expect it done around 05:45.
-  - Log: runs/exp-012c-pilot.stdout. Tool: `oracle/.venv/bin/python engine/tools/exp012c.py`.
-1. When the pilot is done:
-   - run `exp012c.py analyze --pilot` and check that the D0 reruns' final hashes equal exp-010b-long;
-   - apply the stopping rule (G1 fails → row 1; S_x z < 2 in both → row 2, skip main);
-   - commit pilot-diagnostics.json.
-2. `run --set main --jobs 4` (about 3.1 h, detached with caffeinate).
-3. Then `analyze`, the Ember review of the result, and the rows. Row 6 → exp-013 + condensate detector; row 5 → storage design question.
-4. **Oracle tests:** run in parallel chunks with `ARK_TEST_REPORT=$TMPDIR/ark-tests/cN.json`, then merge into lab/tests.json (see LOG 2026-12-20 04:2x). Currently 215 pass.
+- **exp-012c: DONE, row 5, "drive without organisation at 5000 τ."** Ember: accept row 5 with caveats (docs/reviews/2026-12-20-exp-012c-result.md).
+  - The v0.3 carrier reaches ℓ_x 9.77σ [8.49, 11.01], 8–12σ in all 8 chemistries.
+  - Use at distance is 1e-5 per atom per τ.
+  - Organisation is 0/8 (far-zone changes < 0.6%, well powered).
+- **Diagnosis** (STRATEGY "Diagnosis: storage"). Uphill products break back over ≤ G₀ = 4, which gives about 0.5–1 τ. Storage needs bond barriers of about 11–12 kT that survive catalysis.
+1. **Storage design question:** docs/research/2026-12-20-storage-design-question.md.
+   - Options: A, drawn per-pair G₀; B, A plus max-catalyst Λ̂ for Form/Break; C, bond excitation; D, stop and map.
+   - Get an Ember review before any ADR.
+2. The cheap discriminating step, if the review agrees: the distribution of the §6.3 catalytic sum Λ at far-zone pairs, from the saved exp-012c snapshots.
+   - The snapshots are runs/exp-012c-c*-{D,D0}/snapshots (100 per run, late window). The catalysis formula is in oracle/ark_oracle/chemistry.py.
+3. Then an ADR for the chosen option, an Ember review, and a Track A existence proof. Preregister each step.
+4. **Oracle tests:** run in parallel chunks with `ARK_TEST_REPORT=$TMPDIR/ark-tests/cN.json`, then merge into lab/tests.json. Currently 215 pass.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

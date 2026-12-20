@@ -43,14 +43,22 @@ What counts as progress is a result that moves one rung, or a clean negative res
      - Use at distance is detected (D2: net coupled flux beyond 4.7σ, 4.4e-5 per X per τ, null twin 0).
      - Limits: only 15% of vent energy goes beyond 4.7σ, and the used product is not stored (lifetime about 1 τ).
      - Total-H reach was 0.65σ (row 3a): the bond channel dominates.
-   - **NEXT: exp-012c, Track B on v0.3.** Do drawn chemistries with drawn E* get carrier reach and distant use, and does the drive change bulk organisation against the null twin?
-     - ≥ 5000 τ (exp-010b D2 long-run modifier).
-     - Decision-relevant: the H_x/H_b split and P_far (acceptance review R4), with 200 τ bootstrap blocks.
-     - Pilot first (2 chemistries); the full set needs a > 4 h reason.
-     - Value of information: this decides whether v0.3 drive reaches organisation in drawn chemistry (→ condensate detector, exp-011a geometry), or whether storage needs its own law question.
-   - **exp-011a unpark criterion (ℓ_lo ≥ ℓ_S) is now met** for the carrier channel. It stays queued behind exp-012c, because geometry only matters if distant drive organises anything.
+   - ~~exp-012c, Track B on v0.3~~ **Done 2026-12-20: row 5, "drive without organisation at 5000 τ"** (Ember: accept row 5 with caveats).
+     - The carrier reaches the bulk in drawn chemistry: ℓ_x 9.77σ [8.49, 11.01], and 8/8 chemistries are 8–12σ. P_far(H_x) is 0.14.
+     - Use at distance: U_far 1.0e-5 per atom per τ, positive in all 8.
+     - Organisation: 0/8. Far-zone bonds per atom and ΣB change by < 0.6%, and the design could have detected 0.1–1.4%.
+     - exp-011a stays queued, and the condensate detector is not built.
+   - **NEXT: storage design question** (row 5 action). See "Diagnosis: storage" below and docs/research/2026-12-20-storage-design-question.md. It gets an Ember review before any ADR.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
+
+## Diagnosis: storage (2026-12-20, after exp-012c)
+- v0.3 delivers energy into the bulk (about 10σ) and spends it there, but nothing it makes persists.
+- **Structural cause.** Under §6.3, the downhill Break barrier of any uphill product is max(0, G₀ − Λ) ≤ G₀ = 4. So its lifetime is at most about e⁴/k_att ≈ 0.5 τ, and shorter next to catalysts. exp-012b measured about 1 τ.
+- The only long-lived store in v0.3 is the excited state itself, whose uncatalysed G_x = 10 gives 100–400 τ.
+- **What persistence needs.** Some bonds need a break barrier of about 11–12 kT, enough for ~1000 τ, and that barrier must survive dense, catalyst-rich regions.
+  - exp-012a showed that the §6.3 catalytic sum clamps raised barriers in clusters.
+  - exp-009 / ADR-0019 showed that uniform scaling gives no contrast.
 
 ## How we work efficiently
 - **Value-of-information gate.** Every preregistration states the decision the experiment informs and an outcome → action table. If every outcome leads to the same action, we don't run it.

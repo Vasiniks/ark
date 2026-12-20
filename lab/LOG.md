@@ -347,3 +347,23 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - **lab/tests.json regenerated:**
   - 215 passed. The full oracle suite was run in 4 parallel chunks via the new ARK_TEST_REPORT override in conftest.
   - Wall time 5 min, against about 15 min serial.
+
+## 2026-12-20 09:51 — exp-012c done: row 5, "drive without organisation at 5000 τ"
+- **Pilot (05:55–06:43).** G1 failed on 1 of 6 sub-tests: 1109 E vent uptake, z −2.59.
+  - D1 debug: the translated-vent runs are bit-identical, and the placebo RMS z of 1.54 reads as "chance".
+  - The Ember D1 review led to D2: 400 τ blocks for reach and use, and the use-flux G1 made descriptive.
+  - Under D2 the H_x G1 passes in both pilots.
+- **Main set.** 12 runs from 06:43 to 09:39, no failures, ledger error 0.0 everywhere. Analysis took 53 s (commit 440b922).
+- **Reach.** Weighted median ℓ_x is 9.77σ [8.49, 11.01]. All 8 chemistries are 8–12σ, so Track B reach exceeds Track A's 7.1σ.
+- **Use.** P_far(H_x) is 0.14 [0.10, 0.20]. U_far is 1.0e-5 [0.71, 1.44]e-5 per atom per τ, > 0 in 8/8.
+- **Organisation: 0/8.**
+  - Far-zone O1 Δ is −0.5% to +0.15%; O3 is ±0.2%. The detectable size was 0.1–1.4%, so the null is well powered.
+  - O2 is underpowered in 1015, 1024 and 1042.
+  - Vent zone, descriptive only: 1015 O3 +7.2% (z 4.0).
+- **Ember result review: accept row 5 with caveats** (docs/reviews/2026-12-20-exp-012c-result.md). R1–R5 are applied in the README Result.
+  - Two reviewer numbers were corrected against result.json: the O1 Δ range, and the O2 power for 1015, 1024 and 1042.
+- **Prediction scorecard.** Row 5 was predicted at 70%. Reach was predicted at 8σ and came out 9.8σ. U_far was predicted at 1e-5 to 1e-4 and came out at the low end.
+- **Row 5 action.** STRATEGY gets the storage diagnosis. The condensate detector is not built, and exp-011a stays queued.
+  - The storage design question is written: docs/research/2026-12-20-storage-design-question.md.
+  - Options: A, drawn per-pair G₀; B, A plus max-catalyst; C, bond excitation; D, stop and map. Plus a cheap Λ reanalysis of the saved snapshots to choose between A and B.
+  - Next: an Ember review of that question.
