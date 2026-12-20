@@ -1,6 +1,7 @@
 # ADR-0023: Kinetic locks — drawn per-pair bond barriers (spec v0.4-draft) — PROPOSED
 
-- Date: 2026-12-20 · Status: **proposed**, not accepted. Needs an Ember design review, then a Track A storage proof (two arms, A and F), then oracle tests, before acceptance.
+- Date: 2026-12-20 · Status: **proposed**, not accepted. Needs oracle tests and a Track A storage proof (two arms, A and F) before acceptance.
+- Ember design review: docs/reviews/2026-12-20-adr-0023.md, **agree with changes**. R1–R7 are applied below.
 - Evidence that a law is needed (ADR-0005):
   - exp-012c (row 5): v0.3 delivers energy about 10σ into the bulk and uses it there (U_far 1e-5 per atom per τ), but organisation is 0/8 at 5000 τ.
   - docs/research/2026-12-20-storage-design-question.md and its review: **no bond in v0.3 can persist.** An uphill product breaks back over ≤ G₀ = 4, which takes about 1–3 τ. Swap and multi-bond loopholes are ruled out.
@@ -10,6 +11,11 @@
   - B (single-best catalyst for every Form/Break): a larger core change.
   - C (excitation on bonds): more state.
   - D (stop at v0.3): stays the fallback if this ADR is rejected.
+  - Direct per-pair draws, G₀(a, b) ~ U[G_lo, G_hi] for each unordered pair (R6).
+    - That is O(K²) independent draws, against O(K) traits here.
+    - The spec's pattern is "traits → tables through formulas" (§3.2–3.4).
+    - The angle form correlates the locks of pairs that share a type, which a chemistry should have.
+    - It also reuses §3.4's specificity form, so it adds no new functional shape.
 
 ## The law, in one paragraph
 Real reactions differ in how hard they are to start, not only in how much energy they release. In v0.3 every bond has the same kinetic barrier, G₀ = 4. Under this law each type gets one more drawn angle, the **kinetic angle** χ_t. A pair whose angles line up gets a **higher** Form/Break barrier, by the same cos⁸ specificity rule that §3.4 uses for catalysis. So a minority of bonds (about 10% of type pairs) become **kinetically locked**: slow to form and slow to break by ordinary thermal chemistry.
@@ -23,7 +29,7 @@ Real reactions differ in how hard they are to start, not only in how much energy
   - Groups 0–4 are frozen. A test checks that the v0.3 ε, B, λ and E* tables hash identically at the same seed.
   - Track A may set χ_t, or the G₀ table, directly.
 - **§3.7 Kinetic lock.** ΔG_ab = G₁ · max(0, cos(χ_a + χ_b))⁸, and G₀(a, b) = G₀ + ΔG_ab.
-  - The lock is symmetric in a and b. For a uniform angle sum, P(ΔG ≥ ⅔·G₁) ≈ 0.10.
+  - The lock is symmetric in a and b. For a uniform angle sum, P(ΔG ≥ ⅔·G₁) = P(cos x ≥ (2/3)^{1/8} = 0.951) = 2·arccos(0.951)/2π = 0.101 (R6).
 - **§6.3 change.**
   - Form/Break: G‡ = max(0, G₀(a, b) − Λ_eff(i, j)).
   - Swap (a–b + c → a + b–c): G‡ = max(0, G₀ₛ + max(ΔG_ab, ΔG_bc) − (Λ_eff(a, b) + Λ_eff(b, c))/2).
@@ -34,10 +40,25 @@ Real reactions differ in how hard they are to start, not only in how much energy
 - **§6.7 unchanged.** The coupled barrier stays max(0, G_x − Λ̂). It does not depend on G₀(a, b): the excitation channel is the route around a lock.
 - **§9 new constant:** G₁ = **9 = G_x + κ₀ − G₀**.
   - This is not tuned. It is the value at which the most locked bond (G₀(a, b) = 13), sitting next to one perfectly aligned catalyst (−κ₀), keeps a barrier equal to G_x, the barrier that already gives the carrier its 100–400 τ life.
-  - Lifetimes against ordinary Break, at about 30 attempts per τ: e^{13}/30 ≈ 1.5e4 τ at most; e^{10}/30 ≈ 730 τ next to one aligned catalyst.
+  - Lifetimes against ordinary Break, at 20–50 Break attempts per bond per τ (R4: k_att · ½ coin · 2 ends / |N_b|, with |N_b| ≈ 2–5): e^{13}/(20–50) ≈ 0.9–2.2e4 τ at most; e^{10}/(20–50) ≈ 440–1100 τ next to one aligned catalyst.
 - **§6.9 Nesting.** With G₁ = 0 and arm A, the dynamics are exactly v0.3, bit for bit. This is a test.
   - All v0.2.3 and v0.3 results remain valid as the G₁ = 0 special case.
-  - Arm F does not nest v0.3 wherever Λ > κ₀. If F is adopted, results get re-labelled by spec version (ADR-0021 Consequences).
+  - Arm F does not nest v0.3 wherever Λ > κ₀. If F is adopted, v0.4 is a new kinetics, and every earlier Track B result keeps its v0.2.3 or v0.3 label. None are silently pooled with v0.4 (ADR-0021 Consequences, R7).
+
+**Ledger and energy (R7).** No energy term changes: U_b = B_ab + spring, and the §8.2 bookings and the §8.3 identity on U_total are as in v0.3. G₀(a, b) enters only G‡, never U.
+
+## Known limits (R1, R2)
+- **Arm A leaks in the catalyst tail (R1).** Under the §6.3 sum, a locked bond whose Λ is high is not locked.
+  - Break: 13 − Λ. At Λ = 8 that is 5, giving about 5 τ.
+  - Swap: 12 − mean Λ. A mean Λ of 8 gives 4, about 2 τ.
+  - exp-012d puts 0.5–8% of far bonded pairs at Λ ≥ 2κ₀.
+  - Arm F caps each Λ at κ₀, which gives Break ≥ 10 and Swap ≥ 9 everywhere.
+  - Whether the tail matters for storage is exactly what the Track A arms measure. The Track A proof records Λ at every tracked locked bond.
+- **Carrier weaker than the bond (E* < B) does not store (R2).**
+  - A coupled Form of X–A is then uphill by B − E*, so the reverse coupled Break is downhill over only G_x − Λ̂ ∈ [7, 10]. The product lasts e^{7..10}/(20–50) ≈ 20–1100 τ and returns its energy to a carrier.
+  - That is not a ledger problem: the cycle closes on U_total. It is a kinetic limit.
+  - In Track B, with E* ~ U[3, 7] and B ∈ [−4, 4], it affects the strongly endergonic pairs.
+  - The Track A proof uses E*_X ≥ B_XA, with an E* < B control.
 
 ## Why this should give storage (predictions, to be tested)
 1. **Endergonic locked pairs (B_ab > 0, ΔG_ab large)** are the storage case. About 5% of type pairs (10% locked × 50% endergonic) qualify, so drawn chemistries with K = 3–8 have about 0.3–1.8 such pairs on average, and many have none.
@@ -48,15 +69,26 @@ Real reactions differ in how hard they are to start, not only in how much energy
 
 ## Test plan (each step preregistered, with an Ember review)
 1. **Design review** of this ADR (Ember), before any code.
-2. **Oracle:** implement §3.7 and the §6.3 change for both arms, plus tests:
-   - nesting at G₁ = 0;
-   - detailed balance at uniform T, including Swap with a locked bond;
-   - hash freeze of groups 0–4;
-   - ledger closure.
+2. **Oracle:** implement §3.7 and the §6.3 change for both arms, plus tests M1–M10 (R5):
+   - M1: nesting. At G₁ = 0 with arm A, the dynamics are bit-identical to v0.3.
+   - M2: detailed balance at uniform T in a 3-atom Swap system with a locked bond.
+   - M3: hash freeze of the v0.3 tables (groups 0–4).
+   - M4: ledger closure on U_total over a Form → coupled Break → Flip cycle.
+   - M5: Swap barrier symmetry under reversal.
+   - M6: arm F (the cap) preserves detailed balance.
+   - M7: stationary Boltzmann statistics with the coupled channel and locked pairs.
+   - M8: the measured lifetime of a locked bond matches the barrier prediction.
+   - M9: the E* < B control decays at the predicted G_x − Λ̂ rate.
+   - M10: formation contrast, coupled against ordinary, for a locked pair.
 3. **Track A storage proof** (engine), A and F side by side.
-   - A designed chemistry with one endergonic locked pair (X–A, B > 0, ΔG = G₁), a carrier type X, and a catalyst crowd near A, so that the arms can differ.
-   - Measure the bond lifetime distribution directly, and the standing excess of X–A beyond ℓ_S against a G₁ = 0 twin.
-   - Pass: a standing far excess, with a lifetime ≥ 100 τ under at least one arm.
+   - The designed chemistry has:
+     - a mobile carrier type X with E*_X ≥ B_XA (plus an E* < B control);
+     - an acceptor A, with X–A endergonic (B > 0) and locked (χ_X + χ_A ≈ 0, so ΔG = G₁);
+     - a catalyst type C at about 20%, with λ_C(X, A) = κ₀, so that Λ > κ₀ occurs around X–A and the arms can differ (R3).
+   - Measure the X–A lifetime distribution by direct bond tracking, and Λ at each tracked bond.
+   - **"Stores" (R3), both required, with exact thresholds in the preregistration:**
+     - (i) the median lifetime of far-zone (d ≥ ℓ_S) X–A bonds is ≥ 100 τ;
+     - (ii) a standing far-zone X–A excess against the G₁ = 0 twin, by the TEMPLATE rule (effect floor plus z threshold).
    - The arm decision: if A stores and F stores, adopt A (the smaller change). If only F stores, adopt F. If neither stores, reject this ADR.
 4. **Track B** on v0.4 (exp-013 candidate): do drawn chemistries with locked pairs organise the far bulk, against G₁ = 0 twins? This is where the condensate detector and exp-011a come back.
 
