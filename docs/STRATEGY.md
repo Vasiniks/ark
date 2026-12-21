@@ -93,6 +93,19 @@ What counts as progress is a result that moves one rung, or a clean negative res
        - Computed: 39.1 extra bonds over 9466 far atoms gives an expected dip of 0.0041. The plain F9−A9 difference is 0.0039, which fits.
        - But F0−A0 is +0.0031, so the double difference is 0.0070, and valence use covers only about 60% of it. The rest is unexplained (descriptive, seed 1 only).
      - **Implication:** organisation is unlikely to be detectable at this stock size. The confirmatory organisation test (1) is very likely null. The more valuable question after exp-016 is **how to get a much larger stock**: conversion is about 1e-3 per excitation (exp-014), and the self-catalysed pairs are scarce or saturated. That is the next design question, with an Ember strategy review before the queue changes.
+   - **Stock budget (2026-12-21 15:50; zero compute; exp-015 result.json, F9 arm, seed 1, late 1500 τ).** Input to the "larger stock" design question; descriptive.
+
+     | Chem | Stock | Births per τ | Mean life (τ) | Losses: plain / light-coupled / swap | Light-coupled births of the stored pair per far up-flip |
+     |---|---|---|---|---|---|
+     | 1007 | 52.6 | 0.41 | 130 | 306 / 189 / 111 | 1.0e-4 |
+     | 1016 | 18.3 | 0.39 | 48 | 79 / **453** / 41 | 1.1e-4 |
+     | 1043 | 33.1 | 0.37 | 90 | 56 / **470** / 26 | 1.2e-4 |
+     | 1034 (control) | 171.2 | 0.62 | 279 | 240 / 77 / 603 | 0.8e-4 |
+
+     - Births are similar everywhere (0.4–0.6 per τ). The stock differs mostly through lifetime.
+     - In 1016 and 1043 the main loss is now the light-coupled Break, the exact reverse of the reaction that makes the bond (79% and 85% of losses).
+     - **Inference, not tested:** where that loss dominates, speeding up the light-coupled reaction (more catalysis, lower G_x) speeds making and unmaking equally, by detailed balance, so it should not raise the stock. What could raise it is more free, excited partners: abundance, valence or density.
+     - The conversion for the stored pair itself is about 1e-4 per excitation. The "about 1e-3" quoted above counts all pairs.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 

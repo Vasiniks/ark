@@ -503,3 +503,7 @@ The seed-2 replicates (12/12) confirm all three seed-1 storers: 1007 +41.8, 1016
 ## 2026-12-21 14:20 — exp-016 prereg; exploratory clumping
 
 exp-016 (the no-light F gate) is preregistered, and the Ember review gave F1–F6; they are applied as A2, with F1 and F4 in part. An Opus agent is building engine/tools/exp016.py. Exploratory, on seed 1: stored pair bonds are not clumped beyond their scarce atoms (C 0.3–1.0), and the stock is about 0.5% of far atoms. A confirmatory organisation test is likely null at this size; the next design question is the stock size (STRATEGY note).
+
+## 2026-12-21 15:55 — session restarted; exp-016 interim; stock budget
+
+The session restarted at about 15:30. The exp-016 main runs survived; the dashboard and the loop timer did not, and both were restarted. Interim (runs/exp-016-interim, not a decision): 1007 (+2.3 bonds, z 2.0) and 1016 (+0.7, z 1.7) do not store without light, so row 2 is already impossible; 1043 decides between rows 3 and 4. The stock budget from exp-015 shows that in 1016 and 1043 about 80% of losses are the light-coupled Break, the reverse of the making reaction (STRATEGY note). Corrected the O1 valence estimate in STRATEGY.
