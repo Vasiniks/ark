@@ -1,0 +1,106 @@
+# exp-016: Is light still needed once crowd catalysis is capped? (no-light F gate)
+
+- **Preregistered:** 2026-12-21 (commit before running).
+- **Spec:** v0.4 + ADR-0025 arm F, light off, labelled **v0.6-draft-F**; compared with v0.4 (arm A, light off).
+- **Track:** B (drawn chemistries).
+- **Ember review:** docs/reviews/2026-12-21-exp-016.md (ADR-0020), verdict pending.
+
+## Question
+exp-015 showed that, with light on, arm F lets 3 of 6 drawn self-catalysed chemistries store: 1007, 1016 and 1043, all replicated. Does the same happen **without light**, with only the vents driving?
+
+## Decision informed
+ADR-0025 R6 and the ADR-0024 status, i.e. which spec becomes v0.6:
+- **v0.6 = v0.4 + F**, with light staying an opt-in flag; or
+- **v0.6 = v0.4 + F + light**, with light accepted as needed.
+
+STRATEGY "NEXT 2".
+
+## Outcome → action
+Rows are applied in order; the first that matches decides.
+
+| Row | Outcome | Action |
+|---|---|---|
+| 1 | A check fails: a ledger does not close (≤ 2e-11 kT); or F-no-light does not reproduce A-no-light bit for bit with κ₀ = 1e30 | Stop and debug. |
+| 2 | All 3 exp-015 storers store without light, each replicated | **v0.6 = v0.4 + F** (one law change). Light stays opt-in, not part of the spec. The organisation study's background becomes F without light. |
+| 3 | 1–2 of 3 store without light | **v0.6 = v0.4 + F + light** (light accepted with F, because light is needed for the full effect). Report which ones store. |
+| 4 | 0 of 3 store without light | Same action as row 3, with the cleaner reading: "light supplies, F lets it be kept; both are needed". |
+
+Rows 3 and 4 lead to the same action, but row 2 leads to a different one, so the experiment is worth running.
+
+**Scope assumption, stated in advance.** 1029, 1062 and 1099 did not store under F with light. They are scored as non-storers without light and are not run. Light only adds excitation supply, and its effect was positive in 6/6 chemistries in exp-014. "All 3 storers" is therefore the no-light version of exp-015's "≥ 3 of 6" bar.
+
+## Hypothesis
+Prediction: **row 3 or 4.** Without light, coupled Forms are supply-limited (exp-013: 1–4% of far atoms energised). F removes lock erosion but adds no supply. Self-catalysis speeds plain Forms equally in both directions, so it cannot build a stock without driven excitations.
+
+## Setup
+- **Engine and constants.** GPU engine, N = 10⁴, L = 158.11, Δt = 0.001, 3000 τ, 4 vents (R = 8, T_v = 3), G₀ = 4, κ₀ = 3. Start states from exp-003. Snapshots every 10 τ. All as exp-013/014/015.
+- **Chemistries:** the storers 1007, 1016 and 1043.
+  - There is no positive control: 1034 did not store without light under A (exp-013), so there is no storage that F could destroy. Correctness rests on the smoke checks.
+- **Arms (all light off):**
+
+| Arm | Catalysis | Lock G₁ | Source |
+|---|---|---|---|
+| N-F9 | F | 9 | new |
+| N-F0 | F | 0 | new |
+| N-A9 | A | 9 | **reused:** exp-013 D9 for 1007 and 1016; **new** for 1043 |
+| N-A0 | A | 0 | **reused:** exp-013 D0 for 1007 and 1016; **new** for 1043 |
+
+- **Run seed** 1 (main), then seed 2 for each storer: all four arms, all new.
+- **Reuse check (smoke):**
+  - rerun a reused A arm for 200 steps and require bit-identity with the saved run;
+  - F with κ₀ = 1e30 must be bit-identical to A over 200 steps;
+  - the F ledger must close.
+
+## Compute budget
+- **Main:** 6 new F runs plus 2 new A runs for 1043, so 8 runs, about 1.7 h on the GPU at 4 jobs (2 batches).
+- **Seed 2:** 4 runs per storer (light-off runs are about 15% faster than light-on).
+- **Total:** at most about 4.3 h if all 3 store (3 batches of seed 2). That is only above 4 h in the row-2 case, where the replicates are required by the rule.
+
+## Pilot and stopping rule
+- **Pilot:** 1007 N-F9 and N-F0, about 50 min.
+- **Stop (go to row 4 without running the rest)** if 1007, the strongest light-on storer, shows N-F9 far primary-pair bonds ≤ N-A9 + 5 and S(100) ≤ 0.15. The other storers are weaker, so if 1007 fails cleanly they cannot all pass.
+
+## Measurements
+- The same estimator and rules as exp-015 (A1 included), with light off: Δ_s = [N-F9 − N-F0] − [N-A9 − N-A0].
+- The statistic is far primary-pair bonds per far scarce atom, over 15 late blocks of 100 τ (1500–3000 τ), with AR(1)-corrected z.
+- Also measured, as in exp-015:
+  - S(100) per arm;
+  - the Λ census;
+  - survival by Λ bin (N-F9 against N-A9);
+  - channel counts;
+  - far excited fraction.
+
+## Pass / fail thresholds
+- **Stores** has exactly the exp-015 meaning:
+  - z ≥ 3.5;
+  - Δ ≥ 5% of the N-A0 stock per atom;
+  - Δ × n_sc ≥ 10 bonds, where n_sc ≥ 500;
+  - the last 500 τ has the same sign, is ≥ half the full-window Δ, and clears both floors.
+- **Replicate:** the seed-2 four-arm replicate must clear both floors with the same sign; no z is required.
+
+## Deviations (added after running; never edit the sections above)
+
+## Result
+
+<!-- Amendment A2 is placed here, before any run, per review; the sections above are unchanged. -->
+## Pre-run amendment A2 (prereg review F1–F6, docs/reviews/2026-12-21-exp-016.md; added before any run)
+- **A2.1 (F1).** F's acceptance (ADR-0025, on the exp-015 mechanism) is not at stake in any row. exp-016 decides only whether light becomes part of v0.6.
+  - Row 2 (F alone stores) → light stays opt-in.
+  - Rows 3 and 4 → light is shown to be needed for storage, so it is accepted with F (ADR-0005 / law 5).
+  - Every row reports survival by Λ bin, N-F9 against N-A9. A flat N-F9 curve with low counts reads "the cap works but supply is missing"; a falling one reads "the cap is not enough without light".
+- **A2.2 (F2).** 1029, 1062 and 1099 are **UNVERIFIED** non-storers without light, scored as such for the row only.
+- **A2.3 (F3, F5): comparability and row-1 checks**, run as a smoke before the pilot.
+  - **List and compare** for each reused exp-013 run against the new runs:
+    - engine git commit;
+    - exp-003 start-state export hash;
+    - RNG keying and step counter start;
+    - N, L, Δt, vents, T, G₀, κ₀, G_x, E* (f32 equality);
+    - run length, late window, far-zone definition, snapshot cadence.
+  - Any mismatch other than lock arm, light flag and label means row 1.
+  - **200-step bit-identity:**
+    - a reused A arm, rerun at the current commit, against the saved run (positions, bonds, e, totals, rxn_hist);
+    - F with κ₀ = 1e30 against A, per chemistry.
+  - **Ledger closure** ≤ 2e-11 kT.
+- **A2.4 (F4).** The pilot stop also requires that the N-A9 Λ > κ₀ fraction for 1007 is ≥ 5%; otherwise the pilot is uninformative and main runs. The pilot record (minimum detectable Δ, S(100), F0−A0 shift) goes into Deviations before main is launched.
+- **A2.5 (F5).** The F0−A0 all-far bond shift is reported per chemistry.
+- **A2.6 (F6).** Seed 2 runs only for seed-1 storers. The > 4 h total arises only in row 2's replicate case.
