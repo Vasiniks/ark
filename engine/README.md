@@ -22,7 +22,7 @@ Status (2026-12-19):
   unless the export or `--law-excitation` switches it on (see "Excitation law" below).
 - 2026-12-20: the ADR-0023 kinetic-lock law (PROPOSED, spec v0.4-draft, arms A and F) is ported; it
   is off unless the export or `--law-kinetic-lock` switches it on (see "Kinetic-lock law" below).
-- 2026-12-21: the ADR-0024 light law (PROPOSED, spec v0.5-draft) is ported; it is off unless the
+- 2026-12-21: the ADR-0024 light law (accepted together with arm F, spec v0.6) is ported; it is off unless the
   export or `--law-light` switches it on (see "Light law" below).
 
 ## Build, test, run
@@ -328,7 +328,7 @@ bit: test `kinetic_lock_nesting` compares both against hashes recorded from the 
   - `kinetic_lock_determinism`: arm F, excitation on, bit-identical across launch settings;
   - `kinetic_lock_export_contract` (CPU): χ / ΔG contract, refusals, round trip.
 
-## Light law (ADR-0024, spec v0.5-draft; PROPOSED)
+## Light law (ADR-0024; accepted together with arm F, spec v0.6)
 
 Off by default; needs the excitation law. With it off the engine is the v0.4 engine bit for bit: test
 `light_nesting` compares against hashes recorded from the pre-port build (`testdata/nesting_v04.json`,
@@ -339,7 +339,7 @@ git 8164075, kinetic lock on, this device only, ADR-0014), with the excitation l
   `export_oracle_state.py --law-excitation --law-light` or `export_from_run.py` of a light-on oracle run)
   always runs with it; `ark-engine run|sample|bench --law-light` switches it on for any export whose
   excitation law is on. As in the oracle, light without the excitation law and a `T_L` override with
-  light off are refused. config.json records `spec_version` "v0.5-draft", `law_light` and a `light`
+  light off are refused. config.json records `spec_version` "v0.6" (lock with arm F) or "v0.5-draft" (any other light-on run), `law_light` and a `light`
   block (T_L, ledger_slot); the final state carries the flag.
 - **Kernel.** Only `k_x_prep` changes: a Flip records T = T_L and the light ledger slot instead of
   T(x_b) and its bath class. T_L (physics / physics_overrides, default 3) and the slot are the former

@@ -68,6 +68,16 @@ Row 4. The stock per far atom rises with density, but by less than 2×, because 
 - **A1.5 Partner valence (F7).** The partner's free fraction (1 − saturation) is reported next to the stock at each density.
 - **A1.6 Power (F6).** From exp-015, the block SE of the stock contrast is about 11 bonds in 1007 and 2–4 in 1016 and 1043. A doubling gives z of about 3 in 1007 and 5 or more in the others. So row 3 rests mainly on 1016 and 1043. The window is not extended.
 
+## Pre-run amendment A2 (tool build; added before any start state or run at a new density)
+- **A2.1 Which z decides the stock rule.** The difference of two stocks is read as a t with Welch's degrees of freedom and converted to z, as in every earlier experiment. The plain ratio is reported too.
+- **A2.2 Far boundary.** All far measures, C included, use the project's far zone: 14.3σ from a vent centre (r_e = 9.6 plus 4.7). Its area share is 95% at 0.2, 90% at 0.4 and 79% at 0.8. A1.3's 96 / 92 / 84% were for 12.7σ and are wrong for this zone.
+- **A2.3 Correction to A1.6 (power).** The SE of S(0.4) is 3.7, 0.7 and 1.2 bonds per 10⁴ far atoms in 1007, 1016 and 1043, with S(0.4) = 47.2, 19.1 and 33.7 (seed 1). A1.6 divided the effect by z and so quoted about 11 for 1007; z there is small because only about 5 of the 15 blocks are independent. The conclusion stands: 1007 is the weak one, and row 3 rests mainly on 1016 and 1043.
+- **A2.4 Tool readings** (D1–D11 in engine/tools/exp018.py). The ones that matter:
+  - row 3's two chemistries must pass at the same density;
+  - a gel is not run and counts as "no effect";
+  - the ledger check stays at 2e-11 kT.
+- **A2.5 Checks before running.** Selftest 43/43 (exp013–016 also pass). At density 0.4 the start-state path reproduces exp-003's 1007 state byte for byte, both at t = 0 and after 700 τ. The engine's v0.6 label change leaves the dynamics byte-identical (f2b0a60).
+
 ## Deviations (added after running; never edit the sections above)
 
 ## Result

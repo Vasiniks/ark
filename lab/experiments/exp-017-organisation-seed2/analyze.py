@@ -35,8 +35,9 @@ def metrics(runs, tp):
     return out
 
 
-def clumping(rdir, a, b, scarce, n_null=40):
+def clumping(rdir, a, b, scarce, n_null=40, far=None):
     """C = pooled neighbours of stored far a-b bonds within R_N, over the same for random far scarce atoms."""
+    far = FAR if far is None else far
     c = json.load(open(rdir / "config.json")); L = c["L"]
     V = np.array([[v["x"], v["y"]] for v in c["vents"]])
     ty = np.fromfile(rdir / "final_state" / "types.i32", dtype=np.int32)
@@ -58,8 +59,8 @@ def clumping(rdir, a, b, scarce, n_null=40):
         k = j > i; i, j = i[k], j[k]
         k = ((ty[i] == a) & (ty[j] == b)) | ((ty[i] == b) & (ty[j] == a)); i, j = i[k], j[k]
         v = P[j] - P[i]; v -= L * np.round(v / L); Q = (P[i] + v / 2) % L
-        Q = Q[d(Q, V).min(1) >= FAR] if len(Q) else Q
-        S = P[ty == scarce]; S = S[d(S, V).min(1) >= FAR]
+        Q = Q[d(Q, V).min(1) >= far] if len(Q) else Q
+        S = P[ty == scarce]; S = S[d(S, V).min(1) >= far]
         n.append(len(Q)); obs.append(pairs(Q))
         nul.append(np.mean([pairs(S[rng.choice(len(S), len(Q), replace=False)]) for _ in range(n_null)]))
     o, m = np.array(obs, float), np.array(nul, float)
@@ -73,6 +74,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--seed", type=int, required=True); p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--out")
+    p.add_argument("--far", type=float, default=FAR, help="far boundary of C from a vent centre (12.7 as preregistered; 14.3 = the project's)")
     a = p.parse_args()
     tp = X.TP_MAIN
     have, missing = X.load_chems(CHEMS, ROOT / "runs", a.jobs, seed=a.seed, tp=tp)
@@ -83,7 +85,7 @@ def main():
         r = X.arm_run("F9", c, a.seed)
         pa, pb = json.load(open(ROOT / "lab/experiments/exp-015-catalysis-cap/result.json"))["summary"][str(c)]["pair"]
         m = metrics(runs, tp)
-        m["C"] = clumping(ROOT / "runs" / r["id"], pa, pb, ci["scarce"][0])
+        m["C"] = clumping(ROOT / "runs" / r["id"], pa, pb, ci["scarce"][0], far=a.far)
         m["ledger_ok"] = all(runs[k]["ledger"]["ok"] for k in ARMS)
         if a.seed == 1:
             o = X.organisation15(runs, ci, tp)

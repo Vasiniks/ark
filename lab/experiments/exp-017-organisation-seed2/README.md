@@ -44,8 +44,12 @@ No effect passes on seed 1. The script reproduces exp-015's stored O1–O3 means
 
 ## Deviations (added after running; never edit the sections above)
 
+- **Far boundary of C (found 2026-12-21 17:10, while building exp-018).** The script measured C beyond 12.7σ from a vent centre (R = 8 plus 4.7). The project's far zone starts at 14.3σ (vent edge r_e = 9.6 plus 4.7), which O1–O3 do use.
+  - Recomputed at 14.3σ (`--far 14.3`; result-far14.3.json): seed 2 gives C = 0.43 [0.36, 0.52], 0.83 [0.52, 1.21] and 0.88 [0.70, 1.05] for 1007, 1016 and 1043. Still no effect, row 3.
+  - The table below keeps the values as first run. exp-015's explore_clumping.py has the same 12.7σ boundary.
+
 ## Result
-**Row 3: no effect in any chemistry (2026-12-21; result.json; prereg commit f1e984c).** Ledgers pass. No deviations.
+**Row 3: no effect in any chemistry (2026-12-21; result.json; prereg commit f1e984c).** Ledgers pass. One deviation, found afterwards (below); it changes nothing.
 
 | Chem | O1 (z) | O2 (z) | O3 (z) | C [95% CI] | Smallest detectable O1 / O2 / O3 |
 |---|---|---|---|---|---|

@@ -26,11 +26,11 @@ Interpretations of the README (decided before any run; the lead may overrule):
       more saturated type at the 0.4 start state (exp-015 README table): 1, 0, 0.
   D2  S per snapshot = 10⁴ x far stored-pair bonds / far atoms of all types; S(ρ) = mean over the 15 blocks of
       [F9 − F0], SE = exp013.ar1_sample. The "10 more bonds" floor is applied to S, i.e. per 10⁴ far atoms. z of
-      S(ρ) − S(0.4) = difference / √(SE² + SE²), as the README words it. The same ratio read as a t with Welch's
-      degrees of freedom (exp-013's convention, stricter when n_eff is small) is reported as z_welch, not decided on.
+      S(ρ) − S(0.4) = difference / √(SE² + SE²), read as a t with Welch's degrees of freedom and converted to z
+      (exp-013's convention, stricter when n_eff is small): z_welch decides (A2.1). The plain ratio is reported as z.
   D3  Far = d ≥ 4.7σ from the vent edge r_e = 1.2 R_v = 9.6σ (r ≥ 14.3σ), as in exp-013 to exp-016, for S, O1–O3
-      and the budget. exp-017's C uses r ≥ R_v + 4.7 = 12.7σ; its function is reused unchanged. The README's area
-      shares (96 / 92 / 84 %) are those of 12.7σ; both are reported.
+      and the budget, and for C (A2.2: exp-017's function is called with this boundary; exp-017 itself used 12.7σ).
+      A1.3's area shares (96 / 92 / 84 %) are those of 12.7σ; both are reported.
   D4  O1, O3: composition-standardised to F0's far type fractions at the same density and seed (F0 plays the base role
       A0 had). "Relative" = / |mean F0|.
   D5  Row 2 for O1, O3: every condition of A1.1 (|rel| ≥ 0.02, |z| ≥ 3.8, and ≥ 0.02 from the same quantity at 0.4)
@@ -626,11 +626,11 @@ def org_contrasts(runs, tp):
 
 
 def patches(rdir, ci):
-    """exp-017's C on one F9 run, unchanged. Too few stored bonds to form any random pair: no C, no effect."""
+    """exp-017's C on one F9 run, with the project's far boundary (r ≥ 14.3σ, A2.2). Too few stored bonds to form any random pair: no C, no effect."""
     a, b = ci["pairs"][0]
     try:
         with np.errstate(invalid="ignore", divide="ignore"):
-            q = O17.clumping(pathlib.Path(rdir), a, b, ci["scarce"][0])
+            q = O17.clumping(pathlib.Path(rdir), a, b, ci["scarce"][0], far=X.R_E + E.M.ELL_S)
         return q if math.isfinite(q["C"]) else {"C": None, "ci95": [None, None], "note": "no random pair within 5σ"}
     except (IndexError, ValueError) as e:
         return {"C": None, "ci95": [None, None], "note": f"not computable: {e}"}
@@ -664,10 +664,10 @@ def stock_test(s, ref):
     ratio = s["S"] / ref["S"] if ref["S"] > 0 else None
     z = diff / se if se > 0 else 0.0
     den = sum(x["se"] ** 4 / (x["n_eff"] - 1) for x in (s, ref))
-    return {"S": s["S"], "S_ref": ref["S"], "ratio": ratio, "more": diff, "se": se, "z": z,
-            "z_welch": float(C12.z_equiv(z, se ** 4 / den)) if den > 0 else 0.0,
+    zw = float(C12.z_equiv(z, se ** 4 / den)) if den > 0 else 0.0                                   # decides (A2.1)
+    return {"S": s["S"], "S_ref": ref["S"], "ratio": ratio, "more": diff, "se": se, "z": z, "z_welch": zw,
             "repeat_ok": bool(ratio is not None and ratio >= STOCK_RATIO),                          # seed 2
-            "fires": bool(ratio is not None and ratio >= STOCK_RATIO and z >= STOCK_Z and diff >= STOCK_MORE)}
+            "fires": bool(ratio is not None and ratio >= STOCK_RATIO and zw >= STOCK_Z and diff >= STOCK_MORE)}
 
 
 def org_test(q, ref):
@@ -987,8 +987,10 @@ def cmd_selftest():
           abs(stock_test(mk(40, 3), mk(20, 4))["z"] - 4.0) < 1e-12 and stock_test(mk(40), mk(-1))["ratio"] is None
           and not stock_test(mk(40), mk(-1))["repeat_ok"] and stock_test(mk(8, 9), mk(4, 9))["repeat_ok"])
     q = stock_test({"S": 90.0, "se": 4.0, "n_eff": 5.0}, {"S": 45.0, "se": 4.0, "n_eff": 5.0})
-    check("stock rule: z_welch uses 8 degrees of freedom for two SEs of n_eff 5, below z, and does not decide",
-          abs(q["z_welch"] - C12.z_equiv(q["z"], 8.0)) < 1e-9 and q["z_welch"] < q["z"] and q["fires"],
+    q2 = stock_test({"S": 90.0, "se": 8.0, "n_eff": 5.0}, {"S": 45.0, "se": 8.0, "n_eff": 5.0})
+    check("stock rule: z_welch uses 8 degrees of freedom for two SEs of n_eff 5, is below z, and decides (A2.1)",
+          abs(q["z_welch"] - C12.z_equiv(q["z"], 8.0)) < 1e-9 and q["z_welch"] < q["z"] and q["fires"]
+          and q2["z"] >= STOCK_Z > q2["z_welch"] and not q2["fires"],
           f"z {q['z']:.2f}, z_welch {q['z_welch']:.2f}")
     runs, ci = synth_pair(rng, 0.10, 0.02)
     nf = float(np.asarray(runs["F9"]["nt_far"], float).sum(1).mean())
