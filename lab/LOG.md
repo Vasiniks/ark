@@ -459,3 +459,20 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Ledgers close; power is fine (min detectable Δ is 5 bonds, under the 10-bond floor).
 - Main set (8 runs, the other 4 chemistries) launched at 02:33, about 2 h. Log: runs/exp-014-main.stdout.
 - Next: `exp014.py analyze`, then seed-2 for storing chemistries.
+
+## 2026-12-21 04:34 — exp-014 main done; seed-2 for 1034 launched
+- Main set: 8/8 runs done. All row-1 checks pass.
+- Seed-1 storage, Δ in far primary-pair bonds (bonds with light on, G₁ = 9 → light off):
+
+  | Chem | Δ bonds | z | Last 500 τ | Outcome |
+  |---|---|---|---|---|
+  | 1034 | +47.5 | 3.72 | 46 | **stores** |
+  | 1003 | +11.3 | 3.87 | 9.4 | fails last-500 floor |
+  | 1011 | +14.1 | 3.20 | — | fails z |
+  | 1007 | +4.7 | — | — | |
+  | 1016 | +0.9 | — | — | sparse |
+  | 1029 | +0.2 | — | — | sparse |
+
+- Every effect is positive and sits in the lock arm (X0 ≈ 0). Light lifts far stocks 2–4× in the lock arm (1003: 4.6→16.4; 1011: 11→25; 1034: 40→87).
+- No chemistry organises.
+- Provisional row 5 (≤ 1 store), whatever the replicate shows. Seed-2 of 1034 (4 runs, about 1 h) runs anyway, because the prereg requires it for "stores". Whether one chemistry truly stores shapes the diagnosis.
