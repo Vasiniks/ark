@@ -80,6 +80,8 @@ What counts as progress is a result that moves one rung, or a clean negative res
    - **NEXT (ranked by value of information per compute hour):**
      1. **exp-018, density** (0.2 and 0.8 against 0.4) on 1007, 1016 and 1043: does the stock rise ≥ 2×, or does anything organise? About 3–4 h. Preregistered; review pending.
      2. **Composition:** if density is not the lever, pick drawn chemistries whose storing partners are abundant and unsaturated.
+        - Drafted as exp-019 (free partners). Exploratory screen, zero runs: across the 7 chemistries run with cap + light, how often the storing atoms meet with free valence ranks the stock (rank correlation 0.86). The top six of 26 drawn chemistries have 3–30 times more such meetings than any of those seven.
+        - exp-018's start states show why density may do little: the partner's free fraction falls almost as fast as density rises.
      3. **Larger world** at whichever condition has the larger stock.
      4. **Day/night:** only for the organisation question, after a larger stock exists.
    - **Exploratory note (2026-12-21 14:20; seed 1 only, already seen; lab/experiments/exp-015-catalysis-cap/explore_clumping.py).**
