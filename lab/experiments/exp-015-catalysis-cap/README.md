@@ -140,3 +140,21 @@ Tool: `engine/tools/exp015.py` at 0699151. Selftest: 98/98. Smoke: `smoke.json`,
   - Survival counts the same pair bonded at t + lag, with no continuity requirement.
   - "Less saturated" in row 4 means below the median start-state saturation, 0.785.
   - An S(100) of None counts as ≤ 0.15.
+
+## Deviations
+
+### Pilot record (2026-12-21, run 06:15–07:08 at a9f9142; analysed 07:16)
+
+- 4/4 runs (1007 and 1099, F9/F0). Ledgers pass the A1 tolerances: closure ≤ 3.6e-12 kT, Q_light diff 0, and the F0 dilute check passes on every tested type.
+- Stop rule: **not met.** Far primary-pair S(100) in F9 is 0.47 for 1007 (CI 0.44–0.50) and 0.09 for 1099 (CI 0.07–0.11). It needed to be ≤ 0.15 in both to fire.
+- Not uninformative either. The share of instances with Λ > κ₀ is 0.39 for 1007 (from A9) and 0.28 for 1099 (F9 proxy, B7); both are well above 5%.
+- Verdict: **continue with the main set unchanged.** The main set was launched at 07:16:39, git 3f460ad, with A reuse on.
+- Descriptive only (not the test), far primary-pair bonds over the late window:
+
+  | Chem | F9 | F0 | A9 | A0 |
+  |---|---|---|---|---|
+  | 1007 | 52.6 | 8.9 | 13.5 | 8.8 |
+  | 1099 | 41.2 | 29.1 | n/a | n/a |
+
+  The minimum detectable Δ at z = 3.5 is 11.8 bonds for 1007 and 9.4 bonds for 1099. For 1099 that figure uses the √2 approximation (B7).
+- S(100) in 1007 is 0.47 under F9 against 0.06 under A9. That is the predicted direction for the mechanism, but it is not a decision, because the row is decided on the main set.
