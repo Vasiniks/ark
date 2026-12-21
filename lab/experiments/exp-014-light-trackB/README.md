@@ -137,6 +137,31 @@ The rows above. Floors are in bonds (10) and relative (5%). z is a screen.
   - O1–O3 are composition-standardised to O0's far type fractions.
 - **F7.** The exp014 tool selftest covers F1–F6. It must pass, and the smoke must pass, before the pilot.
 
+## Pre-run amendment A2 (tool build and smoke findings; added before any run)
+- **Tool:** engine/tools/exp014.py, which reuses exp013's statistics. Selftest 108/108. Smoke passes (smoke.json). The resolved ambiguities B1–B11 are in its docstring.
+- **F1 evidence (B1).** exp-013 pruned its 20 τ snapshots, so the state hash comes from exp-013's own smoke D9 (same export, seed 1, 20 τ). The new light-off 20 τ run matches it bit for bit:
+  - final positions, bonds and e;
+  - all 21 snapshots;
+  - event totals;
+  - rxn_hist.
+
+  It also matches exp-013-c1003-D9 itself in all 21 metrics.csv rows (29 columns) and all 21 ledger.csv rows, compared as strings. E\* and ΔG are equal exactly and at f32.
+- **Equilibrium smoke (B2).**
+  - It starts from exp-013-c1003-E9's final state. The export starts with every atom in the ground state, so it would show relaxation uptake.
+  - It passes if:
+    - it is bit-identical to its light-off twin;
+    - |Q_L| ≤ 4·E\*max·√(flips);
+    - Σ_env lies within ± 4 sd of exp-013-E9's 20 τ increments.
+  - The README's "Σ_env ≈ 0" is replaced by this band, because the Langevin integrator residual books about 28 kT/τ even at equilibrium.
+- **F3 data (B4).** Only the final snapshot records the excitation state. So the dilute check uses the far **unbonded** atoms of the seed-1 L0 run's final snapshot, with a binomial SE at p\*, testing types with n ≥ 100. A time-averaged all-atom far fraction is reported descriptively.
+- **Row 1 (B3)** has no E-arm gradient check, because there are no E arms. It covers ledgers (with Q_light), configs, snapshots, the three smoke checks and the F3 check.
+- **Not available (B9).** Λ̂ per coupled event is not available: the engine records no per-event catalyst sum. Λ at far primary-pair bonds comes from snapshots, as in exp-013.
+- **Budget update.**
+  - Throughput is about 1.0 h per batch of 4 light-on runs.
+  - Pilot ≈ 1 h, main ≈ 2 h more.
+  - The F2 seed-2 replicate is 4 runs, about **1 h** per storing chemistry (the draft said 0.5 h).
+  - Extension ≈ 6 h.
+
 ## Deviations (added after running; never edit the sections above)
 
 ## Result

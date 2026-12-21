@@ -1,0 +1,1353 @@
+{
+ "chem": 1003,
+ "steps": 20000,
+ "tau": 20,
+ "git_commit": "5e1d1c85deeb30f6032ba0148946ba412e3dab4b",
+ "engine_binary_mtime": "Mon Dec 21 00:51:22 2026",
+ "checks": {
+  "(1) light off \u2261 exp-013-c1003-D9, 0\u201320 \u03c4 (state hash via exp-013 smoke D9; 21 metrics + ledger rows; E*/\u0394G f32)": true,
+  "(2) determinism: concurrent L9 \u2261 L9-dup and L0 \u2261 L0-dup": true,
+  "(2) continuation L9 10 + 10 \u03c4 \u2261 20 \u03c4 (pos, bonds, e); the final state carries light at T_L = 3": true,
+  "(2) light on: ledger closes incl. Q_light (= \u03a3 flip \u0394eE*), config light block T_L 3, v0.5-draft (L9, L0); light-off arms ledger and config ok; light changes the state, Q_light > 0": true,
+  "(3) light on at T_L = 1, T_v = 1 (from exp-013 E9 final state): \u2261 light off, net uptake within noise, \u03a3_env in the light-off equilibrium band, ledger, config": true,
+  "(4) analysis pipeline runs on the smoke runs (scaled plan)": true
+ },
+ "reuse": {
+  "state_hash_vs_exp013_smoke_D9": {
+   "new": {
+    "pos": "9f8b36eb52d265c65f6a7df9b7cf56dca214e13b0d65a28d1cbd079e3054073f",
+    "bonds": "120cbacbd3c99f6c241037e795d09d8c5f9c9ee19ec47aa12f1674f91436826e",
+    "e": "a84ca08059d5b63f879d879cf433c15831b363675b19b60cfbe6c15d8bf96390",
+    "snapshots": "e885b2763cbf2dd13ac946bd70cd03922f3b87ef09fb64f7f70e217ce73cb860",
+    "n_snapshots": 42,
+    "totals": {
+     "form": 95655,
+     "break": 95659,
+     "swap": 97339
+    },
+    "x_totals": {
+     "attempts": 19995668,
+     "coupled_proposals": 9996044,
+     "flip_down": 770,
+     "flip_proposals": 9999624,
+     "flip_up": 820,
+     "invalid": 6916003,
+     "rejected": 13077357,
+     "xbreak": 364,
+     "xform": 354
+    }
+   },
+   "ref": {
+    "pos": "9f8b36eb52d265c65f6a7df9b7cf56dca214e13b0d65a28d1cbd079e3054073f",
+    "bonds": "120cbacbd3c99f6c241037e795d09d8c5f9c9ee19ec47aa12f1674f91436826e",
+    "e": "a84ca08059d5b63f879d879cf433c15831b363675b19b60cfbe6c15d8bf96390",
+    "snapshots": "e885b2763cbf2dd13ac946bd70cd03922f3b87ef09fb64f7f70e217ce73cb860",
+    "n_snapshots": 42,
+    "totals": {
+     "form": 95655,
+     "break": 95659,
+     "swap": 97339
+    },
+    "x_totals": {
+     "attempts": 19995668,
+     "coupled_proposals": 9996044,
+     "flip_down": 770,
+     "flip_proposals": 9999624,
+     "flip_up": 820,
+     "invalid": 6916003,
+     "rejected": 13077357,
+     "xbreak": 364,
+     "xform": 354
+    }
+   },
+   "identical": true
+  },
+  "rxn_hist_bytes_identical_vs_exp013_smoke_D9": true,
+  "metrics_rows_vs_exp013_c1003_D9": {
+   "n_steps": 21,
+   "n_columns": 29,
+   "columns": [
+    "step",
+    "time",
+    "U",
+    "U_booked",
+    "Q_cold",
+    "Q_hot",
+    "R_integrator",
+    "ledger_error",
+    "entropy_prod",
+    "n_bonds",
+    "n_molecules",
+    "n_distinct",
+    "largest_molecule",
+    "max_local_density",
+    "form_events",
+    "break_events",
+    "swap_events",
+    "U_excited",
+    "n_excited_t0",
+    "n_excited_t1",
+    "n_excited_t2",
+    "n_excited_t3",
+    "n_excited_t4",
+    "n_excited_t5",
+    "n_excited_t6",
+    "flip_up_events",
+    "flip_down_events",
+    "xform_events",
+    "xbreak_events"
+   ],
+   "missing_steps": [],
+   "extra_columns_new": [],
+   "extra_columns_ref": [],
+   "mismatches": [],
+   "n_mismatches": 0,
+   "identical": true
+  },
+  "ledger_rows_vs_exp013_c1003_D9": {
+   "n_steps": 21,
+   "n_columns": 8,
+   "columns": [
+    "step",
+    "U",
+    "U_booked",
+    "ledger_error",
+    "ledger_tol",
+    "ledger_ok",
+    "atoms_ok",
+    "bonds_ok"
+   ],
+   "missing_steps": [],
+   "extra_columns_new": [],
+   "extra_columns_ref": [],
+   "mismatches": [],
+   "n_mismatches": 0,
+   "identical": true
+  },
+  "link_exp013_smoke_D9_to_main_run": {
+   "metrics": true,
+   "ledger": true
+  },
+  "config_vs_exp013_c1003_D9": {
+   "Estar_equal": true,
+   "Estar_f32_equal": true,
+   "dG_equal": true,
+   "dG_f32_equal": true,
+   "same": {
+    "spec_version": [
+     "v0.4",
+     "v0.4"
+    ],
+    "law_excitation": [
+     true,
+     true
+    ],
+    "law_kinetic_lock": [
+     true,
+     true
+    ],
+    "run_seed": [
+     1,
+     1
+    ],
+    "start_step": [
+     700000,
+     700000
+    ],
+    "state_dir": [
+     "/Users/admin/Documents/GitHub/ark/runs/exp-013-exports/D9-c1003",
+     "/Users/admin/Documents/GitHub/ark/runs/exp-013-exports/D9-c1003"
+    ]
+   },
+   "lock": [
+    {
+     "G1": 9.0,
+     "arm": "A",
+     "dG_source": "export"
+    },
+    {
+     "G1": 9.0,
+     "arm": "A",
+     "dG_source": "export"
+    }
+   ],
+   "G_x": [
+    10.0,
+    10.0
+   ],
+   "law_light": false,
+   "ok": true
+  },
+  "config_errors": [],
+  "compared_values": [
+   {
+    "step": 700000,
+    "new": {
+     "U": "-13061.565734529635",
+     "U_booked": "-13061.565734529635",
+     "Q_cold": "0.0",
+     "Q_hot": "0.0",
+     "R_integrator": "0.0",
+     "entropy_prod": "0.0",
+     "n_bonds": "4539",
+     "flip_up_events": "0",
+     "flip_down_events": "0",
+     "xform_events": "0"
+    },
+    "ref": {
+     "U": "-13061.565734529635",
+     "U_booked": "-13061.565734529635",
+     "Q_cold": "0.0",
+     "Q_hot": "0.0",
+     "R_integrator": "0.0",
+     "entropy_prod": "0.0",
+     "n_bonds": "4539",
+     "flip_up_events": "0",
+     "flip_down_events": "0",
+     "xform_events": "0"
+    }
+   },
+   {
+    "step": 701000,
+    "new": {
+     "U": "-12822.111966083525",
+     "U_booked": "-12822.111966083525",
+     "Q_cold": "-135.40314145875163",
+     "Q_hot": "375.59622845752165",
+     "R_integrator": "-0.7393185526598245",
+     "entropy_prod": "52.06360347941518",
+     "n_bonds": "4526",
+     "flip_up_events": "52",
+     "flip_down_events": "24",
+     "xform_events": "16"
+    },
+    "ref": {
+     "U": "-12822.111966083525",
+     "U_booked": "-12822.111966083525",
+     "Q_cold": "-135.40314145875163",
+     "Q_hot": "375.59622845752165",
+     "R_integrator": "-0.7393185526598245",
+     "entropy_prod": "52.06360347941518",
+     "n_bonds": "4526",
+     "flip_up_events": "52",
+     "flip_down_events": "24",
+     "xform_events": "16"
+    }
+   },
+   {
+    "step": 702000,
+    "new": {
+     "U": "-12966.358905860456",
+     "U_booked": "-12966.358905860456",
+     "Q_cold": "-479.51709674624726",
+     "Q_hot": "541.9853837636765",
+     "R_integrator": "32.73854165174998",
+     "entropy_prod": "440.8859997240361",
+     "n_bonds": "4501",
+     "flip_up_events": "95",
+     "flip_down_events": "65",
+     "xform_events": "38"
+    },
+    "ref": {
+     "U": "-12966.358905860456",
+     "U_booked": "-12966.358905860456",
+     "Q_cold": "-479.51709674624726",
+     "Q_hot": "541.9853837636765",
+     "R_integrator": "32.73854165174998",
+     "entropy_prod": "440.8859997240361",
+     "n_bonds": "4501",
+     "flip_up_events": "95",
+     "flip_down_events": "65",
+     "xform_events": "38"
+    }
+   },
+   {
+    "step": 703000,
+    "new": {
+     "U": "-12829.665647391463",
+     "U_booked": "-12829.665647391463",
+     "Q_cold": "-647.5147495584097",
+     "Q_hot": "809.7006336650811",
+     "R_integrator": "69.7142030315008",
+     "entropy_prod": "536.2477361753117",
+     "n_bonds": "4520",
+     "flip_up_events": "150",
+     "flip_down_events": "107",
+     "xform_events": "64"
+    },
+    "ref": {
+     "U": "-12829.665647391463",
+     "U_booked": "-12829.665647391463",
+     "Q_cold": "-647.5147495584097",
+     "Q_hot": "809.7006336650811",
+     "R_integrator": "69.7142030315008",
+     "entropy_prod": "536.2477361753117",
+     "n_bonds": "4520",
+     "flip_up_events": "150",
+     "flip_down_events": "107",
+     "xform_events": "64"
+    }
+   },
+   {
+    "step": 704000,
+    "new": {
+     "U": "-12737.529266920872",
+     "U_booked": "-12737.529266920872",
+     "Q_cold": "-764.2997232449707",
+     "Q_hot": "1030.796747897286",
+     "R_integrator": "57.5394429564476",
+     "entropy_prod": "621.0996404923499",
+     "n_bonds": "4538",
+     "flip_up_events": "188",
+     "flip_down_events": "141",
+     "xform_events": "81"
+    },
+    "ref": {
+     "U": "-12737.529266920872",
+     "U_booked": "-12737.529266920872",
+     "Q_cold": "-764.2997232449707",
+     "Q_hot": "1030.796747897286",
+     "R_integrator": "57.5394429564476",
+     "entropy_prod": "621.0996404923499",
+     "n_bonds": "4538",
+     "flip_up_events": "188",
+     "flip_down_events": "141",
+     "xform_events": "81"
+    }
+   },
+   {
+    "step": 705000,
+    "new": {
+     "U": "-12826.390703388723",
+     "U_booked": "-12826.390703388723",
+     "Q_cold": "-905.6175940390676",
+     "Q_hot": "1096.9544670511968",
+     "R_integrator": "43.83815812878311",
+     "entropy_prod": "818.0144506974611",
+     "n_bonds": "4567",
+     "flip_up_events": "222",
+     "flip_down_events": "188",
+     "xform_events": "93"
+    },
+    "ref": {
+     "U": "-12826.390703388723",
+     "U_booked": "-12826.390703388723",
+     "Q_cold": "-905.6175940390676",
+     "Q_hot": "1096.9544670511968",
+     "R_integrator": "43.83815812878311",
+     "entropy_prod": "818.0144506974611",
+     "n_bonds": "4567",
+     "flip_up_events": "222",
+     "flip_down_events": "188",
+     "xform_events": "93"
+    }
+   },
+   {
+    "step": 706000,
+    "new": {
+     "U": "-12867.028964708094",
+     "U_booked": "-12867.028964708094",
+     "Q_cold": "-1139.022920000134",
+     "Q_hot": "1304.5650639249943",
+     "R_integrator": "28.9946258966811",
+     "entropy_prod": "1066.177371843718",
+     "n_bonds": "4519",
+     "flip_up_events": "261",
+     "flip_down_events": "220",
+     "xform_events": "111"
+    },
+    "ref": {
+     "U": "-12867.028964708094",
+     "U_booked": "-12867.028964708094",
+     "Q_cold": "-1139.022920000134",
+     "Q_hot": "1304.5650639249943",
+     "R_integrator": "28.9946258966811",
+     "entropy_prod": "1066.177371843718",
+     "n_bonds": "4519",
+     "flip_up_events": "261",
+     "flip_down_events": "220",
+     "xform_events": "111"
+    }
+   },
+   {
+    "step": 707000,
+    "new": {
+     "U": "-12771.576878956519",
+     "U_booked": "-12771.576878956519",
+     "Q_cold": "-1252.1347512141801",
+     "Q_hot": "1547.1688869842328",
+     "R_integrator": "-5.045280196936801",
+     "entropy_prod": "1143.1394349334296",
+     "n_bonds": "4542",
+     "flip_up_events": "299",
+     "flip_down_events": "262",
+     "xform_events": "125"
+    },
+    "ref": {
+     "U": "-12771.576878956519",
+     "U_booked": "-12771.576878956519",
+     "Q_cold": "-1252.1347512141801",
+     "Q_hot": "1547.1688869842328",
+     "R_integrator": "-5.045280196936801",
+     "entropy_prod": "1143.1394349334296",
+     "n_bonds": "4542",
+     "flip_up_events": "299",
+     "flip_down_events": "262",
+     "xform_events": "125"
+    }
+   },
+   {
+    "step": 708000,
+    "new": {
+     "U": "-12731.459605079843",
+     "U_booked": "-12731.459605079843",
+     "Q_cold": "-1463.9441874159966",
+     "Q_hot": "1706.0151737944689",
+     "R_integrator": "88.03514307131991",
+     "entropy_prod": "1340.603538538795",
+     "n_bonds": "4508",
+     "flip_up_events": "344",
+     "flip_down_events": "302",
+     "xform_events": "142"
+    },
+    "ref": {
+     "U": "-12731.459605079843",
+     "U_booked": "-12731.459605079843",
+     "Q_cold": "-1463.9441874159966",
+     "Q_hot": "1706.0151737944689",
+     "R_integrator": "88.03514307131991",
+     "entropy_prod": "1340.603538538795",
+     "n_bonds": "4508",
+     "flip_up_events": "344",
+     "flip_down_events": "302",
+     "xform_events": "142"
+    }
+   },
+   {
+    "step": 709000,
+    "new": {
+     "U": "-12946.717205577064",
+     "U_booked": "-12946.717205577064",
+     "Q_cold": "-1877.8700095124077",
+     "Q_hot": "1872.1247264340054",
+     "R_integrator": "120.59381203097291",
+     "entropy_prod": "1691.1035394084174",
+     "n_bonds": "4509",
+     "flip_up_events": "383",
+     "flip_down_events": "345",
+     "xform_events": "157"
+    },
+    "ref": {
+     "U": "-12946.717205577064",
+     "U_booked": "-12946.717205577064",
+     "Q_cold": "-1877.8700095124077",
+     "Q_hot": "1872.1247264340054",
+     "R_integrator": "120.59381203097291",
+     "entropy_prod": "1691.1035394084174",
+     "n_bonds": "4509",
+     "flip_up_events": "383",
+     "flip_down_events": "345",
+     "xform_events": "157"
+    }
+   },
+   {
+    "step": 710000,
+    "new": {
+     "U": "-12860.625874262303",
+     "U_booked": "-12860.625874262303",
+     "Q_cold": "-2137.9352783325594",
+     "Q_hot": "2192.1654230176937",
+     "R_integrator": "146.70971558219753",
+     "entropy_prod": "1913.0832030912861",
+     "n_bonds": "4534",
+     "flip_up_events": "418",
+     "flip_down_events": "389",
+     "xform_events": "172"
+    },
+    "ref": {
+     "U": "-12860.625874262303",
+     "U_booked": "-12860.625874262303",
+     "Q_cold": "-2137.9352783325594",
+     "Q_hot": "2192.1654230176937",
+     "R_integrator": "146.70971558219753",
+     "entropy_prod": "1913.0832030912861",
+     "n_bonds": "4534",
+     "flip_up_events": "418",
+     "flip_down_events": "389",
+     "xform_events": "172"
+    }
+   },
+   {
+    "step": 711000,
+    "new": {
+     "U": "-12950.123867836082",
+     "U_booked": "-12950.123867836082",
+     "Q_cold": "-2474.5183620471507",
+     "Q_hot": "2434.4226229134947",
+     "R_integrator": "151.5376058272086",
+     "entropy_prod": "2192.069397415733",
+     "n_bonds": "4495",
+     "flip_up_events": "457",
+     "flip_down_events": "424",
+     "xform_events": "191"
+    },
+    "ref": {
+     "U": "-12950.123867836082",
+     "U_booked": "-12950.123867836082",
+     "Q_cold": "-2474.5183620471507",
+     "Q_hot": "2434.4226229134947",
+     "R_integrator": "151.5376058272086",
+     "entropy_prod": "2192.069397415733",
+     "n_bonds": "4495",
+     "flip_up_events": "457",
+     "flip_down_events": "424",
+     "xform_events": "191"
+    }
+   },
+   {
+    "step": 712000,
+    "new": {
+     "U": "-12780.156202940736",
+     "U_booked": "-12780.156202940736",
+     "Q_cold": "-2512.196060084272",
+     "Q_hot": "2582.76597782271",
+     "R_integrator": "210.83961385046132",
+     "entropy_prod": "2287.3500011090655",
+     "n_bonds": "4513",
+     "flip_up_events": "498",
+     "flip_down_events": "462",
+     "xform_events": "207"
+    },
+    "ref": {
+     "U": "-12780.156202940736",
+     "U_booked": "-12780.156202940736",
+     "Q_cold": "-2512.196060084272",
+     "Q_hot": "2582.76597782271",
+     "R_integrator": "210.83961385046132",
+     "entropy_prod": "2287.3500011090655",
+     "n_bonds": "4513",
+     "flip_up_events": "498",
+     "flip_down_events": "462",
+     "xform_events": "207"
+    }
+   },
+   {
+    "step": 713000,
+    "new": {
+     "U": "-12940.322681199294",
+     "U_booked": "-12940.322681199294",
+     "Q_cold": "-2790.295432951767",
+     "Q_hot": "2683.937588160392",
+     "R_integrator": "227.60089812171645",
+     "entropy_prod": "2630.0217644863296",
+     "n_bonds": "4521",
+     "flip_up_events": "535",
+     "flip_down_events": "507",
+     "xform_events": "223"
+    },
+    "ref": {
+     "U": "-12940.322681199294",
+     "U_booked": "-12940.322681199294",
+     "Q_cold": "-2790.295432951767",
+     "Q_hot": "2683.937588160392",
+     "R_integrator": "227.60089812171645",
+     "entropy_prod": "2630.0217644863296",
+     "n_bonds": "4521",
+     "flip_up_events": "535",
+     "flip_down_events": "507",
+     "xform_events": "223"
+    }
+   },
+   {
+    "step": 714000,
+    "new": {
+     "U": "-12860.891395362793",
+     "U_booked": "-12860.891395362793",
+     "Q_cold": "-3035.7391934413463",
+     "Q_hot": "2974.2429319093935",
+     "R_integrator": "262.17060069879517",
+     "entropy_prod": "2786.6147205932066",
+     "n_bonds": "4535",
+     "flip_up_events": "585",
+     "flip_down_events": "548",
+     "xform_events": "244"
+    },
+    "ref": {
+     "U": "-12860.891395362793",
+     "U_booked": "-12860.891395362793",
+     "Q_cold": "-3035.7391934413463",
+     "Q_hot": "2974.2429319093935",
+     "R_integrator": "262.17060069879517",
+     "entropy_prod": "2786.6147205932066",
+     "n_bonds": "4535",
+     "flip_up_events": "585",
+     "flip_down_events": "548",
+     "xform_events": "244"
+    }
+   },
+   {
+    "step": 715000,
+    "new": {
+     "U": "-12884.75623530685",
+     "U_booked": "-12884.75623530685",
+     "Q_cold": "-3327.6178823867813",
+     "Q_hot": "3198.1850023195148",
+     "R_integrator": "306.24237929005176",
+     "entropy_prod": "3010.6289084653836",
+     "n_bonds": "4587",
+     "flip_up_events": "614",
+     "flip_down_events": "578",
+     "xform_events": "261"
+    },
+    "ref": {
+     "U": "-12884.75623530685",
+     "U_booked": "-12884.75623530685",
+     "Q_cold": "-3327.6178823867813",
+     "Q_hot": "3198.1850023195148",
+     "R_integrator": "306.24237929005176",
+     "entropy_prod": "3010.6289084653836",
+     "n_bonds": "4587",
+     "flip_up_events": "614",
+     "flip_down_events": "578",
+     "xform_events": "261"
+    }
+   },
+   {
+    "step": 716000,
+    "new": {
+     "U": "-12839.245863742195",
+     "U_booked": "-12839.245863742195",
+     "Q_cold": "-3525.890215185238",
+     "Q_hot": "3449.1262742921244",
+     "R_integrator": "299.0838116805535",
+     "entropy_prod": "3168.2500143621583",
+     "n_bonds": "4556",
+     "flip_up_events": "646",
+     "flip_down_events": "616",
+     "xform_events": "274"
+    },
+    "ref": {
+     "U": "-12839.245863742195",
+     "U_booked": "-12839.245863742195",
+     "Q_cold": "-3525.890215185238",
+     "Q_hot": "3449.1262742921244",
+     "R_integrator": "299.0838116805535",
+     "entropy_prod": "3168.2500143621583",
+     "n_bonds": "4556",
+     "flip_up_events": "646",
+     "flip_down_events": "616",
+     "xform_events": "274"
+    }
+   },
+   {
+    "step": 717000,
+    "new": {
+     "U": "-12669.39653646457",
+     "U_booked": "-12669.39653646457",
+     "Q_cold": "-3665.9536681529135",
+     "Q_hot": "3734.424197766697",
+     "R_integrator": "323.69866845128126",
+     "entropy_prod": "3262.4792756510433",
+     "n_bonds": "4542",
+     "flip_up_events": "689",
+     "flip_down_events": "646",
+     "xform_events": "297"
+    },
+    "ref": {
+     "U": "-12669.39653646457",
+     "U_booked": "-12669.39653646457",
+     "Q_cold": "-3665.9536681529135",
+     "Q_hot": "3734.424197766697",
+     "R_integrator": "323.69866845128126",
+     "entropy_prod": "3262.4792756510433",
+     "n_bonds": "4542",
+     "flip_up_events": "689",
+     "flip_down_events": "646",
+     "xform_events": "297"
+    }
+   },
+   {
+    "step": 718000,
+    "new": {
+     "U": "-12950.520440197084",
+     "U_booked": "-12950.520440197084",
+     "Q_cold": "-4250.200139577035",
+     "Q_hot": "3977.5882008625194",
+     "R_integrator": "383.65723304706626",
+     "entropy_prod": "3802.212839144049",
+     "n_bonds": "4585",
+     "flip_up_events": "738",
+     "flip_down_events": "685",
+     "xform_events": "312"
+    },
+    "ref": {
+     "U": "-12950.520440197084",
+     "U_booked": "-12950.520440197084",
+     "Q_cold": "-4250.200139577035",
+     "Q_hot": "3977.5882008625194",
+     "R_integrator": "383.65723304706626",
+     "entropy_prod": "3802.212839144049",
+     "n_bonds": "4585",
+     "flip_up_events": "738",
+     "flip_down_events": "685",
+     "xform_events": "312"
+    }
+   },
+   {
+    "step": 719000,
+    "new": {
+     "U": "-12911.717637380352",
+     "U_booked": "-12911.717637380352",
+     "Q_cold": "-4546.493019457208",
+     "Q_hot": "4298.175229574321",
+     "R_integrator": "398.16588703216985",
+     "entropy_prod": "3995.57146640704",
+     "n_bonds": "4526",
+     "flip_up_events": "776",
+     "flip_down_events": "730",
+     "xform_events": "335"
+    },
+    "ref": {
+     "U": "-12911.717637380352",
+     "U_booked": "-12911.717637380352",
+     "Q_cold": "-4546.493019457208",
+     "Q_hot": "4298.175229574321",
+     "R_integrator": "398.16588703216985",
+     "entropy_prod": "3995.57146640704",
+     "n_bonds": "4526",
+     "flip_up_events": "776",
+     "flip_down_events": "730",
+     "xform_events": "335"
+    }
+   },
+   {
+    "step": 720000,
+    "new": {
+     "U": "-12756.147174293874",
+     "U_booked": "-12756.147174293874",
+     "Q_cold": "-4639.5003996968735",
+     "Q_hot": "4525.026010065805",
+     "R_integrator": "419.89294986682944",
+     "entropy_prod": "4049.8856499432586",
+     "n_bonds": "4525",
+     "flip_up_events": "820",
+     "flip_down_events": "770",
+     "xform_events": "354"
+    },
+    "ref": {
+     "U": "-12756.147174293874",
+     "U_booked": "-12756.147174293874",
+     "Q_cold": "-4639.5003996968735",
+     "Q_hot": "4525.026010065805",
+     "R_integrator": "419.89294986682944",
+     "entropy_prod": "4049.8856499432586",
+     "n_bonds": "4525",
+     "flip_up_events": "820",
+     "flip_down_events": "770",
+     "xform_events": "354"
+    }
+   }
+  ],
+  "identical": true
+ },
+ "throughput": {
+  "jobs": 4,
+  "per_job": {
+   "L9": {
+    "engine_median_steps_per_s": 1036.2,
+    "progress_steps_per_s": 1072.11
+   },
+   "L0": {
+    "engine_median_steps_per_s": 1119.3,
+    "progress_steps_per_s": 1024.82
+   },
+   "L9-dup": {
+    "engine_median_steps_per_s": 1013.6,
+    "progress_steps_per_s": 1251.38
+   },
+   "L0-dup": {
+    "engine_median_steps_per_s": 1133.3,
+    "progress_steps_per_s": 1071.35
+   }
+  },
+  "aggregate_engine_steps_per_s": 4302.4,
+  "per_job_mean_steps_per_s": 1075.6,
+  "wall_s": 20.5,
+  "exp013_c1003_D9_steps_per_s_in_its_batch": 1310.23,
+  "ratio_to_exp013": 0.821,
+  "hours_per_batch_of_4_x_3M_steps": 0.77,
+  "projected_hours": {
+   "pilot_4_runs": 0.77,
+   "main_8_runs": 1.55,
+   "pilot_plus_main_12": 2.32,
+   "seed2_per_chemistry_4_runs": 0.77,
+   "ext_24_runs": 4.65
+  }
+ },
+ "continuation": {
+  "bit_identical": true,
+  "cont_b_light": [
+   true,
+   3.0
+  ]
+ },
+ "light": {
+  "ledger": {
+   "L9": {
+    "progress_ledger_error_0": true,
+    "ledger_csv_rows": 21,
+    "ledger_csv_all_ok": true,
+    "nominal_closure": {
+     "sum_H_kT": 7880.793722879483,
+     "nominal_change_kT_f32_Estar": 7880.793722879482,
+     "abs_diff": 9.094947017729282e-13,
+     "abs_diff_f64_Estar": 7.815831213520141e-05
+    },
+    "nominal_closure_ok": true,
+    "ok": true,
+    "light": {
+     "Q_light": 8536.53628706932,
+     "flip_heat_from_rxn_hist": 8536.53628706932,
+     "abs_diff": 0.0,
+     "entropy_prod_light": -2845.5120956897736,
+     "T_L": 3.0,
+     "ledger_csv_has_Q_light": true,
+     "ledger_csv_last_row_matches": true
+    },
+    "light_ok": true,
+    "ok_without_light": true
+   },
+   "L0": {
+    "progress_ledger_error_0": true,
+    "ledger_csv_rows": 21,
+    "ledger_csv_all_ok": true,
+    "nominal_closure": {
+     "sum_H_kT": 7948.982994456952,
+     "nominal_change_kT_f32_Estar": 7948.982994456952,
+     "abs_diff": 0.0,
+     "abs_diff_f64_Estar": 7.773714969516732e-05
+    },
+    "nominal_closure_ok": true,
+    "ok": true,
+    "light": {
+     "Q_light": 8780.946853876114,
+     "flip_heat_from_rxn_hist": 8780.946853876114,
+     "abs_diff": 0.0,
+     "entropy_prod_light": -2926.9822846253714,
+     "T_L": 3.0,
+     "ledger_csv_has_Q_light": true,
+     "ledger_csv_last_row_matches": true
+    },
+    "light_ok": true,
+    "ok_without_light": true
+   },
+   "O9": {
+    "progress_ledger_error_0": true,
+    "ledger_csv_rows": 21,
+    "ledger_csv_all_ok": true,
+    "nominal_closure": {
+     "sum_H_kT": 209.3516264351428,
+     "nominal_change_kT_f32_Estar": 209.35162643514377,
+     "abs_diff": 9.663381206337363e-13,
+     "abs_diff_f64_Estar": 3.8635088799310324e-06
+    },
+    "nominal_closure_ok": true,
+    "ok": true,
+    "light_ok": true,
+    "ok_without_light": true
+   },
+   "O0": {
+    "progress_ledger_error_0": true,
+    "ledger_csv_rows": 21,
+    "ledger_csv_all_ok": true,
+    "nominal_closure": {
+     "sum_H_kT": 340.2494941202873,
+     "nominal_change_kT_f32_Estar": 340.24949412028764,
+     "abs_diff": 3.410605131648481e-13,
+     "abs_diff_f64_Estar": 4.178596668680257e-06
+    },
+    "nominal_closure_ok": true,
+    "ok": true,
+    "light_ok": true,
+    "ok_without_light": true
+   }
+  },
+  "config_errors": {
+   "L9": [],
+   "L0": [],
+   "O9": [],
+   "O0": []
+  },
+  "light_block_L9": {
+   "T_L": 3.0,
+   "T_L_f32": "the kernels accept the Flip at T_L rounded to f32",
+   "engine_support": true,
+   "ledger_slot": 2,
+   "source": "export (law_light)"
+  },
+  "spec_L9": "v0.5-draft",
+  "Q_light_L9_20tau": 8536.53628706932,
+  "entropy_prod_light_L9": -2845.5120956897736,
+  "entropy_prod_L9": 1618.5989359670784,
+  "light_changes_state": true,
+  "ok": true
+ },
+ "equilibrium": {
+  "a_same_as_light_off": {
+   "ok": true,
+   "hashes_on": {
+    "pos": "da16e510b89880013108c66d70062ae97df2fbcd029c3c5ae1ce891c6938422c",
+    "bonds": "17dcd8e1f35ac0f0c694689c46688378d423527d82c1704af7b01b93d1a14bb9",
+    "e": "45268b532fef7b718e4001a47728b528b8dba900a5094f70a57cf3d0f80b78c8",
+    "snapshots": "f4359e3f10ba1c73c247775523897f694bcec6edb8f7434fa151c0c28e9908fb",
+    "n_snapshots": 42,
+    "totals": {
+     "form": 88502,
+     "break": 88538,
+     "swap": 94973
+    },
+    "x_totals": {
+     "attempts": 20002313,
+     "coupled_proposals": 10005712,
+     "flip_down": 3,
+     "flip_proposals": 9996601,
+     "flip_up": 5,
+     "invalid": 6933127,
+     "rejected": 13069170,
+     "xbreak": 5,
+     "xform": 3
+    }
+   },
+   "hashes_off": {
+    "pos": "da16e510b89880013108c66d70062ae97df2fbcd029c3c5ae1ce891c6938422c",
+    "bonds": "17dcd8e1f35ac0f0c694689c46688378d423527d82c1704af7b01b93d1a14bb9",
+    "e": "45268b532fef7b718e4001a47728b528b8dba900a5094f70a57cf3d0f80b78c8",
+    "snapshots": "f4359e3f10ba1c73c247775523897f694bcec6edb8f7434fa151c0c28e9908fb",
+    "n_snapshots": 42,
+    "totals": {
+     "form": 88502,
+     "break": 88538,
+     "swap": 94973
+    },
+    "x_totals": {
+     "attempts": 20002313,
+     "coupled_proposals": 10005712,
+     "flip_down": 3,
+     "flip_proposals": 9996601,
+     "flip_up": 5,
+     "invalid": 6933127,
+     "rejected": 13069170,
+     "xbreak": 5,
+     "xform": 3
+    }
+   },
+   "entropy_prod_on": 418.83329012803733,
+   "entropy_prod_off": 418.83329012803733
+  },
+  "b_net_light_uptake": {
+   "ok": true,
+   "Q_light": 6.3294806480407715,
+   "flip_up": 5.0,
+   "flip_down": 3.0,
+   "bound": 64.03731886480587,
+   "Estar_max": 5.660152802288681
+  },
+  "c_sigma_env": {
+   "ok": true,
+   "sigma_env_20tau": 418.83329012803733,
+   "ref_mean": 551.7296293000753,
+   "ref_sd": 200.12717389139152,
+   "ref_n_windows": 75,
+   "band": [
+    -248.77906626549077,
+    1352.2383248656415
+   ],
+   "R_integrator_20tau": 626.1323901216965,
+   "entropy_prod_light": -6.3294806480407715,
+   "note": "\u03a3_env \u2260 0 at equilibrium: the integrator residual R is booked as bath heat (B2)"
+  },
+  "pass": true,
+  "export": {
+   "dir": "/Users/admin/Documents/GitHub/ark/runs/exp-014-smoke/exports/E9final-TL1-c1003",
+   "source": "/Users/admin/Documents/GitHub/ark/runs/exp-013-c1003-E9/final_state",
+   "T_L": 1.0,
+   "G1": 9.0,
+   "spec_version": "v0.5-draft",
+   "dG_max_abs_diff_vs_oracle": 2.7755575615628914e-17,
+   "oracle": {
+    "law_light": true,
+    "T_L": 1.0,
+    "G_x": 10.0,
+    "G1": 9.0,
+    "light_slot": 2,
+    "n_bath_classes": 2
+   },
+   "byte_copies": true
+  },
+  "config_errors": [],
+  "config_errors_off": [],
+  "ledger": {
+   "progress_ledger_error_0": true,
+   "ledger_csv_rows": 21,
+   "ledger_csv_all_ok": true,
+   "nominal_closure": {
+    "sum_H_kT": 134.9971062716409,
+    "nominal_change_kT_f32_Estar": 134.9971062716395,
+    "abs_diff": 1.3926637620897964e-12,
+    "abs_diff_f64_Estar": 3.61110039648338e-08
+   },
+   "nominal_closure_ok": true,
+   "ok": true,
+   "light": {
+    "Q_light": 6.3294806480407715,
+    "flip_heat_from_rxn_hist": 6.3294806480407715,
+    "abs_diff": 0.0,
+    "entropy_prod_light": -6.3294806480407715,
+    "T_L": 1.0,
+    "ledger_csv_has_Q_light": true,
+    "ledger_csv_last_row_matches": true
+   },
+   "light_ok": true,
+   "ok_without_light": true
+  }
+ },
+ "pipeline": {
+  "ok": true,
+  "storage": {
+   "delta": -0.000346500397642159,
+   "delta_in_bonds": -0.4365212009495919,
+   "z": -0.2702121927197514,
+   "z_uncorrected": -0.2702121927197514,
+   "floor_in_bonds": 10.0,
+   "stock_means": {
+    "L9": 0.004327964229029662,
+    "L0": 0.002697041246661667,
+    "O9": 0.004159987230553865,
+    "O0": 0.00218256385054371
+   },
+   "far_pair_bonds_mean": {
+    "L9": 5.45,
+    "L0": 3.4,
+    "O9": 5.25,
+    "O0": 2.75
+   },
+   "far_scarce_atoms_O0_mean": 1259.8
+  },
+  "check_ok": true,
+  "dilute_check_L0": {
+   "key": "far_unbonded",
+   "T_L": 3.0,
+   "types": {
+    "0": {
+     "n": 112,
+     "k": 30,
+     "f_obs": 0.26785714285714285,
+     "p_star": 0.22732493859440717,
+     "deviation": 0.04053220426273568,
+     "se_binomial": 0.03960162231609424,
+     "tolerance": 0.11880486694828271,
+     "tested": true,
+     "pass": true,
+     "gross": false
+    },
+    "1": {
+     "n": 3,
+     "k": 0,
+     "f_obs": 0.0,
+     "p_star": 0.2618427709922645,
+     "deviation": -0.2618427709922645,
+     "se_binomial": 0.253824830852143,
+     "tolerance": 0.7614744925564291,
+     "tested": false,
+     "pass": true,
+     "gross": false
+    },
+    "2": {
+     "n": 4,
+     "k": 0,
+     "f_obs": 0.0,
+     "p_star": 0.2041629221159995,
+     "deviation": -0.2041629221159995,
+     "se_binomial": 0.20154430241826227,
+     "tolerance": 0.6046329072547868,
+     "tested": false,
+     "pass": true,
+     "gross": false
+    },
+    "3": {
+     "n": 2051,
+     "k": 330,
+     "f_obs": 0.16089712335446124,
+     "p_star": 0.15343626705162686,
+     "deviation": 0.007460856302834384,
+     "se_binomial": 0.0079581296729331,
+     "tolerance": 0.03,
+     "tested": true,
+     "pass": true,
+     "gross": false
+    },
+    "4": {
+     "n": 817,
+     "k": 111,
+     "f_obs": 0.13586291309669524,
+     "p_star": 0.13161917552325714,
+     "deviation": 0.0042437375734381,
+     "se_binomial": 0.011827791689573342,
+     "tolerance": 0.03548337506872003,
+     "tested": true,
+     "pass": true,
+     "gross": false
+    },
+    "5": {
+     "n": 505,
+     "k": 66,
+     "f_obs": 0.1306930693069307,
+     "p_star": 0.14603546443070092,
+     "deviation": -0.015342395123770225,
+     "se_binomial": 0.01571460237613477,
+     "tolerance": 0.04714380712840431,
+     "tested": true,
+     "pass": true,
+     "gross": false
+    },
+    "6": {
+     "n": 82,
+     "k": 23,
+     "f_obs": 0.2804878048780488,
+     "p_star": 0.2208913138667126,
+     "deviation": 0.05959649101133621,
+     "se_binomial": 0.04581222828088988,
+     "tolerance": 0.13743668484266963,
+     "tested": false,
+     "pass": true,
+     "gross": false
+    }
+   },
+   "failing_types": [],
+   "gross_types": [],
+   "n_tested": 4,
+   "fail": false
+  },
+  "excited_fraction_far_late": {
+   "L9": {
+    "0": 0.23247789519085627,
+    "1": 0.2577132486388387,
+    "2": 0.1989995986043783,
+    "3": 0.15271612895380093,
+    "4": 0.12536192190312231,
+    "5": 0.14232299124900546,
+    "6": 0.22106142916840796
+   },
+   "L0": {
+    "0": 0.23343438718059767,
+    "1": 0.2598972499244486,
+    "2": 0.1994804230840601,
+    "3": 0.15239452749046692,
+    "4": 0.12541524993160588,
+    "5": 0.14172884584854734,
+    "6": 0.22122059890166823
+   },
+   "O9": {
+    "0": 0.0,
+    "1": 0.0015225334957369068,
+    "2": 6.176080041997343e-05,
+    "3": 0.0004993970693918319,
+    "4": 0.000234246896228625,
+    "5": 0.0,
+    "6": 0.0
+   },
+   "O0": {
+    "0": 0.0026086956521739124,
+    "1": 0.0015192950470981463,
+    "2": 0.0,
+    "3": 0.0005601967995713276,
+    "4": 0.0008988237133143146,
+    "5": 0.001391096979332273,
+    "6": 0.0007249378624689314
+   }
+  },
+  "p_star": [
+   0.22732493859440717,
+   0.2618427709922645,
+   0.2041629221159995,
+   0.15343626705162686,
+   0.13161917552325714,
+   0.14603546443070092,
+   0.2208913138667126
+  ],
+  "coupled_primary": {
+   "L9": {
+    "flux": 7.955449482895784e-05,
+    "ci95": [
+     0.0,
+     0.00015919764387487066
+    ],
+    "net_flux": 7.955449482895784e-05,
+    "coupled_forms": 2,
+    "coupled_breaks": 0,
+    "plain_forms": 1,
+    "plain_breaks": 0,
+    "swap_gained": 0,
+    "swap_lost": 1,
+    "coupled_share_of_births": 0.6666666666666666,
+    "far_scarce_atom_time": 25140.0,
+    "units": 4,
+    "far_coupled_forms_whole_run": 2,
+    "branching_far_late_primary_per_far_flip_up": 3.6933077263997636e-05
+   },
+   "L0": {
+    "flux": 0.00015875535799333228,
+    "ci95": [
+     0.0,
+     0.00035734138013181926
+    ],
+    "net_flux": 0.0001190665184949992,
+    "coupled_forms": 4,
+    "coupled_breaks": 1,
+    "plain_forms": 182,
+    "plain_breaks": 192,
+    "swap_gained": 245,
+    "swap_lost": 241,
+    "coupled_share_of_births": 0.009280742459396751,
+    "far_scarce_atom_time": 25196.0,
+    "units": 4,
+    "far_coupled_forms_whole_run": 4,
+    "branching_far_late_primary_per_far_flip_up": 7.386888273314867e-05
+   },
+   "O9": {
+    "flux": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "net_flux": 0.0,
+    "coupled_forms": 0,
+    "coupled_breaks": 0,
+    "plain_forms": 1,
+    "plain_breaks": 1,
+    "swap_gained": 0,
+    "swap_lost": 0,
+    "coupled_share_of_births": 0.0,
+    "far_scarce_atom_time": 25197.0,
+    "units": 4,
+    "far_coupled_forms_whole_run": 0,
+    "branching_far_late_primary_per_far_flip_up": 0.0
+   },
+   "O0": {
+    "flux": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "net_flux": -3.97456279809221e-05,
+    "coupled_forms": 0,
+    "coupled_breaks": 1,
+    "plain_forms": 157,
+    "plain_breaks": 166,
+    "swap_gained": 238,
+    "swap_lost": 229,
+    "coupled_share_of_births": 0.0,
+    "far_scarce_atom_time": 25160.0,
+    "units": 4,
+    "far_coupled_forms_whole_run": 0,
+    "branching_far_late_primary_per_far_flip_up": 0.0
+   }
+  },
+  "flips": {
+   "L9": {
+    "flip_up": 54152,
+    "flip_down": 52545,
+    "coupled_form": 70,
+    "coupled_break": 6
+   },
+   "L0": {
+    "flip_up": 54150,
+    "flip_down": 52573,
+    "coupled_form": 62,
+    "coupled_break": 5
+   },
+   "O9": {
+    "flip_up": 2,
+    "flip_down": 0,
+    "coupled_form": 0,
+    "coupled_break": 2
+   },
+   "O0": {
+    "flip_up": 2,
+    "flip_down": 0,
+    "coupled_form": 0,
+    "coupled_break": 6
+   }
+  },
+  "sigma_env_split": {
+   "L9": {
+    "late": {
+     "total": 1618.5989359670784,
+     "light": -2845.5120956897736,
+     "chemistry_and_vents": 4464.111031656852
+    },
+    "whole": {
+     "total": 1618.5989359670784,
+     "light": -2845.5120956897736,
+     "chemistry_and_vents": 4464.111031656852
+    }
+   },
+   "L0": {
+    "late": {
+     "total": 2128.880816576304,
+     "light": -2926.9822846253714,
+     "chemistry_and_vents": 5055.863101201676
+    },
+    "whole": {
+     "total": 2128.880816576304,
+     "light": -2926.9822846253714,
+     "chemistry_and_vents": 5055.863101201676
+    }
+   },
+   "O9": {
+    "late": {
+     "total": 4049.8856499432586,
+     "light": 0.0,
+     "chemistry_and_vents": 4049.8856499432586
+    },
+    "whole": {
+     "total": 4049.8856499432586,
+     "light": 0.0,
+     "chemistry_and_vents": 4049.8856499432586
+    }
+   },
+   "O0": {
+    "late": {
+     "total": 3985.7202721817885,
+     "light": 0.0,
+     "chemistry_and_vents": 3985.7202721817885
+    },
+    "whole": {
+     "total": 3985.7202721817885,
+     "light": 0.0,
+     "chemistry_and_vents": 3985.7202721817885
+    }
+   }
+  },
+  "org": {
+   "O1": {
+    "delta": 0.001271469962263175,
+    "z": 0.27116314207599984,
+    "attribution": null
+   },
+   "O2": {
+    "delta": 0.007492018966433696,
+    "z": 0.4491563362163391,
+    "attribution": null
+   },
+   "O3": {
+    "delta": 0.001548802622591372,
+    "z": 0.4933697360477211,
+    "attribution": null
+   }
+  },
+  "snapshot_errors": {},
+  "config_errors": {}
+ },
+ "pass": true
+}
