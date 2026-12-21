@@ -1,0 +1,47 @@
+# exp-017: Do the storing feedback chemistries organise beyond their stored bonds?
+
+- **Preregistered:** 2026-12-21, committed before any seed-2 organisation number was computed. exp-015's seed-2 analysis covers only the stored-pair stock and S(100).
+- **Spec:** v0.6 (exp-015's F + light arms, labelled v0.6-draft-FL) against arm A + light.
+- **Track:** B. **New runs:** none.
+- **Review:** the exp-016 result review recommended this test (docs/reviews/2026-12-21-exp-016-result.md, item 5). It reuses the O1–O3 metrics and thresholds already reviewed for exp-013 and exp-014, so it has no separate prereg review.
+
+## Question
+In 1007, 1016 and 1043, does storage change the far zone beyond the stored bonds themselves?
+
+## Decision informed
+What comes next in STRATEGY: study a structure that is there, or first find conditions that give a larger stock.
+
+## Outcome → action
+| Row | Outcome (seed 2) | Action |
+|---|---|---|
+| 1 | A ledger does not close | Stop and debug. |
+| 2 | Any chemistry has an effect in O1, O2, O3 or C | Study what forms in that chemistry before changing any condition. It counts as confirmed only if seed 1 has the same sign. |
+| 3 | No effect | No organisation at this stock size. Go to the larger-stock experiment (density or abundance). |
+
+## Hypothesis
+Row 3. The stock is about 0.2–0.6% of far atoms.
+
+## Setup and measurements
+- **Runs:** exp-015 seed 2, arms F9, F0, A9 and A0; 15 late blocks of 100 τ (1500–3000 τ).
+- **O1–O3** (far zone, exp-013 decision versions, which exclude every storage-capable pair): bonds per atom, molecule size, bond energy per atom. The contrast is [F9 − F0] − [A9 − A0], relative to the mean A0, with the AR(1) z.
+- **C (patches), F9 only:** neighbouring stored-pair bonds within 5σ, divided by the same count for equally many random far scarce atoms. Snapshots are every 50 τ, pooled; the 95% CI is a snapshot bootstrap.
+- **Script:** analyze.py in this folder.
+
+## Thresholds
+- **O1–O3:** |Δ| ≥ 0.02 relative **and** |z| ≥ 3.8 (as in exp-013 and exp-014).
+- **C:** C ≥ 1.5 **and** the CI lower bound > 1.
+
+## What seed 1 showed (seen before this was written)
+No effect passes on seed 1. The script reproduces exp-015's stored O1–O3 means exactly.
+
+| Chem | O1 (z) | O2 (z) | O3 (z) | C [95% CI] | Smallest detectable O1 / O2 / O3 |
+|---|---|---|---|---|---|
+| 1007 | −1.1% (−2.1) | −6.1% (−0.9) | +0.9% (2.3) | 0.40 [0.33, 0.46] | 1.2% / 23% / 0.9% |
+| 1016 | −0.7% (−5.0) | −1.0% (−0.8) | +0.3% (2.7) | 1.27 [0.89, 1.67] | 0.3% / 4.5% / 0.4% |
+| 1043 | −0.2% (−1.6) | 0.0% (0.0) | +0.3% (2.2) | 1.04 [0.75, 1.32] | 0.4% / 3.2% / 0.4% |
+
+- **Known weak spot:** O2 (molecule size) in 1007 can only show changes above about 23%.
+
+## Deviations (added after running; never edit the sections above)
+
+## Result
