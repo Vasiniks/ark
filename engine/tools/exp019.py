@@ -1,5 +1,5 @@
 """exp-019 "Do worlds with many free partners store much more, and does that build anything?" on the GPU engine, as
-preregistered in lab/experiments/exp-019-free-partners/README.md. Spec v0.6, density 0.4, no law or constant changes.
+preregistered in lab/experiments/exp-019-free-partners/README.md with its pre-run amendment A1. Spec v0.6, density 0.4, no law or constant changes.
 A thin layer over exp018.py (T18), exp015.py (E), exp014.py (W), exp013.py (M) and exp-017's analyze.py (O17).
 
     PY=oracle/.venv/bin/python
@@ -11,6 +11,7 @@ A thin layer over exp018.py (T18), exp015.py (E), exp014.py (W), exp013.py (M) a
     $PY engine/tools/exp019.py run --set long --jobs 4 [--targets 1115]              # 6000 τ, default: result.json
     $PY engine/tools/exp019.py status | selftest
     $PY engine/tools/exp019.py validate                     # CPU: the measurements on exp-015's 1034 and 1007 runs
+    $PY engine/tools/exp019.py exp018 [--density 0.4]       # CPU: A1.2's patch rule on exp-018 (after its analyze)
 
 Detached: nohup caffeinate -i $PY engine/tools/exp019.py run --set main --jobs 4 >/dev/null 2>&1 &
   (runner log runs/exp-019-<set>.stdout, status runs/exp-019-runner.json, engine logs runs/exp-019-logs/).
@@ -20,24 +21,21 @@ Interpretations of the README (decided before any run; the lead may overrule):
   G1  Far, blocks, AR(1) z, composition standard (F0's far type fractions) and "relative" (/ |mean F0|): exp-018's.
   G2  "Without the storage pairs" leaves out the bonds of EVERY storage-capable pair of the chemistry (1102 and 1103
       have two), as O1 and O3 always did. Stock, clusters and C use the README's pair only.
-  G3  O2 without: molecules = connected components of the remaining bonds, bond-weighted mean size over molecules
-      with a far centroid. It has ONE version, as the README says. Stored bonds use up valence, so it can fall with no
-      organisation (O1 and O3 have the both-versions guard against this, exp-018 A1.2; O2 has none). Such a case is
-      flagged (valence_suspect), not filtered. Adding "with": "o2_bw" to ORG_VERSIONS["O2"] would add the guard.
+  G3  O2: molecules = connected components of the bonds counted, bond-weighted mean size over molecules with a far
+      centroid; without the storage pairs and with them. Both must pass with one sign (A1.3): stored bonds that only
+      use up valence shrink the other molecules, and that is not organisation.
   G4  C: neighbours are stored far bonds with midpoints < 5σ apart whose atoms belong to different molecules
       (components of ALL bonds). The random far atoms are counted under the same exclusion. With more stored bonds than
-      far atoms of the scarce type, the reference uses all those atoms, scaled by the number of pairs. The README tests
-      C of F9 alone. C of F0 is reported and flagged when it is ≥ 1.5 too (C_high_without_lock): then the lock is not
-      what makes C large. In a dense stock C falls below 1 by itself, because bonded atoms sit in larger molecules.
+      far atoms of the scarce type, the reference uses all those atoms, scaled by the number of pairs. A1.2: F9's
+      C counts only against F0's. F0 gives no usable C when it has no random pair, or when none of its stored bonds are
+      neighbours in any snapshot (C = 0, whose bootstrap interval [0, 0] is not an error estimate).
   G5  Clusters: the graph of the far stored bonds alone (bonds sharing an atom are linked); sizes in bonds.
   G6  Still rising: mean S of the last 5 blocks > 1.2 x mean S of the 15 blocks (and > 0). A rerun is asked for only if
-      it can make a third chemistry pass (the README's "could change the row"). A chemistry at ≥ 300 whose z is too low
-      BECAUSE it still rises counts too: it is one of "the others" of row 4.
+      it can make a third chemistry pass (A1.5).
   G7  A long run replaces the 3000 τ run for the stock. Organisation counts from either window. Each repeat on seed 2
       has the length of the run it repeats.
-  G8  ≥ 300 with z < 3.5 and not rising is neither row 3 nor row 4. If that decides, no row is given and the lead
-      decides. It can happen: with the AR(1) n_eff at its floor of 2, z ≥ 3.5 needs t ≥ 1368.
-  G9  Row 1: the smoke, exp-015's strict ledger check, config, snapshots, the stored-bond count against the event
+  G8  The stock bar (A1.1) is S ≥ 300 over the 15 blocks and over the last 5, on both seeds. z is reported only.
+  G9  Row 1: the smoke, exp-015's strict ledger check with the closure at 1e-9 kT (A1.4), config, snapshots, the stored-bond count against the event
       histogram, and for a long run the same rows as the main run up to 3000 τ.
   G10 Snapshots kept: every 50 τ from t = 0, every 10 τ in the late windows. exp-013 to exp-018 kept only 1500–3000 τ;
       for those runs the time course is that of the whole box, from the event histogram (exact, every 25 τ).
@@ -80,16 +78,17 @@ PAIRS = {1115: (0, 0), 1103: (1, 1), 1041: (0, 2), 1102: (0, 3), 1095: (6, 6), 1
 README_TABLE = {1115: (1583, (3,), 187, 14271), 1103: (856, (3,), 139, 10094), 1041: (462, (2, 2), 52, 3786),
                 1102: (445, (1, 3), 28, 3725), 1095: (206, (3,), 125, 7150), 1094: (169, (2,), 36, 3281)}
 CHEMS = tuple(PAIRS)                # README order; meet, valences, pair bonds at start, ceiling (per 10⁴ atoms)
-STOCK_MIN = 300.0                   # row 3: S ≥ 300 per 10⁴ far atoms (seed 1 and seed 2)
-STOCK_Z = 3.5                       # row 3: t-based z ≥ 3.5 (seed 1 only)
+STOCK_MIN = 300.0                   # row 3, A1.1: S ≥ 300 per 10⁴ far atoms, full window and last 500 τ (both seeds)
 STOCK_MIN_CHEMS = 3                 # row 3: in ≥ 3 of 6
 ORG_DELTA = 0.02                    # row 2: |[F9 − F0] / F0| ≥ 0.02 (seed 1 and seed 2)
 ORG_Z = 3.8                         # row 2: |z| ≥ 3.8 (seed 1 only)
-C_MIN, C_CI_LOW = 1.5, 1.0          # row 2: C ≥ 1.5 (both seeds) with the CI lower bound > 1 (seed 1 only)
+C_MIN, C_CI_LOW = 1.5, 1.0          # row 2: C ≥ 1.5 (both seeds) with the CI lower bound > 1 (seed 1 only). A1.2: seed 1,
+                                    # F9's CI lower bound above F0's CI upper bound; seed 2, C(F9) > C(F0)
 ORG_VERSIONS = {"O1": {"without": "ends_ex", "with": "ends_in"}, "O3": {"without": "eb_ex", "with": "eb_in"},
-                "O2": {"without": "o2_ex"}}          # every version listed must pass, with one sign (G3)
+                "O2": {"without": "o2_ex", "with": "o2_bw"}}      # both must pass, with one sign (A1.3)
 RISING = 0.20                       # still rising: last-500 τ stock > 20 % above the full-window stock
 R_NEIGH = O17.R_N                   # 5 σ: neighbours for C
+CLOSURE_TOL = 1e-9                  # row 1, A1.4: nominal ledger closure, kT (this experiment only)
 CHAIN_BONDS = 3                     # clusters of ≥ 3 stored bonds are reported as chains
 TP_MAIN = E.TP_MAIN                 # 1500–3000 τ, 15 blocks of 100 τ, last part 500 τ
 TP_LONG = dataclasses.replace(TP_MAIN, late=(4500.0, 6000.0), fine=(5900.0, 6000.0))
@@ -115,9 +114,9 @@ ORG_NAMES = ("O1", "O2", "O3", "C")
 DEFINITIONS = {
     "stock": "10⁴ x far stored-pair bonds / far atoms (all types), per snapshot; S = [F9 − F0], mean of 15 blocks",
     "far": "r ≥ 14.3σ from a vent centre (bond midpoint, atom, or molecule centroid)",
-    "organisation": "[F9 − F0] / |mean F0|; O1, O3 standardised to F0's far type fractions, without / with the bonds of "
-                    "storage-capable pairs; O2 without them (o2_all_bonds: with them, reported only)",
-    "C": "C_different_molecules decides; C_all is exp-018's C",
+    "organisation": "[F9 − F0] / |mean F0|; O1, O3 standardised to F0's far type fractions; O1, O2, O3 without / with "
+                    "the bonds of storage-capable pairs",
+    "C": "different molecules only, F9 against F0 (C_F0); C_all is exp-018's C",
     "clusters": "components of the far stored bonds alone, sizes in bonds; means pooled over the block snapshots",
     "ceiling": "bonds of the pair allowed by valence x type count, per 10⁴ atoms",
     "spec_labels": {a: SPEC for a in ARMS},
@@ -341,9 +340,20 @@ def cmd_status():
 
 
 # ============================================================================ smoke (GPU)
+def ledger19(led):
+    """exp015.ledger15's result with this experiment's closure tolerance (A1.4); every other part as it was."""
+    st = led["strict"]
+    c, li = st["closure_abs_diff"], st["light_abs_diff"]
+    light = bool(li is not None and li <= st["light_tol"])
+    ok = bool(led["ok_exp014"] and light and c is not None and c <= CLOSURE_TOL)
+    return {**led, "ok": ok, "strict": {**st, "closure_tol": CLOSURE_TOL, "ok": bool(light and c is not None
+                                                                                  and c <= CLOSURE_TOL)},
+            "ok_but_for_closure": bool(led["ok_exp014"] and light)}
+
+
 def smoke_eval(r, d, dup, ci):
     """All that is checked on the two copies (CPU; the selftest runs it on exp-018's 0.4 smoke)."""
-    led, h1, h2 = E.ledger15(d, r["state"]), Z.final_hashes(d), Z.final_hashes(dup)
+    led, h1, h2 = ledger19(E.ledger15(d, r["state"])), Z.final_hashes(d), Z.final_hashes(dup)
     errs = check_config(r, d, ignore=("steps",))
     bk = bookkeeping(d, r["state"], ci, START_STEP)
     sps = [Z.engine_sps(x) for x in (d, dup)]
@@ -529,6 +539,7 @@ def summarise_run(job):
     r, ci, tp, rdir, start = job["run"], job["ci"], job["tp"], pathlib.Path(job["rdir"]), START_STEP
     S = E.summarise_run({"rdir": str(rdir), "state": r["state"], "ci": ci, "tp": tp, "start_step": start,
                          "census": False, "rec": None})
+    S["ledger"] = ledger19(S["ledger"])
     S["config_errors"] = (E.check_config if r["id"].startswith("exp-015") else check_config)(r, rdir)
     S["start_facts"] = state_facts(r["state"], ci)
     S["final_facts"] = state_facts(rdir / "final_state", ci)
@@ -585,30 +596,27 @@ def stock(runs, tp):
     return s
 
 
-def org_contrasts(runs, tp, versions=None):
-    with patched(T18, ORG_VERSIONS=versions or ORG_VERSIONS, ORG_Z=ORG_Z):
+def org_contrasts(runs, tp):
+    with patched(T18, ORG_VERSIONS=ORG_VERSIONS, ORG_Z=ORG_Z):
         return T18.org_contrasts(runs, tp)
 
 
 def analyse(run_ids, ci, runs, tp):
     """Everything about one chemistry, seed and window."""
     st, org = stock(runs, tp), org_contrasts(runs, tp)
-    o2all = org_contrasts(runs, tp, {"O2": {"with": "o2_bw"}})["O2"]["with"]
     partner = runs["F9"]["start_facts"]["partner_type"]
     two = sorted(set(ci["pairs"][0]))
     ceil = runs["F9"]["start_facts"]["ceiling_per_1e4"]
     with patched(T18, PARTNER={ci["seed"]: partner}):
         budget = {a: T18.budget(runs[a], ci, tp) for a in ARMS}
     bm = M.bmask(runs["F9"], tp)
-    ex, ox = org["O2"]["without"], o2all
     ea = {a: dict(zip(runs[a]["early"]["t"], runs[a]["early"]["far_per_1e4"])) for a in ARMS}
     tc = [t for t in ea["F9"] if t in ea["F0"]]
     bk = {a: runs[a]["books"] for a in ARMS}
     out = {
         "runs": run_ids, "chem": ci["seed"], "pair": list(ci["pairs"][0]), "window_tau": list(tp.late), "stock": st,
         "organisation": org, "C": runs["F9"]["C"],
-        "o2_all_bonds": ox, "O2_valence_suspect": bool(ex["rel"] <= -ORG_DELTA and not ox["rel"] <= -ORG_DELTA),
-        "C_F0_descriptive": runs["F0"]["C"], "C_high_without_lock": bool((runs["F0"]["C"]["C"] or 0) >= C_MIN),
+        "C_F0": runs["F0"]["C"],
         "clusters": {a: runs[a]["clusters"] for a in ARMS},
         "largest_molecule": {a: {"box": runs[a]["largest_box"], "far_max": int(runs[a]["largest_far"][bm].max()),
                                  "far_mean": float(runs[a]["largest_far"][bm].mean())} for a in ARMS},
@@ -630,7 +638,7 @@ def analyse(run_ids, ci, runs, tp):
         "config_errors": {a: runs[a]["config_errors"] for a in ARMS if runs[a]["config_errors"]},
         "snapshot_errors": {a: runs[a]["snapshot_errors"] for a in ARMS if runs[a]["snapshot_errors"]}}
     # a strict-closure failure while every whole-number count closes is rounding in the float sum, not lost energy
-    out["closure_rounding_only"] = bool(not out["ledger_ok"] and all(bk[a]["ok"] and runs[a]["ledger"]["ok_exp014"]
+    out["closure_rounding_only"] = bool(not out["ledger_ok"] and all(bk[a]["ok"] and runs[a]["ledger"]["ok_but_for_closure"]
                                                                      for a in ARMS))
     out["check_ok"] = bool(out["ledger_ok"] and not out["config_errors"] and not out["snapshot_errors"]
                            and all(out["bookkeeping_ok"].values()))
@@ -647,20 +655,23 @@ def org_test(q):
             "fires": bool(size and all(abs(x) >= ORG_Z for x in z.values()))}
 
 
-def patch_test(q):
-    c, lo = q["C"], q["ci95"][0]
-    big = c is not None and c >= C_MIN
-    return {"C": c, "ci95": q["ci95"], "sign": 1, "repeat_ok": bool(big),
-            "fires": bool(big and lo is not None and lo > C_CI_LOW)}
+def patch_test(q, q0):
+    """Row 2, C of F9 (q) against C of F0 (q0), A1.2. Without a usable C in F0 (G4) it never fires or repeats."""
+    c, c0, lo, hi0 = q["C"], q0["C"], q["ci95"][0], q0["ci95"][1]
+    big, control = bool(c is not None and c >= C_MIN), bool(c0 is not None and c0 > 0 and hi0 is not None)
+    return {"C": c, "ci95": q["ci95"], "C_F0": c0, "ci95_F0": q0["ci95"], "F0_usable": control, "sign": 1,
+            "repeat_ok": bool(big and control and c > c0),
+            "fires": bool(big and control and lo is not None and lo > C_CI_LOW and lo > hi0)}
 
 
 def stock_test(s):
-    return {"S": s["S"], "z": s["z"], "reaches": bool(s["S"] >= STOCK_MIN), "repeat_ok": bool(s["S"] >= STOCK_MIN),
-            "fires": bool(s["S"] >= STOCK_MIN and s["z"] >= STOCK_Z), "still_rising": bool(s["still_rising"])}
+    ok = bool(s["S"] >= STOCK_MIN and s["last500"] >= STOCK_MIN)          # A1.1, the same on both seeds
+    return {"S": s["S"], "last500": s["last500"], "z_reported_only": s["z"], "fires": ok, "repeat_ok": ok,
+            "still_rising": bool(s["still_rising"])}
 
 
 def tests_for(per):
-    return {"stock": stock_test(per["stock"]), "C": patch_test(per["C"]),
+    return {"stock": stock_test(per["stock"]), "C": patch_test(per["C"], per["C_F0"]),
             **{m: org_test(per["organisation"][m]) for m in ORG_VERSIONS}}
 
 
@@ -686,7 +697,7 @@ def decide(check_ok, seed1, seed2):
         elif s["still_rising"] and k[1] == "main":
             state[k] = "still rising"
         else:
-            state[k] = "≥ 300 but z too low" if s["reaches"] else "below 300"
+            state[k] = "below 300" if s["S"] < STOCK_MIN else "below 300 in the last 500 τ"
     of = lambda *names: [k for k, v in state.items() if v in names]
     holds, open_ = of("holds"), of("seed 2 missing")
     need, n = STOCK_MIN_CHEMS, len(holds) + len(open_)
@@ -704,8 +715,6 @@ def decide(check_ok, seed1, seed2):
     elif n + len(of("still rising")) >= need:
         d.update(long_needed=[(c, "long") for c, _ in of("still rising")],
                  why="still rising, and could change the row: rerun to 6000 τ")
-    elif n + len(of("still rising", "≥ 300 but z too low")) >= need:
-        d["why"] = "≥ 300 in enough chemistries but z < 3.5: neither row 3 nor row 4 (G8); the lead decides"
     else:
         d.update(row=4, rising_but_cannot_change_the_row=of("still rising"))
     if d["row"]:
@@ -774,7 +783,7 @@ def cmd_analyze(out_dir=None, jobs=4, root=None):
         dec["stock_state"] = {nm(k): v for k, v in dec["stock_state"].items()}
     s = lambda d: {nm(k): v for k, v in d.items()}
     doc = {"id": EXP_ID, "created": X.now_iso(), "analysis_git_commit": X.git_commit(), "definitions": DEFINITIONS,
-           "constants": {k: globals()[k] for k in ("STOCK_MIN", "STOCK_Z", "STOCK_MIN_CHEMS", "ORG_DELTA", "ORG_Z",
+           "constants": {k: globals()[k] for k in ("STOCK_MIN", "CLOSURE_TOL", "STOCK_MIN_CHEMS", "ORG_DELTA", "ORG_Z",
                                                    "ORG_VERSIONS", "C_MIN", "C_CI_LOW", "RISING", "R_NEIGH", "R_FAR")}
            | {"late_windows": {w: list(tp.late) for w, (_, tp) in WINDOWS.items()}},
            "decision": dec, "checks": {**checks, "ok": ok}, "seed2": {"needed": dec["seed2_needed"]},
@@ -794,10 +803,10 @@ def print_line(name, v):
     o, s, c, g = v["organisation"], v["stock"], v["C"], v["clusters"]["F9"]
     r = lambda x: "None" if x is None else f"{x:.2f}"
     print(f"{name}: S {s['S']:.1f} ± {s['se']:.1f} (z {s['z']:.1f}), last 500 τ x{r(s['last500_over_full'])}, "
-          f"{100 * v['ceiling']['S_share']:.1f}% of the ceiling | O1 {f(o['O1'])} O3 {f(o['O3'])} (without/with) | O2 "
-          f"without {f(o['O2'])}, all bonds {f({'x': v['o2_all_bonds']})}{' VALENCE?' if v['O2_valence_suspect'] else ''} | "
+          f"{100 * v['ceiling']['S_share']:.1f}% of the ceiling | O1 {f(o['O1'])} O3 {f(o['O3'])} O2 "
+          f"{f(o['O2'])} (without/with) | "
           f"C {r(c['C'])} [{r(c['ci95'][0])}, {r(c['ci95'][1])}], same molecule included {r(c['C_all'])}, F0 "
-          f"{r(v['C_F0_descriptive']['C'])} | clusters: mean "
+          f"{r(v['C_F0']['C'])} [{r(v['C_F0']['ci95'][0])}, {r(v['C_F0']['ci95'][1])}] | clusters: mean "
           f"{r(g['mean_bonds'])}, largest {g['largest']}, ≥ 3 bonds {r(g['share_of_bonds_in_chains'])} | largest far "
           f"molecule {v['largest_molecule']['F9']['far_max']} (F0 {v['largest_molecule']['F0']['far_max']})"
           f"{'' if v['check_ok'] else '  CHECK FAILS'}")
@@ -822,16 +831,56 @@ def cmd_validate(chems=(1034, 1007), jobs=4):
                 "S (exp-018 code)": abs(v["stock"]["S"] - T18.stock(runs, TP_MAIN)["S"]),
                 "O1, O3 (exp-018 code)": max(abs(v["organisation"][m][q]["rel"] - o18[m][q]["rel"]) for m in ("O1", "O3")
                                              for q in ("without", "with")),
-                "O2 all bonds (exp-018 code)": abs(v["o2_all_bonds"]["rel"] - o18["O2"]["all"]["rel"]),
+                "O2 all bonds (exp-018 code)": abs(v["organisation"]["O2"]["with"]["rel"] - o18["O2"]["all"]["rel"]),
                 "C, same molecule included (exp-017 code)": max(abs(v["C"]["C_all"] - c18["C"]), *(
                     abs(a - b) for a, b in zip(v["C"]["C_all_ci95"], c18["ci95"])))}
         ok &= v["check_ok"] and max(diff.values()) < 1e-9
         print_line(str(c), v)
-        keep = ("ceiling", "clusters", "C", "C_F0_descriptive", "largest_molecule", "start_state", "time_course")
+        keep = ("ceiling", "clusters", "C", "C_F0", "largest_molecule", "start_state", "time_course")
         print(json.dumps(M.strip({"differences": diff, "checks_ok": v["check_ok"], **{k: v[k] for k in keep}}),
                          default=float))
     print(f"validate: {'all unchanged measurements reproduce' if ok else 'DIFFERENCES'}, {time.time() - t0:.1f}s")
     return ok
+
+
+# ============================================================================ A1.2's patch rule for exp-018 (CPU)
+def patches18(chem, rho, seed, root=None):
+    """exp-018's own C (its README: same molecule included) of F9 and F0 at one density, and the rule on them."""
+    ci = E.ci15(chem)
+    q = {a: T18.patches(pathlib.Path(root or RUNS) / T18.arm_run(a, chem, rho, seed)["id"], ci) for a in ARMS}
+    return {**q, "test": patch_test(q["F9"], q["F0"])}
+
+
+def decide18(doc, c1, c2):
+    """exp-018's rows from its result.json with the C tests replaced: c1, c2 = {"1007@0.2": patch_test(...)}."""
+    def tests(old, new):
+        assert set(old) == set(new), (sorted(old), sorted(new))
+        key = lambda k: (int(k.split("@")[0]), float(k.split("@")[1]))
+        return {key(k): {**t, "C": new[k]} for k, t in old.items()}
+    if doc["missing"]:
+        return {"row": None, "why": f"incomplete: missing {doc['missing']}", "seed2_needed": []}
+    gels = [(int(k.split("@")[0]), float(k.split("@")[1])) for k, v in doc["start_states"].items() if v["gel"]]
+    return T18.decide(doc["checks"]["ok"], tests(doc["tests_seed1"], c1), tests(doc["tests_seed2"], c2), gels)
+
+
+def cmd_exp018(density=None):
+    """Without --density: exp-018's decision under its rule change, from its result.json. It refuses to look at the new
+    densities before that file exists. --density 0.4: the rule on the reused exp-015 runs (no decision)."""
+    if density is not None and density != T18.RHO_REF:
+        raise SystemExit("--density is for the reused runs (0.4) only")
+    if density is not None:
+        out = {f"{T18.key(c, density)} s{s}": patches18(c, density, s) for s in (1, 2) for c in T18.CHEMS}
+    else:
+        p = T18.EXP_DIR / "result.json"
+        if not p.exists():
+            raise SystemExit(f"{p} missing: run exp018.py analyze first")
+        doc = json.loads(p.read_text())
+        got = {s: {k: patches18(int(k.split("@")[0]), float(k.split("@")[1]), s) for k in doc[f"tests_seed{s}"]}
+               for s in (1, 2)}
+        out = {"patches_seed1": got[1], "patches_seed2": got[2], "decision_before": doc["decision"],
+               "decision": decide18(doc, *({k: v["test"] for k, v in got[s].items()} for s in (1, 2)))}
+    print(json.dumps(M.strip(out), indent=1, default=float))
+    return True
 
 
 # ============================================================================ selftest (CPU)
@@ -839,7 +888,7 @@ def world(rng, kind, n_frames=15, L=100.0):
     """Frames (pos, bonds) of 4000 atoms: 0 = storing type, 1 = the other; stored pair 0–0. 100 of the 300 'snake' atoms
     carry an ordinary 0–1 bond, 500 ordinary 1–1 dimers and 60 stored dimers are scattered. kind adds stored bonds:
     'base' none; 'chain' one chain through the 300 snake atoms, which are packed on a grid (also in 'base');
-    'gather' 300 separate dimers inside three discs; 'spread' 300 separate dimers anywhere."""
+    'gather' 300 separate dimers inside three discs; 'spread' 300 separate dimers anywhere; 'few' = 'base' unpacked."""
     N, ty = 4000, np.repeat([0, 1], [2000, 2000])
     pairs = [(k, 2000 + k // 3) for k in range(0, 300, 3)]                            # 0–1
     pairs += [(2200 + 2 * k, 2201 + 2 * k) for k in range(500)] + [(300 + 2 * k, 301 + 2 * k) for k in range(60)]
@@ -873,7 +922,8 @@ def world(rng, kind, n_frames=15, L=100.0):
 
 
 def synth(rng, s9=0.12, s0=0.02, trend=None, o2=None):
-    """Synthetic summaries of the two arms (exp-018's generator): S = 10⁴ (s9 − s0) / 3. trend: S added at time t."""
+    """Synthetic summaries of the two arms (exp-018's generator): S = 10⁴ (s9 − s0) / 3. trend: S added at time t.
+    o2: {arm: (block values without, with the stored bonds)}."""
     runs, _ = T18.synth_pair(rng, s9, s0)
     if trend:
         runs["F9"]["pair_far"] = np.asarray(runs["F9"]["pair_far"]) + 0.3 * np.array([trend(t) for t in runs["F9"]["t"]]
@@ -881,7 +931,8 @@ def synth(rng, s9=0.12, s0=0.02, trend=None, o2=None):
     for a in ARMS:
         n = len(runs[a]["t"])
         block = np.clip(M.block_index(runs[a]["t"], TP_MAIN), 0, None)
-        runs[a]["o2_ex"] = 3.0 + 0.001 * rng.standard_normal(n) if o2 is None else np.asarray(o2[a])[block]
+        for v, k in enumerate(("o2_ex", "o2_bw")):
+            runs[a][k] = 3.0 + 0.001 * rng.standard_normal(n) if o2 is None else np.asarray(o2[a][v])[block]
     return runs
 
 
@@ -926,17 +977,18 @@ def cmd_selftest():
     check("clusters: a chain of 5, a star of 3, a single bond", sorted(cluster_sizes(
         np.array([1, 2, 3, 4, 5, 10, 10, 10, 20]), np.array([2, 3, 4, 5, 6, 11, 12, 13, 21]))) == [1, 3, 5])
     # --- worlds: chain, gathering, spread
-    W_ = {k: world(np.random.default_rng(5), k) for k in ("base", "chain", "gather", "spread")}
+    W_ = {k: world(np.random.default_rng(5), k) for k in ("base", "few", "chain", "gather", "spread")}
     pr = {k: patch_ratio(f, ty, L, vc, (0, 0), 0) for k, (f, ty, L, vc) in W_.items()}
     o2f = lambda k, ex: [C12.o2_snapshot(p, without_pairs(b, W_[k][1], [(0, 0)]) if ex else b, W_[k][2], W_[k][3])["far"][
         "bond_weighted"] for p, b in W_[k][0]]
     ex, al = {k: o2f(k, True) for k in W_}, {k: o2f(k, False) for k in W_}
-    check("C: stored bonds spread at random give 1", abs(pr["spread"]["C"] - 1) < 0.15 and not patch_test(pr["spread"])["fires"],
+    check("C: stored bonds spread at random give 1", abs(pr["spread"]["C"] - 1) < 0.15 and not patch_test(pr["spread"], pr["few"])["fires"],
           f"{pr['spread']['C']:.2f} {np.round(pr['spread']['ci95'], 2)}")
     check("C: one long chain has many stored neighbours (exp-018's C fires) but none in other molecules: does not fire",
-          pr["chain"]["C_all"] >= C_MIN and pr["chain"]["C_all_ci95"][0] > 1 and not patch_test(pr["chain"])["fires"]
+          pr["chain"]["C_all"] >= C_MIN and pr["chain"]["C_all_ci95"][0] > 1 and not patch_test(pr["chain"], pr["base"])["fires"]
           and pr["chain"]["C"] < 1.2, f"all {pr['chain']['C_all']:.1f}, different molecules {pr['chain']['C']:.2f}")
-    check("C: a gathering of separate molecules fires", patch_test(pr["gather"])["fires"], f"{pr['gather']['C']:.1f}")
+    check("C: a gathering of separate molecules fires; the same gathering without the lock stops it", patch_test(pr["gather"], pr["few"])["fires"]
+          and not patch_test(pr["gather"], pr["gather"])["fires"], f"{pr['gather']['C']:.1f}")
     check("O2 without the stored bonds: the chain changes nothing; with all bonds it is many times larger",
           np.allclose(ex["chain"], ex["base"], rtol=0, atol=1e-12) and min(al["chain"]) > 5 * max(al["base"]),
           f"without {np.mean(ex['chain']):.2f} (base {np.mean(ex['base']):.2f}), all {np.mean(al['chain']):.1f}")
@@ -957,8 +1009,8 @@ def cmd_selftest():
     check("C: more stored bonds than reference atoms still gives a value (scaled), near 1 for spread bonds",
           many["reference_smaller_than_stock"] and abs(many["C"] - 1) < 0.25, f"{many['C']:.2f}")
     none = patch_ratio([(p, without_pairs(b, ty, [(0, 0)])) for p, b in f], ty, L, vc, (0, 0), 0)
-    check("C: no stored bonds gives None and never fires", none["C"] is None and not patch_test(none)["fires"]
-          and not patch_test(none)["repeat_ok"])
+    check("C: no stored bonds gives None and never fires", none["C"] is None and not patch_test(none, pr["few"])["fires"]
+          and not patch_test(none, pr["few"])["repeat_ok"])
     # --- the measurements on a real run (exp-015's 1007), also with another window
     ci7, r7 = E.ci15(1007), E.arm_run("F9", 1007)
     d7 = RUNS / r7["id"]
@@ -988,9 +1040,10 @@ def cmd_selftest():
     check("stock: 250 with the last 500 τ 24 % higher is still rising; 16 % is not", s["still_rising"]
           and not up(250, 0.08)["still_rising"] and abs(s["S"] - 250) < 2 and not stock_test(s)["fires"],
           f"{s['last500_over_full']:.2f}")
-    s = up(1000, 0.05)
-    check("a stock of 1000 that drifts by 7 % fails z ≥ 3.5, because n_eff is at its floor (G8)",
-          s["z"] < STOCK_Z and s["n_eff"] == 2.0 and stock_test(s)["reaches"] and not stock_test(s)["fires"],
+    s, down = up(1000, 0.05), up(320, -0.06)
+    check("A1.1: a stock of 1000 with a slow drift passes although its z is below 3.5; 320 that ends at 290 does not pass",
+          s["z"] < 3.5 and s["n_eff"] == 2.0 and stock_test(s)["fires"] and not s["still_rising"]
+          and abs(down["S"] - 320) < 2 and down["last500"] < 300 and not stock_test(down)["fires"],
           f"z {s['z']:.1f}, uncorrected {s['z_uncorrected']:.1f}, S/SE {s['S'] / s['se']:.0f}")
     # --- organisation rules
     V = lambda r1, z1, r2, z2: {"without": {"rel": r1, "z": z1}, "with": {"rel": r2, "z": z2}}
@@ -1000,21 +1053,36 @@ def cmd_selftest():
           and org_test(V(-.05, -1, -.05, -1))["repeat_ok"])
     big = T18.synth_pair(rng, 0.50, 0.02, take_valence=True)[0]
     for a in ARMS:
-        big[a]["o2_ex"] = big[a]["o2_bw"]
+        big[a]["o2_ex"] = np.asarray(big[a]["o2_bw"]) * (0.9 if a == "F9" else 1.0)
     o = org_contrasts(big, tp)
-    check("a stock that only takes valence lowers O1 and O3 without the storage pairs, and does not fire",
-          o["O1"]["without"]["rel"] < -ORG_DELTA and not any(org_test(o[m])["fires"] for m in ("O1", "O3")))
-    check("O2 has only the version without the storage pairs", list(ORG_VERSIONS["O2"].values()) == ["o2_ex"]
-          and org_test({"without": {"rel": -.05, "z": -9.}})["fires"])
+    check("a stock that only takes valence lowers O1 and O2 without the storage pairs, and none of O1–O3 fires (A1.3)",
+          all(o[m]["without"]["rel"] < -ORG_DELTA for m in ("O1", "O2")) and o["O2"]["without"]["z"] < -ORG_Z
+          and not any(org_test(o[m])["fires"] for m in ORG_VERSIONS))
+    check("O1, O2 and O3 each have both versions; O2 up by 5 % in both fires", all(
+        set(v) == {"without", "with"} for v in ORG_VERSIONS.values()) and org_test(V(.05, 9, .05, 9))["fires"])
+    P_ = lambda c, lo, hi: {"C": c, "ci95": [lo, hi]}
+    c34, no = P_(1.65, 1.38, 1.92), P_(None, None, None)
+    check("A1.2: 1034's numbers, 1.60 [1.52, 1.68] against 1.65 [1.38, 1.92] in F0, do not fire and do not repeat",
+          not patch_test(P_(1.60, 1.52, 1.68), c34)["fires"] and not patch_test(P_(1.60, 1.52, 1.68), c34)["repeat_ok"])
+    check("A1.2: seed 1 needs F9's lower bound above F0's upper bound; seed 2 needs C ≥ 1.5 and more than F0",
+          patch_test(P_(2.2, 1.93, 2.5), c34)["fires"] and not patch_test(P_(2.2, 1.91, 2.5), c34)["fires"]
+          and patch_test(P_(1.7, .5, 3), c34)["repeat_ok"] and not patch_test(P_(1.49, 1.2, 2), P_(1., .9, 1.1))["repeat_ok"]
+          and patch_test(P_(1.5, 1.2, 2), P_(1., .9, 1.1))["fires"] and not patch_test(P_(1.5, .99, 2), P_(.5, .4, .6))["fires"])
+    check("A1.2: no C in F0, or no neighbouring stored bonds there (C = 0), and C does not decide",
+          not any(patch_test(P_(3, 2, 4), x)[y] for x in (no, P_(0., 0., 0.)) for y in ("fires", "repeat_ok")))
+    led = lambda c, li=0.0, base=True: ledger19({"ok": False, "ok_exp014": base, "strict": {
+        "closure_abs_diff": c, "light_abs_diff": li, "light_tol": 0.0, "closure_tol": 2e-11, "ok": False}})["ok"]
+    check("A1.4: closure 5e-10 kT passes, 2e-9 fails; a light-line error, a failed base check or no closure still fail; "
+          "exp-015's own tolerance is untouched", led(5e-10) and not led(2e-9) and not led(0.0, 1e-12)
+          and not led(0.0, base=False) and not led(None) and E.CLOSURE_TOL == 2e-11)
     # --- the worlds through the rows
-    per = lambda k, runs: {"stock": stock(runs, tp), "organisation": org_contrasts(runs, tp), "C": pr[k]}
+    per = lambda k, runs: {"stock": stock(runs, tp), "organisation": org_contrasts(runs, tp), "C": pr[k], "C_F0": pr["base" if k == "chain" else "few"]}
     calm = tests_for(per("spread", synth(rng, 0.03)))
-    chain = tests_for(per("chain", synth(rng, o2={"F9": ex["chain"], "F0": ex["base"]})))
+    chain = tests_for(per("chain", synth(rng, o2={"F9": (ex["chain"], al["chain"]), "F0": (ex["base"], al["base"])})))
     gather = tests_for(per("gather", synth(rng)))
-    allb = tests_for(per("chain", synth(rng, o2={"F9": np.array(al["chain"]) + rng.random(15), "F0": al["base"]})))
     check("calm world: nothing fires", not any(calm[m]["fires"] for m in ORG_NAMES + ("stock",)))
-    check("chain world: the stock fires, no organisation test does (O2 with all bonds would)", chain["stock"]["fires"]
-          and not any(chain[m]["fires"] for m in ORG_NAMES) and allb["O2"]["fires"])
+    check("chain world: the stock fires, no organisation test does, though O2 with all bonds is far up",
+          chain["stock"]["fires"] and not any(chain[m]["fires"] for m in ORG_NAMES) and chain["O2"]["rel"]["with"] > 5)
     six = lambda *t: {(c, "main"): (t[n] if n < len(t) else calm) for n, c in enumerate(CHEMS)}
     k3 = [(c, "main") for c in sorted(CHEMS[:3])]
     d = decide(True, six(chain, chain, chain), {})
@@ -1026,8 +1094,8 @@ def cmd_selftest():
           and decide(True, six(gather), {g: calm})["row"] == 4)
 
     # --- rows on constructed tests
-    def T(S=10.0, z=9.0, rising=False, **org):
-        t = {"stock": stock_test({"S": S, "z": z, "still_rising": rising}),
+    def T(S=10.0, last=None, rising=False, **org):
+        t = {"stock": stock_test({"S": S, "last500": S if last is None else last, "z": 0.1, "still_rising": rising}),
              **{m: {"fires": False, "repeat_ok": False, "sign": 0} for m in ORG_NAMES}}
         for m, v in org.items():
             t[m] = {"fires": True, "repeat_ok": True, "sign": v}
@@ -1038,11 +1106,13 @@ def cmd_selftest():
     check("row 1: a failed check comes before everything", decide(False, six(T(O1=1)), {m_(0): T(O1=1)})["row"] == 1)
     check("row 4: nothing reaches 300; two of six do", decide(True, six(), {})["row"] == 4
           and decide(True, six(hi, hi), {})["row"] == 4 and decide(True, six(hi, hi), {})["seed2_needed"] == [])
-    check("row 3: three pass → seed 2; all repeat → 3; one below 300 on seed 2 → 4; 299 or z 3.4 does not pass",
+    check("row 3: three pass → seed 2; all repeat → 3; one below 300 on seed 2 → 4; 299, or 299 "
+          "in the last 500 τ, does not pass; a low z does not matter",
           len(decide(True, six(hi, hi, hi), {})["seed2_needed"]) == 3
-          and decide(True, six(hi, hi, hi), {m_(n): T(300, 0.1) for n in range(3)})["row"] == 3
+          and decide(True, six(hi, hi, hi), {m_(n): T(300) for n in range(3)})["row"] == 3
           and decide(True, six(hi, hi, hi), {m_(0): hi, m_(1): hi, m_(2): T(299)})["row"] == 4
-          and not T(299)["stock"]["fires"] and not T(400, 3.4)["stock"]["fires"])
+          and not T(299)["stock"]["fires"] and not T(400, 299)["stock"]["fires"]
+          and decide(True, six(hi, hi, hi), {m_(0): hi, m_(1): hi, m_(2): T(400, 299)})["row"] == 4)
     d = decide(True, six(hi, hi, ri), {})
     L_ = (CHEMS[2], "long")
     check("steady state: 250 and still rising next to two that pass asks for the long run, not row 4",
@@ -1059,10 +1129,9 @@ def cmd_selftest():
     check("three rising chemistries all get the long run", len(decide(True, six(ri, ri, ri), {})["long_needed"]) == 3)
     d = decide(True, six(hi, hi, hi, ri), {m_(0): hi, m_(1): hi, m_(2): lo})
     check("a stock that fails its repeat makes a rising chemistry count again: long run", d["long_needed"] == [(CHEMS[3], "long")])
-    zl = T(900, 2.2)
-    check("≥ 300 with z too low in enough chemistries: no row, the lead decides (G8); still rising there: long run",
-          decide(True, six(hi, hi, zl), {})["row"] is None and "lead decides" in decide(True, six(hi, hi, zl), {})["why"]
-          and decide(True, six(hi, hi, T(900, 2.2, True)), {})["long_needed"] == [L_])
+    d = decide(True, six(hi, hi, T(320, 290)), {})
+    check("a stock that falls below 300 at the end gives row 4 with two others, and says why",
+          d["row"] == 4 and d["stock_state"][m_(2)] == "below 300 in the last 500 τ")
     o1, neg = T(O1=1), T(O1=-1)
     check("row 2 before row 3; the other sign or another metric on seed 2 does not count; an open organisation repeat "
           "comes before any long run", decide(True, six(T(400, O1=1), hi, hi), {m_(0): T(400, O1=1)})["row"] == 2
@@ -1071,6 +1140,30 @@ def cmd_selftest():
           and decide(True, six(o1, hi, hi, ri), {})["long_needed"] == [])
     check("an effect in a long run is repeated by a long seed-2 run", decide(True, {**six(hi, hi, ri), L_: T(O2=1)}, {})[
         "seed2_needed"] == [L_] and decide(True, {**six(hi, hi, ri), L_: T(O2=1)}, {L_: T(O2=1)})["row"] == 2)
+    # --- the patch rule for exp-018: exp-015's runs at 0.4, and its rows on a constructed result
+    q, q2 = patches18(1007, 0.4, 1), patches18(1016, 0.4, 1)
+    check("exp-018 rule at 0.4: C of F9 = exp-018's own; 1007 does not fire; 1016's F0 has no neighbouring stored bonds",
+          q["F9"]["C"] == q17["C"] and q["test"]["F0_usable"] and not q["test"]["fires"] and q2["F0"]["C"] == 0
+          and not q2["test"]["F0_usable"], f"{q['F9']['C']:.2f} against {q['F0']['C']:.2f}")
+    k18 = [T18.key(c, d) for c in T18.CHEMS for d in T18.RHO_NEW]
+    off, yes = patch_test(P_(1.6, 1.52, 1.68), c34), patch_test(P_(2.2, 2.0, 2.5), c34)
+    zero = {"stock": {"fires": False, "repeat_ok": False}, **{m: {"fires": False, "repeat_ok": False, "sign": 0}
+                                                              for m in ORG_NAMES}}
+    doc = {"missing": [], "checks": {"ok": True}, "start_states": {k18[0]: {"gel": False}}, "tests_seed2": {},
+           "tests_seed1": {k: {**zero, "C": {"fires": True, "repeat_ok": True, "sign": 1}} for k in k18}}
+    one = {k: yes if k == "1016@0.8" else off for k in k18}
+    doc2 = {**doc, "tests_seed2": {"1016@0.8": zero}}
+    check("exp-018 rows with the new C: old C alone → 4; one real gathering → its seed 2, then row 2; incomplete → no row",
+          decide18(doc, {k: off for k in k18}, {})["row"] == 4 and decide18(doc, one, {})["seed2_needed"] == [(1016, 0.8)]
+          and decide18(doc2, one, {"1016@0.8": yes})["row"] == 2 and decide18(doc2, one, {"1016@0.8": off})["row"] == 4
+          and decide18({**doc, "missing": ["x"]}, one, {})["row"] is None)
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    try:
+        with patched(T18, EXP_DIR=tmp):
+            check("exp-018 rule refuses the new densities before exp-018's result.json exists",
+                  E._raises(cmd_exp018) and E._raises(lambda: cmd_exp018(0.8)))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     # --- plans, commands, targets
     pm, p2, pl = plan("main"), plan("seed2", [(1115, "main"), (1103, "long")]), plan("long", [(1115, "main")])
     check("plans: main 12 x 3000 τ, seed 2 = 2 per target at the target's length, long 2 x 6000 τ; ids unique",
@@ -1187,6 +1280,7 @@ def main():
     sub.add_parser("selftest")
     p = sub.add_parser("validate")
     p.add_argument("--jobs", type=int, default=4)
+    sub.add_parser("exp018").add_argument("--density", type=float, default=None)
     p = sub.add_parser("analyze")
     p.add_argument("--out")
     p.add_argument("--jobs", type=int, default=4)
@@ -1202,6 +1296,8 @@ def main():
         ok = True
     elif a.cmd == "selftest":
         ok = cmd_selftest()
+    elif a.cmd == "exp018":
+        ok = cmd_exp018(a.density)
     elif a.cmd == "validate":
         ok = cmd_validate(jobs=a.jobs)
     else:
