@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T16:52:00-05:00",
+ "updated": "2026-12-21T17:59:00-05:00",
  "current_focus": "Spec v0.6 adopted: the catalysis cap and light go in together. Light supplies energy, the cap lets it be kept; without light none of the three storing chemistries stores (exp-016). The stock is still small (18-56 bonds per 10,000 atoms) and nothing organises around it (exp-017, blind test). Next: does a denser or thinner world store more (exp-018)?",
  "milestones": [
   {
@@ -96,12 +96,12 @@
    "id": "B11",
    "name": "Larger stock: density (exp-018)",
    "status": "active",
-   "note": "Start states at density 0.2 and 0.8 running since 16:50; then smoke and the 12-run main set"
+   "note": "PAUSED by the owner at 17:59. Main set frozen: first 4 of 12 runs about 88% done, no result looked at"
   }
  ],
  "next_steps": [
-  "exp-018: start states, pilot report and smoke, then the main set (12 runs, about 3 h)",
-  "If density is not the lever: composition (abundant, unsaturated storing partners)",
+  "Paused. On resume: finish the exp-018 main set (about 2.5 h left)",
+  "exp-019: six drawn chemistries with many free partners (preregistered, tool ready)",
   "Larger world and day/night only once the stock is larger"
  ],
  "alerts": [
