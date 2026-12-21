@@ -1,7 +1,7 @@
 # ADR-0024: Light — excitation exchanges energy with a hot radiation bath everywhere (spec v0.5) — PROPOSED
 
 - **Date:** 2026-12-21.
-- **Status:** proposed. It is pending an Ember design review, the oracle and engine tests, and a Track B test (exp-014).
+- **Status:** proposed. The Ember design review is done (docs/reviews/2026-12-21-adr-0024.md): **agree with changes**, R1–R8, applied below. The law is pending the oracle and engine tests and a Track B test (exp-014).
 - **Evidence that a law is needed (ADR-0005):**
   - **exp-013 (row 5):** kinetic locks work bond by bond in drawn chemistry. Far S(100) is 0.33–0.78, against 0 unlocked. But 0/6 chemistries store.
     - Only 1–4% of far atoms are energised, so coupled Forms are rare: 4–63 per 1500 τ.
@@ -48,6 +48,35 @@ It adds **one constant, T_L**. We set it equal to the existing vent temperature,
   So an isolated excited atom now relaxes radiatively in about 0.5 τ, against 100–400 τ at T = 1. **Storage therefore has to be in locked bonds**, which is exactly what ADR-0023 provides. A coupled Form at the cold T(midpoint) turns a short-lived excitation into a locked bond lasting about 100 τ or more.
 - This prediction can fail. The locks may load everywhere and simply freeze the world into a new steady state with no organisation. That would still be a clean map entry.
 
+## Review changes (Ember, R1–R8, applied)
+- **R1. Flip at T_L only.** Proposal symmetry is unchanged: same purposes XORDER, XKIND, XPICK and XACCEPT (§10.1), same coin, same rate.
+  - Light heat Q_L is booked with the same sign convention as §8.2. Q_L > 0 means energy absorbed by the system: positive on a Flip up, negative on a Flip down.
+  - Its entropy term is −Q_L/T_L.
+- **R2. Nesting.** Light off means that acceptance and booking use T(x_b) per atom, exactly as in v0.4.
+  - The light line is then empty, and flip heat goes to the v0.4 class lines. So the state hashes **and** the accumulators match v0.4 bit for bit.
+  - The GPU nesting hash is tested for light off against v0.4. A separate test checks light on with T_L = 1 and no vents, which is equilibrium at a single temperature.
+- **R3. Ledger loop test.** A closed cycle (Flip up at T_L → coupled Form at T(midpoint) → plain Break → motion) must satisfy U_total(t) − U_total(0) − Q_L − Q_chem − Q_move − R = 0 to 10⁻⁹.
+- **R4. Power for exp-014 (radiative race).**
+  - An excited atom now relaxes radiatively at about 1.8 per τ. A coupled Form proceeds at about 0.05·f_valid per τ (G‡ ≥ 7 at T = 1). So a single excitation is used chemically only about 1% of the time.
+  - But the **rate** of coupled Forms is (excited atoms) × (coupled rate per excited atom). The second factor is unchanged, so the rate rises with the excited fraction: 9–27% with light, against 1–4% far today, which is about 5–15×.
+  - exp-013's largest excess was about 4 bonds, so we expect roughly 20–60, above the 10-bond floor.
+  - exp-014 keeps exp-013's floors unchanged (10 bonds and 5% relative, plus the AR(1)-corrected z as a screen).
+- **R5. Required measurements:**
+  - Flip up and down counts at T_L;
+  - far excited fraction per type against 1/(1 + e^{E*/T_L});
+  - far coupled-Form count and branching;
+  - primary-pair S(100) at G₁ = 9 and 0;
+  - Λ̂ at coupled events;
+  - Σ_env split into light and chemistry.
+
+  Without the branching data a null result cannot be interpreted.
+- **R6.** The organisation decision metrics O1/O3 exclude storage-capable bonds, as in exp-013 R1.
+- **R7. Ledger scale.** Gross flip traffic is about 1.8 events per atom per τ at E* ≈ 5. The accumulators hold *net* sums, and net light uptake is bounded by what chemistry stores and dissipates.
+  - The int64 fixed point (§10.4, quantum 2⁻³², range ±2³¹ kT) has room for net |Q_L| up to about 2·10⁹ kT. A 10⁴-atom, 3000 τ run cannot reach that unless it dissipates more than 70 kT per atom per τ.
+  - The engine asserts no overflow anyway.
+- **R8. The cold arm is driven too.** With light on, a T_v = 1 world (no vents) is still driven, by T_L ≠ T. So exp-014's comparison is **light on against light off**, with G₁ = 9 against 0 (difference of differences). The equilibrium check is the light-off arm, or light on at T_L = 1.
+- **Acknowledged:** at T_L = 3 the drawn E\* range (3–7) gives a stationary excited fraction of 27% down to 9%. That spread comes from the drawn chemistry, not from tuning.
+
 ## Options considered and not chosen
 - **(a) Measure organisation at the vent rim, with no law change.** This is cheap, but:
   - exp-003 found no outcome-class change in 120/120 chemistries;
@@ -68,7 +97,8 @@ It adds **one constant, T_L**. We set it equal to the existing vent temperature,
    - in a dilute gas the stationary excited fraction matches 1/(1 + e^{E*/T_L}) per type;
    - Σ_env ≥ 0 in light-on runs.
 2. **Engine:** port the change and pass the GPU nesting hashes and the ledger tests.
-3. **exp-014 (Track B, preregistered separately):**
+3. **Tests from the review:** the R2 nesting and R3 ledger-loop tests, the R7 overflow assertion, and the R5 measurement outputs.
+4. **exp-014 (Track B, preregistered separately):**
    - Use the exp-013 chemistries, plus fresh drawn seeds.
    - Arms: light on versus off, crossed with G₁ = 9 versus 0.
    - Question: with the drive everywhere, does drawn chemistry hold a locked-bond excess, and does the bulk organise?
