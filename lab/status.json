@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-21T01:00:00-0500",
- "current_focus": "exp-013 done, row 5: in drawn chemistry the kinetic locks work bond by bond, but too few energised atoms reach the far bulk to load them. Next: ADR-0024, energy supply design question (vent-rim organisation, distributed drive, time-varying drive).",
+ "updated": "2026-12-21T07:15:00-05:00",
+ "current_focus": "exp-014 done, row 5: light reaches the whole world but only 1/6 drawn chemistries store. A finding: where a pair's own atoms catalyse it (the simplest feedback), the summed catalysis of the crowd dissolves the lock. Next: ADR-0025, which caps crowd catalysis at one catalyst's worth (arm F); test exp-015.",
  "milestones": [
   {
    "id": "M0",
@@ -76,15 +76,21 @@
   },
   {
    "id": "B8",
-   "name": "Energy supply design question (ADR-0024)",
+   "name": "Energy supply: light (ADR-0024, exp-014)",
+   "status": "done",
+   "note": "row 5: 1/6 store (1034, replicate confirmed); light reaches far zone 6–27×; conversion ~1e-3; locks hold only where pair not self-catalysed → ADR-0024 not accepted as is"
+  },
+  {
+   "id": "B9",
+   "name": "Feedback + storage: catalysis cap (ADR-0025, exp-015)",
    "status": "next",
-   "note": "vent-rim organisation vs distributed drive vs time-varying drive"
+   "note": "pilot 1007/1099 F9/F0, stop if F9 S(100) ≤ 0.15 in both; main 6 self-catalysed chemistries + control 1034"
   }
  ],
  "next_steps": [
-  "Draft ADR-0024 (energy supply design question) with options under 'keep it simple'",
-  "Ember review of ADR-0024",
-  "Preregister the chosen experiment, then run"
+  "Ember prereg review of exp-015; apply fixes",
+  "Build and smoke-test exp015.py (arm F)",
+  "Run the exp-015 pilot (about 1 h), apply the stop rule, then the main set (about 4 h)"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
