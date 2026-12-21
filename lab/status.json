@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20T15:29:00-0500",
- "current_focus": "Spec v0.4 (ADR-0023 kinetic locks, arm A) accepted on exp-012e row 2: carrier-made bonds persist far from vents in a Track A chemistry. Next: exp-013, Track B on v0.4 (do drawn chemistries use storage?).",
+ "updated": "2026-12-21T01:00:00-0500",
+ "current_focus": "exp-013 done, row 5: in drawn chemistry the kinetic locks work bond by bond, but too few energised atoms reach the far bulk to load them. Next: ADR-0024, energy supply design question (vent-rim organisation, distributed drive, time-varying drive).",
  "milestones": [
   {
    "id": "M0",
@@ -71,14 +71,20 @@
   {
    "id": "B7",
    "name": "Storage in drawn chemistry (exp-013)",
+   "status": "done",
+   "note": "row 5: 0/6 store; locks persist (S(100) 0.33–0.78) but far supply is rare (1–4% energised) → supply-limited"
+  },
+  {
+   "id": "B8",
+   "name": "Energy supply design question (ADR-0024)",
    "status": "next",
-   "note": "Track B on v0.4 vs G₁ = 0 twins, stratified by storage-capable pairs"
+   "note": "vent-rim organisation vs distributed drive vs time-varying drive"
   }
  ],
  "next_steps": [
-  "exp-013 design: from tables alone, find drawn chemistry seeds with storage-capable pairs (B>0, ΔG≳6, some carrier E*≥B)",
-  "Preregister exp-013 (Track B on v0.4 vs G₁=0 twins, stratified) + Ember prereg review",
-  "Set run label to 'v0.4' for lock-on arm A runs (oracle/engine metadata)"
+  "Draft ADR-0024 (energy supply design question) with options under 'keep it simple'",
+  "Ember review of ADR-0024",
+  "Preregister the chosen experiment, then run"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

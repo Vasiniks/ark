@@ -422,3 +422,18 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - A4: Monte Carlo shows the corrected z is still anti-conservative at 15 blocks (0.04 against 2.3e-4 at ρ = 0.9). So the bond floors are the primary guard, and every storing chemistry gets a seed-2 replicate confirmation.
 - **Spec label:** arm A lock-on runs are now labelled "v0.4" (16caa7d). Oracle lock and excitation tests 61 pass; GPU kinetic_lock 6/6.
 - **Pilot** (1003, 1007; 8 runs) launched at 16:19, about 1.5 h. Log: runs/exp-013-pilot.stdout. Then `analyze --pilot` and the stop rule.
+
+## 2026-12-21 01:00 — exp-013 done: row 5, storage does not carry over to drawn chemistry
+- **Pilot (8 runs).** The c1007 runs were rejected by an over-strict E\* check. The cause was a 1-ULP JSON parse difference; the f32 values were identical. The check was fixed and the runs were marked done in place (D1, 29769d3).
+  - The stop rule did not fire: far coupled Forms were 15 and 63.
+  - Power note D2: the minimum detectable Δ is 2–6 bonds, below the 10-bond floor.
+- **Main set:** 16/16 runs, no failures, 20:44–00:27. `analyze`: row 1 checks pass. **Row 5: 0/6 store**, and no chemistry shows an organisation effect.
+  - The largest excesses are about 4 bonds (1011, 1034), null mode iii. The other four chemistries are mode ii, sparse.
+- **Diagnosis.**
+  - Locks persist bond by bond: S(100) is 0.33–0.78, against 0 at G₁ = 0.
+  - But only 1–4% of far atoms are energised, so coupled Forms are 4–63 per 1500 τ.
+  - Detailed balance cuts plain Forms 10²–10⁴×, so the far stock freezes rather than grows.
+  - In short, storage is supply-limited, not lifetime-limited.
+- **Ember result review: accept row 5 with changes, R1–R5** (docs/reviews/2026-12-21-exp-013-result.md). All five were applied. I checked the reviewer's numbers against result.json.
+- STRATEGY, ADR-0023 outcome and status.json updated (B7 done, B8 next).
+- **Next:** ADR-0024, the energy supply design question.

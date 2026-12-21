@@ -132,6 +132,12 @@ Track A storage proof: lab/experiments/exp-012e-storage-trackA/ (22 runs, 3000 �
 - **The stock profile** (media/stock_profile.png): at G₁ = 0 the vent-made X–A excess returns to equilibrium within about 2σ of the vent edge. At G₁ = 9 it extends more than 40σ into the far bulk, at about twice the equilibrium stock.
 - **A stores less than F**, but passes every threshold. A nests v0.3 exactly. F would change unlocked kinetics wherever Λ > κ₀ (here a null effect: all |z| < 2) and would split v0.4 from all earlier results.
 
+## Outcome (exp-013, Track B, 2026-12-21)
+Drawn chemistries on v0.4 (6 chemistries with a storage-capable pair, 2×2 lock × drive, 3000 τ): **row 5, storage does not carry over** (0/6).
+- The law works as designed. Far carrier-made bonds of the primary pair persist (S(100) 0.33–0.78; 0 at G₁ = 0).
+- Few such bonds are made far from the vents, because energised atoms there are rare (1–4%). The lock also suppresses ordinary formation by the same factor (detailed balance). So the far stock freezes rather than grows.
+- Spec v0.4 stays: the law is not wrong, it is supply-limited. The next lever is energy supply (ADR-0024), not more lock machinery.
+
 ## Consequences if accepted
 - Spec v0.4. Every Track B chemistry seed keeps its v0.3 tables and gains χ.
 - The §3.5 prior adds χ ~ U[0, 2π). No other prior change.

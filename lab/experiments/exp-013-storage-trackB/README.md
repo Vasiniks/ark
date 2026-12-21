@@ -1,6 +1,6 @@
 # exp-013: Track B on spec v0.4. Do drawn chemistries store carrier energy far from the vents, and does storage organise the bulk?
 
-- Date: 2026-12-20 · Status: **preregistered** (draft 570885e; Ember prereg review docs/reviews/2026-12-20-exp-013.md, agree with fixes; amendments below, before any run)
+- Date: 2026-12-20 · Status: **done 2026-12-21, row 5 (storage does not carry over)**; was preregistered (draft 570885e; Ember prereg review docs/reviews/2026-12-20-exp-013.md, agree with fixes; amendments below, before any run)
 - Spec: v0.4 (ADR-0023, arm A, G₁ = 9) with the v0.3 excitation channel on. Track B: drawn chemistries, nothing tuned. The comparison arm is the same chemistry at G₁ = 0, which is v0.3 bit for bit (§6.9).
 - Builds on:
   - exp-012e (Track A: in a designed chemistry, locks store: S(100) 0.81, far excess 0.031 per X, z 11);
@@ -186,6 +186,8 @@ Review: docs/reviews/2026-12-20-exp-013.md (second part), **agree with fixes F1�
   - Why physics is unaffected: the kernels use E\* as f32, and the f32 values are identical.
   - Fix: `check_config` now gives E\* the ΔG tolerance (≤ 1e-12 and f32-identical).
   - The four runs were marked done in place, not re-run. Their sidecars note this. Selftest still passes 142/142.
+  - Evidence (R1): the c1007 engine config's E\* and the export's E\* are equal after the f32 cast for all five types, checked by `check_config`'s `np.array_equal(...astype(np.float32))`. The ledger's f32-E\* nominal closure is ≤ 4e-12 kT in every c1007 arm (pilot-diagnostics.json).
+  - Marking done without a re-run is acceptable only with this kind of f32-equality evidence; it is not a general precedent.
 - **D2. R3 power note (pilot, before the main set).**
   - The stop rule did not fire. Far coupled primary-pair Forms in D9 (late window): 1003 had 15, 1007 had 63.
   - Ledgers close in all 8 runs.
@@ -200,4 +202,43 @@ Review: docs/reviews/2026-12-20-exp-013.md (second part), **agree with fixes F1�
   - Main set launched unchanged.
 
 ## Result
-Not run.
+Run 2026-12-20/21. 16 main + 8 pilot runs, 3000 τ each, git 29769d3; analysis `exp013.py analyze` (result.json, media/).
+
+**Row 1 checks pass.** Ledgers close in all 24 runs. The E-arm gradient check never binds: every E-arm primary stock is < 5 bonds or |z| ≤ 3.
+
+**Row 5: 0 of 6 chemistries store.** No chemistry shows an organisation effect.
+
+| chem | pair | Δ (bonds) | far D9 / D0 bonds | z | null mode |
+|---|---|---|---|---|---|
+| 1003 | 4–5 | +1.6 | 4.6 / 3.1 | 2.1 | ii sparse |
+| 1007 | 0–1 | −1.3 | 9.0 / 9.1 | −0.7 | ii sparse |
+| 1011 | 1–1 | +3.8 | 11.0 / 6.4 | 1.1 | iii undetected |
+| 1016 | 0–5 | +0.2 | 0.5 / 0.4 | 1.1 | ii sparse |
+| 1029 | 2–6 | +0.1 | 0.5 / 0.5 | 0.4 | ii sparse |
+| 1034 | 6–6 | +3.9 | 40.3 / 35.8 | 0.6 | iii undetected |
+
+No chemistry reaches the 10-bond floor. The largest excess is about 4 bonds, in 1011 and 1034. The seed-2 replicate rule (A4) is not triggered.
+- **Floor dominance (R4).** The binding floor is 10 bonds in all six chemistries; the 5% relative floor is ≤ 10 bonds everywhere. The pilot's minimum detectable Δ at z = 3.5 is 2.1 bonds (1003) and 5.6 bonds (1007), both below the floor, so z never decides alone, as A4 expected.
+- **Last-500 τ excess (R3):** 1003 1.7, 1007 1.9, 1011 8.4, 1016 0.4, 1029 0.2, 1034 3.4 bonds. 1011 comes closest to the floor but stays under it.
+- **Secondary pairs (R2), descriptive:**
+  - 1007 (3–3): Δ −1.5e-4 per scarce atom, z_unc −0.6.
+  - 1016 (3–5): Δ +4.7e-4, z_unc 1.7.
+  - 1029 (2–7): Δ +1.9e-4, z_unc 0.5.
+  - None approaches storage.
+- **Organisation, closest approach (R5):** 1011 O3 Δ +2.4% (z 3.48) and O1 Δ −1.1% (z −3.42). Both are below |z| ≥ 3.8, and O1 is below the 0.02 floor. The next closest is 1034 (|z| ≤ 2.8). No organisation effect.
+
+**Diagnosis (descriptive data, late window, D9 far zone).**
+1. **The lock works bond by bond.** Primary-pair bonds born far survive 100 τ with S = 0.33 / 0.78 / 0.47 in 1003 / 1011 / 1034. At G₁ = 0 the value is 0.00 in every chemistry. In 1007, 1016 and 1029 the pair's χ makes the lock weak or the stock tiny, so S ≈ 0.
+2. **Few locked bonds are made by energised atoms.** Coupled primary-pair Forms over the 1500 τ late window range from 4 (1011) to 63 (1007). Only about 1–4% of far atoms of the pair's types are excited; near the vents the figure is 9–25%.
+3. **Detailed balance cuts ordinary formation by the same factor.** Plain primary-pair Forms fall roughly 10²–10⁴× from D0 to D9; for example 1003 falls from 13 140 to 15, and 1034 from 151 367 to 56. A hard-to-break bond is equally hard to make by ordinary collisions.
+4. **So the stock barely changes; it freezes.** The far pair stock stays near its G₁ = 0 level and stops turning over. Energy stored = coupled births × lifetime. Lifetime goes up; births stay rare, because energised atoms far from the vents are rare.
+5. **Why Track A stored.** exp-012e's designed chemistry put the pair at high abundance, with E\* above the bond energy. That design maximised coupled births. In drawn chemistries the storage-capable pair is usually scarce, or already valence-saturated with other partners. For example, in the far zone, type 1 in 1007 and type 6 in 1029 spend 79% and 78% of the time valence-saturated (R3). The same figure is 22% for type 5 in 1003, 21% for type 1 in 1011, and 49% for type 0 in 1016. It is 1% for type 6 in 1034, the one chemistry with a sizeable far stock (40 bonds).
+
+6. **Rate and lifetime are both small (reviewer note).** Far coupled flux is about 1e-6 to 3e-5 per scarce atom per τ. Even with a ~100 τ lifetime, that gives 1e-4 to 3e-3 per atom, or 0.1–4 bonds, which is the size of the excess actually seen.
+
+**Interpretation.** Kinetic locks are a working storage mechanism, but in drawn chemistry the bottleneck is supply, not lifetime. Too few energised atoms reach the far zone to load the locks there. Per row 5, the next step is a design question with its own ADR, not more runs.
+
+**Caveats.**
+- N = 10⁴ and 1500 τ late window.
+- Only one primary pair per chemistry is tested.
+- Mode iii in 1011 and 1034 means a real but small (~4-bond) excess may exist below the floor.

@@ -55,9 +55,17 @@ What counts as progress is a result that moves one rung, or a clean negative res
      - The drive holds a standing far excess over the G₁ = 0 twin: A 0.031 per X (z 11), F 0.050 (z 12). The excess reaches more than 40σ into the bulk; unlocked, it reaches about 2σ.
      - Limits: arm A leaks in catalyst crowds (20% C: S = 0.06). An E* < B carrier stores weakly (S 0.63, excess 6× lower).
      - Storage now exists as an existence proof. Whether drawn chemistry uses it is the next question.
-   - **NEXT: exp-013, Track B on v0.4.** Do drawn chemistries with locked pairs hold a far-bulk excess or organise, against G₁ = 0 twins on the same seeds?
-     - Expect most chemistries to have no endergonic locked pair (about 5% of pairs). So first, from the tables alone at no compute cost, find which chemistry seeds have a storage-capable pair (B > 0, ΔG ≳ 6, E* ≥ B for some carrier type), and stratify on that.
-     - Value of information: positive → condensate detector and exp-011a come back (driven chemistry worth looking for). Negative in capable chemistries → storage exists but is not organisational at this scale; then the §3.5 prior review, and the question of time-varying drive (exp-011b).
+   - ~~exp-013, Track B on v0.4~~ **Done 2026-12-21: row 5, storage does not carry over** (Ember: accept row 5 with changes; docs/reviews/2026-12-21-exp-013-result.md).
+     - Locks work bond by bond: far primary-pair S(100) is 0.33–0.78 against 0 at G₁ = 0.
+     - But 0/6 chemistries store: the largest excess is about 4 bonds, against a 10-bond floor. No organisation effect.
+     - **The bottleneck is supply, not lifetime.** Only 1–4% of far atoms are energised, so coupled Forms are rare (4–63 per 1500 τ). Detailed balance cuts plain Forms 10²–10⁴×, so the far stock freezes near its G₁ = 0 level instead of growing.
+     - Storage-capable pairs in drawn chemistry are usually scarce or valence-saturated. Track A worked because the pair was designed to be abundant.
+   - **NEXT: design question (ADR-0024), energy supply.** The remaining options, chosen under "keep it simple":
+     - (a) measure organisation where energy already is: the vent rim, which needs no law change;
+     - (b) a distributed, light-like drive;
+     - (c) a time-varying drive.
+
+     Each option gets an Ember review before any run.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 
