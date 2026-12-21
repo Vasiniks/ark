@@ -1,0 +1,633 @@
+{
+ "id": "exp-016",
+ "analysis": "pilot (README 'Pilot and stopping rule', A2.4; C6)",
+ "created": "2026-12-21T14:44:17-05:00",
+ "analysis_git_commit": "c564b95dc778a3244b2461e9c02ef7cdaa7b603a",
+ "missing_arms": {},
+ "definitions": {
+  "far_bond": "bond midpoint (canonical torus midpoint) at d \u2265 \u2113_S = 4.7\u03c3 from the nearest vent edge (r_e = 9.6\u03c3)",
+  "far_atom": "atom position at d \u2265 \u2113_S",
+  "stock": "far primary-pair bonds / far scarce atoms, per snapshot; block = mean of the 10 snapshots in (1500 + 100i, 1600 + 100i] \u03c4",
+  "delta_s": "mean over 15 blocks of [N-F9 \u2212 N-F0] \u2212 [N-A9 \u2212 N-A0] (internal keys F9, F0, A9, A0)",
+  "n_sc": "mean far scarce-atom count per late-window block snapshot in N-A0 (seed 2: in N-A0s2)",
+  "relative_floor": "0.05 \u00d7 mean N-A0 far stock per atom (15 blocks); full and last-500 \u0394",
+  "bond_floor": "\u0394 \u00d7 n_sc \u2265 10 bonds, full and last-500, deciding only where n_sc \u2265 500",
+  "lambda": "\u00a76.3 \u03a3 \u03bb over atoms within r_cat of the bond midpoint (participants excluded); \u039b_eff = min(\u039b, \u03ba\u2080); \u039b\u0302 = largest single \u03bb",
+  "spec_labels": {
+   "F9": "v0.6-draft-F",
+   "F0": "v0.6-draft-F",
+   "A9": "v0.4",
+   "A0": "v0.4"
+  },
+  "arms": {
+   "F9": "N-F9: arm F, G1 9, light off",
+   "F0": "N-F0: arm F, G1 0, light off",
+   "A9": "N-A9: arm A, G1 9, light off",
+   "A0": "N-A0: arm A, G1 0, light off"
+  },
+  "pilot_stop": "1007: N-F9 far primary-pair bonds \u2264 N-A9 + 5 AND N-F9 S(100) \u2264 0.15 AND N-A9 P(\u039b > \u03ba\u2080) \u2265 0.05 (A2.4) \u2192 row 4; the first two only \u2192 uninformative, run main",
+  "F0_minus_A0_shift": "mean over 15 blocks of far bonds (all pairs) N-F0 \u2212 N-A0, in bonds (A2.5)"
+ },
+ "smoke": {
+  "present": true,
+  "pass": true,
+  "checks": {
+   "(1) reuse: 1007, 1016 \u00d7 N-A9, N-A0 rerun at this commit \u2261 the saved exp-013 runs (26 metrics + ledger rows, rxn_hist lines, E*/\u0394G f32); pos, bonds, e, snapshots, rxn_hist \u2261 exp-013's smoke via c1003 (C3)": true,
+   "(2) comparability (A2.3): each reused exp-013 run against its rerun and its new F twin; nothing differs beyond lock arm, light flag, labels and engine commit (C4)": true,
+   "(3) F with \u03ba\u2080 = 1e30 \u2261 A bit for bit over 200 steps, light off, for each of 1007, 1016, 1043; F0 \u2261 A0 up to the first capped \u039b, every divergence traced to \u039b > \u03ba\u2080 (C5)": true,
+   "(4) ledgers close (\u2264 2e-11 kT, exp-014 light-off checks) on every 20/25 \u03c4 smoke run; the 200-step runs keep the engine ledger; configs match the arm (F: v0.4-draft, export v0.6-draft-F, \u03ba\u2080 cap 3; A: v0.4)": true,
+   "(5) determinism: concurrent N-F9 \u2261 N-F9-dup (final pos, bonds, e, snapshots, event totals)": true,
+   "(6) analysis pipeline runs on the 20 \u03c4 smoke runs of 1007 (scaled plan), check_ok": true
+  },
+  "git_commit": "22ba26ce672cca5387d6ac81db8903094df289bc"
+ },
+ "per_chemistry": {
+  "1007": {
+   "primary_pair": [
+    0,
+    1
+   ],
+   "scarce_type": 0,
+   "arms": [
+    "N-F9",
+    "N-F0",
+    "N-A9",
+    "N-A0"
+   ],
+   "ledger": {
+    "N-F9": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 1311.563906583924,
+      "nominal_change_kT_f32_Estar": 1311.563906583924,
+      "abs_diff": 0.0,
+      "abs_diff_f64_Estar": 5.612007953459397e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true,
+     "light_ok": true,
+     "ok_without_light": true,
+     "strict": {
+      "closure_abs_diff": 0.0,
+      "closure_tol": 2e-11,
+      "light_abs_diff": null,
+      "light_tol": 0.0,
+      "ok": true
+     },
+     "ok_exp014": true
+    },
+    "N-F0": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 1195.3302960145788,
+      "nominal_change_kT_f32_Estar": 1195.3302960145738,
+      "abs_diff": 5.002220859751105e-12,
+      "abs_diff_f64_Estar": 3.1605909498466644e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true,
+     "light_ok": true,
+     "ok_without_light": true,
+     "strict": {
+      "closure_abs_diff": 5.002220859751105e-12,
+      "closure_tol": 2e-11,
+      "light_abs_diff": null,
+      "light_tol": 0.0,
+      "ok": true
+     },
+     "ok_exp014": true
+    },
+    "N-A9": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 945.973643095181,
+      "nominal_change_kT_f32_Estar": 945.9736430951816,
+      "abs_diff": 5.684341886080801e-13,
+      "abs_diff_f64_Estar": 4.5897473910372355e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true,
+     "light_ok": true,
+     "ok_without_light": true,
+     "strict": {
+      "closure_abs_diff": 5.684341886080801e-13,
+      "closure_tol": 2e-11,
+      "light_abs_diff": null,
+      "light_tol": 0.0,
+      "ok": true
+     },
+     "ok_exp014": true
+    },
+    "N-A0": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 1150.0009097284287,
+      "nominal_change_kT_f32_Estar": 1150.0009097284274,
+      "abs_diff": 1.3642420526593924e-12,
+      "abs_diff_f64_Estar": 5.8229766182194e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true,
+     "light_ok": true,
+     "ok_without_light": true,
+     "strict": {
+      "closure_abs_diff": 1.3642420526593924e-12,
+      "closure_tol": 2e-11,
+      "light_abs_diff": null,
+      "light_tol": 0.0,
+      "ok": true
+     },
+     "ok_exp014": true
+    }
+   },
+   "ledger_ok": true,
+   "config_errors": {},
+   "S100": {
+    "N-F9": {
+     "S": 0.39520958083832336,
+     "ci95": [
+      0.2974683544303797,
+      0.480225988700565
+     ],
+     "S_stayed_far": 0.3592814371257485,
+     "n_bonds": 167,
+     "n_survived": 66,
+     "n_units": 15,
+     "n_boot_valid": 10000
+    },
+    "N-F0": {
+     "S": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "S_stayed_far": 0.0,
+     "n_bonds": 136,
+     "n_survived": 0,
+     "n_units": 15,
+     "n_boot_valid": 10000
+    },
+    "N-A9": {
+     "S": 0.016129032258064516,
+     "ci95": [
+      0.0,
+      0.05454545454545454
+     ],
+     "S_stayed_far": 0.008064516129032258,
+     "n_bonds": 124,
+     "n_survived": 2,
+     "n_units": 15,
+     "n_boot_valid": 10000
+    },
+    "N-A0": {
+     "S": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "S_stayed_far": 0.0,
+     "n_bonds": 139,
+     "n_survived": 0,
+     "n_units": 15,
+     "n_boot_valid": 10000
+    }
+   },
+   "census": {
+    "N-F9": {
+     "n_instances": 1670,
+     "sum": {
+      "n_instances": 1670,
+      "Lam_mean": 4.215279794548188,
+      "Lam_quantiles_50_90_99": [
+       4.672743337035563,
+       9.476437156348034,
+       14.149180493383597
+      ],
+      "P_Lam_ge_2k0": 0.28023952095808385,
+      "P_Lam_ge_G0": 0.5011976047904192,
+      "P_Lam_0": 0.2125748502994012,
+      "Lam_hist_edges": [
+       "0.0",
+       "1e-12",
+       "0.5",
+       "1.0",
+       "2.0",
+       "3.0",
+       "4.0",
+       "6.0",
+       "9.0",
+       "inf"
+      ],
+      "Lam_hist": [
+       355,
+       36,
+       0,
+       0,
+       442,
+       0,
+       369,
+       234,
+       234
+      ],
+      "n_contrib_hist": [
+       355,
+       323,
+       332,
+       265,
+       195,
+       116,
+       48,
+       22,
+       9,
+       5
+      ],
+      "n_contrib_mean": 2.2161676646706585
+     },
+     "Lam_sum_mean": 4.215279794548188,
+     "Lam_eff_mean": 2.157280981799829,
+     "Lam_max_mean": 1.8449622705124453,
+     "Lam_eff_quantiles_50_90_99": [
+      3.0,
+      3.0,
+      3.0
+     ],
+     "Lam_max_quantiles_50_90_99": [
+      2.3363716685177813,
+      2.7067641490201875,
+      2.7067641490201875
+     ],
+     "Lam_max_hist": [
+      355,
+      36,
+      0,
+      0,
+      1279,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hist_edges": [
+      "0.0",
+      "1e-12",
+      "0.5",
+      "1.0",
+      "2.0",
+      "3.0",
+      "4.0",
+      "6.0",
+      "9.0",
+      "inf"
+     ],
+     "P_Lam_gt_k0": 0.5011976047904192,
+     "P_Lam_eff_ne_max": 0.5940119760479042,
+     "mean_removed_by_cap": 2.0579988127483584,
+     "mean_eff_minus_max": 0.31231871128738387
+    },
+    "N-F0": {
+     "n_instances": 1347,
+     "sum": {
+      "n_instances": 1347,
+      "Lam_mean": 4.177165953228682,
+      "Lam_quantiles_50_90_99": [
+       2.837714631297096,
+       9.476437156348034,
+       14.338716394272739
+      ],
+      "P_Lam_ge_2k0": 0.28878990348923533,
+      "P_Lam_ge_G0": 0.4892353377876763,
+      "P_Lam_0": 0.24424647364513735,
+      "Lam_hist_edges": [
+       "0.0",
+       "1e-12",
+       "0.5",
+       "1.0",
+       "2.0",
+       "3.0",
+       "4.0",
+       "6.0",
+       "9.0",
+       "inf"
+      ],
+      "Lam_hist": [
+       329,
+       32,
+       0,
+       0,
+       327,
+       0,
+       270,
+       211,
+       178
+      ],
+      "n_contrib_hist": [
+       329,
+       261,
+       221,
+       202,
+       150,
+       89,
+       49,
+       31,
+       11,
+       3,
+       1
+      ],
+      "n_contrib_mean": 2.2197475872308834
+     },
+     "Lam_sum_mean": 4.177165953228682,
+     "Lam_eff_mean": 2.0723235326247322,
+     "Lam_max_mean": 1.7617237989308216,
+     "Lam_eff_quantiles_50_90_99": [
+      2.837714631297096,
+      3.0,
+      3.0
+     ],
+     "Lam_max_quantiles_50_90_99": [
+      2.3363716685177813,
+      2.7067641490201875,
+      2.7067641490201875
+     ],
+     "Lam_max_hist": [
+      329,
+      32,
+      0,
+      0,
+      986,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hist_edges": [
+      "0.0",
+      "1e-12",
+      "0.5",
+      "1.0",
+      "2.0",
+      "3.0",
+      "4.0",
+      "6.0",
+      "9.0",
+      "inf"
+     ],
+     "P_Lam_gt_k0": 0.4892353377876763,
+     "P_Lam_eff_ne_max": 0.5619896065330364,
+     "mean_removed_by_cap": 2.1048424206039504,
+     "mean_eff_minus_max": 0.3105997336939103
+    },
+    "N-A9": {
+     "n_instances": 1365,
+     "sum": {
+      "n_instances": 1365,
+      "Lam_mean": 4.257068154853934,
+      "Lam_quantiles_50_90_99": [
+       2.837714631297096,
+       9.476437156348034,
+       14.736722575524068
+      ],
+      "P_Lam_ge_2k0": 0.28498168498168497,
+      "P_Lam_ge_G0": 0.49157509157509155,
+      "P_Lam_0": 0.22271062271062272,
+      "Lam_hist_edges": [
+       "0.0",
+       "1e-12",
+       "0.5",
+       "1.0",
+       "2.0",
+       "3.0",
+       "4.0",
+       "6.0",
+       "9.0",
+       "inf"
+      ],
+      "Lam_hist": [
+       304,
+       35,
+       0,
+       0,
+       355,
+       0,
+       282,
+       195,
+       194
+      ],
+      "n_contrib_hist": [
+       304,
+       268,
+       274,
+       184,
+       153,
+       90,
+       50,
+       22,
+       11,
+       7,
+       2
+      ],
+      "n_contrib_mean": 2.238095238095238
+     },
+     "Lam_sum_mean": 4.257068154853934,
+     "Lam_eff_mean": 2.1187253545067666,
+     "Lam_max_mean": 1.8096873316277517,
+     "Lam_eff_quantiles_50_90_99": [
+      2.837714631297096,
+      3.0,
+      3.0
+     ],
+     "Lam_max_quantiles_50_90_99": [
+      2.3363716685177813,
+      2.7067641490201875,
+      2.7067641490201875
+     ],
+     "Lam_max_hist": [
+      304,
+      35,
+      0,
+      0,
+      1026,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hist_edges": [
+      "0.0",
+      "1e-12",
+      "0.5",
+      "1.0",
+      "2.0",
+      "3.0",
+      "4.0",
+      "6.0",
+      "9.0",
+      "inf"
+     ],
+     "P_Lam_gt_k0": 0.49157509157509155,
+     "P_Lam_eff_ne_max": 0.580952380952381,
+     "mean_removed_by_cap": 2.1383428003471674,
+     "mean_eff_minus_max": 0.30903802287901533
+    },
+    "N-A0": {
+     "n_instances": 1371,
+     "sum": {
+      "n_instances": 1371,
+      "Lam_mean": 4.037065998721731,
+      "Lam_quantiles_50_90_99": [
+       2.7067641490201875,
+       9.345486674071125,
+       14.319416120343572
+      ],
+      "P_Lam_ge_2k0": 0.26258205689277897,
+      "P_Lam_ge_G0": 0.47410649161196206,
+      "P_Lam_0": 0.2414296134208607,
+      "Lam_hist_edges": [
+       "0.0",
+       "1e-12",
+       "0.5",
+       "1.0",
+       "2.0",
+       "3.0",
+       "4.0",
+       "6.0",
+       "9.0",
+       "inf"
+      ],
+      "Lam_hist": [
+       331,
+       22,
+       0,
+       0,
+       368,
+       0,
+       290,
+       196,
+       164
+      ],
+      "n_contrib_hist": [
+       331,
+       275,
+       231,
+       218,
+       162,
+       80,
+       40,
+       19,
+       7,
+       7,
+       0,
+       1
+      ],
+      "n_contrib_mean": 2.1458789204959885
+     },
+     "Lam_sum_mean": 4.037065998721731,
+     "Lam_eff_mean": 2.088561212263079,
+     "Lam_max_mean": 1.7944572337769555,
+     "Lam_eff_quantiles_50_90_99": [
+      2.7067641490201875,
+      3.0,
+      3.0
+     ],
+     "Lam_max_quantiles_50_90_99": [
+      2.3363716685177813,
+      2.7067641490201875,
+      2.7067641490201875
+     ],
+     "Lam_max_hist": [
+      331,
+      22,
+      0,
+      0,
+      1018,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hist_edges": [
+      "0.0",
+      "1e-12",
+      "0.5",
+      "1.0",
+      "2.0",
+      "3.0",
+      "4.0",
+      "6.0",
+      "9.0",
+      "inf"
+     ],
+     "P_Lam_gt_k0": 0.47410649161196206,
+     "P_Lam_eff_ne_max": 0.5579868708971554,
+     "mean_removed_by_cap": 1.9485047864586529,
+     "mean_eff_minus_max": 0.2941039784861233
+    }
+   },
+   "far_scarce_atoms": {
+    "N-F9": 2902.3933333333334,
+    "N-F0": 2914.04,
+    "N-A9": 2896.12,
+    "N-A0": 2880.58
+   },
+   "far_primary_bonds": {
+    "N-F9": 11.073333333333334,
+    "N-F0": 8.94,
+    "N-A9": 9.006666666666666,
+    "N-A0": 9.093333333333334
+   },
+   "steps_per_sec": {
+    "N-F9": 1245.8,
+    "N-F0": 1205.08,
+    "N-A9": 978.13,
+    "N-A0": 1520.74
+   },
+   "power": {
+    "source": "AR(1) SE of [N-F9 \u2212 N-F0] \u2212 [N-A9 \u2212 N-A0] (\u0394 itself not reported, C6)",
+    "se": 0.00033703962258198263,
+    "se_uncorrected": 0.00028798897356976206,
+    "rho_hat": 0.15599417270784965,
+    "n_eff": 10.951687913553,
+    "min_detectable_delta_z3.5": 0.0011796386790369393,
+    "n_sc": 2880.58,
+    "min_detectable_delta_in_bonds": 3.3980435860602265,
+    "rel_floor": 0.00015792275611422137,
+    "rel_floor_in_bonds": 0.4549091328075038,
+    "bond_floor_applies": true
+   },
+   "F0_minus_A0_far_bond_shift": {
+    "mean": 43.03333333333321,
+    "rel": 0.00720641264666806,
+    "base": 5971.533333333334,
+    "z": 1.5922728428629693,
+    "z_uncorrected": 3.1406554742133292,
+    "n_eff": 4.492664275412101
+   }
+  }
+ },
+ "stop_rule": {
+  "chem": 1007,
+  "far_primary_bonds": {
+   "N-F9": 11.073333333333334,
+   "N-A9": 9.006666666666666
+  },
+  "bonds_le_A9_plus_5": true,
+  "S100_F9": 0.39520958083832336,
+  "S100_none": false,
+  "S100_le_0.15": false,
+  "A9_frac_Lam_gt_k0": 0.49157509157509155,
+  "guard_informative": true,
+  "complete": true,
+  "stop_rule_met": false,
+  "uninformative": false,
+  "stop": false
+ },
+ "ledgers_ok": true,
+ "verdict": "continue: run the main set unchanged"
+}

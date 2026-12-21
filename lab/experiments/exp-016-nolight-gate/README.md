@@ -124,3 +124,17 @@ Prediction: **row 3 or 4.** Without light, coupled Forms are supply-limited (exp
 - **Runtime.** Light-off runs measured about 1030 steps/s per job, so one run takes about 0.81 h.
   - The pilot is about 0.8 h and main about 1.6 h.
   - If all 3 store, seed 2 adds about 2.4 h, for a total of about 4.9 h.
+
+## Deviations
+
+### Pilot record (run 13:52–14:31 at c564b95; analysed 14:45)
+- **Stop rule: not met.** It needs both N-F9 bonds ≤ N-A9 + 5 and S(100) ≤ 0.15.
+  - The bonds condition holds: N-F9 is 11.1 against a limit of 14.0.
+  - S(100) does not: N-F9 is 0.40 (CI 0.30–0.48), against N-A9 0.02.
+  - The guard is informative: N-A9 P(Λ > κ₀) is 0.49.
+  - **Verdict: run main unchanged.** Main was launched at about 14:45.
+- **Descriptive, 1007 far primary-pair bonds:** N-F9 11.1, N-F0 8.9, N-A9 9.0, N-A0 9.1.
+  - So without light the cap makes bonds last (S 0.40, against 0.47 with light), but the stock barely rises (about +2 bonds, against +39 with light).
+  - The minimum detectable Δ is 3.4 bonds at z = 3.5.
+  - This is the supply-limited pattern the hypothesis predicted; it is not yet the decision.
+- The pilot diagnostics report the F0−A0 all-far shift as null for 1007; this is checked in the main analysis (A2.5).
