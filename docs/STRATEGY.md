@@ -84,6 +84,13 @@ What counts as progress is a result that moves one rung, or a clean negative res
         - Storers plus control, F without light against the exp-014 O arms, about 2 h GPU. It runs in parallel with (1).
         - It decides whether the standalone v0.6 is v0.4 + F, or whether light is accepted with F.
      3. **Day/night:** only for the organisation question, after (1).
+   - **Exploratory note (2026-12-21 14:20; seed 1 only, already seen; lab/experiments/exp-015-catalysis-cap/explore_clumping.py).**
+     - Stored far pair bonds do **not** form patches. The clumping ratio C is the mean number of neighbouring pair bonds within 5σ, divided by the same count for random far scarce atoms:
+       - 1007: F9 0.40, A9 0.46;
+       - 1043: F9 1.0, A9 0.32.
+     - The stock is small, about 50 bonds per 10⁴ atoms (about 0.5% of far atoms).
+     - The O1 dip under F9 matches the valence the stored bonds take up (about 0.0045 expected against 0.0039 seen).
+     - **Implication:** organisation is unlikely to be detectable at this stock size. The confirmatory organisation test (1) is very likely null. The more valuable question after exp-016 is **how to get a much larger stock**: conversion is about 1e-3 per excitation (exp-014), and the self-catalysed pairs are scarce or saturated. That is the next design question, with an Ember strategy review before the queue changes.
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 
