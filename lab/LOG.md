@@ -519,3 +519,7 @@ The exp-018 review agreed with fixes (A1), and the tool build led to A2: the str
 ## 2026-12-21 17:20 — exp-018 main running; free-partner screen; exp-019 drafted
 
 The exp-018 pilot is clean and main (12 runs) was launched at 17:19. The pilot shows that the free partner density barely changes with density (×1.0, ×1.3, ×0.9 from 0.4 to 0.8), and a prediction was committed before any result. An exploratory screen of the 26 drawn chemistries with a storage pair finds six with 3–30× more free-partner meetings than any run so far; exp-019 is drafted on them and goes to review.
+
+## 2026-12-21 17:22 — exp-019 preregistered; screen bug fixed
+
+The exp-019 review found that the free-partner screen counted same-type pairs twice. Corrected: the six chemistries stay the same, but their advantage is 1.6–15×, not 3–30×. The preregistration now guards against counting storage as organisation (molecule size and patches), and has a steady-state rule. The tool build starts; the GPU stays with exp-018 main.
