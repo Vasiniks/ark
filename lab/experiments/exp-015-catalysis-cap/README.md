@@ -113,7 +113,7 @@ A1 overrides the sections above where they differ.
   - The pilot also reports the A9 Λ census: the fraction of instances with Λ > κ₀. If it is < 5% in both pilot chemistries, F cannot differ from A there. The pilot is then uninformative, and is reported as such rather than counted as falsification.
 - **F4. Reuse smoke.**
   - A 20 τ arm-A run, light on, at G₁ = 9 and at G₁ = 0, from the exp-014 export, seed and counters, at the current commit. It must reproduce exp-014's ledger rows bit for bit.
-  - Recorded with it: the exp-014 L-arm commit (dfaa63e) and the F arms' commit.
+  - Recorded with it: the exp-014 L-arm commits (dfaa63e for 1007, 83d3feb for 1016, 1029 and 1034; no engine or tool change between them) and the F arms' commit.
   - If it fails, all A arms are rerun at the F commit.
 - **F6. Row-1 tolerances.** These are exp-014's:
   - nominal ledger closure ≤ 2e-11 kT, and Q_light equal to the summed Flip heat (|diff| = 0);
