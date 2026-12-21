@@ -80,4 +80,18 @@ Row 4. The stock per far atom rises with density, but by less than 2×, because 
 
 ## Deviations (added after running; never edit the sections above)
 
+### Pilot record (start states 16:50–17:06 at b964247; smoke 17:19 at fe1e2e2)
+- **Start states:** 6/6, no protocol errors, all ledgers close. No gel: the largest molecule is 135 atoms of 10⁴.
+- **Smoke (1007 F9, 25 τ, at 0.2 and 0.8):** pass. Closure ≤ 3.6e-12 kT, deterministic, configs as planned. At most 6 atoms lie within 1σ of any atom at either density.
+- **Main** was launched at 17:19 (12 runs, git fe1e2e2).
+- **Free partners.** The partner type's free fraction falls almost as fast as density rises:
+
+  | Chem (partner) | Free fraction at 0.2 / 0.4 / 0.8 | Free fraction × density | Change 0.4 → 0.8 |
+  |---|---|---|---|
+  | 1007 (type 1) | 0.36 / 0.21 / 0.11 | 0.071 / 0.082 / 0.086 | ×1.04 |
+  | 1016 (type 0) | 0.66 / 0.52 / 0.34 | 0.131 / 0.206 / 0.270 | ×1.31 |
+  | 1043 (type 0) | 0.30 / 0.20 / 0.09 | 0.060 / 0.080 / 0.068 | ×0.85 |
+
+- **Prediction added 17:25, after the pilot and before any main result:** if meeting a free partner is what limits the stock, S(0.8)/S(0.4) should be about 1.0, 1.3 and 0.9 in 1007, 1016 and 1043. That gives row 4 for the stock. A clearly larger ratio would mean something else limits it.
+
 ## Result
