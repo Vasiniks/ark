@@ -1,7 +1,7 @@
 # ADR-0025: One catalyst's worth: cap crowd catalysis at κ₀ (ADR-0023 arm F) — PROPOSED
 
 - **Date:** 2026-12-21.
-- **Status:** proposed. Pending the Ember design review, then a preregistered Track B test (exp-015).
+- **Status:** proposed. Ember design review: **agree with changes**, R1–R7 (docs/reviews/2026-12-21-adr-0025.md), applied below. Pending the preregistered Track B test (exp-015) with a pilot that can falsify the mechanism (R2).
 - **Evidence that a change is needed (ADR-0005):**
   - **exp-014 (row 5).** Light supplies energised atoms everywhere, but only 1 of 6 drawn chemistries stores.
   - **exp-014's R5 census, read against the chemistry tables (no new compute).** The six chemistries split cleanly into two kinds:
@@ -16,24 +16,49 @@
 | 1029 | 2–6 | 2.96 | 5.70 | 0.62 | 0.00 | +0.2 |
 
 ## The finding
-Under arm A (the accepted v0.4), **storage and self-catalysis exclude each other.**
+**In exp-014, the three self-catalysed chemistries did not store; the three that are not self-catalysed did or nearly did (R1).**
 
-- **Why self-catalysis should help.** A pair whose own atom types catalyse its formation is the simplest drawn feedback. Where such atoms gather, the pair forms faster, and the coupled channel converts up to e^{κ₀} ≈ 20× more excitations into bonds. That is the kind of positive feedback driven self-organisation needs. It also attacks exp-014's other limit, conversion.
-- **Why it fails under arm A.**
-  - The same atoms crowd around each bond. In §6.3 their catalysis is *summed*: mean Λ is 3.4–5.7, and Λ ≥ G₀ in 39–62% of pair instances.
-  - The sum cancels most of the lock (ΔG 6–9), so the bonds fall apart: S(100) ≤ 0.06.
-  - This is ADR-0023 known limit R1 (the catalyst-crowd leak), now seen in drawn chemistry rather than a designed crowd.
-  - Saturation and sparsity also hurt 1007, 1016 and 1029 (partner types 49–79% saturated), so the split is not purely catalytic. Λ is the variable that separates all six.
+- **What separates them.**
+  - Self-catalysed: mean Λ 3.4–5.7 and S(100) ≤ 0.06.
+  - Not self-catalysed: mean Λ 0.2–1.7 and S(100) 0.4–0.8.
+- **Confounds.** Two other variables separate the same groups:
+  - partner valence saturation: 49–79% against 1–22%;
+  - bond counts: the census holds 95–2045 instances against 2490–13210, and 1016/1029 are sparse.
+- **The two sides of feedback.**
+  - Why self-catalysis should help: a pair whose own atom types catalyse its formation is the simplest drawn feedback. Where such atoms gather, the pair forms faster, and the coupled channel converts up to e^{κ₀} ≈ 20× more excitations. That is the positive feedback driven self-organisation needs, and it also attacks exp-014's conversion limit.
+  - Why it fails under arm A: the same atoms crowd around each bond, and §6.3 sums their catalysis. That cancels most of the lock (ΔG 6–9). This is ADR-0023 known limit R1, the catalyst-crowd leak.
+- **Within-chemistry stratification (R1a; zero compute; exp-014 L9 snapshots).**
+  - Method: far primary-pair bonds were binned by their §6.3 Λ at time t, and survival was scored as the same atom pair still bonded at t + lag.
+
+| Chem | Lag | Λ < 0.5 | Λ 2–3 | Λ 4–6 | Λ 6–9 | Λ ≥ 9 |
+|---|---|---|---|---|---|---|
+| 1007 (self-catalysed) | 10 τ | 0.75 (n 361) | 0.56 (273) | 0.27 (181) | 0.07 (126) | 0.01 (99) |
+| 1007 | 30 τ | 0.42 | 0.31 | 0.11 | 0.04 | 0.00 |
+| 1034 (not self-catalysed) | 10 τ | 0.95 | 0.94 | 0.93 | — | — |
+| 1034 | 30 τ | 0.88 | 0.80 | 0.80 | — | — |
+
+  - **Within 1007, survival falls steeply with local catalysis. In 1034 it is flat.**
+  - Even low-Λ 1007 bonds decay by 100 τ (0.08), because bonds drift into crowds of type 0 (30% of atoms) within that time.
+  - The channel counts agree. In the 1007 late window there are 22,015 plain Forms and 22,412 plain Breaks of the pair, against 12–56 in the lock chemistries. That is fast flickering at high-Λ sites, which only a summed Λ near ΔG can give.
+  - 1016 and 1029 are too sparse to stratify (n ≤ 40).
+  - This supports the mechanism in the one self-catalysed chemistry with data. It does not remove the saturation confound.
 - **How common.**
-  - In seeds 1000–1399, 88 of 400 chemistries (22%) have a storage-capable pair (exp-013 screen rule).
-  - 20 of 400 (5%) have one whose own types catalyse it (λ_self ≥ 1.5).
-  - Under arm A, that 5% is the subpopulation where feedback exists, and where the lock cannot hold.
+  - Seeds 1000–1399: 88/400 (22%) have a storage-capable pair, and 20/400 (5%) have one whose own types catalyse it (λ_self ≥ 1.5). The review counted 21 with a slightly different rule.
+  - Among seeds with exp-003 start states (1000–1119), there are six: 1007, 1016, 1029, 1043, 1062, 1099.
+  - **All six have a highly saturated partner type (48–97%).** No low-saturation self-catalysed chemistry exists in the available set, so R5's decoupling is not possible there. That is reported, not worked around.
 
 ## The change
 Adopt **ADR-0023 arm F** in place of arm A. The §6.3 plain-channel catalysis becomes **Λ_eff = min(Λ, κ₀)**.
 
 - A crowd of catalysts can do no more than one perfectly aligned catalyst.
 - Nothing else changes: locks, light flag, excitation and the ledger stay as they are.
+
+## Arm F or "single best catalyst" (R3)
+- **Max** (the single best catalyst acts, as Λ̂ already does in §6.7) is the physically simplest wording.
+- **F** (a capped sum, min(Λ, κ₀)) gives the same ≤ κ₀ bound. It differs only for crowds of weak catalysts: three catalysts at 1.2 each give 3.0 under F and 1.2 under max.
+- F is implemented and tested; max is not. So **exp-015 tests F**.
+  - exp-015 also reports the max-equivalent Λ alongside the sum at every census instance, so the cost of the difference is visible.
+  - The final spec wording is chosen at acceptance, with the review.
 
 ## Why this is the simple option
 - **No new law, constant or mechanism.** Arm F was one of the two arms preregistered in ADR-0023. It is implemented in the oracle and the engine, and tested: detailed balance (M6), determinism, and throughput (2640 steps/s, versus 2610 for arm A).
@@ -48,20 +73,34 @@ Adopt **ADR-0023 arm F** in place of arm A. The §6.3 plain-channel catalysis be
 ## Options considered
 | Option | What it is | Why not chosen now |
 |---|---|---|
-| (a) Day/night: light switched on and off in time | One switch, no new constant. Ranked first by the exp-014 result review. | It addresses neither measured limit. Excitations relax in about 0.5 τ, so day and night are just the two steady states we already measured, while locked bonds live for hundreds of τ. Kept for after F, when a working store exists to modulate. |
+| (a) Day/night: light switched on and off in time | One switch, no new constant. Ranked first by the exp-014 result review. | For storage, it is linear in the duty cycle: excitations relax in about 0.5 τ while locks last hundreds of τ, so it cannot beat steady light. For organisation, cycling is **not ruled out** (R7). Ranked next after F, not rejected. |
 | (b) Reanalyse existing runs for organisation near the vents | Zero compute | Done regardless, as part of exp-015's analysis. It does not decide a law. |
 | (c) Stop the drive route and write up the Track B map | The map so far is publishable: drive → reach → lifetime → supply → conversion/lock exclusion. | Premature. A cheap, already-built arm directly addresses the mechanism just found. Under the kill rule (3 negatives without a new mechanism), this ADR proposes a mechanism found in the data, not a new parameter. |
 | (d) Raise κ₀ or lower G_x to fix conversion | Tuned constants | Against ADR-0004 and "keep it simple". |
 | (e) Correlate drawn traits so stored pairs are self-catalysed | Changes the prior | Engineered. The 5% subpopulation already exists, so we can study it directly. |
 
-## Test plan (exp-015, preregistered after review)
-- **Chemistries.** Seed-ordered chemistries with a self-catalysed storage pair (λ_self ≥ 1.5): 1007, 1016, 1029, 1043, 1062, 1099, …
-  - The three exp-014 lock chemistries serve as controls, to check that F does not break what already stores.
-- **Arms.** Light on (v0.5-draft) in all arms; F vs A crossed with G₁ 9 vs 0. Reuse exp-014's L9 and L0 runs as the A arms where possible.
-- **Primary question.** Does F restore storage, Δ = [F9 − F0] − [A9 − A0], with exp-014's floors?
-- **Second question.** Does any storing, self-catalysed chemistry organise?
-- **Budget.** About 1 h per 4 runs, so 6 chemistries × 2 new arms ≈ 3 h, plus a pilot.
-- **If F passes.** The spec becomes v0.6 = v0.4 with arm F, plus light, if light is then also accepted on the same data. This will be decided in the prereg, with an Ember review.
+## Test plan (exp-015; preregistered separately; R2, R4, R5, R6)
+- **Chemistries.** All six self-catalysed storage chemistries with start states, in seed order: 1007, 1016, 1029, 1043, 1062, 1099.
+  - Positive control: 1034. F must not destroy its storage.
+- **Arms.** All arms have light on.
+  - F9 and F0 (arm F, G₁ 9/0) are new.
+  - The A arms are exp-014's L9 and L0 where they exist (1007, 1016, 1029, 1034). They are new for 1043, 1062 and 1099.
+  - Light-off arms are not needed for the primary gate.
+- **Pilot first (R2).** 1007 and 1099, F9 and F0, about 1 h. Stopping rule: if far primary-pair S(100) under F9 is ≤ 0.15 in both, the mechanism is falsified and the sweep does not run.
+- **Primary statistic.** Δ = [F9 − F0] − [A9 − A0], far primary-pair stock per far scarce atom.
+  - Sparse chemistries are judged per atom (z and relative floor); the bond floor is reported descriptively (R4).
+  - Power is taken from the pilot.
+- **Smoke.** F at G₁ = 0 against A at G₁ = 0 on a short run: identical wherever no Λ exceeded κ₀. The F light ledger also closes.
+- **Gates (R6).**
+  - (i) Does F restore storage in self-catalysed chemistries against A, with light as a fixed background? This is the primary gate.
+  - (ii) Organisation in any storing chemistry; descriptive.
+  - Light acceptance is **not** decided by exp-015.
+- **Labels.**
+  - v0.4 = A; v0.5-draft = A + light.
+  - The new runs are **v0.6-draft-FL** (F + light).
+  - If gate (i) passes, accepting F alone (v0.6 = v0.4 with F) needs the same gate passed without light. That is a follow-up whose value is checked after exp-015.
+  - No pooling across labels.
+- **Budget.** 14 F runs plus 6 A runs, about 5 h. That is above 4 h because the self-catalysed set is the whole available population, and three chemistries need their own A arms.
 
 ## Consequences
 - **If accepted:** the spec's catalysis has a single rule, "no more than one catalyst's worth", in both channels.
