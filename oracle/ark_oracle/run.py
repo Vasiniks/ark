@@ -38,13 +38,13 @@ Outputs in runs/<run_id>/:
   final_state.npz  full state for replay/inspection (+ checkpoint.npz if enabled); with the
                    excitation law on it also carries e, Estar and the §6.7 event counters
   ADR-0023 kinetic-lock law (spec v0.4-draft; law_kinetic_lock): config.json records
-                   spec_version "v0.4-draft", and "kinetic_lock" = {G1, arm, chi, dG, kappa0_cap,
+                   spec_version "v0.4" (arm A) or "v0.4-draft" (arm F without light), and "kinetic_lock" = {G1, arm, chi, dG, kappa0_cap,
                    law_excitation, engine_support: true}. The law has no state, so the other outputs
                    are unchanged. The engine implements it (ADR-0023 engine port): a kinetic-lock run
                    reaches it through engine/tools/ark_export.py (export_from_run.py for a run's
                    final_state.npz), which writes the flags, the arm, χ and the ΔG table to meta.json.
-  ADR-0024 light law (spec v0.5-draft; law_light, needs law_excitation): config.json records spec_version
-                   "v0.5-draft" and "light" = {T_L, ledger_slot, engine_support: true}; metrics.csv adds
+  ADR-0024 light law (spec v0.6; law_light, needs law_excitation): config.json records spec_version
+                   "v0.6" (with the kinetic lock and arm F; "v0.5-draft" otherwise) and "light" = {T_L, ledger_slot, engine_support: true}; metrics.csv adds
                    Q_light (cumulative §6.7 Flip heat at T_L, > 0 = absorbed; NOT in Q_hot) and
                    entropy_prod_light (−Q_light/T_L, the light part of entropy_prod); ledger.csv adds a
                    Q_light column. U_booked includes Q_light (§8.3).
@@ -172,7 +172,8 @@ class Runner:
         if self.sim.law_lock:
             sim = self.sim
             d.setdefault("candidate_laws", []).append(
-                f"ADR-0023 (proposed): kinetic locks, §3.7 + §6.3 arm {sim.lock_arm} (spec v0.4-draft)")
+                f"ADR-0023 (accepted, spec v0.4): kinetic locks, §3.7 + §6.3 arm {sim.lock_arm}"
+                + (" (the cap of ADR-0025, accepted with light in spec v0.6)" if sim.lock_arm == "F" else ""))
             d["kinetic_lock"] = {"G1": sim.phys.G1, "arm": sim.lock_arm,
                                  "chi": None if sim.chi is None else [float(x) for x in sim.chi],
                                  "dG": sim.dG.tolist(), "dG_source": "table" if sim.chem.dG is not None else "chi",
@@ -180,7 +181,8 @@ class Runner:
                                  "law_excitation": bool(sim.law_x), "engine_support": True}
         if self.sim.law_light:
             d.setdefault("candidate_laws", []).append(
-                "ADR-0024 (proposed): light, §6.7 Flip at the uniform T_L on its own ledger line (spec v0.5-draft)")
+                "ADR-0024 (accepted with ADR-0025 arm F, spec v0.6): light, §6.7 Flip at the uniform T_L on its own "
+                "ledger line")
             d["light"] = {"T_L": self.sim.phys.T_L, "ledger_slot": self.sim.light_slot, "engine_support": True}
         atomic_json(self.dir / "config.json", d)
 
@@ -405,9 +407,9 @@ def main(argv=None):
     ap.add_argument("--law-kinetic-lock", action="store_true", default=None,
                     help="switch on the ADR-0023 kinetic locks (proposed, spec v0.4-draft; default off)")
     ap.add_argument("--kinetic-lock-arm", choices=["A", "F"],
-                    help="ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0")
+                    help="ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0 (ADR-0025, spec v0.6)")
     ap.add_argument("--law-light", action="store_true", default=None,
-                    help="switch on the ADR-0024 light law (proposed, spec v0.5-draft; needs --law-excitation)")
+                    help="switch on the ADR-0024 light law (spec v0.6 with arm F; needs --law-excitation; default off)")
     ap.add_argument("--run-id")
     ap.add_argument("--experiment")
     ap.add_argument("--out", help="runs root (default: <repo>/runs)")

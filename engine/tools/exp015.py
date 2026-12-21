@@ -62,8 +62,9 @@ Analysis (README "Measurements", "Outcome → action", A1). t is τ past the sta
 
 Ambiguities inherited from exp013.py (A1–A21) and exp014.py (B1–B11) apply where the same code runs. New ones,
 decided before any run (the lead may overrule):
-  B1  Spec label. The engine (lib.rs spec_version) and the oracle label every light-on run "v0.5-draft" whatever the
-      arm, and the engine was not changed for this experiment. The F exports carry spec_version "v0.6-draft-FL" in
+  B1  Spec label. The engine (lib.rs spec_version) and the oracle labelled every light-on run "v0.5-draft" whatever
+      the arm, and the engine was not changed for this experiment. (Since the v0.6 acceptance they label an arm-F
+      light run "v0.6"; check_config accepts both for the F arms, exp014.LIGHT_LABELS.) The F exports carry spec_version "v0.6-draft-FL" in
       meta.json, which the engine copies to config.json as export_spec_version; an F run is identified by config
       kinetic_lock.arm == "F" AND export_spec_version == "v0.6-draft-FL" (check_config). result.json labels the F
       arms v0.6-draft-FL.

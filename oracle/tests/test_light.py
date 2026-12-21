@@ -1,11 +1,11 @@
-"""ADR-0024 proposed law (spec v0.5-draft): light. The §6.7 Flip is accepted at a uniform light
+"""ADR-0024 light law (accepted with ADR-0025 arm F, spec v0.6): light. The §6.7 Flip is accepted at a uniform light
 temperature T_L instead of T(x_b), and its heat is booked to its own "light" ledger line Q_L, with the
 entropy term −Q_L/T_L (review R1). Tests of the ADR test plan and review R2/R3:
 
   1. nesting (R2): light off is the v0.4 code bit for bit (positions, bonds, e, F, E, every ledger
      accumulator, event counters; hashes recorded from the unmodified v0.4 code at commit 8164075,
      darwin-arm64), with vents, the excitation law and the kinetic lock on; light needs the excitation
-     law; spec label v0.5-draft; run outputs and the engine export carry the light line and flag;
+     law; spec label v0.6 with the lock and arm F, else v0.5-draft; run outputs and the engine export carry the light line and flag;
   2. equilibrium (R2, R8): light on with T_L = T everywhere is equilibrium at one temperature: at
      T_L = T0 = 1 with no vents the trajectory is the light-off one bit for bit (only the Flip heat
      moves to the light line); the real kernel samples Boltzmann on U_total (frozen 4-atom system);
@@ -27,7 +27,7 @@ import numpy as np
 import pytest
 
 from ark_oracle.config import (P_TL, SPEC_VERSION, SPEC_VERSION_EXCITATION, SPEC_VERSION_LIGHT,
-                               SPEC_VERSION_LOCK_A, RunConfig, spec_version_for)
+                               SPEC_VERSION_LOCK_A, SPEC_VERSION_V06, RunConfig, spec_version_for)
 from ark_oracle.excitation import X_CBREAK, X_CFORM
 from ark_oracle.reactions import T_BREAK, T_FORM
 from ark_oracle.simulation import Simulation
@@ -96,7 +96,8 @@ def test_light_needs_excitation_and_flag_semantics():
 
 
 def test_spec_label_run_outputs_and_export(tmp_path):
-    """v0.5-draft with light on (existing labels unchanged); config.json "light" block; metrics Q_light
+    """v0.6 with excitation, lock arm F and light all on, v0.5-draft for any other light-on run (the other labels
+    unchanged); config.json "light" block; metrics Q_light
     (not in Q_hot) and entropy_prod_light = −Q_light/T_L; ledger.csv Q_light column; the engine export
     carries law_light and round-trips it (and T_L through physics)."""
     assert spec_version_for(False, False) == SPEC_VERSION
@@ -104,7 +105,14 @@ def test_spec_label_run_outputs_and_export(tmp_path):
     assert spec_version_for(True, True, "A") == SPEC_VERSION_LOCK_A == "v0.4"
     assert spec_version_for(True, True, "A", True) == spec_version_for(True, False, "A", True) == "v0.5-draft"
     assert SPEC_VERSION_LIGHT == "v0.5-draft"
+    assert spec_version_for(True, True, "F", True) == spec_version_for(True, True, "f", True) == SPEC_VERSION_V06 == "v0.6"
+    assert spec_version_for(True, True, "F", False) == spec_version_for(False, True, "F") == "v0.4-draft"
+    assert spec_version_for(True, False, "F", True) == "v0.5-draft"      # the arm means nothing with the lock off
     from ark_oracle.run import execute
+    cfg = RunConfig(run_id="v06", N=100, steps=20, n_obs=10, n_check=10, chemistry={"seed": 7}, law_excitation=True,
+                    law_kinetic_lock=True, kinetic_lock_arm="F", law_light=True)
+    conf = json.loads((execute(cfg, out_root=tmp_path, quiet=True) / "config.json").read_text())
+    assert conf["spec_version"] == "v0.6" and conf["kinetic_lock"]["arm"] == "F" and conf["light"]["T_L"] == 3.0
     vent = [{"x": 7.0, "y": 7.0, "R": 5.0, "T": 3.0}]
     for light in (False, True):
         cfg = _cfg(N=200, vents=vent, light=light, G_x=4.0)

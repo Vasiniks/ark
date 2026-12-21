@@ -29,7 +29,7 @@ Kinetic lock (spec v0.4-draft §3.7/§6.3, ADR-0023; PROPOSED, active only when 
 law_kinetic_lock flag is on, otherwise dG ≡ 0 and arm A, which is the v0.3 arithmetic bit for bit):
   Form/Break  G‡ = max(0, G0 + ΔG[t_i, t_j] − Λ_eff(i, j))
   Swap        G‡ = max(0, G0s + max(ΔG[t_a, t_b], ΔG[t_b, t_c]) − (Λ_eff(a, b) + Λ_eff(b, c))/2)
-  arm A: Λ_eff = Λ (the §6.3 sum); arm F (P[P_ARMF] = 1): Λ_eff = min(Λ, κ0), per Λ term.
+  arm A: Λ_eff = Λ (the §6.3 sum); arm F (P[P_ARMF] = 1; ADR-0025, spec v0.6): Λ_eff = min(Λ, κ0), per Λ term.
 ΔG depends only on types, Λ_eff only on positions and types, and the Swap max is over the broken
 and the formed pair, which the reverse Swap exchanges: every move and its reverse share G‡.
 The §6.7 coupled barrier (excitation.py) is unchanged: it does not read ΔG.

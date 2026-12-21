@@ -19,22 +19,29 @@ SPEC_VERSION = "v0.2.3"
 # Recorded instead of SPEC_VERSION when the proposed §6.7 excitation channel is switched on
 # (RunConfig.law_excitation, ADR-0022). With the law off the dynamics are v0.2.3 bit for bit (§6.8).
 SPEC_VERSION_EXCITATION = "v0.3-draft"
-# Recorded when the proposed §3.7 kinetic lock is switched on (RunConfig.law_kinetic_lock, ADR-0023),
+# Recorded when the §3.7 kinetic lock is switched on with arm F and without light (RunConfig.law_kinetic_lock, ADR-0023),
 # with or without the §6.7 channel. With G1 = 0 and arm A the dynamics are v0.3 bit for bit (§6.9).
 SPEC_VERSION_KINETIC_LOCK = "v0.4-draft"
 # Spec v0.4 "Run label" (ADR-0023 accepted with arm A, 2026-12-20): a run with the lock on and arm A is
-# labelled v0.4. Arm F (not adopted) keeps "v0.4-draft"; lock-on runs made before acceptance keep theirs.
+# labelled v0.4. Arm F without light keeps "v0.4-draft" (arm F was adopted only together with light, spec v0.6);
+# lock-on runs made before acceptance keep theirs.
 SPEC_VERSION_LOCK_A = "v0.4"
-# Recorded when the proposed §6.7 light law is switched on (RunConfig.law_light, ADR-0024; it needs the
-# excitation law). With it off the dynamics are v0.4 (or the run's other label) bit for bit (§7.4).
+# Recorded when the §6.7 light law is switched on (RunConfig.law_light, ADR-0024; it needs the excitation law)
+# without the full v0.6 set below. With it off the dynamics are v0.4 (or the run's other label) bit for bit (§6.10).
 SPEC_VERSION_LIGHT = "v0.5-draft"
+# Spec v0.6 "Run label" (ADR-0024 light and ADR-0025 arm F, accepted as a pair 2026-12-21): excitation, kinetic
+# lock with arm F, and light, all on. Runs made before acceptance keep "v0.5-draft"; their dynamics are the same.
+SPEC_VERSION_V06 = "v0.6"
 
 
 def spec_version_for(law_excitation: bool, law_kinetic_lock: bool, kinetic_lock_arm: str = "A",
                      law_light: bool = False) -> str:
-    """The spec label of a run: v0.5-draft (light on), v0.4 (lock on, arm A), v0.4-draft (lock on, arm F),
-    v0.3-draft (excitation law only), else SPEC_VERSION."""
+    """The spec label of a run: v0.6 (excitation, lock with arm F, and light), v0.5-draft (any other light-on
+    run), v0.4 (lock on, arm A), v0.4-draft (lock on, arm F, no light), v0.3-draft (excitation law only), else
+    SPEC_VERSION."""
     if law_light:
+        if law_excitation and law_kinetic_lock and str(kinetic_lock_arm).upper() == "F":
+            return SPEC_VERSION_V06
         return SPEC_VERSION_LIGHT
     if law_kinetic_lock:
         return SPEC_VERSION_LOCK_A if str(kinetic_lock_arm).upper() == "A" else SPEC_VERSION_KINETIC_LOCK
@@ -100,7 +107,7 @@ class Physics:
     # not derived at run time: overriding G_x does not change G1). G1 = 0 zeroes the lock table, so
     # with arm A the dynamics are exactly v0.3 (§6.9 nesting).
     G1: float = 9.0
-    # Spec v0.5-draft, ADR-0024 (PROPOSED; used only when RunConfig.law_light is True). §7.4 / §9: the
+    # Spec v0.6, ADR-0024 (accepted with ADR-0025 arm F; used only when RunConfig.law_light is True). §7.4 / §9: the
     # uniform light temperature at which the §6.7 Flip is accepted and booked (= T_v, not tuned).
     T_L: float = 3.0
 
@@ -166,7 +173,7 @@ P_A, P_RC, P_KS, P_R0, P_RREACT, P_RCAT, P_G0, P_G0S, P_PATT, P_DT, P_T0, P_MU, 
 P_AS, P_SIGS = 14, 15            # ADR-0017 candidate terms (read only when the law flag is on)
 P_PX, P_GX = 16, 17              # §6.7 v0.3-draft (ADR-0022): p_x (0 = channel off) and G_x
 P_KAPPA0, P_ARMF = 18, 19        # §6.3 v0.4-draft (ADR-0023): κ0 and the arm flag (1 = arm F cap)
-P_TL = 20                        # §6.7 v0.5-draft (ADR-0024): light temperature T_L (0 = light off)
+P_TL = 20                        # §6.7 (ADR-0024, spec v0.6): light temperature T_L (0 = light off)
 N_PARAMS = 21
 KINETIC_LOCK_ARMS = ("A", "F")   # ADR-0023 §6.3: A = Λ_eff = Λ (the §6.3 sum), F = Λ_eff = min(Λ, κ0)
 
@@ -214,9 +221,10 @@ class RunConfig:
     # Track A designed chemistries must give "chi" (per type) or "dG" (K×K) when it is on.
     law_kinetic_lock: bool = False
     # ADR-0023 §6.3 arm: "A" Λ_eff = Λ (nests v0.3 at G1 = 0); "F" Λ_eff = min(Λ, κ0) per Λ term
-    # (does not nest v0.3 wherever Λ > κ0). "F" requires law_kinetic_lock.
+    # (does not nest v0.3 wherever Λ > κ0; accepted by ADR-0025 together with light, spec v0.6). "F" requires
+    # law_kinetic_lock.
     kinetic_lock_arm: str = "A"
-    # ADR-0024 proposed law (spec v0.5-draft): the §6.7 Flip is accepted at the uniform light temperature
+    # ADR-0024 light law (accepted with ADR-0025 arm F, spec v0.6): the §6.7 Flip is accepted at the uniform light temperature
     # T_L (Physics.T_L) instead of T(x_b), and its heat is booked to its own "light" ledger line. Needs
     # law_excitation. False = the v0.4 code path exactly (bit-identical, §7.4).
     law_light: bool = False

@@ -122,7 +122,7 @@ pub struct Meta {
     /// chemistry gives neither χ nor a table.
     #[serde(default, rename = "dG", skip_serializing_if = "Vec::is_empty")]
     pub dg: Vec<Vec<f64>>,
-    /// ADR-0024 (spec v0.5-draft, PROPOSED): the light law is on in this export (oracle
+    /// ADR-0024 (accepted with ADR-0025 arm F, spec v0.6): the light law is on in this export (oracle
     /// RunConfig.law_light; needs the excitation law). Absent = off; old exports read unchanged.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub law_light: bool,
@@ -175,7 +175,7 @@ pub struct Excitation {
     pub estar: Vec<f64>,
 }
 
-/// §6.7 / §7.4 resolved light law of a run (ADR-0024, spec v0.5-draft).
+/// §6.7 / §7.4 resolved light law of a run (ADR-0024, spec v0.6).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Light {
     /// Law on: the §6.7 Flip is accepted at T_L instead of T(x_b) and booked to the light line.
@@ -184,7 +184,7 @@ pub struct Light {
     pub t_l: f64,
 }
 
-/// §9 (v0.5-draft) default T_L (= T_v, ADR-0024).
+/// §9 (v0.6) default T_L (= T_v, ADR-0024).
 pub const T_L_DEFAULT: f64 = 3.0;
 
 /// §9 (v0.3-draft) default G_x.
@@ -318,7 +318,7 @@ impl Meta {
 }
 
 impl Meta {
-    /// ADR-0024 §6.7 light (spec v0.5-draft): on if the export says so or `force_on` (CLI --law-light).
+    /// ADR-0024 §6.7 light (spec v0.6): on if the export says so or `force_on` (CLI --law-light).
     /// As in the oracle (simulation.py): light needs the excitation law (`x_on`, the resolved flag), a
     /// T_L override is refused with the law off, and T_L must be finite and > 0.
     pub fn light(&self, force_on: bool, x_on: bool) -> Result<Light> {

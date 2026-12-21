@@ -1567,7 +1567,7 @@ fn kinetic_lock_determinism() {
     }
 }
 
-// ------------------------------------------------------------------ ADR-0024 (spec v0.5-draft, light)
+// ------------------------------------------------------------------ ADR-0024 (spec v0.6, light)
 
 /// The ADR-0024 nesting cases (light off = v0.4): (name, fixture, steps, frozen sweeps), all with the
 /// kinetic lock on at the default G1 = 9, arm A. x_off: excitation law off (n4000v: vents, reactions);
@@ -1623,7 +1623,8 @@ fn light_books(sim: &GpuSim, st: &State) -> (i128, i128) {
 ///     bonds, events and e are the light-off ones bit for bit; only the Flip heat moves to the light slot
 ///     (exactly, in fixed point: Q_hot(off) = Q_hot(on) + Q_L(on));
 /// (c) control: light on at T_L = 3 changes the x_cmp state;
-/// (d) light needs the excitation law; a T_L override needs light; T_L > 0; spec label v0.5-draft.
+/// (d) light needs the excitation law; a T_L override needs light; T_L > 0; spec label v0.5-draft (arm A)
+///     and v0.6 (arm F, spec v0.6 run label).
 #[test]
 fn light_nesting() {
     let g = need_gpu!();
@@ -1689,6 +1690,10 @@ fn light_nesting() {
     assert_eq!(stc.meta.light(true, true).unwrap().t_l, 3.0);
     assert_eq!(ark_engine::spec_version(true, true, "A", true), "v0.5-draft");
     assert_eq!(ark_engine::spec_version(true, false, "A", true), "v0.5-draft");
+    // spec v0.6 run label: excitation, lock with arm F, and light, all on; nothing else
+    assert_eq!(ark_engine::spec_version(true, true, "F", true), "v0.6");
+    assert_eq!(ark_engine::spec_version(true, false, "F", true), "v0.5-draft");
+    assert_eq!(ark_engine::spec_version(true, true, "F", false), "v0.4-draft");
 }
 
 /// ADR-0024 engine port: statistical agreement with the oracle with light on (T_L = 3) on the x_cmp

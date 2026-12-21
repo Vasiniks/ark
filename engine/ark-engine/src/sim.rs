@@ -110,7 +110,7 @@ pub struct Params {
     pub rl_rec: u32,
     pub rcap: u32,
     pub gcap: u32,
-    /// §6.7 v0.5-draft light (ADR-0024): T_L of the Flip, 0 = off (Flip at T(x_b)). These two were
+    /// §6.7 light (ADR-0024, spec v0.6): T_L of the Flip, 0 = off (Flip at T(x_b)). These two were
     /// padding words (0) before; light off leaves them 0, so the uniform bytes are unchanged.
     pub t_light: f32,
     /// Ledger slot of the light line (= number of bath classes; 0 with light off, never read then).
@@ -438,7 +438,7 @@ pub struct GpuSim {
     pub x_run: bool,
     /// Resolved ADR-0023 kinetic-lock law (spec v0.4-draft); `lock.on` false = v0.3.
     pub lock: KineticLock,
-    /// Resolved ADR-0024 light law (spec v0.5-draft); `light.on` false = v0.4.
+    /// Resolved ADR-0024 light law (spec v0.6); `light.on` false = v0.4.
     pub light: Light,
     /// Workgroups per colour dispatch of k_react.
     react_nwg: Vec<u32>,

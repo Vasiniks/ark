@@ -12,7 +12,7 @@ counter (s, b, 0, 0) with the key of the named §10.1 purpose (seed = run seed):
     SPEC-AMBIGUITY: ADR-0022 says "a fair coin (purpose XKIND)"; which side is Flip is ours.
  4. Flip: e_b -> 1 − e_b, ΔE = ±E*_{t_b}; G‡ = G_x (NOT lowered by catalysis); T = T(x_b).
     Heat booked at T(x_b), bath class of x_b (§8.2 addition).
-    §6.7 v0.5-draft light (ADR-0024; P[P_TL] = T_L > 0): the Flip is accepted at the uniform T_L instead
+    §6.7 light (ADR-0024, spec v0.6; P[P_TL] = T_L > 0): the Flip is accepted at the uniform T_L instead
     of T(x_b) and its heat is booked to the light line, Q[last] (Simulation appends it after the bath
     classes); Σ_env gains −ΔE/T_L. Order, coin, rate and draws are unchanged. P[P_TL] = 0: v0.4 exactly.
  5. Coupled: N_b = atoms j ≠ b with r_bj < r_react, by position only, bonded included, ascending
@@ -119,7 +119,7 @@ def excite_sweep(step, pos, types, bonds, e, Estar, valence, eps, Btab, lam, P, 
     Gx = P[P_GX]
     T0 = P[P_T0]
     hot = P[P_HOT]
-    TL = P[P_TL]                                          # §6.7 v0.5 light: T_L, 0 = off
+    TL = P[P_TL]                                          # §6.7 light: T_L, 0 = off
     nb = xform_cnt.shape[2]
     lmax = 0.0
     if bn:
@@ -151,7 +151,7 @@ def excite_sweep(step, pos, types, bonds, e, Estar, valence, eps, Btab, lam, P, 
             xtotals[X_FLIP_PROP] += 1
             up = e[b] == 0
             dE = Estar[tb] if up else -Estar[tb]
-            if TL > 0.0:                                  # §6.7 v0.5 light (ADR-0024)
+            if TL > 0.0:                                  # §6.7 light (ADR-0024)
                 T = TL
                 cls = Q.shape[0] - 1
             else:

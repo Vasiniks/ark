@@ -38,7 +38,7 @@ table it would use at the export's G1, absent if the chemistry gives neither χ 
 dG are written for every export that can carry them, so `ark-engine --law-kinetic-lock` can switch
 the law on later. G1 and κ0 travel in physics / physics_overrides like every other constant.
 
-ADR-0024 light law (PROPOSED, spec v0.5-draft §6.7 Flip at T_L; engine support since the engine port):
+ADR-0024 light law (accepted with ADR-0025 arm F, spec v0.6 §6.7 Flip at T_L; engine support since the engine port):
 meta.json carries "law_light" (the oracle RunConfig flag, written only with the law on). T_L travels in
 physics / physics_overrides like every other constant. class_t / class_names stay the bath classes; the
 light ledger line is the slot after them, in both codes.

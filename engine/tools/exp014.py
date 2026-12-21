@@ -176,6 +176,9 @@ ARM_G1 = {"L9": 9.0, "L0": 0.0, "O9": 9.0, "O0": 0.0}
 ARM_SRC = {"L9": "D9", "L0": "D0", "O9": "D9", "O0": "D0"}   # exp-013 export (and, reused, run) of each arm
 T_L = 3.0                                                     # ADR-0024 §9: T_L = T_v = 3
 SPEC_LIGHT = "v0.5-draft"
+SPEC_V06 = "v0.6"                 # spec v0.6 run label: excitation, lock arm F and light all on
+# Accepted engine labels of a light-on run, by lock arm. Arm-F runs made before the v0.6 label (exp-015) say v0.5-draft.
+LIGHT_LABELS = {"A": (SPEC_LIGHT,), "F": (SPEC_V06, SPEC_LIGHT)}
 SPEC_OFF = "v0.4"
 G_X, P_X = M.G_X, 0.1
 START_STEP, RUN_TAU = M.START_STEP, M.RUN_TAU
@@ -462,7 +465,7 @@ def is_done(r, root=None):
 def check_config(r, rdir, t_l=T_L, lock_arm="A"):
     """exp013.check_config (excitation G_x and E*, lock arm A and G1 of the exp-013 source arm, ΔG = the export's at
     1 ULP and after the f32 cast, vents, type counts, chemistry seed) + the light law: L arms law_light true, light
-    block T_L == t_l, spec v0.5-draft; O arms law_light off, no light block, spec v0.4; run seed; start step."""
+    block T_L == t_l, spec v0.5-draft (arm F: also v0.6); O arms law_light off, no light block, spec v0.4; run seed; start step."""
     cfg = json.loads((pathlib.Path(rdir) / "config.json").read_text())
     r13 = {"arm": r.get("src13", ARM_SRC.get(r["arm"])), "chem": r["chem"], "state": r["state"]}
     errs = [e for e in M.check_config(r13, rdir, lock_arm=lock_arm) if not e.startswith("spec ")]
@@ -471,8 +474,8 @@ def check_config(r, rdir, t_l=T_L, lock_arm="A"):
     if light:
         if cfg.get("law_light") is not True or li.get("T_L") is None or float(li["T_L"]) != float(t_l):
             errs.append(f"light law_light {cfg.get('law_light')} T_L {li.get('T_L')} (want {t_l})")
-        if cfg.get("spec_version") != SPEC_LIGHT:
-            errs.append(f"spec {cfg.get('spec_version')} (want {SPEC_LIGHT})")
+        if cfg.get("spec_version") not in LIGHT_LABELS[lock_arm]:
+            errs.append(f"spec {cfg.get('spec_version')} (want {' or '.join(LIGHT_LABELS[lock_arm])})")
     else:
         if cfg.get("law_light") or cfg.get("light") is not None:
             errs.append(f"light on in a light-off arm ({cfg.get('law_light')})")

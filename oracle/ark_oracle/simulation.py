@@ -21,7 +21,7 @@ ground initially); U is then U_total = U + Σ_i e_i E*_{t_i} (§4.4) in the iden
 ADR-0023 proposed law (cfg.law_kinetic_lock; default off = the v0.3 code path, §6.9): the §6.2 sweep
 reads the §3.7 lock table ΔG (zeros with the law off) and the arm flag P[P_ARMF] in its Form/Break
 and Swap barriers (reactions.pair_barrier, swap_barrier). No state, energy or ledger term changes.
-ADR-0024 proposed law (cfg.law_light; needs law_excitation; default off = the v0.4 code path, §7.4):
+ADR-0024 light law, spec v0.6 (cfg.law_light; needs law_excitation; default off = the v0.4 code path, §7.4):
 P[P_TL] = T_L and Q gets one more slot after the bath classes, the light line (index light_slot); the
 §6.7 Flip is accepted at T_L and booked there. Motion, §6.2 and coupled moves never book to it.
 Identity (§8.3): U(t) − U(0) = Σ_class Q_class (+ Q_light) + R. All accumulators are Kahan.
@@ -176,7 +176,7 @@ class Simulation:
         self.dG = np.ascontiguousarray(self.dG, dtype=np.float64)
         self.chi = self.chem.kinetic_angles() if self.law_lock else None
         self.P[P_ARMF] = 1.0 if (self.law_lock and self.lock_arm == "F") else 0.0
-        # ADR-0024 proposed law (spec v0.5-draft; default off): §6.7 Flip at the uniform light temperature T_L,
+        # ADR-0024 light law (spec v0.6; default off): §6.7 Flip at the uniform light temperature T_L,
         # heat on its own ledger line Q[light_slot] (after the bath classes). Off: P[P_TL] = 0, v0.4 exactly.
         self.law_light = bool(cfg.law_light)
         self.light_slot = len(self.class_T) if self.law_light else None

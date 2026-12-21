@@ -63,10 +63,10 @@ struct SimArgs {
     /// An export made with the law on always runs with it.
     #[arg(long)]
     law_kinetic_lock: bool,
-    /// ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0 (needs the law on).
+    /// ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0 (ADR-0025, spec v0.6; needs the law on).
     #[arg(long, value_parser = ["A", "F"])]
     kinetic_lock_arm: Option<String>,
-    /// Switch on the ADR-0024 light law (PROPOSED, spec v0.5-draft; needs the excitation law): the §6.7
+    /// Switch on the ADR-0024 light law (spec v0.6 with arm F; needs the excitation law): the §6.7
     /// Flip is accepted at the uniform T_L (physics "T_L", default 3) and booked to the light line.
     /// An export made with the law on always runs with it.
     #[arg(long)]
@@ -502,9 +502,11 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     } else {
         vec![]
     };
-    // ADR-0023 (spec v0.4-draft): the same block as the oracle's config.json "kinetic_lock"
+    // ADR-0023 (spec v0.4; arm F: spec v0.6): the same block as the oracle's config.json "kinetic_lock"
     let kinetic_lock_cfg = if kl.on {
-        candidate_laws.push(format!("ADR-0023 (proposed): kinetic locks, §3.7 + §6.3 arm {} (spec v0.4-draft)", kl.arm));
+        candidate_laws.push(format!(
+            "ADR-0023 (accepted, spec v0.4): kinetic locks, §3.7 + §6.3 arm {}{}", kl.arm,
+            if kl.arm_f() { " (the cap of ADR-0025, accepted with light in spec v0.6)" } else { "" }));
         json!({"G1": kl.g1, "arm": kl.arm, "chi": kl.chi, "dG": kl.dg,
                "dG_source": kl.dg_source, "kappa0_cap": if kl.arm_f() { json!(kl.kappa0) } else { json!(null) },
                "law_excitation": x.on, "engine_support": true,
@@ -513,9 +515,9 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     } else {
         json!(null)
     };
-    // ADR-0024 (spec v0.5-draft): the same block as the oracle's config.json "light"
+    // ADR-0024 (spec v0.6): the same block as the oracle's config.json "light"
     let light_cfg = if li.on {
-        candidate_laws.push("ADR-0024 (proposed): light, §6.7 Flip at the uniform T_L on its own ledger line (spec v0.5-draft)".into());
+        candidate_laws.push("ADR-0024 (accepted with ADR-0025 arm F, spec v0.6): light, §6.7 Flip at the uniform T_L on its own ledger line".into());
         json!({"T_L": li.t_l, "ledger_slot": sim.light_slot(), "engine_support": true,
                "source": if m.law_light { "export (law_light)" } else { "--law-light" },
                "T_L_f32": "the kernels accept the Flip at T_L rounded to f32"})
@@ -827,7 +829,7 @@ fn cmd_run(a: RunArgs) -> Result<()> {
         if sim.light.on {
             // ADR-0024: the final state carries the light flag (a --law-light run resumes with it)
             stf.meta.law_light = true;
-            stf.meta.spec_version = ark_engine::SPEC_VERSION_LIGHT.into();
+            stf.meta.spec_version = ark_engine::spec_version(sim.xlaw.on, sim.lock.on, &sim.lock.arm, true).into();
         }
         stf.write_with(&fs, &pos, &bonds, exc.as_deref(), sim.step)?;
         let mut evj = events_json(&sim.read_events());

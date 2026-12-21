@@ -1,4 +1,4 @@
-// ARK engine (phase 2: motion + reactions). Spec v0.2.2; proposed laws ADR-0022 (§6.7) and ADR-0023 (§3.7 / §6.3 kinetic locks) and ADR-0024 (§6.7 light) behind flags.
+// ARK engine (phase 2: motion + reactions). Spec v0.2.2; laws ADR-0022 (§6.7), ADR-0023 (§3.7 / §6.3 kinetic locks; arm F = ADR-0025) and ADR-0024 (§6.7 light) behind flags; all on = spec v0.6.
 //
 // One step (see sim.rs for the dispatch order):
 //   k_move        §5 Leimkuhler–Matthews move, §7.1 T(x_old), bin into cells (integer atomics)
@@ -123,7 +123,7 @@ struct Params {
     rl_rec: u32,        // records start (in rrec, RS words each)
     rcap: u32,
     gcap: u32,
-    t_light: f32,       // §6.7 v0.5-draft light (ADR-0024): Flip T_L, 0 = off (Flip at T(x_b)); was padding
+    t_light: f32,       // §6.7 light (ADR-0024, spec v0.6): Flip T_L, 0 = off (Flip at T(x_b)); was padding
     light_slot: u32,    // ledger slot of the light line (= bath classes; < MAX_CLASSES); was padding
     ko0: u32,           // Philox keys (§10.1) for ORDER, PROPOSE, KIND, PICK1, PICK2, ACCEPT
     ko1: u32,
@@ -1659,7 +1659,7 @@ fn k_x_prep(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg:
     var n = 0u;
     if (flip) {
         if (P.t_light > 0.0) {
-            // §6.7 v0.5 light (ADR-0024): Flip accepted at the uniform T_L, heat on the light line
+            // §6.7 light (ADR-0024, spec v0.6): Flip accepted at the uniform T_L, heat on the light line
             rrec[o + R_T] = bitcast<u32>(P.t_light);
             rrec[o + R_CLS] = P.light_slot;
         } else {
