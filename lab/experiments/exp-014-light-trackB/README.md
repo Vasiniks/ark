@@ -1,0 +1,120 @@
+# exp-014: Track B with light (ADR-0024). Does a drive everywhere load the locks in the bulk, and does the bulk organise?
+
+- **Status:** draft preregistration, 2026-12-21. Pending the ADR-0024 implementation and tests, the exp014 tool, and an Ember prereg review. Commit before any run.
+- **Spec:** v0.5-draft (v0.4 plus ADR-0024 light, T_L = 3). **Track:** B (drawn).
+- **Builds on:**
+  - exp-013 (row 5: locks persist bond by bond, but energised atoms far from the vents are rare, so storage is supply-limited);
+  - ADR-0024 and its review (docs/reviews/2026-12-21-adr-0024.md, R1–R8).
+
+## Question
+1. With light on, does drawn chemistry hold a standing far-zone excess of locked primary-pair bonds, relative to light off and to G₁ = 0?
+2. Does the far bulk organise under light, beyond what light does without locks?
+
+## Decision informed
+- Accept or reject ADR-0024 (spec v0.5). The acceptance bar is set in the ADR: a lock excess above the floor in ≥ 3 of 6 chemistries, with ledgers closed.
+- The STRATEGY queue after that: the condensate detector and an organisation study; or day/night and scale; or a new design question.
+
+## Chemistries and pairs
+- The **same six chemistries and primary pairs as exp-013**, for a direct before-and-after comparison: 1003 (4–5), 1007 (0–1), 1011 (1–1), 1016 (0–5), 1029 (2–6), 1034 (6–6). Secondary pairs are reported descriptively, as in exp-013.
+- **Extension set** (row 4 only): exp-013's extension seeds, 1037, 1041, 1043, 1044, 1055, 1060. These are fresh: they have never been run on v0.4.
+
+## Setup
+**Physics.** Exactly as exp-013's D arms:
+- N = 10⁴, L = 158.11σ;
+- 4 vents with T_v = 3, R_v = 8;
+- excitation on (G_x = 10, drawn E\*);
+- arm A locks.
+
+The only new factor is **light**: T_L = 3 for the Flip move (ADR-0024) when on.
+
+**Arms** per chemistry s (2×2, light × lock):
+
+| Arm | Light | G₁ | Source |
+|---|---|---|---|
+| L9 | on | 9 | **new run** |
+| L0 | on | 0 | **new run** |
+| O9 | off | 9 | **reused:** exp-013 run exp-013-c<s>-D9 |
+| O0 | off | 0 | **reused:** exp-013 run exp-013-c<s>-D0 |
+
+- **Why the reuse is valid.** With light off, v0.5 is v0.4 bit for bit (ADR-0024 R2, tested). The new runs use the same start states (exp-003 D, 700 τ), run seed 1, counters from step 700 000, length 3000 τ, and observation cadence as exp-013. So the light-off arms already exist. This halves the compute. The smoke checks it (below).
+- **Late window** [1500, 3000] τ, 15 blocks of 100 τ, as exp-013.
+- **Far zone:** d ≥ 4.7σ from the vent edge, as exp-013. With light on, the far zone is driven too. It is kept so that the numbers compare directly with exp-013. Whole-world versions are reported descriptively.
+
+## Outcome → action
+Per chemistry s, primary pair (a, b):
+- X_s(G₁) = [far a–b bonds per far scarce atom, light on] − [the same, light off].
+- **Δ_s = X_s(9) − X_s(0)** (difference of differences), from paired 100 τ blocks.
+- **Stores** if Δ_s × (far scarce atoms in O0) ≥ 10 bonds **and** Δ_s ≥ 5% of the O0 stock per atom **and** z ≥ 3.5, and the last-500 τ Δ also clears the 10-bond floor.
+  - z is the screen, with the AR(1)-corrected SE as in exp-013 A2/A3. The bond floors are the primary guard (exp-013 A4).
+  - Every storing chemistry is confirmed with a **run-seed-2 replicate**: L9 and L0 at seed 2, against the seed-1 O arms. The replicate must clear both floors with the same sign. No z is required.
+- **Organisation effect:** O1–O3 decision versions, which exclude storage-capable bonds (exp-013 R1, ADR-0024 R6).
+  - The contrast is [L9 − O9], the effect of light in the full v0.5 world. It counts if |Δ| ≥ 0.02 relative to O9 and |z| ≥ 3.8.
+  - [L0 − O0] (light without locks) and the interaction are descriptive.
+
+Rows are applied in order; the first that matches decides.
+
+| Row | Condition | Action |
+|---|---|---|
+| 1 | **Check fails:** a ledger does not close (including Q_light); the light-off smoke does not reproduce exp-013's D9 hash; the equilibrium smoke fails; or the far excited fraction in L0 is off the 1/(1 + e^{E*/T_L}) prediction by more than its stated tolerance in a dilute-type check. | Stop and debug. Nothing is interpreted. |
+| 2 | ≥ 3 of 6 store, and ≥ 1 storing chemistry organises. | **Accept ADR-0024** (spec v0.5). Next: condensate detector and an organisation study on v0.5. |
+| 3 | ≥ 3 of 6 store, none organises. | **Accept ADR-0024.** Record "light gives bulk storage; no organisation at N = 10⁴, 3000 τ". Next: day/night (light on and off in time) and scale (larger N), each value-checked. |
+| 4 | Exactly 2 of 6 store. | Run the extension set (12 new runs) and apply rows 2, 3 and 5 at ≥ 6 and ≤ 2 of 12. If it stays mixed, report the storing fraction with its CI and compare storers with non-storers. |
+| 5 | ≤ 1 of 6 store. | ADR-0024 is not accepted as is. Diagnose with the R5 measurements: did light raise the far excited fraction, the coupled-Form rate, or neither? Next: a design question. |
+
+## Hypothesis (predictions, before any run)
+- **Supply rises.** The far excited fraction in L arms is 9–27% per type, following 1/(1 + e^{E*/3}), against 1–4% in O arms.
+- **Coupled-Form rate.** Far coupled primary-pair Forms in L9 are 5–15× those in O9 (ADR-0024 R4).
+- **Storage:**
+  - rows 2 + 3 together at about 55%;
+  - expected excess 20–60 bonds in the chemistries where the lock is strong (1003, 1011, 1034);
+  - 1016 and 1029 likely stay sparse (stocks < 1 bond).
+- **Organisation:** row 3 is more likely than row 2 (about 40% against 15%). Row 5 is about 30%. Row 4 is the remainder.
+
+## Compute budget
+- **New runs:** 6 chemistries × 2 arms = 12 runs × 3 M steps. The light channel adds flip work, so expect 0.7–1× exp-013's throughput: 3 batches of about 1–1.4 h ≈ **3–4.5 h**.
+  - The budget may exceed 4 h only through slower throughput. The design is already halved by the reuse.
+- **Seed-2 replicates:** about 0.5 h per storing chemistry (2 runs).
+- **Extension (row 4 only):** 24 runs, because these chemistries have no exp-013 runs, ≈ 6–9 h. That will need its own reason if triggered.
+
+## Pilot and stopping rule
+- **Preconditions:**
+  - the ADR-0024 oracle and engine tests pass;
+  - the exp014 tool selftest passes;
+  - **smoke** on c1003, each check for 20 τ:
+    - light off reproduces exp-013-c1003-D9's first 20 τ (same state hash);
+    - light on closes the ledger, including Q_light;
+    - light on at T_L = 1 with T_v = 1 is at equilibrium.
+- **Pilot:** 1003 and 1007, L9 and L0 (4 runs, 1 batch), full length; these runs are part of the main set. `analyze --pilot` reports only:
+  - ledger checks;
+  - far excited fraction per pair type (L against O);
+  - far coupled primary-pair Forms in L9 against O9;
+  - steps/s;
+  - block SE (power note).
+- **Stop rule:** stop and diagnose before the main set in either case:
+  - in both pilot chemistries, the far excited fraction of the pair types in L arms is < 3× that in the O arms (light is not reaching the bulk);
+  - far coupled primary-pair Forms in L9 are ≤ O9 in both (supply rose but conversion did not).
+
+## Measurements
+- **Primary:** Δ_s as above.
+- **ADR-0024 R5:**
+  - flip up and down counts with light;
+  - far excited fraction per type against 1/(1 + e^{E*/T_L});
+  - far coupled Forms and Breaks of the primary pair, and the coupled share of births;
+  - branching (coupled Forms per flip-up);
+  - S(100) of far primary-pair bonds in L9 and O9;
+  - Λ̂ at coupled events;
+  - Σ_env split into light and chemistry parts.
+- **Descriptive:**
+  - valence saturation of the pair types;
+  - stock profile against d;
+  - whole-world stocks;
+  - near-vent (d < 4.7σ) organisation, the ADR-0024 option (a) add-on;
+  - [L0 − O0] organisation.
+
+## Pass / fail thresholds
+The rows above. Floors are in bonds (10) and relative (5%). z is a screen.
+
+## Deviations (added after running; never edit the sections above)
+
+## Result
+Not run.
