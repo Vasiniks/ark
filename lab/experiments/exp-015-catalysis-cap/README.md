@@ -1,6 +1,6 @@
 # exp-015: Does capping crowd catalysis (ADR-0025, arm F) let self-catalysed pairs store?
 
-- **Status:** preregistered 2026-12-21 (draft). The Ember prereg review is pending. No run has been made.
+- **Status:** preregistered 2026-12-21. Ember prereg review: docs/reviews/2026-12-21-exp-015.md, **agree with fixes** F1–F8. They are applied as amendment A1 below, before any run.
 - **Spec:** the new arms are **v0.6-draft-FL**: v0.4 kinetic locks with arm F, Λ_eff = min(Λ, κ₀), plus light (ADR-0024 flag, T_L = 3). The A arms are v0.5-draft (exp-014). **Track:** B (drawn).
 - **Builds on:**
   - exp-014 (row 5; result review R1–R5);
@@ -92,3 +92,35 @@ Rows are applied in order; the first that matches decides.
 - Pilot: 4 runs, about 1 h.
 - Main: 16 runs, about 4 h.
 - Total: about 5 h (reason above).
+
+## Pre-run amendment A1 (prereg review F1–F8; added before any run)
+A1 overrides the sections above where they differ.
+
+- **F1. Replicate.** A chemistry counts as storing only if a **run-seed-2 four-arm replicate** confirms it:
+  - F9, F0, A9 and A0 at seed 2, from the same start state, at the F arms' commit;
+  - Δ is computed within seed 2;
+  - it must clear the 5% relative floor, plus the 10-bond floor where the seed-2 A0 far scarce count is ≥ 500, with the same sign. No z is required.
+  - Cost: about 1 h per storer.
+- **F2/F5. Stores**, in full, requires all of:
+  1. Δ_s ≥ 5% of the A0 stock per atom;
+  2. z ≥ 3.5;
+  3. the last-500 τ Δ has the same sign, is ≥ half the full Δ, **and** clears 5% of the A0 stock;
+  4. where the A0 far scarce count is ≥ 500, the full **and** last-500 Δ also clear 10 bonds.
+
+  Where the count is < 500, items 1–3 decide, and the bond floor is reported descriptively.
+- **F3. Pilot anchor.** The 0.15 threshold sits between A's far S(100) in 1007 (0.06 in exp-014 L9) and arm F's 0.67 in the exp-012e 20%-catalyst crowd.
+  - S(100) uses the exp-013 definition (far primary-pair bonds, lag 100 τ).
+  - The pilot also reports the A9 Λ census: the fraction of instances with Λ > κ₀. If it is < 5% in both pilot chemistries, F cannot differ from A there. The pilot is then uninformative, and is reported as such rather than counted as falsification.
+- **F4. Reuse smoke.**
+  - A 20 τ arm-A run, light on, at G₁ = 9 and at G₁ = 0, from the exp-014 export, seed and counters, at the current commit. It must reproduce exp-014's ledger rows bit for bit.
+  - Recorded with it: the exp-014 L-arm commit (dfaa63e) and the F arms' commit.
+  - If it fails, all A arms are rerun at the F commit.
+- **F6. Row-1 tolerances.** These are exp-014's:
+  - nominal ledger closure ≤ 2e-11 kT, and Q_light equal to the summed Flip heat (|diff| = 0);
+  - F0 against A0 at G₁ = 0 on the smoke: identical up to the first step where a capped Λ occurs (or bit-identical if none occurs), checked on config, bonds, e and event totals;
+  - the L0-style dilute excited-fraction check on F0's final snapshot (far unbonded atoms, n ≥ 100, |f − p*| ≤ max(0.03, 3·SE); gross > 0.1 → row 1).
+- **F7. F slowdown, descriptive.** Report [F0 − A0] in far bonds (all pairs) and in primary stock.
+- **F8. Reporting.**
+  - Pilot: min detectable Δ at z = 3.5 from the AR(1) block SE; F against A S(100); Λ census means.
+  - Main: per-arm far scarce counts; absolute far primary bonds; the census of sum Λ, Λ_eff and max Λ̂; the within-chemistry survival-by-Λ table, F9 against A9, at 10 τ and 30 τ.
+- **Budget.** It grows by about 1 h per storer for F1.
