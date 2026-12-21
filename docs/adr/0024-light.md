@@ -1,7 +1,7 @@
-# ADR-0024: Light — excitation exchanges energy with a hot radiation bath everywhere (spec v0.5) — PROPOSED
+# ADR-0024: Light — excitation exchanges energy with a hot radiation bath everywhere (spec v0.5) — NOT ACCEPTED AS IS (exp-014 row 5)
 
 - **Date:** 2026-12-21.
-- **Status:** proposed. The Ember design review is done (docs/reviews/2026-12-21-adr-0024.md): **agree with changes**, R1–R8, applied below. The law is pending the oracle and engine tests and a Track B test (exp-014).
+- **Status:** **not accepted as is**, 2026-12-21: exp-014 row 5 (1 of 6 store). The code stays as an opt-in flag (`--law-light`, label v0.5-draft); light-off runs are v0.4 bit for bit. Before that the status was proposed. The Ember design review is done (docs/reviews/2026-12-21-adr-0024.md): **agree with changes**, R1–R8, applied below. The law is pending the oracle and engine tests and a Track B test (exp-014).
 - **Evidence that a law is needed (ADR-0005):**
   - **exp-013 (row 5):** kinetic locks work bond by bond in drawn chemistry. Far S(100) is 0.33–0.78, against 0 unlocked. But 0/6 chemistries store.
     - Only 1–4% of far atoms are energised, so coupled Forms are rare: 4–63 per 1500 τ.
@@ -109,3 +109,15 @@ It adds **one constant, T_L**. We set it equal to the existing vent temperature,
 - Vents remain, as local heat sources.
 - The Track B map gains a "light on" column.
 - Day/night (exp-011b) becomes a natural, one-switch follow-up: light on or off in time.
+
+## Outcome (exp-014, Track B, 2026-12-21)
+**Row 5: not accepted as is** (Ember result review: accept row 5 with changes R1–R5, docs/reviews/2026-12-21-exp-014-result.md).
+
+- **The law works as physics.** The far excited fraction matches p* in every chemistry (6–27× the light-off value), and the ledgers close exactly.
+- **Storage.** 1 of 6 chemistries stores (1034: +47 bonds, seed-2 replicate +41). Two more miss narrowly (1003 on the last-500 floor, 1011 on z).
+  - The effect is positive in 6 of 6 and sits only in the lock arm (post hoc).
+  - Light multiplies the far lock stock 2–3.5× where a lock holds.
+- **Two limits.**
+  1. Conversion: only 3e-4 to 2.4e-3 of far up-flips end in a coupled Form, so almost all light energy relaxes back.
+  2. Locks hold (S(100) ≥ 0.4) only in the three chemistries whose stored pair is *not* catalysed by its own atom types. In the three where it is (λ_self 2.3–3.0), the §6.3 catalytic sum around the pair (mean Λ 3.4–5.7, against 0.2–1.7) erodes the lock: S(100) ≤ 0.06. This is ADR-0023 known limit R1, seen in drawn chemistry.
+- **Next.** ADR-0025 (design question).
