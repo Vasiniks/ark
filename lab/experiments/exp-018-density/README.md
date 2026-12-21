@@ -82,6 +82,7 @@ Row 4. The stock per far atom rises with density, but by less than 2×, because 
 
 ### Rule change while main was running, before any analysis (2026-12-21)
 - **Patches must come from the lock.** For row 2, C counts only if F9's CI lower bound also lies above F0's CI upper bound at the same density. If F0 has too few bonds for a C, it does not decide.
+  - "Too few" includes C = 0 in F0, meaning that none of its stored bonds were neighbours. A high C in F9 is then reported as "gathers, cause unresolved" and does not decide.
   - Reason: building exp-019 showed that 1034's stored pairs gather just as much without the lock (C 1.65) as with it (1.60). The rule as preregistered could fire without any storage.
   - No exp-018 main result had been computed or looked at when this was written. The change can only make row 2 harder to reach.
 

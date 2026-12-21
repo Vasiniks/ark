@@ -72,6 +72,7 @@ The tool was checked on exp-015's 1034 and 1007 runs. That showed three rules th
 - **A1.2 Patches must come from the lock.** C counts only if it passes its thresholds in F9 **and** F9's CI lower bound lies above F0's CI upper bound.
   - Reason: 1034 has C = 1.60 [1.52, 1.68] with the lock and 1.65 [1.38, 1.92] without it. Its stored pairs gather anyway.
   - If F0 has too few bonds for a C, that chemistry's C is reported and does not decide.
+  - "Too few" includes C = 0 in F0, meaning that none of its stored bonds were neighbours. A high C in F9 is then reported as "gathers, cause unresolved" and does not decide.
 - **A1.3 Molecule size needs both versions.** O2 must pass with the same sign without and with the storage-pair bonds, like O1 and O3. Otherwise stored bonds that merely use up valence could shrink the other molecules and count as organisation.
 - **A1.4 Ledger tolerance:** 1e-9 kT, the tolerance of ADR-0024's ledger-loop test (R3). exp-015's 2e-11 is close to rounding error at its energies, and 1115 will hold more.
 - **A1.5 When a longer run is requested:** only if it could bring the count to three, as the tool reads it. A single rising chemistry is listed under row 4.
