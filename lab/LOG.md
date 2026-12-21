@@ -523,3 +523,6 @@ The exp-018 pilot is clean and main (12 runs) was launched at 17:19. The pilot s
 ## 2026-12-21 17:22 — exp-019 preregistered; screen bug fixed
 
 The exp-019 review found that the free-partner screen counted same-type pairs twice. Corrected: the six chemistries stay the same, but their advantage is 1.6–15×, not 3–30×. The preregistration now guards against counting storage as organisation (molecule size and patches), and has a steady-state rule. The tool build starts; the GPU stays with exp-018 main.
+
+## 2026-12-21 17:59 — paused by the owner
+exp-018 main is frozen (SIGSTOP) with its first four runs about 88% done and no result looked at. exp-019 is preregistered and its tool is ready, but nothing of it has run. The loop timer is off. Resume steps are in handoffs/CURRENT.md.
