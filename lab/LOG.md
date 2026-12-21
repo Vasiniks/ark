@@ -484,3 +484,10 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - **Zero-compute finding.** The three storers' pairs are not self-catalysed: λ_self ≤ 0.5, §6.3 Λ at pair bonds 0.2–1.7. The three non-storers' pairs are (λ_self 2.3–3.0, Λ 3.4–5.7, S(100) ≤ 0.06). This is ADR-0023 limit R1 (crowd leak) in drawn chemistry.
   - Screen of seeds 1000–1399: 88/400 storage-capable, 20/400 with a self-catalysed storage pair.
 - **ADR-0025 proposed:** arm F (min(Λ, κ₀)), already implemented. Ember design review running.
+
+## 2026-12-21 06:16 — ADR-0025 reviewed; exp-015 preregistered, built, pilot launched
+- **ADR-0025 review:** agree with changes R1–R7, applied.
+  - The within-chemistry check supports the mechanism in 1007. Survival per 10 τ falls with local Λ (0.75 → 0.01), while 1034 is flat (0.94).
+  - Confound: every self-catalysed chemistry has a saturated partner (0.48–0.97).
+- **exp-015 prereg review:** agree with fixes F1–F8, applied as A1. Tool built (exp015.py, 0699151, selftest 98/98, smoke pass); smoke findings recorded as A2.
+- **Pilot** (1007 and 1099, F9 and F0) launched at 06:16, about 1 h. Stop rule: F9 far S(100) ≤ 0.15 in both.
