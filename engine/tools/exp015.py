@@ -156,6 +156,7 @@ LOG_ROOT = RUNS / "exp-015-logs"
 STATUS = RUNS / "exp-015-runner.json"
 SMOKE_DIR = RUNS / "exp-015-smoke"
 SIDECAR = "exp015-run.json"
+EXP_ID = "exp-015"
 os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
 
 # ============================================================================ preregistered constants (one block)
@@ -514,12 +515,15 @@ def check_config(r, rdir, t_l=T_L):
     return errs
 
 
-def run_jobs(runs, jobs, log, which):
-    """exp014.run_jobs with this tool's ids, config check, sidecar and status file. Reused runs are never touched."""
+def run_jobs(runs, jobs, log, which, T=None):
+    """exp014.run_jobs with this tool's ids, config check, sidecar and status file. Reused runs are never touched.
+    T: the tool module whose EXP_ID, STATUS, LOG_ROOT, SIDECAR, DEFINITIONS, is_done, check_config and engine_cmd
+    are used (default this one; exp-016 passes its own)."""
+    T = T or sys.modules[__name__]
     assert not any(r.get("reused") for r in runs)
     jobs = max(1, min(int(jobs), MAX_JOBS))
-    LOG_ROOT.mkdir(parents=True, exist_ok=True)
-    todo = [r for r in runs if not is_done(r)]
+    T.LOG_ROOT.mkdir(parents=True, exist_ok=True)
+    todo = [r for r in runs if not T.is_done(r)]
     busy = [r["id"] for r in todo if M.in_progress_elsewhere(r)]
     if busy:
         log(f"skipping runs in progress elsewhere: {busy}")
@@ -529,19 +533,19 @@ def run_jobs(runs, jobs, log, which):
     keep = M.keep_steps()
 
     def status():
-        STATUS.write_text(json.dumps({"experiment": "exp-015", "set": which, "updated": X.now_iso(), "jobs": jobs,
+        T.STATUS.write_text(json.dumps({"experiment": T.EXP_ID, "set": which, "updated": X.now_iso(), "jobs": jobs,
                                       "total": len(runs), **st}, indent=1))
 
     def finish(r, rdir):
-        errs = check_config(r, rdir)
+        errs = T.check_config(r, rdir)
         if errs:
             log(f"{r['id']}: config.json does not match the arm ({'; '.join(errs)}); not marked done")
             return
         n = Z.prune_snapshots(rdir, keep)
-        (rdir / SIDECAR).write_text(json.dumps({
+        (rdir / T.SIDECAR).write_text(json.dumps({
             **{k: r[k] for k in ("arm", "chem", "seed", "set", "start_step", "steps", "state", "light", "G1",
                                  "lock")},
-            "spec_label": DEFINITIONS["spec_labels"][r["arm"]],
+            "spec_label": T.DEFINITIONS["spec_labels"][r["arm"]],
             "state_meta_sha256": sha(pathlib.Path(r["state"]) / "meta.json"), "git_commit": X.git_commit(),
             "pruned_at_finish": n, "completed": X.now_iso()}, indent=1))
 
@@ -556,15 +560,15 @@ def run_jobs(runs, jobs, log, which):
             rdir = RUNS / r["id"]
             shutil.rmtree(rdir, ignore_errors=True)
             t0 = time.time()
-            with open(LOG_ROOT / f"{r['id']}.log", "w") as lf:
-                p = subprocess.Popen(engine_cmd(r), stdout=lf, stderr=subprocess.STDOUT)
+            with open(T.LOG_ROOT / f"{r['id']}.log", "w") as lf:
+                p = subprocess.Popen(T.engine_cmd(r), stdout=lf, stderr=subprocess.STDOUT)
                 while p.poll() is None:
                     time.sleep(POLL_S)
                     Z.prune_snapshots(rdir, keep)
                 rc = p.returncode
             if rc == 0:
                 finish(r, rdir)
-            ok = rc == 0 and is_done(r)
+            ok = rc == 0 and T.is_done(r)
             with lock:
                 st["running"].remove(r["id"])
                 if ok:
@@ -690,15 +694,16 @@ def snap_stats15(pos, bonds, types, L, vc, ci, Bt, valence, census=True):
     return s
 
 
-def ledger15(rdir, state, xh=None):
-    """exp014.ledger_check (light on) + F6: nominal closure ≤ 2e-11 kT and |Q_light − Σ flip ΔeE*| ≤ 0."""
-    out = W.ledger_check(rdir, state, True, xh)
+def ledger15(rdir, state, xh=None, light=True):
+    """exp014.ledger_check + F6: nominal closure ≤ 2e-11 kT and (light on) |Q_light − Σ flip ΔeE*| ≤ 0. light=False
+    (exp-016): exp014's light-off ledger (no Q_light) and the closure only."""
+    out = W.ledger_check(rdir, state, light, xh)
     nc = out.get("nominal_closure")
     li = out.get("light") or {}
     out["strict"] = {"closure_abs_diff": nc.get("abs_diff") if isinstance(nc, dict) else None,
                      "closure_tol": CLOSURE_TOL, "light_abs_diff": li.get("abs_diff"), "light_tol": LIGHT_TOL}
     out["strict"]["ok"] = bool(isinstance(nc, dict) and nc["abs_diff"] <= CLOSURE_TOL
-                               and li.get("abs_diff") is not None and li["abs_diff"] <= LIGHT_TOL)
+                               and (not light or (li.get("abs_diff") is not None and li["abs_diff"] <= LIGHT_TOL)))
     out["ok_exp014"] = out["ok"]
     out["ok"] = bool(out["ok"] and out["strict"]["ok"])
     return out
@@ -734,8 +739,9 @@ def summarise_run(job):
     xh = W.xhist(rdir)
     cfg = json.loads((pathlib.Path(rdir) / "config.json").read_text())
     t_l = float((cfg.get("light") or {}).get("T_L", T_L))
-    S["ledger"] = ledger15(rdir, state, xh)
-    S["light"] = W.light_summary(rdir, tp, start, xh, ci, True, t_l)
+    light = bool(job.get("light", True))          # exp-016: light-off arms
+    S["ledger"] = ledger15(rdir, state, xh, light)
+    S["light"] = W.light_summary(rdir, tp, start, xh, ci, light, t_l)
     S["final_exc"] = W.final_excitation(rdir, ctx)
     S["config_errors"] = check_config(job["rec"], rdir, t_l) if job.get("rec") else []
     S["lock_arm"] = (cfg.get("kinetic_lock") or {}).get("arm")
@@ -953,7 +959,8 @@ def arm_block_stock(runs, ci, tp, p=0):
     return {a: M.block_mean(runs[a]["t"], M.stock_snap(runs[a], p, ci), tp) for a in runs}
 
 
-def analyse_chem(chem, ci, runs, tp, z_s=Z_STORE, lags=SURV_LAGS):
+def analyse_chem(chem, ci, runs, tp, z_s=Z_STORE, lags=SURV_LAGS, light=True):
+    """light=False (exp-016): no dilute excited-fraction check (it tests the light law) and no light line."""
     out = {"chem": chem, "pairs": [list(p) for p in ci["pairs"]], "primary": list(ci["pairs"][0]),
            "scarce": ci["scarce"], "self_catalysed": chem in SELF_CAT, "z_store_threshold": z_s,
            "spec_labels": DEFINITIONS["spec_labels"]}
@@ -993,13 +1000,19 @@ def analyse_chem(chem, ci, runs, tp, z_s=Z_STORE, lags=SURV_LAGS):
     out["config_ok"] = not out["config_errors"]
     out["snapshot_errors"] = {a: runs[a]["snapshot_errors"] for a in ARMS if runs[a]["snapshot_errors"]}
     Es = ci["Estar"]
-    out["dilute_check_F0"] = W.dilute_check(runs["F0"]["final_exc"], Es, T_L) if runs["F0"].get("final_exc") else None
-    out["dilute_ok"] = bool(out["dilute_check_F0"] is not None and not out["dilute_check_F0"]["fail"])
+    if light:
+        out["dilute_check_F0"] = (W.dilute_check(runs["F0"]["final_exc"], Es, T_L) if runs["F0"].get("final_exc")
+                                  else None)
+        out["dilute_ok"] = bool(out["dilute_check_F0"] is not None and not out["dilute_check_F0"]["fail"])
+    else:
+        out["dilute_check_F0"], out["dilute_ok"] = None, True
+        out["dilute_note"] = "light off: no dilute excited-fraction check (it tests the light law)"
     out["check_ok"] = bool(out["ledger_ok"] and out["config_ok"] and not out["snapshot_errors"] and out["dilute_ok"])
     # descriptive
     d = {}
-    d["dilute_check_descriptive"] = {a: W.dilute_check(runs[a]["final_exc"], Es, T_L) for a in ("F9", "A9", "A0")
-                                     if runs[a].get("final_exc")}
+    if light:
+        d["dilute_check_descriptive"] = {a: W.dilute_check(runs[a]["final_exc"], Es, T_L) for a in ("F9", "A9", "A0")
+                                         if runs[a].get("final_exc")}
     nsc0 = pair_res[0]["n_sc_A0"]
     fb = {a: M.block_mean(runs[a]["t"], runs[a]["bonds_far_all"], tp) for a in ARMS}
     bs = arm_block_stock(runs, ci, tp, 0)
@@ -1018,14 +1031,15 @@ def analyse_chem(chem, ci, runs, tp, z_s=Z_STORE, lags=SURV_LAGS):
         a: {str(t): float(runs[a]["sat_far"][M.bmask(runs[a], tp), t].sum()
                           / max(runs[a]["nt_far"][M.bmask(runs[a], tp), t].sum(), 1)) for t in sel_types}
         for a in ARMS}
-    d["excited_fraction_far_late"] = {"p_star": W.pstar(Es, T_L).tolist()}
+    d["excited_fraction_far_late"] = {"p_star": W.pstar(Es, T_L).tolist()} if light else {}
     for a in ARMS:
         hs = runs[a].get("hist")
         if hs:
             d["excited_fraction_far_late"][a] = {str(t): float(hs["exc"]["far_late"][t]) for t in range(ci["K"])}
     d["light"] = {a: {"Q_light": {w: runs[a]["light"][w]["Q_light"] for w in ("late", "whole")},
                       "sigma_env_split": {w: runs[a]["light"][w]["sigma_env_split"] for w in ("late", "whole")},
-                      "x_far_late": runs[a]["light"].get("x_far_late")} for a in ARMS}
+                      "x_far_late": runs[a]["light"].get("x_far_late")} for a in ARMS} if light else {
+        a: {"x_far_late": runs[a]["light"].get("x_far_late")} for a in ARMS}
     d["organisation"] = organisation15(runs, ci, tp)
     d["steps_per_sec"] = {a: runs[a].get("steps_per_sec") for a in ARMS}
     d["lock_arm_in_config"] = {a: runs[a].get("lock_arm") for a in ARMS}
@@ -1062,38 +1076,40 @@ def chem_jobs(chem, root, seed=1, tp=TP_MAIN, arms=ARMS, census=True):
     return ci, jobs
 
 
-def load_chems(chems, root, jobs_n, seed=1, tp=TP_MAIN, partial=False):
+def load_chems(chems, root, jobs_n, seed=1, tp=TP_MAIN, partial=False, T=None):
     """Summaries of the done arms. partial=False: a chemistry needs all four arms (else listed as missing);
-    partial=True (pilot): every done arm is summarised."""
+    partial=True (pilot): every done arm is summarised. T: the tool module (is_done, arm_run, chem_jobs,
+    summarise_run; default this one, imported by name so that worker processes can unpickle the function)."""
+    if T is None:
+        import exp015 as T
     root = pathlib.Path(root)
     have, missing, todo, cis = {}, {}, [], {}
     for c in chems:
-        done = [a for a in ARMS if is_done(arm_run(a, c, seed), root)]
-        miss = [arm_run(a, c, seed)["id"] for a in ARMS if a not in done]
+        done = [a for a in ARMS if T.is_done(T.arm_run(a, c, seed), root)]
+        miss = [T.arm_run(a, c, seed)["id"] for a in ARMS if a not in done]
         if miss:
             missing[c] = miss
             if not partial:
                 continue
         if not done:
             continue
-        cis[c], js = chem_jobs(c, root, seed, tp, arms=done)
+        cis[c], js = T.chem_jobs(c, root, seed, tp, arms=done)
         todo += js
     res = {}
     if todo:
         pool = None
         if jobs_n > 1:
-            import exp015 as _mod
             try:
                 pool = cf.ProcessPoolExecutor(max_workers=min(jobs_n, len(todo)))
             except (OSError, PermissionError) as e:
                 print(f"process pool unavailable ({e}); summarising serially", flush=True)
         if pool is not None:
             with pool as ex:
-                for j, s in zip(todo, ex.map(_mod.summarise_run, todo)):
+                for j, s in zip(todo, ex.map(T.summarise_run, todo)):
                     res[(j["chem"], j["arm"])] = s
         else:
             for j in todo:
-                res[(j["chem"], j["arm"])] = summarise_run(j)
+                res[(j["chem"], j["arm"])] = T.summarise_run(j)
     for c in cis:
         have[c] = (cis[c], {a: res[(c, a)] for a in ARMS if (c, a) in res})
     return have, missing
@@ -1112,9 +1128,9 @@ def smoke_flags(root=None):
         return {"present": True, "error": repr(e), "pass": False}
 
 
-def replicates(chems, root, jobs, tp, seeds1):
+def replicates(chems, root, jobs, tp, seeds1, T=None):
     out = {}
-    have, missing = load_chems(chems, root, jobs, seed=2, tp=tp)
+    have, missing = load_chems(chems, root, jobs, seed=2, tp=tp, T=T)
     for c, (ci, runs) in have.items():
         b = arm_block_stock(runs, ci, tp, 0)
         nsc = M.mean_count(runs["A0"], "nt_far", ci["scarce"][0], tp)
@@ -1300,16 +1316,18 @@ def plots(per, media, tp):
 
 
 # ============================================================================ smoke (GPU)
-def run_batch(specs, out, steps, hist_every=SMOKE_HIST_EVERY, snap_every=SMOKE_SNAP_EVERY):
-    """Concurrent engine runs: specs = [(record, run id)] (at most MAX_JOBS); returns wall seconds."""
+def run_batch(specs, out, steps, hist_every=SMOKE_HIST_EVERY, snap_every=SMOKE_SNAP_EVERY, cmd=None):
+    """Concurrent engine runs: specs = [(record, run id)] (at most MAX_JOBS); returns wall seconds. cmd: the tool's
+    engine_cmd (default this one's)."""
     assert len(specs) <= MAX_JOBS
+    cmd = cmd or engine_cmd
     t0 = time.time()
     procs = []
     for r, rid in specs:
         shutil.rmtree(out / rid, ignore_errors=True)
         lf = open(out / f"{rid}.log", "w")
-        procs.append((rid, subprocess.Popen(engine_cmd(r, out=out, run_id_=rid, steps=steps, hist_every=hist_every,
-                                                       snap_every=snap_every), stdout=lf, stderr=subprocess.STDOUT), lf))
+        procs.append((rid, subprocess.Popen(cmd(r, out=out, run_id_=rid, steps=steps, hist_every=hist_every,
+                                                snap_every=snap_every), stdout=lf, stderr=subprocess.STDOUT), lf))
     for rid, p, lf in procs:
         p.wait()
         lf.close()
@@ -1397,10 +1415,10 @@ def config_core(cfg):
     return {**{k: cfg.get(k) for k in keep}, "kinetic_lock": kl}
 
 
-def nocap_export(chem, out):
+def nocap_export(chem, out, src=None):
     """B4 control (smoke only): the F0 export with κ₀ = NOCAP_KAPPA0 (physics and physics_overrides). In the engine
     κ₀ is only the arm-F cap (sim.rs: 0 unless arm F), so the cap can never bind and F must equal A bit for bit."""
-    src, d = export_dir("F0", chem), out / "exports" / f"F0-nocap-c{chem}"
+    src, d = pathlib.Path(src or export_dir("F0", chem)), out / "exports" / f"F0-nocap-c{chem}"
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(src, d)
     m = json.loads((d / "meta.json").read_text())
@@ -1411,12 +1429,13 @@ def nocap_export(chem, out):
     return d
 
 
-def fa_identity(out, chem):
-    """B4 for one chemistry: F0 vs A0 at G1 = 0, STEP_N steps with a snapshot every step; and the no-cap control."""
-    ra, rf = arm_run("A0", chem, 1, reuse=False), arm_run("F0", chem, 1, reuse=False)
-    rn = {**rf, "state": str(nocap_export(chem, out))}
+def fa_identity(out, chem, recs=None, cmd=None):
+    """B4 for one chemistry: F0 vs A0 at G1 = 0, STEP_N steps with a snapshot every step; and the no-cap control.
+    recs = (A0 record, F0 record) and cmd = engine_cmd (exp-016: its light-off records and its own command)."""
+    ra, rf = recs or (arm_run("A0", chem, 1, reuse=False), arm_run("F0", chem, 1, reuse=False))
+    rn = {**rf, "state": str(nocap_export(chem, out, rf["state"]))}
     ida, idf, idn = f"step-A0-c{chem}", f"step-F0-c{chem}", f"step-F0nocap-c{chem}"
-    run_batch([(ra, ida), (rf, idf), (rn, idn)], out, STEP_N, hist_every=STEP_N, snap_every=1)
+    run_batch([(ra, ida), (rf, idf), (rn, idn)], out, STEP_N, hist_every=STEP_N, snap_every=1, cmd=cmd)
     steps = [START_STEP + k for k in range(STEP_N + 1)]
     ca = json.loads((out / ida / "config.json").read_text())
     cfx = json.loads((out / idf / "config.json").read_text())
@@ -1453,7 +1472,7 @@ def fa_identity(out, chem):
     k = d - START_STEP - 1
     if k >= 1:
         pa, pf = f"prefix-A0-c{chem}", f"prefix-F0-c{chem}"
-        run_batch([(ra, pa), (rf, pf)], out, k, hist_every=k, snap_every=0)
+        run_batch([(ra, pa), (rf, pf)], out, k, hist_every=k, snap_every=0, cmd=cmd)
         ha, hf = Z.final_hashes(out / pa), Z.final_hashes(out / pf)
         pre = {x: ha[x] == hf[x] for x in ("pos", "bonds", "e", "totals", "x_totals")}
         shutil.rmtree(out / pa, ignore_errors=True)
