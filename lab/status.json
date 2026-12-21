@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-21T07:15:00-05:00",
- "current_focus": "exp-014 done, row 5: light reaches the whole world but only 1/6 drawn chemistries store. A finding: where a pair's own atoms catalyse it (the simplest feedback), the summed catalysis of the crowd dissolves the lock. Next: ADR-0025, which caps crowd catalysis at one catalyst's worth (arm F); test exp-015.",
+ "updated": "2026-12-21T13:50:00-05:00",
+ "current_focus": "exp-015 done, row 3: capping crowd catalysis at one catalyst's worth (ADR-0025, accepted under light) lets self-catalysed pairs store in 3 of 6 drawn feedback chemistries, all replicated. This is the first drawn feedback loop with storage. Next: does it organise anything beyond the stored pairs (organisation study, confirmatory on seed 2), plus the no-light gate (is light still needed?).",
  "milestones": [
   {
    "id": "M0",
@@ -83,14 +83,20 @@
   {
    "id": "B9",
    "name": "Feedback + storage: catalysis cap (ADR-0025, exp-015)",
+   "status": "done",
+   "note": "exp-015 row 3: F + light stores in 3/6 self-catalysed chemistries (1007, 1016, 1043), all replicate; ADR-0025 accepted for the light background (v0.6-draft-FL)"
+  },
+  {
+   "id": "B10",
+   "name": "Organisation in feedback chemistries (+ no-light gate)",
    "status": "next",
-   "note": "pilot 1007/1099 F9/F0, stop if F9 S(100) ≤ 0.15 in both; main 6 self-catalysed chemistries + control 1034"
+   "note": "Reanalysis of exp-015 (confirmatory on seed 2) and F without light, about 2 h GPU"
   }
  ],
  "next_steps": [
-  "Ember prereg review of exp-015; apply fixes",
-  "Build and smoke-test exp015.py (arm F)",
-  "Run the exp-015 pilot (about 1 h), apply the stop rule, then the main set (about 4 h)"
+  "Preregister the organisation study on 1007/1016/1043 (exp-015 data; confirmatory on seed 2); Ember review",
+  "Preregister the no-light F gate (storers + control; reuses the exp-014 O arms); Ember review; run on the GPU in parallel",
+  "Day/night only after the organisation result"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

@@ -495,3 +495,7 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 ## 2026-12-21 07:20 — exp-015 pilot passes; main set running
 
 The stop rule did not fire. 1007 far S(100) is 0.47 under F9 against 0.06 under A9; 1099 is 0.09. Ledgers are clean. The main set (16 runs, about 4 h) was launched at 07:16 at 3f460ad. The pilot record is in the README Deviations.
+
+## 2026-12-21 13:50 — exp-015 done: row 3; ADR-0025 accepted under light
+
+The seed-2 replicates (12/12) confirm all three seed-1 storers: 1007 +41.8, 1016 +16.3, 1043 +19.3 bonds. The Ember result review agreed with changes R1–R6: R1–R3, R5 and R6 were applied, and R4 was declined because "max" is untested and differs materially in weak-catalyst crowds. ADR-0025 is accepted for the light background (v0.6-draft-FL). The first drawn feedback loop with storage now exists. Next: the organisation study (zero runs, confirmatory on seed 2), and the no-light gate running in parallel on the GPU.

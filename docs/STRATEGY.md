@@ -67,11 +67,23 @@ What counts as progress is a result that moves one rung, or a clean negative res
        1. Conversion: about 1 in 1000 excitations ends in a bond; the rest relax back.
        2. **Storage and self-catalysis exclude each other under arm A.** Where the stored pair's own types catalyse it (λ_self 2.3–3.0), the summed catalysis of the surrounding crowd (Λ 3.4–5.7) erodes the lock, so S(100) ≤ 0.06. Where locks hold, there is no feedback.
      - Light stays as an opt-in flag (v0.5-draft).
-   - **NEXT: ADR-0025 (proposed), arm F catalysis cap.** Crowd catalysis is capped at one catalyst's worth (κ₀), the rule §6.7 already uses. It is already built and tested.
-     - Test: exp-015, Track B on the 5% of chemistries with a self-catalysed storage pair, F vs A, light on.
-     - Why first: it is the one cheap change that targets both measured limits (lock erosion, and conversion via self-catalysis). It also tests the first drawn feedback loop.
-     - Pending the Ember design review.
-     - After it: day/night, once a working store exists; or, if F fails, write up the Track B map (option c).
+   - ~~ADR-0025, arm F catalysis cap~~ **Accepted for the light background, 2026-12-21. exp-015 row 3** (Ember: agree with changes; docs/reviews/2026-12-21-exp-015-result.md).
+     - 3 of 6 drawn self-catalysed chemistries store under F + light (1007, 1016, 1043), and all replicate on seed 2. The control keeps its storage.
+     - Within a chemistry, survival no longer falls with local catalysis. **The first drawn feedback loop (self-catalysis plus storage) now exists.**
+     - Limits:
+       - S(100) is 0.11–0.47, against 0.70 in the control;
+       - saturation is not decoupled;
+       - this is under light only.
+     - The working background is **v0.6-draft-FL (F + light)**.
+   - **NEXT (ranked by value of information per compute hour):**
+     1. **Organisation study on the storing feedback chemistries** (1007, 1016, 1043): does the drive change far structure beyond the storage pairs?
+        - It reanalyses exp-015, so it needs zero new runs.
+        - The exp-015 seed-1 organisation numbers have been seen (descriptive), so the test is preregistered as **confirmatory on seed 2**.
+        - This is the project's main question, and now it is cheap.
+     2. **No-light F gate:** is light needed once F is in?
+        - Storers plus control, F without light against the exp-014 O arms, about 2 h GPU. It runs in parallel with (1).
+        - It decides whether the standalone v0.6 is v0.4 + F, or whether light is accepted with F.
+     3. **Day/night:** only for the organisation question, after (1).
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 
