@@ -124,3 +124,19 @@ A1 overrides the sections above where they differ.
   - Pilot: min detectable Δ at z = 3.5 from the AR(1) block SE; F against A S(100); Λ census means.
   - Main: per-arm far scarce counts; absolute far primary bonds; the census of sum Λ, Λ_eff and max Λ̂; the within-chemistry survival-by-Λ table, F9 against A9, at 10 τ and 30 τ.
 - **Budget.** It grows by about 1 h per storer for F1.
+
+## Pre-run amendment A2 (tool build and smoke findings; added before any run)
+Tool: `engine/tools/exp015.py` at 0699151. Selftest: 98/98. Smoke: `smoke.json`, pass.
+
+- **F4 reuse holds.** At the current commit, 20 τ A9 and A0 runs of 1007 reproduce exp-014-c1007-L9/L0 bit for bit: 21 ledger rows × 9 columns and 21 metrics rows × 29 columns. The exp-014 A arms are therefore reused.
+- **F6 bit-identity of F0 vs A0 is not achievable.** Catalyst crowds with Λ > κ₀ exist from step 1 (max Λ 11.8 in 1007, 15.6 in 1034), so the two diverge at step 1. Replacement check, all passing:
+  - positions are identical at the first step;
+  - every differing bond group (11 in 1007; 20 in 1034) contains a pair with Λ > κ₀;
+  - control: F0 with the cap at κ₀ = 1e30 is bit-identical to A0 over 200 steps (positions, bonds, e, event totals).
+- **Other smoke results.** The light ledger closes under F (3.6e-12 and 5.5e-12 kT; Q_light |diff| = 0). F9 is deterministic over two concurrent runs.
+- **Spec label.** F runs carry `export_spec_version` = v0.6-draft-FL and `kinetic_lock.arm` = F. The engine's own run label stays v0.5-draft; relabelling it would be an engine change for a later ADR (B1).
+- **Tool readings (B7, B8, B11).**
+  - 1099 has no A arms at pilot time, so its pilot Λ > κ₀ fraction comes from the F9 census and is flagged as a proxy.
+  - Survival counts the same pair bonded at t + lag, with no continuity requirement.
+  - "Less saturated" in row 4 means below the median start-state saturation, 0.785.
+  - An S(100) of None counts as ≤ 0.15.
