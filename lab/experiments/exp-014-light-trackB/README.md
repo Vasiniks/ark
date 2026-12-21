@@ -1,6 +1,6 @@
 # exp-014: Track B with light (ADR-0024). Does a drive everywhere load the locks in the bulk, and does the bulk organise?
 
-- **Status:** preregistered 2026-12-21 (draft 04e981f). Ember prereg review: docs/reviews/2026-12-21-exp-014.md, **agree with fixes**; F1–F7 are applied as amendment A1, before any run. ADR-0024 is implemented in 54999bd.
+- **Status:** done 2026-12-21, **row 5** (1 of 6 stores: 1034, replicate confirmed). Preregistered 2026-12-21 (draft 04e981f). Ember prereg review: docs/reviews/2026-12-21-exp-014.md, **agree with fixes**; F1–F7 are applied as amendment A1, before any run. ADR-0024 is implemented in 54999bd.
 - **Spec:** v0.5-draft (v0.4 plus ADR-0024 light, T_L = 3). **Track:** B (drawn).
 - **Builds on:**
   - exp-013 (row 5: locks persist bond by bond, but energised atoms far from the vents are rare, so storage is supply-limited);
@@ -176,4 +176,39 @@ The rows above. Floors are in bonds (10) and relative (5%). z is a screen.
 - **Blinding.** Δ_s was not computed.
 
 ## Result
-Not run.
+**Row 5: 1 of 6 chemistries stores.** ADR-0024 is not accepted as is. Analysis: `exp014.py analyze` at d5e0026; `result.json`, `media/`. All row-1 checks pass (ledgers including Q_light, configs, snapshots, the L0 dilute check, and the smoke).
+
+Each row is the far primary-pair bonds (late-window mean) in each arm, then Δ_s in bonds and the decision:
+
+| Chem | Pair | L9 | O9 | L0 | O0 | Δ_s (bonds) | z | Last 500 τ | Stores | S(100) L9 / O9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1034 | 6–6 | 87.4 | 40.3 | 36.7 | 35.8 | **+47.5** | 3.72 | 46.0 | **yes**; seed 2: +41.0, same sign, floors pass | 0.55 / 0.47 |
+| 1003 | 4–5 | 16.4 | 4.6 | 3.5 | 3.1 | +11.3 | 3.87 | 9.4 | no (last-500 floor) | 0.40 / 0.33 |
+| 1011 | 1–1 | 25.4 | 11.0 | 6.8 | 6.4 | +14.1 | 3.20 | 11.0 | no (z) | 0.76 / 0.78 |
+| 1007 | 0–1 | 13.5 | 9.0 | 8.8 | 9.1 | +4.7 | 2.34 | 1.7 | no | 0.06 / 0.02 |
+| 1016 | 0–5 | 1.4 | 0.5 | 0.4 | 0.4 | +0.9 | 3.41 | 0.6 | no (sparse) | 0 / 0 |
+| 1029 | 2–6 | 0.6 | 0.5 | 0.4 | 0.5 | +0.2 | 1.71 | 0.3 | no (sparse) | 0 / 0 |
+
+- **Organisation.** No chemistry organises. The largest |z| in the [L9 − O9] decision versions is 2.4 (1011 O2, Δ −0.042).
+
+**Diagnosis (R5 measurements).**
+1. **Light reaches the far zone.** The far excited fraction is 6–27× higher than with light off and matches p* in every chemistry.
+2. **Coupled Forms rise about 10×.** But conversion per excitation is tiny:
+   - far coupled Forms (all pairs) per far up-flip: 3e-4 to 2.4e-3;
+   - for the primary pair: 2e-5 to 1e-4.
+   - So almost all light energy returns as down-flips (radiative relaxation, about 0.5 τ) before an excited atom meets a valid partner with a catalyst strong enough.
+   - Λ̂ is mostly ≈ 1–2 against G_x = 10 in the lock chemistries (1003, 1011, 1034).
+3. **Storage needs a lock and supply together.**
+   - In the three chemistries whose locks hold (S(100) 0.4–0.8: 1034, 1003, 1011), light multiplies the far lock stock 2.3–3.5× (L9/O9). The effect sits entirely in the lock arm: L0 − O0 ≈ 0, as the design intended.
+   - In the three without a holding lock, light-made bonds fall apart (S(100) ≤ 0.06), or the primary pair barely forms (1016, 1029, sparse; partners saturated at 49–78%).
+4. **Two of the lock chemistries miss narrowly.** 1003 fails only the last-500 floor (9.4 vs 10). 1011 fails only z (3.20 vs 3.5). Light did what ADR-0024 predicted in all three lock chemistries, but the absolute stocks are small: 25–90 bonds among about 1300–2300 far scarce atoms, a few percent.
+
+**Interpretation.**
+- The light law works as physics: it is uniform and ledgered, and it raises supply everywhere.
+- Turning that supply into stored bonds is now limited by **conversion**: excitations relax about 1000× more often than they bond.
+- Storage is also limited by **how often drawn chemistries have holding locks**: 3 of 6.
+- The prereg bar (≥ 3 storers at strict floors) was not met. The pattern is consistent, positive in every chemistry and confined to the lock arm. It is a weak but real effect, not a null.
+
+**Caveats.**
+- N = 10⁴ and 3000 τ.
+- The "stores" calls in 1003 and 1011 are near threshold. A rerun could flip either one; the extension (row 4) would have been needed to tell. Per the prereg, the row stands at 5.

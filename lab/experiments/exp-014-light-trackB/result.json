@@ -1,7 +1,7 @@
 {
  "id": "exp-014",
- "analysis_git_commit": "bf11ba2a36d82f1f9101597b1c7eaf817c4e4987",
- "created": "2026-12-21T04:32:06-05:00",
+ "analysis_git_commit": "d5e00260322feafe04aeb8ce0a1cddd91cd442b8",
+ "created": "2026-12-21T05:38:08-05:00",
  "definitions": {
   "far_bond": "bond midpoint (canonical torus midpoint) at d \u2265 \u2113_S = 4.7\u03c3 from the nearest vent edge (r_e = 9.6\u03c3)",
   "far_atom": "atom position at d \u2265 \u2113_S",
@@ -362,15 +362,10 @@
   "needed": [
    1034
   ],
-  "done": [],
-  "missing": {
-   "1034": [
-    "exp-014-c1034-L9s2",
-    "exp-014-c1034-L0s2",
-    "exp-014-c1034-O9s2",
-    "exp-014-c1034-O0s2"
-   ]
-  },
+  "done": [
+   1034
+  ],
+  "missing": {},
   "checks_ok": true
  },
  "per_chemistry": {
@@ -21582,6 +21577,101 @@
      "O9": 594.87,
      "O0": 969.0
     }
+   },
+   "replicate": {
+    "mean": 0.027763259776900504,
+    "sd": 0.005873045026325511,
+    "n": 15,
+    "se_uncorrected": 0.0015164137052323336,
+    "t_uncorrected": 18.30849964037144,
+    "df_uncorrected": 14,
+    "z_uncorrected": 6.621730029252016,
+    "degenerate_zero_variance": false,
+    "rho_hat_raw": 0.544776704384521,
+    "rho_hat": 0.544776704384521,
+    "rho_clipped": false,
+    "rho_clipped_low": false,
+    "n_eff_raw": 4.42028250092804,
+    "n_eff": 4.42028250092804,
+    "neff_floored": false,
+    "se": 0.0027934333733532187,
+    "t": 9.938758533400664,
+    "df": 3.4202825009280398,
+    "z": 3.234985311351361,
+    "delta": 0.027763259776900504,
+    "X9_L9_minus_O9": 0.029855543226661996,
+    "X0_L0_minus_O0": 0.002092283449761487,
+    "stock_means": {
+     "L9": 0.05763948290151972,
+     "L0": 0.025824844772632517,
+     "O9": 0.027783939674857715,
+     "O0": 0.023732561322871028
+    },
+    "stock_means_in_bonds": {
+     "L9": 85.0793351316172,
+     "L0": 38.11902037509195,
+     "O9": 41.01076199647048,
+     "O0": 35.030684466237005
+    },
+    "base_O0": 0.023732561322871028,
+    "far_scarce_atoms_O0_mean": 1476.06,
+    "rel_floor": 0.0011866280661435515,
+    "bond_floor_bonds": 10.0,
+    "bond_floor_per_atom": 0.0067747923526143925,
+    "floor": 0.0067747923526143925,
+    "delta_in_bonds": 40.980237226291756,
+    "rel_floor_in_bonds": 1.7515342233118505,
+    "floor_in_bonds": 10.0,
+    "z_threshold": 0.0,
+    "pass_rel_floor": true,
+    "pass_bond_floor": true,
+    "pass_floor": true,
+    "pass_z": true,
+    "pass_z_uncorrected": true,
+    "last500": {
+     "delta": 0.025988223165657832,
+     "delta_in_bonds": 38.360176685900896,
+     "n_blocks": 5,
+     "z_descriptive": 1.7935143920849705,
+     "z_uncorrected_descriptive": 3.2833944839208598,
+     "pass_floor": true
+    },
+    "min_detectable_delta": 0.009777016806736266,
+    "min_detectable_delta_uncorrected": 0.005307447968313167,
+    "min_detectable_delta_tcrit": null,
+    "blocks_dd": [
+     0.017921482625286235,
+     0.025040727529572676,
+     0.02945759207833059,
+     0.026033664750346727,
+     0.023771333070761767,
+     0.032322427133435645,
+     0.03074180468515674,
+     0.03153764475450401,
+     0.032353900444929806,
+     0.03732720375289425,
+     0.03587084137147491,
+     0.029143480798844268,
+     0.024891154126759976,
+     0.01851624987900964,
+     0.02151938965220036
+    ],
+    "same_sign": true,
+    "confirms": true,
+    "note": "replicate: floors only (no z); last500 descriptive",
+    "ledger_ok": true,
+    "config_errors": {},
+    "far_scarce_atoms_O0s2_mean": 1476.06
+   },
+   "replicate_summary": {
+    "delta": 0.027763259776900504,
+    "delta_in_bonds": 40.980237226291756,
+    "floor_in_bonds": 10.0,
+    "pass_rel_floor": true,
+    "pass_bond_floor": true,
+    "same_sign": true,
+    "confirms": true,
+    "ledger_ok": true
    }
   }
  },
@@ -21955,32 +22045,37 @@
    },
    "dilute_check_failing_types": [],
    "check_ok": true,
-   "replicate": null,
+   "replicate": {
+    "delta": 0.027763259776900504,
+    "delta_in_bonds": 40.980237226291756,
+    "floor_in_bonds": 10.0,
+    "pass_rel_floor": true,
+    "pass_bond_floor": true,
+    "same_sign": true,
+    "confirms": true,
+    "ledger_ok": true
+   },
    "rho_clipped": [],
    "neff_floored": [],
    "zero_variance": []
   }
  },
  "decision": {
-  "row": null,
-  "why": "seed-2 replicates missing for [1034]",
-  "seed2_needed": [
+  "n_store": 1,
+  "storing": [
    1034
   ],
-  "provisional_if_all_confirm": {
-   "n_store": 1,
-   "storing": [
-    1034
-   ],
-   "organising_storing": [],
-   "organising_non_storing": [],
-   "row": 5,
-   "action": "ADR-0024 is not accepted as is. Diagnose with the R5 measurements (did light raise the far excited fraction, the coupled-Form rate, or neither?). Next: a design question."
-  },
+  "organising_storing": [],
+  "organising_non_storing": [],
+  "row": 5,
+  "action": "ADR-0024 is not accepted as is. Diagnose with the R5 measurements (did light raise the far excited fraction, the coupled-Form rate, or neither?). Next: a design question.",
   "seed1_storing": [
    1034
   ],
-  "row1_would_fail": false
+  "replicate_confirmed": [
+   1034
+  ],
+  "replicate_failed": []
  },
- "seconds": 102.2
+ "seconds": 114.3
 }
