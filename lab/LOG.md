@@ -437,3 +437,17 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - **Ember result review: accept row 5 with changes, R1–R5** (docs/reviews/2026-12-21-exp-013-result.md). All five were applied. I checked the reviewer's numbers against result.json.
 - STRATEGY, ADR-0023 outcome and status.json updated (B7 done, B8 next).
 - **Next:** ADR-0024, the energy supply design question.
+
+## 2026-12-21 01:35 — ADR-0024 light proposed, reviewed, implemented; exp-014 pilot running
+- **ADR-0024 (light), proposed.** The §6.7 Flip move is accepted and booked at a uniform T_L = T_v = 3, a two-temperature drive everywhere.
+  - Ember: agree with changes, R1–R8 applied.
+  - Lead correction to R4: branching per excitation is about 1%, but the coupled-Form *rate* scales with the excited fraction, an expected 5–15× far from the vents.
+- **Implementation** (Opus agent; 54999bd):
+  - oracle 263 tests pass (13 new); GPU 29 pass (3 new);
+  - light off is v0.4 bit for bit, including accumulators;
+  - light on costs −1.7% throughput.
+  - I reran the light, excitation and lock tests, the GPU light tests and the exp013 selftest: all pass.
+- **exp-014 preregistered** (04e981f): light × lock on exp-013's six chemistries; the light-off arms are exp-013's D9/D0 runs.
+  - Ember prereg review: agree with fixes, F1–F7 → A1.
+  - Tool exp014.py: selftest 108/108. Smoke: light off reproduces exp-013-c1003-D9 bit for bit; light-on ledgers close; the T_L = 1 equilibrium smoke passes. Findings recorded as A2 (dfaa63e).
+- **Pilot** (1003, 1007; L9 and L0) launched at 01:32, about 1 h. Log: runs/exp-014-pilot.stdout. Next: `exp014.py analyze --pilot`, the stop rule, then `run --set main --jobs 4`.
