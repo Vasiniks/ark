@@ -45,3 +45,15 @@ No effect passes on seed 1. The script reproduces exp-015's stored O1–O3 means
 ## Deviations (added after running; never edit the sections above)
 
 ## Result
+**Row 3: no effect in any chemistry (2026-12-21; result.json; prereg commit f1e984c).** Ledgers pass. No deviations.
+
+| Chem | O1 (z) | O2 (z) | O3 (z) | C [95% CI] | Smallest detectable O1 / O2 / O3 |
+|---|---|---|---|---|---|
+| 1007 | −0.6% (−1.9) | −2.6% (−0.7) | +0.4% (1.5) | 0.44 [0.36, 0.52] | 0.8% / 14% / 0.8% |
+| 1016 | +0.1% (0.8) | −0.9% (−0.6) | +0.3% (2.4) | 0.88 [0.54, 1.28] | 0.4% / 5.0% / 0.4% |
+| 1043 | −0.3% (−1.2) | −0.4% (−0.6) | +0.2% (0.6) | 0.85 [0.68, 1.04] | 0.8% / 2.4% / 1.1% |
+
+- **Reading.** At a stock of 18–56 far bonds per 10⁴ atoms, storage leaves the rest of the far zone unchanged to within about 1% in bonds and bond energy per atom. Stored bonds do not gather in patches. In 1007 they are *more* spread out than the scarce atoms (C 0.44, and 0.40 on seed 1).
+- **Limit.** For molecule size (O2) the test is weak: a change below 5–14% in 1016 and 1007 would be missed.
+- 1016's seed-1 O1 dip (−0.7%, z −5.0) did not repeat (+0.1%).
+- **Action:** the larger-stock experiment (exp-018).

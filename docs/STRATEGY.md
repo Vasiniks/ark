@@ -75,15 +75,13 @@ What counts as progress is a result that moves one rung, or a clean negative res
        - saturation is not decoupled;
        - this is under light only.
      - The working background is **v0.6-draft-FL (F + light)**.
+   - ~~No-light gate (exp-016)~~ **Done 2026-12-21: row 4.** 0 of 3 storers store without light. **Spec v0.6 = v0.4 + cap + light** is adopted (docs/spec/spec-v0.6.md; review docs/reviews/2026-12-21-exp-016-result.md).
+   - ~~Organisation study (exp-017)~~ **Done 2026-12-21: row 3, no effect** on the blind seed-2 runs. Far bonds and bond energy per atom change by < 1%, and stored bonds do not gather in patches.
    - **NEXT (ranked by value of information per compute hour):**
-     1. **Organisation study on the storing feedback chemistries** (1007, 1016, 1043): does the drive change far structure beyond the storage pairs?
-        - It reanalyses exp-015, so it needs zero new runs.
-        - The exp-015 seed-1 organisation numbers have been seen (descriptive), so the test is preregistered as **confirmatory on seed 2**.
-        - This is the project's main question, and now it is cheap.
-     2. **No-light F gate:** is light needed once F is in?
-        - Storers plus control, F without light against the exp-014 O arms, about 2 h GPU. It runs in parallel with (1).
-        - It decides whether the standalone v0.6 is v0.4 + F, or whether light is accepted with F.
-     3. **Day/night:** only for the organisation question, after (1).
+     1. **exp-018, density** (0.2 and 0.8 against 0.4) on 1007, 1016 and 1043: does the stock rise ≥ 2×, or does anything organise? About 3–4 h. Preregistered; review pending.
+     2. **Composition:** if density is not the lever, pick drawn chemistries whose storing partners are abundant and unsaturated.
+     3. **Larger world** at whichever condition has the larger stock.
+     4. **Day/night:** only for the organisation question, after a larger stock exists.
    - **Exploratory note (2026-12-21 14:20; seed 1 only, already seen; lab/experiments/exp-015-catalysis-cap/explore_clumping.py).**
      - Stored far pair bonds do **not** form patches. The clumping ratio C is the mean number of neighbouring pair bonds within 5σ, divided by the same count for random far scarce atoms:
        - 1007: F9 0.40, A9 0.46;

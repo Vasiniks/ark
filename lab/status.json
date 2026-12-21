@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-21T13:50:00-05:00",
- "current_focus": "exp-015 done, row 3: capping crowd catalysis at one catalyst's worth (ADR-0025, accepted under light) lets self-catalysed pairs store in 3 of 6 drawn feedback chemistries, all replicated. This is the first drawn feedback loop with storage. Next: does it organise anything beyond the stored pairs (organisation study, confirmatory on seed 2), plus the no-light gate (is light still needed?).",
+ "updated": "2026-12-21T16:55:00-05:00",
+ "current_focus": "Spec v0.6 adopted: the catalysis cap and light go in together. Light supplies energy, the cap lets it be kept; without light none of the three storing chemistries stores (exp-016). The stock is still small (18-56 bonds per 10,000 atoms) and nothing organises around it (exp-017, blind test). Next: does a denser or thinner world store more (exp-018)?",
  "milestones": [
   {
    "id": "M0",
@@ -88,15 +88,21 @@
   },
   {
    "id": "B10",
-   "name": "Organisation in feedback chemistries (+ no-light gate)",
+   "name": "No-light gate and organisation test (exp-016, exp-017)",
+   "status": "done",
+   "note": "exp-016 row 4: light is needed, spec v0.6 adopted. exp-017 row 3: no organisation on the blind seed-2 runs"
+  },
+  {
+   "id": "B11",
+   "name": "Larger stock: density (exp-018)",
    "status": "next",
-   "note": "Reanalysis of exp-015 (confirmatory on seed 2) and F without light, about 2 h GPU"
+   "note": "Density 0.2 and 0.8 against 0.4 on 1007, 1016 and 1043; about 3-4 h GPU"
   }
  ],
  "next_steps": [
-  "Preregister the organisation study on 1007/1016/1043 (exp-015 data; confirmatory on seed 2); Ember review",
-  "Preregister the no-light F gate (storers + control; reuses the exp-014 O arms); Ember review; run on the GPU in parallel",
-  "Day/night only after the organisation result"
+  "exp-018 prereg review and tool, then start states, smoke and the main set",
+  "If density is not the lever: composition (abundant, unsaturated storing partners)",
+  "Larger world and day/night only once the stock is larger"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",
