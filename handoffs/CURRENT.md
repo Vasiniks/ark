@@ -1,42 +1,34 @@
-# Current state — 2026-12-21 13:55 EST
+# Current state — 2026-12-21 16:52 EST
 
 ## Where we are
-- **Spec v0.4** = v0.3 plus ADR-0023 kinetic locks (arm A). ADRs 0001–0025.
-- **ADR-0024 light: NOT ACCEPTED AS IS** (exp-014 row 5). It stays an opt-in flag (`--law-light`; the engine labels it v0.5-draft).
-- **ADR-0025 arm F catalysis cap: ACCEPTED for the light background** (exp-015 row 3; review docs/reviews/2026-12-21-exp-015-result.md).
-  - The rule: Λ_eff = min(Σλ, κ₀), the same bound §6.7 uses.
-  - 3/6 drawn self-catalysed chemistries store under F + light: 1007, 1016, 1043, all replicated on seed 2. The control 1034 keeps its storage.
-  - Within a chemistry, survival no longer falls with local Λ.
-  - **This is the first drawn feedback loop with storage.**
-  - Limits:
-    - S(100) is 0.11–0.47, against 0.70 in the control;
-    - saturation is not decoupled;
-    - light only.
-  - "Max" wording: declined (untested).
-- **Labels.**
-  - v0.4 = A.
-  - v0.5-draft = A + light.
-  - **v0.6-draft-FL = F + light** is the working background. The engine label still says v0.5-draft (B1); identify F runs by `kinetic_lock.arm = F`.
-  - v0.6 = v0.4 + F waits for the no-light gate.
-  - No pooling.
+- **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
+  - exp-015: with both, 3 of 6 self-catalysed chemistries store (1007, 1016, 1043), all replicated; the control 1034 also stores.
+  - exp-016 row 4: with the cap and no light, 0 of those 3 store. Light alone failed its own bar (exp-014, 1 of 6).
+  - Engine and oracle label such runs v0.6 since f2b0a60. Older F + light runs say v0.5-draft in the engine and v0.6-draft-FL in the export; the laws are the same.
+- **exp-017 row 3:** no organisation on the blind seed-2 runs (O1–O3, and the patch ratio C).
+- **The stock is small:** 18–56 far stored bonds per 10⁴ atoms. In 1016 and 1043 about 80% of losses are the light-coupled Break, the reverse of the making reaction (STRATEGY "Stock budget").
 - **Owner principles:** report in plain goal terms, with no experiment numbers or statistics; keep laws simple and natural.
 - **Process:** ADR-0020. Ember reviews every major decision; preregister before running.
-- **Dashboard:** http://127.0.0.1:8420 (background task; leave it running).
+- **Dashboard:** http://127.0.0.1:8420, a background task of the lead session. It stops when the session restarts: `python3 tools/dashboard/server.py --port 8420`.
 
-## Next (STRATEGY.md)
-1. **Organisation study** on 1007/1016/1043. It reanalyses exp-015 runs (runs/exp-015-*), so it needs no new runs.
-   - Seed 1 has been seen descriptively (the README Result section): O1 is down and O3 is up in F9−A9, but F0−A0 partly opposes.
-   - The test is preregistered as **confirmatory on seed 2**, with the double difference [F9−F0]−[A9−A0], the decision versions excluding storage pairs, and AR(1) z.
-   - Get an Ember prereg review first.
-2. **No-light F gate** (storers + control): F9/F0 without light against the exp-014 O9/O0 arms (A, no light; they exist for 1007/1016/1034; 1043 needs new A-no-light arms). About 2 h GPU.
-   - Needs a prereg, an Ember review and a `--set` in a tool (extend exp015.py).
-3. Day/night only after the organisation result.
+## Running
+- **exp-018 (density 0.2 and 0.8 against 0.4).** The six start states were launched at 16:50 (runs/exp-018-init.stdout, about 25 min).
+
+## Next
+With PY=oracle/.venv/bin/python, unsandboxed:
+1. `$PY engine/tools/exp018.py build`, then `pilot`, then `smoke`. Put the pilot report into the README Deviations.
+2. `nohup caffeinate -i $PY engine/tools/exp018.py run --set main --jobs 4 >/dev/null 2>&1 &` (12 runs, about 3 h).
+3. `$PY engine/tools/exp018.py analyze --jobs 4`. Run seed 2 only for what fires.
+4. Decide the row, get an Ember result review, update STRATEGY, status, LOG and this file.
+5. If row 4: composition (drawn chemistries whose storing partners are abundant and unsaturated). No law change.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.
-- **ProcessPoolExecutor is blocked in the sandbox.** Run `exp015.py analyze --jobs 4` unsandboxed; it takes about 35 s.
+- ProcessPoolExecutor is blocked in the sandbox. Run `analyze --jobs 4` unsandboxed.
+- A session restart kills the dashboard and the loop timer, but not detached runs.
+- Far zone = 14.3σ from a vent centre (r_e 9.6 + 4.7), not 12.7σ.
+- The z in result files comes from a t with few effective samples. Do not recover an SE as effect / z.
 - A sandboxed and an unsandboxed shell see different $TMPDIR. Put logs for unsandboxed runs in runs/.
-- `exp015.py analyze` writes lab/experiments/exp-015-catalysis-cap/result.json unless `--out DIR` is given. `--out` is a directory.
 - Commit with explicit paths. Use `date` for log times.
 - `lab/tests.json` gets clobbered by partial pytest runs. Use ARK_NO_TEST_REPORT=1 for chunks.
-- macOS photo analysis can steal the GPU. Use caffeinate. `ps` is blocked in the sandbox; check runs through their stdout logs.
+- macOS photo analysis can steal the GPU. Use caffeinate. `ps` is blocked in the sandbox.
