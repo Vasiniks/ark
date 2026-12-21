@@ -270,23 +270,31 @@ EXPORT_ALLOWED = {"spec_version", "law_light", "physics", "physics_overrides", "
                   "source_export"}
 
 
-def light_meta(src_meta, t_l, condition, src):
+def light_meta(src_meta, t_l, condition, src, lock_arm="A", experiment="exp-014", spec=None):
+    """The source meta with the light law added. exp-015 (ADR-0025) also uses it for arm F: lock_arm "F" sets
+    kinetic_lock_arm (the engine and the oracle read the arm from the export) and spec the export's own label."""
     m = json.loads(json.dumps(src_meta))
-    m["spec_version"] = light_label()
+    m["spec_version"] = spec or light_label()
     m["law_light"] = True
+    if lock_arm != src_meta.get("kinetic_lock_arm", "A"):
+        m["kinetic_lock_arm"] = lock_arm
     m["physics"] = {**m["physics"], "T_L": float(t_l)}
     # the pitfall (ark_export.sim_from_export rebuilds physics from physics_overrides only): T_L goes in BOTH, so
     # the oracle and the engine (physics_overrides first, then physics) read the same value
     m["physics_overrides"] = {**(m.get("physics_overrides") or {}), "T_L": float(t_l)}
-    m.update({"experiment": "exp-014", "condition": condition, "source_export": str(src)})
+    m.update({"experiment": experiment, "condition": condition, "source_export": str(src)})
     return m
 
 
-def meta_diff_errors(m, src_meta, t_l):
+def meta_diff_errors(m, src_meta, t_l, lock_arm="A", spec=SPEC_LIGHT):
+    """Meta changes = the light law only (+ for lock_arm F: kinetic_lock_arm, exp-015)."""
     errs = []
     changed = sorted(k for k in set(m) | set(src_meta) if m.get(k) != src_meta.get(k))
-    if not set(changed) <= EXPORT_ALLOWED:
-        errs.append(f"meta keys changed beyond the light law: {sorted(set(changed) - EXPORT_ALLOWED)}")
+    allowed = EXPORT_ALLOWED | ({"kinetic_lock_arm"} if lock_arm != "A" else set())
+    if not set(changed) <= allowed:
+        errs.append(f"meta keys changed beyond the light law: {sorted(set(changed) - allowed)}")
+    if lock_arm != "A" and (m.get("kinetic_lock_arm") != lock_arm or src_meta.get("kinetic_lock_arm") != "A"):
+        errs.append(f"lock arm {src_meta.get('kinetic_lock_arm')} -> {m.get('kinetic_lock_arm')} (want A -> {lock_arm})")
     pch = sorted(k for k in set(m["physics"]) | set(src_meta["physics"])
                  if m["physics"].get(k) != src_meta["physics"].get(k))
     if pch != ["T_L"] or m["physics"]["T_L"] != t_l:
@@ -295,22 +303,24 @@ def meta_diff_errors(m, src_meta, t_l):
     och = sorted(k for k in set(po) | set(so) if po.get(k) != so.get(k))
     if och != ["T_L"] or po["T_L"] != t_l:
         errs.append(f"override changes {och}")
-    if m.get("law_light") is not True or m.get("spec_version") != SPEC_LIGHT:
+    if m.get("law_light") is not True or m.get("spec_version") != spec:
         errs.append(f"law_light {m.get('law_light')} spec {m.get('spec_version')}")
     return errs
 
 
-def build_light_export(src, out, t_l, g1, condition, step=START_STEP, oracle_check=True):
+def build_light_export(src, out, t_l, g1, condition, step=START_STEP, oracle_check=True, lock_arm="A",
+                       experiment="exp-014", spec=None):
     """A source export or final_state (exp-013) with the ADR-0024 light law added: law_light, spec v0.5-draft, T_L in
     physics and physics_overrides; pos, types, bonds, e, events are byte copies. oracle_check: the oracle's
-    sim_from_export of the new export has the light law on at T_L, G_x = 10, the arm's G1, the export's ΔG and E*."""
+    sim_from_export of the new export has the light law on at T_L, G_x = 10, the arm's G1, the export's ΔG and E*.
+    exp-015: lock_arm "F" also switches the ADR-0023 arm (checked in the oracle), spec = the export's label."""
     src, out = pathlib.Path(src), pathlib.Path(out)
     sm = json.loads((src / "meta.json").read_text())
     assert sm["step"] == step and sm.get("law_excitation") and sm.get("law_kinetic_lock"), (sm["step"], src)
     assert not sm.get("law_light"), f"{src} already has light"
     assert sm["physics"]["G1"] == g1 and (sm.get("physics_overrides") or {}).get("G_x") == G_X
-    m = light_meta(sm, t_l, condition, src)
-    errs = meta_diff_errors(m, sm, t_l)
+    m = light_meta(sm, t_l, condition, src, lock_arm, experiment, spec)
+    errs = meta_diff_errors(m, sm, t_l, lock_arm, m["spec_version"])
     assert not errs, errs
     tmp = pathlib.Path(str(out) + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
@@ -328,7 +338,7 @@ def build_light_export(src, out, t_l, g1, condition, step=START_STEP, oracle_che
         sim = ax.sim_from_export(tmp, p_att=None, overrides={"T_L": float(t_l)})
         ph = sim.phys
         assert sim.law_light and ph.T_L == t_l and sim.light_slot == len(sim.class_T), (sim.law_light, ph.T_L)
-        assert ph.G_x == G_X and ph.G1 == g1 and sim.law_lock and sim.lock_arm == "A" and sim.law_x
+        assert ph.G_x == G_X and ph.G1 == g1 and sim.law_lock and sim.lock_arm == lock_arm and sim.law_x
         a, b = np.asarray(sim.dG, float), np.asarray(m["dG"], float)
         if step == START_STEP:
             assert np.array_equal(a, b), "ΔG differs from the exp-013 export"
@@ -337,6 +347,7 @@ def build_light_export(src, out, t_l, g1, condition, step=START_STEP, oracle_che
         info["dG_max_abs_diff_vs_oracle"] = float(np.abs(a - b).max())
         assert [float(x) for x in sim.Estar] == [float(x) for x in m["Estar"]]
         info["oracle"] = {"law_light": True, "T_L": ph.T_L, "G_x": ph.G_x, "G1": ph.G1, "light_slot": sim.light_slot,
+                          "lock_arm": sim.lock_arm,
                           "n_bath_classes": len(sim.class_T)}
     shutil.rmtree(out, ignore_errors=True)
     tmp.rename(out)
@@ -448,13 +459,13 @@ def is_done(r, root=None):
             and all(sc.get(k) == r[k] for k in ("arm", "chem", "seed", "start_step", "steps", "state")))
 
 
-def check_config(r, rdir, t_l=T_L):
+def check_config(r, rdir, t_l=T_L, lock_arm="A"):
     """exp013.check_config (excitation G_x and E*, lock arm A and G1 of the exp-013 source arm, ΔG = the export's at
     1 ULP and after the f32 cast, vents, type counts, chemistry seed) + the light law: L arms law_light true, light
     block T_L == t_l, spec v0.5-draft; O arms law_light off, no light block, spec v0.4; run seed; start step."""
     cfg = json.loads((pathlib.Path(rdir) / "config.json").read_text())
     r13 = {"arm": r.get("src13", ARM_SRC.get(r["arm"])), "chem": r["chem"], "state": r["state"]}
-    errs = [e for e in M.check_config(r13, rdir) if not e.startswith("spec ")]
+    errs = [e for e in M.check_config(r13, rdir, lock_arm=lock_arm) if not e.startswith("spec ")]
     light = r.get("light", ARM_LIGHT.get(r["arm"]))
     li = cfg.get("light") or {}
     if light:
@@ -1682,11 +1693,11 @@ def write_cfg(d, cfg, meta):
     return d / "run", d / "state"
 
 
-def good_cfg(light, g1=9.0, t_l=T_L, seed=1):
+def good_cfg(light, g1=9.0, t_l=T_L, seed=1, arm="A"):
     Es = [3.6704344477682143, 5.123700480046253]
     dG = [[0.0, float(g1)], [float(g1), 0.0]]
     cfg = {"excitation": {"on": True, "G_x": G_X, "Estar": Es, "p_x_effective": 0.1}, "law_kinetic_lock": True,
-           "kinetic_lock": {"arm": "A", "G1": g1, "dG": dG, "dG_source": "export"},
+           "kinetic_lock": {"arm": arm, "G1": g1, "dG": dG, "dG_source": "export"},
            "spec_version": SPEC_LIGHT if light else SPEC_OFF, "vents": [{"T": 3.0}] * 4, "type_counts": [5, 5],
            "chemistry": {"seed": 1003}, "law_light": bool(light), "light": {"T_L": t_l, "ledger_slot": 2} if light else None,
            "run_seed": seed, "start_step": START_STEP}

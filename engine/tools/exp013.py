@@ -640,8 +640,9 @@ def accepted_labels():
     return {spec_label(True), "v0.4-draft", "v0.4"}
 
 
-def check_config(r, rdir):
-    """The engine used the export's laws, arm, ΔG (source export, = the §3.7 table at the arm's G1), E*, vents."""
+def check_config(r, rdir, lock_arm=LOCK_ARM):
+    """The engine used the export's laws, arm, ΔG (source export, = the §3.7 table at the arm's G1), E*, vents.
+    lock_arm: the ADR-0023 arm the run must have used (exp-013: A; exp-015 also checks F)."""
     cfg = json.loads((pathlib.Path(rdir) / "config.json").read_text())
     em = json.loads((pathlib.Path(r["state"]) / "meta.json").read_text())
     ex = cfg.get("excitation") or {}
@@ -654,7 +655,7 @@ def check_config(r, rdir):
     if not ex.get("on") or ex.get("G_x") != G_X or not estar_ok \
             or abs(float(ex.get("p_x_effective", -1)) - 0.1) > 1e-12:
         errs.append(f"excitation {ex}")
-    if not cfg.get("law_kinetic_lock") or kl.get("arm") != LOCK_ARM or float(kl.get("G1", -1)) != ARM_G1[r["arm"]]:
+    if not cfg.get("law_kinetic_lock") or kl.get("arm") != lock_arm or float(kl.get("G1", -1)) != ARM_G1[r["arm"]]:
         errs.append(f"lock {cfg.get('law_kinetic_lock')} arm {kl.get('arm')} G1 {kl.get('G1')}")
     # The engine parses JSON floats without correct rounding (serde_json default): its ΔG may differ from the
     # export's by 1 ULP (seen: 2.8e-17). Accept ≤ 1e-12 (the engine's own §3.7 tolerance) and identity after the f32
