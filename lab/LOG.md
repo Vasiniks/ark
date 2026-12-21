@@ -476,3 +476,11 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
 - Every effect is positive and sits in the lock arm (X0 ≈ 0). Light lifts far stocks 2–4× in the lock arm (1003: 4.6→16.4; 1011: 11→25; 1034: 40→87).
 - No chemistry organises.
 - Provisional row 5 (≤ 1 store), whatever the replicate shows. Seed-2 of 1034 (4 runs, about 1 h) runs anyway, because the prereg requires it for "stores". Whether one chemistry truly stores shapes the diagnosis.
+
+## 2026-12-21 06:30 — exp-014 done (row 5); ADR-0024 not accepted as is; ADR-0025 proposed
+- **Seed-2 replicate of 1034 confirms** (+41.0 bonds, same sign, floors pass). The final decision is row 5: 1/6 store.
+- **Ember result review:** accept row 5 with changes R1–R5. All applied to the README (secondary pairs, near-miss distances, dissipation, wording, row-1 audit numbers).
+- **Stock is at steady state.** The 1034 L9 stock is flat over 1500–3000 τ, so longer runs would not grow it.
+- **Zero-compute finding.** The three storers' pairs are not self-catalysed: λ_self ≤ 0.5, §6.3 Λ at pair bonds 0.2–1.7. The three non-storers' pairs are (λ_self 2.3–3.0, Λ 3.4–5.7, S(100) ≤ 0.06). This is ADR-0023 limit R1 (crowd leak) in drawn chemistry.
+  - Screen of seeds 1000–1399: 88/400 storage-capable, 20/400 with a self-catalysed storage pair.
+- **ADR-0025 proposed:** arm F (min(Λ, κ₀)), already implemented. Ember design review running.

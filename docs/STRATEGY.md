@@ -60,12 +60,18 @@ What counts as progress is a result that moves one rung, or a clean negative res
      - But 0/6 chemistries store: the largest excess is about 4 bonds, against a 10-bond floor. No organisation effect.
      - **The bottleneck is supply, not lifetime.** Only 1–4% of far atoms are energised, so coupled Forms are rare (4–63 per 1500 τ). Detailed balance cuts plain Forms 10²–10⁴×, so the far stock freezes near its G₁ = 0 level instead of growing.
      - Storage-capable pairs in drawn chemistry are usually scarce or valence-saturated. Track A worked because the pair was designed to be abundant.
-   - **NEXT: design question (ADR-0024), energy supply.** The remaining options, chosen under "keep it simple":
-     - (a) measure organisation where energy already is: the vent rim, which needs no law change;
-     - (b) a distributed, light-like drive;
-     - (c) a time-varying drive.
-
-     Each option gets an Ember review before any run.
+   - ~~ADR-0024, light~~ **Not accepted as is, 2026-12-21. exp-014 row 5** (Ember: accept row 5 with changes; docs/reviews/2026-12-21-exp-014-result.md).
+     - Light reaches the whole world: the far excited fraction is 6–27× higher and matches p*.
+     - 1/6 chemistries store: 1034, +47 bonds, replicate +41. 1003 and 1011 miss narrowly. The effect is positive in 6/6 and sits only in the lock arm (post hoc).
+     - **Two limits.**
+       1. Conversion: about 1 in 1000 excitations ends in a bond; the rest relax back.
+       2. **Storage and self-catalysis exclude each other under arm A.** Where the stored pair's own types catalyse it (λ_self 2.3–3.0), the summed catalysis of the surrounding crowd (Λ 3.4–5.7) erodes the lock, so S(100) ≤ 0.06. Where locks hold, there is no feedback.
+     - Light stays as an opt-in flag (v0.5-draft).
+   - **NEXT: ADR-0025 (proposed), arm F catalysis cap.** Crowd catalysis is capped at one catalyst's worth (κ₀), the rule §6.7 already uses. It is already built and tested.
+     - Test: exp-015, Track B on the 5% of chemistries with a self-catalysed storage pair, F vs A, light on.
+     - Why first: it is the one cheap change that targets both measured limits (lock erosion, and conversion via self-catalysis). It also tests the first drawn feedback loop.
+     - Pending the Ember design review.
+     - After it: day/night, once a working store exists; or, if F fails, write up the Track B map (option c).
 5. **Condensate detector** (ADR-0018 strict rule). Build it when exp-011 or exp-012 produces driven chemistry worth looking for inside droplets.
 6. ~~Engine port of the ring tracker~~ Dropped: ADR-0019 was rejected, so no v0.3 ring sweep.
 
