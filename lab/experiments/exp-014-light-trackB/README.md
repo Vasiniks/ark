@@ -207,7 +207,28 @@ Each row is the far primary-pair bonds (late-window mean) in each arm, then Δ_s
 - The light law works as physics: it is uniform and ledgered, and it raises supply everywhere.
 - Turning that supply into stored bonds is now limited by **conversion**: excitations relax about 1000× more often than they bond.
 - Storage is also limited by **how often drawn chemistries have holding locks**: 3 of 6.
-- The prereg bar (≥ 3 storers at strict floors) was not met. The pattern is consistent, positive in every chemistry and confined to the lock arm. It is a weak but real effect, not a null.
+- **Below the prereg threshold for ADR-0024: 1 of 6 passes the floors.**
+  - The pattern is positive in 6 of 6 chemistries and sits only in the lock arm. That is consistent with a weak effect.
+  - The 6/6 sign count (one-sided sign test p ≈ 0.016) is **post hoc**: it was not preregistered and decides nothing.
+
+**Review changes (docs/reviews/2026-12-21-exp-014-result.md, R1–R5; applied).**
+- **R1. Secondary pairs and null modes.**
+  - Secondary pairs are null: 1007 (3,3) +1.1 bonds, z 1.0; 1016 (3,5) +1.1, z 2.6; 1029 (2,7) −0.3, z −1.5.
+  - Far valence saturation of the partner type in L9 is high where the primary pair is sparse: 1007 type 1 79%; 1016 types 0 and 3 49% and 74%; 1029 type 6 78%. It is low in the lock chemistries (1003 type 5 22%; 1011 type 1 22%; 1034 type 6 1%).
+  - Null modes from the tool: 1003, 1007 and 1011 are iii (effect present but undetected at the bar); 1016 and 1029 are ii (sparse).
+- **R2. Near-miss distances.**
+  - 1003 misses only on the last 500 τ: 9.4 bonds vs the 10-bond floor (z 2.7 over 5 blocks). The full window passes: 11.3 bonds, z 3.87, min detectable Δ 5.5 bonds.
+  - 1011 misses only on z: 3.20 vs 3.5. Δ is 14.1 bonds, the last 500 τ give 11.0 bonds, and the min detectable Δ is 6.6 bonds.
+  - Both are within about one block's noise of their bar, so a rerun could flip either. Under the frozen table, the extension runs only at row 4, so the row stays 5.
+- **R3. Dissipation.**
+  - The light term in the environment entropy production (−Q_L/T_L, late window, L9) is −3.5k to −15.7k kT. The chemistry-and-vents term is 0.17M to 0.31M kT.
+  - So the light's own entropy term is 2–7% of the total.
+  - Of the ~4.4M far up-flips per late window (1034), ~11k end in a coupled Form. The rest relax back.
+- **R4.** The interpretation is reworded as above.
+- **R5. Row-1 audit numbers.**
+  - Q_light equals the summed Flip heat with |diff| = 0 in every light arm.
+  - The L0 dilute check passes for every tested type. The largest |f − p*| is 0.068 (1003, within its 3·SE tolerance); elsewhere it is ≤ 0.056.
+  - Nominal ledger closure is ≤ 2e-11 kT (max 1.5e-11).
 
 **Caveats.**
 - N = 10⁴ and 3000 τ.
