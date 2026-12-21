@@ -158,3 +158,22 @@ Tool: `engine/tools/exp015.py` at 0699151. Selftest: 98/98. Smoke: `smoke.json`,
 
   The minimum detectable Δ at z = 3.5 is 11.8 bonds for 1007 and 9.4 bonds for 1099. For 1099 that figure uses the √2 approximation (B7).
 - S(100) in 1007 is 0.47 under F9 against 0.06 under A9. That is the predicted direction for the mechanism, but it is not a decision, because the row is decided on the main set.
+
+### Main set, seed 1 (analysed 2026-12-21 10:33 at c74e243; provisional, so no row yet)
+
+- Row-1 checks pass: smoke, ledgers, configs, snapshots and the F0 dilute check for all 7 chemistries.
+- The 1034 control holds: Δ +0.055 (z 5.9), F9 S(100) 0.70.
+- Far primary-pair bonds over the late window. Δ is in bonds at n_sc(A0); z is AR(1)-corrected.
+
+| Chem | F9 | F0 | A9 | A0 | Δ (bonds) | z | Last 500 Δ | S(100) F9 / A9 | Stores (seed 1) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1007 | 52.6 | 8.9 | 13.5 | 8.8 | +39.2 | 3.57 | +45.4 | 0.47 / 0.06 | yes |
+| 1016 | 18.3 | 0.5 | 1.4 | 0.4 | +16.8 | 7.28 | +17.0 | 0.11 / 0.00 | yes |
+| 1029 | 5.4 | 0.5 | 0.6 | 0.4 | +4.6 | 5.10 | +4.8 | 0.26 / 0.00 | no (bond floor) |
+| 1043 | 33.1 | 2.1 | 12.4 | 2.0 | +20.5 | 5.62 | +18.9 | 0.33 / 0.10 | yes |
+| 1062 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.44 | 0.0 | 0 / 0 | no (no bonds) |
+| 1099 | 41.2 | 29.1 | 32.7 | 29.3 | +8.6 | 1.95 | +11.4 | 0.09 / 0.00 | no (z) |
+| 1034 (control) | 171.2 | 35.8 | 87.4 | 36.7 | +81.5 | 5.93 | +78.6 | 0.70 / 0.55 | yes |
+
+- Seed-1 storers: 1007, 1016 and 1043, 3 of 6. If all three replicate, that is provisionally row 3.
+- Per A1 (F1), the seed-2 four-arm replicates for 1007, 1016 and 1043 were launched at 10:34:09, git c74e243 (12 runs). The row is decided after they finish.
