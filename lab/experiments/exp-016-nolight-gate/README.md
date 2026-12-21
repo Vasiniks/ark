@@ -104,3 +104,23 @@ Prediction: **row 3 or 4.** Without light, coupled Forms are supply-limited (exp
 - **A2.4 (F4).** The pilot stop also requires that the N-A9 Λ > κ₀ fraction for 1007 is ≥ 5%; otherwise the pilot is uninformative and main runs. The pilot record (minimum detectable Δ, S(100), F0−A0 shift) goes into Deviations before main is launched.
 - **A2.5 (F5).** The F0−A0 all-far bond shift is reported per chemistry.
 - **A2.6 (F6).** Seed 2 runs only for seed-1 storers. The > 4 h total arises only in row 2's replicate case.
+
+## Pre-run amendment A3 (tool build and smoke; added before any run)
+- **Tool and tests.** engine/tools/exp016.py is at 22ba26c, built on exp015.py; shared helpers are parameterised and defaults are unchanged.
+  - Selftests, rerun by the lead: exp013 142/142, exp014 108/108, exp015 98/98, exp016 56/56.
+- **Smoke:** runs/exp-016-smoke/smoke.json, pass.
+  - **Reuse.** The 1007 and 1016 D9/D0 runs, rerun at 22ba26c for 25 τ, reproduce the saved exp-013 runs bit for bit: 26 metrics rows and 26 ledger rows, the rxn_hist lines, and E*/ΔG at f32.
+  - **Positions, bonds, e and snapshots** are checked through exp-014's c1003 smoke chain (C3).
+    - This deviates from A2.3's "200 steps on positions, bonds, e, totals and rxn_hist". The saved exp-013 runs keep rows only every 1000 steps and pruned snapshots, so a 200-step comparison against them is not possible.
+  - **Comparability.** All A2.3 items are equal. The only differences are the allowed ones: lock arm and cap, light flag, labels, and engine commit (listed, not counted, because reused runs come from older commits by definition; C4).
+  - **F with κ₀ = 1e30 ≡ A** over 200 steps for 1007, 1016 and 1043. F at κ₀ = 3 diverges at step 1, and only at Λ > κ₀ (maximum Λ 11.8, 4.5 and 11.4).
+  - **Ledger closure:** at most 3.8e-12 kT.
+  - **Determinism:** passes.
+- **Labels (C1).** The engine labels light-off F runs v0.4-draft. The v0.6-draft-F label is in the export meta / `export_spec_version`.
+- **Pilot rule reading (C6, C7).**
+  - "Far primary-pair bonds" is the late-window mean count, and "+5" is in bonds.
+  - A missing S(100) counts as ≤ 0.15.
+  - The 1007 N-A9 baseline (from the reused runs) is 9.0 bonds, so the stop needs N-F9 ≤ 14.0 bonds and S(100) ≤ 0.15. N-A9's P(Λ > κ₀) is 0.49, above the 5% guard.
+- **Runtime.** Light-off runs measured about 1030 steps/s per job, so one run takes about 0.81 h.
+  - The pilot is about 0.8 h and main about 1.6 h.
+  - If all 3 store, seed 2 adds about 2.4 h, for a total of about 4.9 h.
