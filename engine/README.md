@@ -22,6 +22,8 @@ Status (2026-12-19):
   unless the export or `--law-excitation` switches it on (see "Excitation law" below).
 - 2026-12-20: the ADR-0023 kinetic-lock law (PROPOSED, spec v0.4-draft, arms A and F) is ported; it
   is off unless the export or `--law-kinetic-lock` switches it on (see "Kinetic-lock law" below).
+- 2026-12-21: the ADR-0024 light law (PROPOSED, spec v0.5-draft) is ported; it is off unless the
+  export or `--law-light` switches it on (see "Light law" below).
 
 ## Build, test, run
 
@@ -325,6 +327,38 @@ bit: test `kinetic_lock_nesting` compares both against hashes recorded from the 
     with power checks from the oracle reference (G1 = 3 vs the G1 = 0 twin, arm A vs F);
   - `kinetic_lock_determinism`: arm F, excitation on, bit-identical across launch settings;
   - `kinetic_lock_export_contract` (CPU): χ / ΔG contract, refusals, round trip.
+
+## Light law (ADR-0024, spec v0.5-draft; PROPOSED)
+
+Off by default; needs the excitation law. With it off the engine is the v0.4 engine bit for bit: test
+`light_nesting` compares against hashes recorded from the pre-port build (`testdata/nesting_v04.json`,
+git 8164075, kinetic lock on, this device only, ADR-0014), with the excitation law off (n4000v) and on
+(x_cmp, x_dead).
+
+- **Switching it on.** An export made with the law on (`meta.json` `"law_light": true`, from
+  `export_oracle_state.py --law-excitation --law-light` or `export_from_run.py` of a light-on oracle run)
+  always runs with it; `ark-engine run|sample|bench --law-light` switches it on for any export whose
+  excitation law is on. As in the oracle, light without the excitation law and a `T_L` override with
+  light off are refused. config.json records `spec_version` "v0.5-draft", `law_light` and a `light`
+  block (T_L, ledger_slot); the final state carries the flag.
+- **Kernel.** Only `k_x_prep` changes: a Flip records T = T_L and the light ledger slot instead of
+  T(x_b) and its bath class. T_L (physics / physics_overrides, default 3) and the slot are the former
+  uniform padding words `t_light`, `light_slot` (0 with light off, so the uniform bytes are unchanged).
+- **Ledger.** The light line Q_L is the slot after the bath classes (ledger slot = number of bath
+  classes, as the oracle's `Simulation.light_slot`; at most 3 bath classes with light on). U_booked sums
+  every class slot, so §8.3 includes Q_L; Σ_env gets fix(−ΔE/T_L) per Flip. metrics.csv and
+  progress.json add `Q_light` and `entropy_prod_light` (= −Q_light/T_L); `Q_hot` stays the vent
+  classes only; ledger.csv adds a `Q_light` column. The int64 guard in `read_ledger`
+  (`sim::ledger_overflow`) covers the light slot (R7).
+- **Cost.** About 2% per step. At N = 10⁴ (chemistry 1, one vent T = 3, excitation and kinetic lock on,
+  `ark-engine bench`, wg 128, 3000 timed steps, 3 repeats, spread ≤ 0.3%) the engine runs 2223 steps/s with
+  light off and 2184 with T_L = 3: the kernel is the same, but far more Flips are accepted.
+- **Tests.** `light_nesting` (light off = pre-port v0.4 hashes; light at T_L = T everywhere gives the
+  light-off trajectory with the Flip heat moved exactly to the light slot; T_L = 3 changes the state; flag
+  refusals); `light_matches_oracle` (12 seeds × 3000 steps on x_cmp against `testdata/x_cmp/lref.json`
+  from `tools/make_x_fixture.py --only x_cmp_light`, including Q_L); `light_ledger_closes_and_no_overflow`
+  (exact fixed-point §8.3 with re-bases; the light slot equals Σ_t (up_t − down_t)·fix(E*_t) exactly;
+  the R7 overflow bound and guard).
 
 ## Validation (essential checks; numbers from 2026-12-19, M2 Pro)
 

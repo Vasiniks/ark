@@ -43,6 +43,11 @@ Outputs in runs/<run_id>/:
                    are unchanged. The engine implements it (ADR-0023 engine port): a kinetic-lock run
                    reaches it through engine/tools/ark_export.py (export_from_run.py for a run's
                    final_state.npz), which writes the flags, the arm, χ and the ΔG table to meta.json.
+  ADR-0024 light law (spec v0.5-draft; law_light, needs law_excitation): config.json records spec_version
+                   "v0.5-draft" and "light" = {T_L, ledger_slot, engine_support: true}; metrics.csv adds
+                   Q_light (cumulative §6.7 Flip heat at T_L, > 0 = absorbed; NOT in Q_hot) and
+                   entropy_prod_light (−Q_light/T_L, the light part of entropy_prod); ledger.csv adds a
+                   Q_light column. U_booked includes Q_light (§8.3).
 """
 from __future__ import annotations
 
@@ -141,7 +146,7 @@ class Runner:
     def write_config(self):
         d = self.cfg.to_dict()
         d.update({
-            "spec_version": spec_version_for(self.sim.law_x, self.sim.law_lock, self.sim.lock_arm),
+            "spec_version": spec_version_for(self.sim.law_x, self.sim.law_lock, self.sim.lock_arm, self.sim.law_light),
             "git_commit": git_commit(),
             "chemistry_resolved": self.sim.chem.to_dict(),
             "type_counts": self.sim.initial_counts.tolist(),
@@ -173,6 +178,10 @@ class Runner:
                                  "dG": sim.dG.tolist(), "dG_source": "table" if sim.chem.dG is not None else "chi",
                                  "kappa0_cap": sim.phys.kappa0 if sim.lock_arm == "F" else None,
                                  "law_excitation": bool(sim.law_x), "engine_support": True}
+        if self.sim.law_light:
+            d.setdefault("candidate_laws", []).append(
+                "ADR-0024 (proposed): light, §6.7 Flip at the uniform T_L on its own ledger line (spec v0.5-draft)")
+            d["light"] = {"T_L": self.sim.phys.T_L, "ledger_slot": self.sim.light_slot, "engine_support": True}
         atomic_json(self.dir / "config.json", d)
 
     def write_progress(self, status, error=None):
@@ -190,11 +199,15 @@ class Runner:
         chk = sim.ledger_check()
         self.ledger_rows.append(chk)
         st = summary(sim.pos, sim.types, sim.bonds, sim.L, sim.chem.K)
+        nc = len(sim.class_T)                          # bath classes (the light line, if any, follows)
         row = {"step": sim.step, "time": sim.step * sim.phys.dt, "U": chk["U"], "U_booked": chk["U_booked"],
-               "Q_cold": float(sim.Q[0]), "Q_hot": float(sim.Q[1:].sum()) if len(sim.Q) > 1 else 0.0}
+               "Q_cold": float(sim.Q[0]), "Q_hot": float(sim.Q[1:nc].sum()) if nc > 1 else 0.0}
         if len(sim.class_names) > 2:
-            for n, q in zip(sim.class_names[1:], sim.Q[1:]):
+            for n, q in zip(sim.class_names[1:], sim.Q[1:nc]):
                 row[f"Q_{n}"] = float(q)
+        if sim.law_light:                              # ADR-0024 light line (not a vent class)
+            row["Q_light"] = sim.q_light()
+            row["entropy_prod_light"] = -sim.q_light() / sim.phys.T_L
         row.update({"R_integrator": float(sim.R[0]), "ledger_error": chk["ledger_error"],
                     "entropy_prod": sim.entropy_prod()})
         for k in ["n_bonds", "n_molecules", "n_distinct", "largest_molecule", "max_local_density"]:
@@ -222,10 +235,13 @@ class Runner:
     def write_ledger(self):
         with open(self.dir / "ledger.csv", "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["step", "U", "U_booked", "ledger_error", "ledger_tol", "ledger_ok", "atoms_ok", "bonds_ok"])
+            light = self.sim.law_light                  # ADR-0024: Q_light column only with light on
+            w.writerow(["step", "U", "U_booked", "ledger_error", "ledger_tol", "ledger_ok", "atoms_ok", "bonds_ok"]
+                       + (["Q_light"] if light else []))
             for r in self.ledger_rows:
                 w.writerow([r["step"], _fmt(r["U"]), _fmt(r["U_booked"]), _fmt(r["ledger_error"]),
-                            _fmt(r["ledger_tol"]), int(r["ledger_ok"]), int(r["atoms_ok"]), int(r["bonds_ok"])])
+                            _fmt(r["ledger_tol"]), int(r["ledger_ok"]), int(r["atoms_ok"]), int(r["bonds_ok"])]
+                           + ([_fmt(r["Q_light"])] if light else []))
 
     def render(self):
         fd = self.dir / "frames"
@@ -390,6 +406,8 @@ def main(argv=None):
                     help="switch on the ADR-0023 kinetic locks (proposed, spec v0.4-draft; default off)")
     ap.add_argument("--kinetic-lock-arm", choices=["A", "F"],
                     help="ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0")
+    ap.add_argument("--law-light", action="store_true", default=None,
+                    help="switch on the ADR-0024 light law (proposed, spec v0.5-draft; needs --law-excitation)")
     ap.add_argument("--run-id")
     ap.add_argument("--experiment")
     ap.add_argument("--out", help="runs root (default: <repo>/runs)")
@@ -397,7 +415,7 @@ def main(argv=None):
     cfg = RunConfig.from_json(a.config) if a.config else RunConfig()
     for k in ["N", "steps", "run_seed", "density", "dt", "integrator", "render_every", "render_size", "n_obs", "threads",
               "checkpoint_every", "snapshot_every", "run_id", "experiment", "law_bend_noncross",
-              "law_excitation", "law_kinetic_lock", "kinetic_lock_arm"]:
+              "law_excitation", "law_kinetic_lock", "kinetic_lock_arm", "law_light"]:
         v = getattr(a, k)
         if v is not None:
             setattr(cfg, k, v)

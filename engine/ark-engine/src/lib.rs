@@ -31,11 +31,17 @@ pub const SPEC_VERSION_KINETIC_LOCK: &str = "v0.4-draft";
 /// SPEC_VERSION_LOCK_A): a run with the lock on and arm A is labelled v0.4. Arm F (not adopted)
 /// keeps SPEC_VERSION_KINETIC_LOCK.
 pub const SPEC_VERSION_LOCK_A: &str = "v0.4";
+/// Recorded when the proposed ADR-0024 light law is on (oracle config.py SPEC_VERSION_LIGHT; it needs
+/// the excitation law). With it off the dynamics are the run's other label bit for bit (§7.4).
+pub const SPEC_VERSION_LIGHT: &str = "v0.5-draft";
 
-/// The spec label of a run (oracle config.spec_version_for): v0.4 with the kinetic lock and arm A,
-/// v0.4-draft with the lock and arm F, else v0.3-draft with the excitation law, else v0.2.3.
-pub fn spec_version(law_excitation: bool, law_kinetic_lock: bool, lock_arm: &str) -> &'static str {
-    if law_kinetic_lock {
+/// The spec label of a run (oracle config.spec_version_for): v0.5-draft with light, else v0.4 with the
+/// kinetic lock and arm A, v0.4-draft with the lock and arm F, else v0.3-draft with the excitation law,
+/// else v0.2.3.
+pub fn spec_version(law_excitation: bool, law_kinetic_lock: bool, lock_arm: &str, law_light: bool) -> &'static str {
+    if law_light {
+        SPEC_VERSION_LIGHT
+    } else if law_kinetic_lock {
         if lock_arm.eq_ignore_ascii_case("A") {
             SPEC_VERSION_LOCK_A
         } else {

@@ -143,8 +143,14 @@ impl RunDir {
         Ok(())
     }
 
-    pub fn write_ledger(&self, rows: &[Vec<Cell>]) -> Result<()> {
-        let mut s = String::from("step,U,U_booked,ledger_error,ledger_tol,ledger_ok,atoms_ok,bonds_ok\r\n");
+    /// ledger.csv; `extra` names columns appended after bonds_ok (ADR-0024: Q_light with light on).
+    pub fn write_ledger(&self, rows: &[Vec<Cell>], extra: &[&str]) -> Result<()> {
+        let mut s = String::from("step,U,U_booked,ledger_error,ledger_tol,ledger_ok,atoms_ok,bonds_ok");
+        for c in extra {
+            s.push(',');
+            s.push_str(c);
+        }
+        s.push_str("\r\n");
         for r in rows {
             let l: Vec<String> = r.iter().map(|c| c.fmt()).collect();
             s.push_str(&l.join(","));

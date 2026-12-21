@@ -122,6 +122,10 @@ pub struct Meta {
     /// chemistry gives neither χ nor a table.
     #[serde(default, rename = "dG", skip_serializing_if = "Vec::is_empty")]
     pub dg: Vec<Vec<f64>>,
+    /// ADR-0024 (spec v0.5-draft, PROPOSED): the light law is on in this export (oracle
+    /// RunConfig.law_light; needs the excitation law). Absent = off; old exports read unchanged.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub law_light: bool,
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
 }
@@ -170,6 +174,18 @@ pub struct Excitation {
     /// §3.6 E*_t per type (empty with the law off).
     pub estar: Vec<f64>,
 }
+
+/// §6.7 / §7.4 resolved light law of a run (ADR-0024, spec v0.5-draft).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Light {
+    /// Law on: the §6.7 Flip is accepted at T_L instead of T(x_b) and booked to the light line.
+    pub on: bool,
+    /// §9 light temperature T_L (physics / physics_overrides; default 3 = T_v).
+    pub t_l: f64,
+}
+
+/// §9 (v0.5-draft) default T_L (= T_v, ADR-0024).
+pub const T_L_DEFAULT: f64 = 3.0;
 
 /// §9 (v0.3-draft) default G_x.
 pub const G_X_DEFAULT: f64 = 10.0; // ADR-0022 A1 (was 8)
@@ -302,6 +318,27 @@ impl Meta {
 }
 
 impl Meta {
+    /// ADR-0024 §6.7 light (spec v0.5-draft): on if the export says so or `force_on` (CLI --law-light).
+    /// As in the oracle (simulation.py): light needs the excitation law (`x_on`, the resolved flag), a
+    /// T_L override is refused with the law off, and T_L must be finite and > 0.
+    pub fn light(&self, force_on: bool, x_on: bool) -> Result<Light> {
+        let on = self.law_light || force_on;
+        let t_l = self.num("T_L").unwrap_or(T_L_DEFAULT);
+        if !on {
+            if self.physics_overrides().contains_key("T_L") {
+                bail!("T_L override given but the light law (law_light) is off");
+            }
+            return Ok(Light { on, t_l });
+        }
+        if !x_on {
+            bail!("ADR-0024: the light law (law_light) needs the excitation law (law_excitation)");
+        }
+        if !(t_l > 0.0 && t_l.is_finite()) {
+            bail!("§9: T_L = {t_l} must be finite and > 0");
+        }
+        Ok(Light { on, t_l })
+    }
+
     /// ADR-0023 §3.7 / §6.3 (spec v0.4-draft): the law is on if the export says so or `force_on`
     /// (CLI --law-kinetic-lock). The arm is `arm` (CLI --kinetic-lock-arm), else the export's, else
     /// "A". As in the oracle (simulation.py): arm F and a G1 override are refused with the law off.

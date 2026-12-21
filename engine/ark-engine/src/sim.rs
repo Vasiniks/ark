@@ -3,7 +3,8 @@
 //! Per step, one compute pass runs (spec sections in engine.wgsl):
 //!   k_move → k_scan_blocks → k_scan_top → k_scan_add → k_scatter → k_sort
 //!   → k_forces → [k_reduce_partials] → k_react (one dispatch per colour class)
-//!   → [k_x_mark → k_x_prep → k_xreact per colour class: §6.7 excitation channel, ADR-0022]
+//!   → [k_x_mark → k_x_prep → k_xreact per colour class: §6.7 excitation channel, ADR-0022;
+//!      with the ADR-0024 light law the Flip is accepted at T_L and booked to the light slot]
 //!   → k_finish_step
 //! Positions, forces and energies are ping-ponged between two buffers; the two
 //! bind groups swap the "cur" and "new" roles, so many steps are recorded into
@@ -15,7 +16,7 @@ use crate::philox::{
     derive_key, PURPOSE_ACCEPT, PURPOSE_KIND, PURPOSE_MOVE, PURPOSE_ORDER, PURPOSE_PICK1, PURPOSE_PICK2,
     PURPOSE_PROPOSE, PURPOSE_XACCEPT, PURPOSE_XKIND, PURPOSE_XORDER, PURPOSE_XPICK, PURPOSE_XPROPOSE,
 };
-use crate::state::{Excitation, KineticLock, State};
+use crate::state::{Excitation, KineticLock, Light, State};
 use anyhow::{bail, Result};
 use bytemuck::{Pod, Zeroable};
 use std::sync::Arc;
@@ -109,8 +110,11 @@ pub struct Params {
     pub rl_rec: u32,
     pub rcap: u32,
     pub gcap: u32,
-    pub rpad1: u32,
-    pub rpad2: u32,
+    /// §6.7 v0.5-draft light (ADR-0024): T_L of the Flip, 0 = off (Flip at T(x_b)). These two were
+    /// padding words (0) before; light off leaves them 0, so the uniform bytes are unchanged.
+    pub t_light: f32,
+    /// Ledger slot of the light line (= number of bath classes; 0 with light off, never read then).
+    pub light_slot: u32,
     pub keys: [u32; 12],
     // ---- §6.7 excitation channel (ADR-0022, spec v0.3-draft). All 0 with the law off.
     /// Law on: k_forces adds Σ e·E* to U (§4.4 U_total).
@@ -359,6 +363,9 @@ pub struct SimOptions {
     pub law_kinetic_lock: bool,
     /// ADR-0023 §6.3 arm "A" or "F" (CLI --kinetic-lock-arm); None = the export's, else "A".
     pub kinetic_lock_arm: Option<String>,
+    /// Switch the ADR-0024 light law on although the export does not (CLI --law-light; needs the
+    /// excitation law). An export with law_light is always on.
+    pub law_light: bool,
 }
 
 impl Default for SimOptions {
@@ -374,6 +381,7 @@ impl Default for SimOptions {
             law_excitation: false,
             law_kinetic_lock: false,
             kinetic_lock_arm: None,
+            law_light: false,
         }
     }
 }
@@ -430,6 +438,8 @@ pub struct GpuSim {
     pub x_run: bool,
     /// Resolved ADR-0023 kinetic-lock law (spec v0.4-draft); `lock.on` false = v0.3.
     pub lock: KineticLock,
+    /// Resolved ADR-0024 light law (spec v0.5-draft); `light.on` false = v0.4.
+    pub light: Light,
     /// Workgroups per colour dispatch of k_react.
     react_nwg: Vec<u32>,
     /// Re-base the GPU ledger into the host totals at least every this many steps.
@@ -485,6 +495,12 @@ fn storage_init(dev: &wgpu::Device, label: &str, data: &[u8]) -> wgpu::Buffer {
         contents: &v,
         usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST,
     })
+}
+
+/// §10.6 / ADR-0024 R7: the first int64 ledger slot (light line included) whose magnitude reached 2^62
+/// before re-basing, if any. `read_ledger` refuses such a ledger.
+pub fn ledger_overflow(raw: &[i64; NQ]) -> Option<usize> {
+    raw.iter().position(|v| v.unsigned_abs() >= 1u64 << 62)
 }
 
 /// Number of 64-bit §6.7 event counters: totals, xflip[K][2], xform[K][K][nb], xbreak[K][K][nb].
@@ -560,6 +576,11 @@ impl GpuSim {
             bail!("the excitation law needs the catalysis table lam[K][K][K] (Λ̂, §6.7); re-export");
         }
         let lock = m.kinetic_lock(opts.law_kinetic_lock, opts.kinetic_lock_arm.as_deref())?;
+        let light = m.light(opts.law_light, xlaw.on)?;
+        // ADR-0024: the light line is the ledger slot after the bath classes (oracle Simulation.light_slot)
+        if light.on && m.class_t.len() >= MAX_CLASSES {
+            bail!("light needs a free ledger slot: {} bath classes + light > {MAX_CLASSES}", m.class_t.len());
+        }
         let k = m.k;
         let lam_ok = m.lam.len() == k && m.lam.iter().all(|r| r.len() == k && r.iter().all(|c| c.len() == k));
         if reactions && !lam_ok {
@@ -700,8 +721,8 @@ impl GpuSim {
             rl_rec: 0,
             rcap,
             gcap,
-            rpad1: 0,
-            rpad2: 0,
+            t_light: if light.on { light.t_l as f32 } else { 0.0 },
+            light_slot: if light.on { m.class_t.len() as u32 } else { 0 },
             keys,
             x_on: xlaw.on as u32,
             xprop_hi: (xthr >> 26) as u32,
@@ -956,6 +977,7 @@ impl GpuSim {
             attempt: att,
             xlaw,
             lock,
+            light,
             x_run,
             react_nwg,
             rebase_every: 10_000,
@@ -1320,11 +1342,12 @@ impl GpuSim {
     pub fn read_ledger(&self) -> Result<Ledger> {
         let raw = self.read_ledger_raw();
         let cb = self.read_bytes(&self.ctrl_buf, 16);
+        // §10.6 / ADR-0024 R7: no int64 slot (the light line included) may reach 2^62 between re-bases
+        if let Some(k) = ledger_overflow(&raw) {
+            bail!("ledger slot {k} reached 2^62 before re-basing (rebase_every too large)");
+        }
         let mut q = [0i128; NQ];
         for k in 0..NQ {
-            if raw[k].unsigned_abs() >= 1u64 << 62 {
-                bail!("ledger slot {k} reached 2^62 before re-basing (rebase_every too large)");
-            }
             q[k] = self.ledger_base[k] + raw[k] as i128;
         }
         let c: &[u32] = bytemuck::cast_slice(&cb);
@@ -1333,6 +1356,20 @@ impl GpuSim {
             bail!("GPU step counter {step} != host {}", self.step);
         }
         Ok(Ledger { step, q })
+    }
+
+    /// ADR-0024: the ledger slot of the light line (the slot after the bath classes), None with light off.
+    pub fn light_slot(&self) -> Option<usize> {
+        if self.light.on {
+            Some(self.params.light_slot as usize)
+        } else {
+            None
+        }
+    }
+
+    /// The GPU's int64 ledger slots since the last re-base (for the R7 overflow check in tests).
+    pub fn ledger_raw(&self) -> [i64; NQ] {
+        self.read_ledger_raw()
     }
 
     /// Cumulative reaction event counters.

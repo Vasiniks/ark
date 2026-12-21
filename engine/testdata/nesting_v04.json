@@ -1,0 +1,68 @@
+{
+  "device": "Apple M2 Pro | backend Metal | type IntegratedGpu | vendor 0x0000 device 0x0000 | driver '' '' | wgpu 30.0.1",
+  "hashes": {
+    "x_off": {
+      "after_frozen": {
+        "bonds": "7db03fec67ed5462",
+        "energies": "b2da70ba6fc83f3e",
+        "events": "d3c4d6f6322f10d8",
+        "forces": "8b3205774cd6cb0d",
+        "ledger": "50e227dc6026fe3f",
+        "pos": "20083d976e97ad4f"
+      },
+      "after_steps": {
+        "bonds": "1d4c8bf222de2265",
+        "energies": "3c066f6ef9a362d1",
+        "events": "65f41d0da4e8500d",
+        "forces": "6eb5ee32f3c4931d",
+        "ledger": "a6b9f88dc48f7014",
+        "pos": "20083d976e97ad4f"
+      }
+    },
+    "x_on": {
+      "after_frozen": {
+        "bonds": "e6975cb9dd2a1230",
+        "energies": "d06b23b0e85b9d6e",
+        "events": "878b99548766eb03",
+        "excited": "816ce914a985e16b",
+        "forces": "4668520c55fda5a7",
+        "ledger": "f6b4e7ad43cb62a2",
+        "pos": "dafed4e7ded748f8",
+        "xevents": "be273b02f7dd5189"
+      },
+      "after_steps": {
+        "bonds": "03f69c52ae75c9b0",
+        "energies": "e272e86cc6c1e0df",
+        "events": "f131c7831fd92c55",
+        "excited": "29865b1c571f0bd2",
+        "forces": "bcb0b48d55da3495",
+        "ledger": "7cbf8f7118d49a29",
+        "pos": "dafed4e7ded748f8",
+        "xevents": "29b0ac14128e66bd"
+      }
+    },
+    "x_on_dead": {
+      "after_frozen": {
+        "bonds": "882c63cec8e5227b",
+        "energies": "3b4fecae4818368b",
+        "events": "e5d49559822b5dc7",
+        "excited": "5626ebc4af5e7587",
+        "forces": "9c7186745685a2b3",
+        "ledger": "8193e2696b3c483e",
+        "pos": "5c23d5cbb7c8d127",
+        "xevents": "cce22022ecb3b953"
+      },
+      "after_steps": {
+        "bonds": "dadd702a2b913062",
+        "energies": "7922160ca53cc671",
+        "events": "88bbc1f7848ee59f",
+        "excited": "ac1802838207d6d5",
+        "forces": "d02a09b4af043cde",
+        "ledger": "e28ee59be92b28fd",
+        "pos": "5c23d5cbb7c8d127",
+        "xevents": "df8a8d349140ff61"
+      }
+    }
+  },
+  "note": "v0.4 engine before the ADR-0024 port (git 8164075, unmodified src), kinetic lock on (G1 = 9, arm A), wg 128; x_off = n4000v 600 steps + 100 frozen sweeps, x_on = x_cmp 1500 + 200, x_on_dead = x_dead 600 + 100"
+}

@@ -15,6 +15,9 @@ bonds and a mixed excited state:
            and §6.7 order) runs SEEDS run seeds × STEPS steps from this state; xref.json holds,
            per seed, the mean excited count per type (sampled every EVERY steps) and the window's
            §6.7 and §6.2 event counts. The engine (coloured scheme) must agree statistically.
+           With --only x_cmp_light (ADR-0024, spec v0.5-draft) the same reference is made from the same
+           x_cmp state with the light law on (T_L = 3, the §9 default) and written to x_cmp/lref.json
+           (plus each seed's light line Q_L); the state files are not rewritten.
 """
 from __future__ import annotations
 
@@ -64,13 +67,16 @@ def build(out: pathlib.Path, N: int, vents, pre: int, all_excited=False, threads
     return sim
 
 
-def oracle_reference(d: pathlib.Path, threads=4):
+def oracle_reference(d: pathlib.Path, threads=4, light=False):
     import numba
     numba.set_num_threads(threads)
     runs = []
     for seed in SEEDS:
         t0 = time.time()
-        sim = ax.sim_from_export(d, p_att=None, run_seed=seed)
+        # light: G_x as the export's physics (the fixture predates ADR-0022 A1; the engine reads it from there)
+        over = {"G_x": json.loads((d / "meta.json").read_text())["physics"]["G_x"]} if light else None
+        sim = ax.sim_from_export(d, p_att=None, run_seed=seed, law_light=True if light else None, overrides=over)
+        assert sim.law_light == light
         K = sim.chem.K
         x0 = sim.xtotals.copy()
         t0_ = sim.totals.copy()
@@ -82,7 +88,7 @@ def oracle_reference(d: pathlib.Path, threads=4):
         dr = (sim.totals - t0_).tolist()
         led = abs(sim.recompute_U() - (sim.U0 + sim.Q.sum() + sim.R[0]))
         runs.append({"seed": seed, "excited_mean": np.mean(exc, axis=0).tolist(), "xtotals": dx, "totals": dr,
-                     "ledger_abs_err": led})
+                     "ledger_abs_err": led} | ({"q_light": sim.q_light()} if light else {}))
         print(f"  oracle seed {seed}: excited mean {np.round(np.mean(exc, axis=0), 2).tolist()} xtotals {dx} "
               f"({time.time() - t0:.1f}s)", flush=True)
     ref = {"steps": STEPS, "every": EVERY, "seeds": SEEDS,
@@ -92,7 +98,10 @@ def oracle_reference(d: pathlib.Path, threads=4):
            "note": "oracle (sequential §6.2 / §6.7 order), run seeds overridden as in ark-engine --run-seed; "
                    "excited_mean = mean over samples taken after every EVERY steps",
            "runs": runs}
-    (d / "xref.json").write_text(json.dumps(ref, indent=1))
+    if light:
+        ref["light"] = {"T_L": sim.phys.T_L, "G_x": sim.phys.G_x,
+                        "note": "ADR-0024 light law on (sim_from_export law_light=True, G_x from the export's physics)"}
+    (d / ("lref.json" if light else "xref.json")).write_text(json.dumps(ref, indent=1))
 
 
 def main(argv=None):
@@ -109,6 +118,8 @@ def main(argv=None):
     if "x_cmp" in only:
         build(root / "x_cmp", 1000, [{"x": "c", "y": "c", "R": 10.0, "T": 4.0}], 3000)
         oracle_reference(root / "x_cmp")
+    if "x_cmp_light" in only:
+        oracle_reference(root / "x_cmp", light=True)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,9 @@ counter (s, b, 0, 0) with the key of the named §10.1 purpose (seed = run seed):
     SPEC-AMBIGUITY: ADR-0022 says "a fair coin (purpose XKIND)"; which side is Flip is ours.
  4. Flip: e_b -> 1 − e_b, ΔE = ±E*_{t_b}; G‡ = G_x (NOT lowered by catalysis); T = T(x_b).
     Heat booked at T(x_b), bath class of x_b (§8.2 addition).
+    §6.7 v0.5-draft light (ADR-0024; P[P_TL] = T_L > 0): the Flip is accepted at the uniform T_L instead
+    of T(x_b) and its heat is booked to the light line, Q[last] (Simulation appends it after the bath
+    classes); Σ_env gains −ΔE/T_L. Order, coin, rate and draws are unchanged. P[P_TL] = 0: v0.4 exactly.
  5. Coupled: N_b = atoms j ≠ b with r_bj < r_react, by position only, bonded included, ascending
     index (the §6.2 list, review R3); j = N_b[(w0 · |N_b|) >> 32] with w0 = word 0 of XPICK(s, b).
       - b–j not bonded and e_b = 1: Form b–j and e_b -> 0. Requires both below valence
@@ -41,7 +44,7 @@ import numpy as np
 from numba import njit
 
 from .bendseg import bond_extra, max_bond_length
-from .config import P_GX, P_HOT, P_PX, P_RCAT, P_RREACT, P_T0
+from .config import P_GX, P_HOT, P_PX, P_RCAT, P_RREACT, P_T0, P_TL
 from .reactions import (acceptance, form_delta, gather_neighbors, kahan_add, pair_dist, pair_midpoint,
                         patch_pair, propose_flags, rbin)
 from .rng import Purpose, derive_key, philox4x32_10, pick_index, u53
@@ -116,6 +119,7 @@ def excite_sweep(step, pos, types, bonds, e, Estar, valence, eps, Btab, lam, P, 
     Gx = P[P_GX]
     T0 = P[P_T0]
     hot = P[P_HOT]
+    TL = P[P_TL]                                          # §6.7 v0.5 light: T_L, 0 = off
     nb = xform_cnt.shape[2]
     lmax = 0.0
     if bn:
@@ -143,11 +147,15 @@ def excite_sweep(step, pos, types, bonds, e, Estar, valence, eps, Btab, lam, P, 
         u_acc = u53(w0, w1)
         tb = types[b]
         if flip:
-            # ---------------- Flip (§6.7): uncatalysed barrier G_x, T at x_b
+            # ---------------- Flip (§6.7): uncatalysed barrier G_x, T at x_b (light on: T_L, light line)
             xtotals[X_FLIP_PROP] += 1
             up = e[b] == 0
             dE = Estar[tb] if up else -Estar[tb]
-            T, cls = temp_and_class(pos[b, 0], pos[b, 1], vents, vent_class, T0, hot, L)
+            if TL > 0.0:                                  # §6.7 v0.5 light (ADR-0024)
+                T = TL
+                cls = Q.shape[0] - 1
+            else:
+                T, cls = temp_and_class(pos[b, 0], pos[b, 1], vents, vent_class, T0, hot, L)
             if u_acc < acceptance(dE, Gx, T):
                 e[b] = 1 if up else 0
                 if up:
@@ -156,8 +164,8 @@ def excite_sweep(step, pos, types, bonds, e, Estar, valence, eps, Btab, lam, P, 
                 else:
                     xflip_cnt[tb, 1] += 1
                     xtotals[X_FLIP_DOWN] += 1
-                kahan_add(Q, Qc, cls, dE)                 # §8.2 at T(x_b)
-                kahan_add(S, Sc, 0, -dE / T)              # §8.4
+                kahan_add(Q, Qc, cls, dE)                 # §8.2 at T(x_b), or the light line at T_L
+                kahan_add(S, Sc, 0, -dE / T)              # §8.4 (light: −Q_L/T_L)
             else:
                 xtotals[X_REJECT] += 1
             continue

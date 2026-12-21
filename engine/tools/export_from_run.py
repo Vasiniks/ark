@@ -35,7 +35,8 @@ def main(argv=None):
                     physics_overrides=c.get("physics_overrides", {}),
                     law_excitation=bool(c.get("law_excitation", False)),   # ADR-0022 (spec v0.3-draft)
                     law_kinetic_lock=bool(c.get("law_kinetic_lock", False)),   # ADR-0023 (spec v0.4-draft)
-                    kinetic_lock_arm=str(c.get("kinetic_lock_arm", "A")))
+                    kinetic_lock_arm=str(c.get("kinetic_lock_arm", "A")),
+                    law_light=bool(c.get("law_light", False)))   # ADR-0024 (spec v0.5-draft)
     sim = Simulation(cfg)
     assert np.array_equal(sim.types, d["types"]), "type layout differs"
     sim.pos[:] = ax.to_f32_positions(np.asarray(d["pos"]) % L, L)

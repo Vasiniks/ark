@@ -71,6 +71,8 @@ def main(argv=None):
                     help="ADR-0023 kinetic-lock law on (PROPOSED, spec v0.4-draft); pre-steps run with it")
     ap.add_argument("--kinetic-lock-arm", choices=["A", "F"], default="A",
                     help="ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0")
+    ap.add_argument("--law-light", action="store_true",
+                    help="ADR-0024 light law on (PROPOSED, spec v0.5-draft; needs --law-excitation); pre-steps run with it")
     ap.add_argument("--override", action="append", default=[],
                     help="physics override key=value (tests and designed runs only; recorded), e.g. G_x=4")
     ap.add_argument("--out", required=True)
@@ -85,7 +87,7 @@ def main(argv=None):
     over = {k: float(v) for k, v in (o.split("=", 1) for o in a.override)}
     cfg = ax.make_config(a.N, L, a.chem_seed, a.run_seed, vents, integrator=a.integrator, overrides=over,
                          law_excitation=a.law_excitation, law_kinetic_lock=a.law_kinetic_lock,
-                         kinetic_lock_arm=a.kinetic_lock_arm)
+                         kinetic_lock_arm=a.kinetic_lock_arm, law_light=a.law_light)
     t0 = time.time()
     sim = Simulation(cfg)
     print(f"oracle init N={sim.N} L={L} K={sim.chem.K} ({time.time() - t0:.1f}s)", flush=True)

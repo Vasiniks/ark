@@ -1,4 +1,4 @@
-// ARK engine (phase 2: motion + reactions). Spec v0.2.2; proposed laws ADR-0022 (§6.7) and ADR-0023 (§3.7 / §6.3 kinetic locks) behind flags.
+// ARK engine (phase 2: motion + reactions). Spec v0.2.2; proposed laws ADR-0022 (§6.7) and ADR-0023 (§3.7 / §6.3 kinetic locks) and ADR-0024 (§6.7 light) behind flags.
 //
 // One step (see sim.rs for the dispatch order):
 //   k_move        §5 Leimkuhler–Matthews move, §7.1 T(x_old), bin into cells (integer atomics)
@@ -123,8 +123,8 @@ struct Params {
     rl_rec: u32,        // records start (in rrec, RS words each)
     rcap: u32,
     gcap: u32,
-    rpad1: u32,
-    rpad2: u32,
+    t_light: f32,       // §6.7 v0.5-draft light (ADR-0024): Flip T_L, 0 = off (Flip at T(x_b)); was padding
+    light_slot: u32,    // ledger slot of the light line (= bath classes; < MAX_CLASSES); was padding
     ko0: u32,           // Philox keys (§10.1) for ORDER, PROPOSE, KIND, PICK1, PICK2, ACCEPT
     ko1: u32,
     kp0: u32,
@@ -1629,6 +1629,7 @@ fn k_x_mark(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg:
 // Static part of one excitation attempt (positions, types and draws only), one thread per
 // attempting atom. Record fields as RS / R_* (k_rxn_prep): R_FLAGS bit 0 = flip; R_G = coupled
 // G‡ = max(0, G_x − Λ̂); R_T, R_CLS = T and class at x_b (flip) or at the b–j midpoint (coupled).
+// With the ADR-0024 light law (P.t_light > 0) a flip records T = T_L and the light ledger slot instead.
 @compute @workgroup_size(WG)
 fn k_x_prep(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>,
             @builtin(local_invocation_id) lid: vec3<u32>) {
@@ -1657,9 +1658,15 @@ fn k_x_prep(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg:
     rrec[o + R_P] = NONE;
     var n = 0u;
     if (flip) {
-        let tc = temp_class(xb);
-        rrec[o + R_T] = bitcast<u32>(tc.x);
-        rrec[o + R_CLS] = u32(tc.y);
+        if (P.t_light > 0.0) {
+            // §6.7 v0.5 light (ADR-0024): Flip accepted at the uniform T_L, heat on the light line
+            rrec[o + R_T] = bitcast<u32>(P.t_light);
+            rrec[o + R_CLS] = P.light_slot;
+        } else {
+            let tc = temp_class(xb);
+            rrec[o + R_T] = bitcast<u32>(tc.x);
+            rrec[o + R_CLS] = u32(tc.y);
+        }
     } else {
         // N_b: atoms j != b with r_bj < r_react, bonded included, sorted by id (§6.2 list, R3)
         let rr2 = P.r_react * P.r_react;
@@ -1791,6 +1798,7 @@ fn k_xreact(@builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) nwg:
         tot[X_ATTEMPTS]++;
         if ((flags & 1u) != 0u) {
             // ---------------- Flip: e_b -> 1 − e_b, ΔE = ±E*, G‡ = G_x (not catalysed), T(x_b)
+            // (light on: T = T_L and cls = the light slot, set by k_x_prep; Σ_env gains −ΔE/T_L)
             tot[X_FLIP_PROP]++;
             let up = eb == 0u;
             var dE = es;

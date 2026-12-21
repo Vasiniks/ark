@@ -66,6 +66,11 @@ struct SimArgs {
     /// ADR-0023 §6.3 arm: A = Λ sum (default), F = each Λ capped at κ0 (needs the law on).
     #[arg(long, value_parser = ["A", "F"])]
     kinetic_lock_arm: Option<String>,
+    /// Switch on the ADR-0024 light law (PROPOSED, spec v0.5-draft; needs the excitation law): the §6.7
+    /// Flip is accepted at the uniform T_L (physics "T_L", default 3) and booked to the light line.
+    /// An export made with the law on always runs with it.
+    #[arg(long)]
+    law_light: bool,
 }
 
 #[derive(Subcommand)]
@@ -191,6 +196,9 @@ enum Cmd {
         /// ADR-0023 §6.3 arm (A default, F = Λ capped at κ0).
         #[arg(long, value_parser = ["A", "F"])]
         kinetic_lock_arm: Option<String>,
+        /// ADR-0024 light law on (needs the excitation law).
+        #[arg(long)]
+        law_light: bool,
     },
 }
 
@@ -221,6 +229,7 @@ fn make_sim_hist(gpu: &Arc<Gpu>, st: &State, a: &SimArgs, hist: Option<HistSpec>
         law_excitation: a.law_excitation,
         law_kinetic_lock: a.law_kinetic_lock,
         kinetic_lock_arm: a.kinetic_lock_arm.clone(),
+        law_light: a.law_light,
         ..Default::default()
     };
     let mut sim = GpuSim::new_opts(gpu.clone(), st, opts)?;
@@ -320,6 +329,7 @@ fn main() -> Result<()> {
             law_excitation,
             law_kinetic_lock,
             kinetic_lock_arm,
+            law_light,
         } => cmd_bench(
             &state,
             steps,
@@ -331,6 +341,7 @@ fn main() -> Result<()> {
             law_excitation,
             law_kinetic_lock,
             kinetic_lock_arm,
+            law_light,
         ),
     }
 }
@@ -475,7 +486,8 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     }
     let x = &sim.xlaw;
     let kl = &sim.lock;
-    let spec_version = ark_engine::spec_version(x.on, kl.on, &kl.arm);
+    let li = &sim.light;
+    let spec_version = ark_engine::spec_version(x.on, kl.on, &kl.arm, li.on);
     let excitation_cfg = if x.on {
         json!({"on": true, "Estar": x.estar, "G_x": x.g_x, "p_x_effective": x.p_x,
                "p_x_source": if x.test_override { "explicit override (tests only)" } else { "k_att*dt (§6.7, the §6.2 rate)" },
@@ -501,11 +513,21 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     } else {
         json!(null)
     };
+    // ADR-0024 (spec v0.5-draft): the same block as the oracle's config.json "light"
+    let light_cfg = if li.on {
+        candidate_laws.push("ADR-0024 (proposed): light, §6.7 Flip at the uniform T_L on its own ledger line (spec v0.5-draft)".into());
+        json!({"T_L": li.t_l, "ledger_slot": sim.light_slot(), "engine_support": true,
+               "source": if m.law_light { "export (law_light)" } else { "--law-light" },
+               "T_L_f32": "the kernels accept the Flip at T_L rounded to f32"})
+    } else {
+        json!(null)
+    };
     rd.write_config(&json!({
         "run_id": run_id, "experiment": a.experiment, "engine": "ark-engine (phase 2: motion + reactions)",
         "spec_version": spec_version, "export_spec_version": m.spec_version,
         "law_excitation": x.on, "excitation": excitation_cfg, "candidate_laws": candidate_laws,
         "law_kinetic_lock": kl.on, "kinetic_lock": kinetic_lock_cfg,
+        "law_light": li.on, "light": light_cfg,
         "git_commit": git_commit(&repo_root()),
         "device": gpu.device_string(), "gpu": gpu.describe(),
         "state_dir": a.state.canonicalize().unwrap_or(a.state.clone()),
@@ -541,6 +563,7 @@ fn cmd_run(a: RunArgs) -> Result<()> {
     let mut nframe = 0usize;
     let names = &m.class_names;
     let mut ledger_rows: Vec<Vec<Cell>> = vec![];
+    let ledger_extra: Vec<&str> = if sim.light.on { vec!["Q_light"] } else { vec![] };
     let mut sps = 0.0;
     let mut latest: Vec<(String, Cell)> = vec![];
     let mut t_rate = Instant::now();
@@ -623,7 +646,8 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                     let ub = unfix128(ub_fix);
                     let err = unfix128(u_fix - ub_fix).abs();
                     let tol = m.physics.ledger_rtol * u.abs().max(1.0);
-                    let q_hot: f64 = (1..MAX_CLASSES).map(|c| led.q_class(c)).sum();
+                    // vent classes only: the ADR-0024 light line (slot m.class_t.len()) is reported apart
+                    let q_hot: f64 = (1..m.class_t.len().min(MAX_CLASSES)).map(|c| led.q_class(c)).sum();
                     let mut row: Vec<(String, Cell)> = vec![
                         ("step".into(), Cell::I(step as i64)),
                         ("time".into(), Cell::F(step as f64 * dt)),
@@ -636,6 +660,12 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                         for (c, nm) in names.iter().enumerate().skip(1) {
                             row.push((format!("Q_{nm}"), Cell::F(led.q_class(c))));
                         }
+                    }
+                    let q_light = sim.light_slot().map(|c| led.q_class(c));
+                    if let Some(ql) = q_light {
+                        // ADR-0024 light line (> 0 = absorbed) and its entropy term −Q_L/T_L (§8.4)
+                        row.push(("Q_light".into(), Cell::F(ql)));
+                        row.push(("entropy_prod_light".into(), Cell::F(-ql / sim.light.t_l)));
                     }
                     let mld = match (&pos, a.no_density) {
                         (Some(p), false) => max_local_density(&to_f64(p), m.l, 1.0) as i64,
@@ -714,7 +744,7 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                     let atoms = sim.check_atoms(&st.types);
                     let bcons = ark_engine::observe::bonds_consistent(bonds.as_ref().unwrap(), &st.types, &m.valence);
                     let ok = err <= tol;
-                    ledger_rows.push(vec![
+                    let mut lrow = vec![
                         Cell::I(step as i64),
                         Cell::F(u),
                         Cell::F(ub),
@@ -723,18 +753,22 @@ fn cmd_run(a: RunArgs) -> Result<()> {
                         Cell::I(ok as i64),
                         Cell::I(atoms.is_ok() as i64),
                         Cell::I(bcons.is_ok() as i64),
-                    ]);
+                    ];
+                    if let Some(ql) = q_light {
+                        lrow.push(Cell::F(ql)); // ADR-0024: included in U_booked (§8.3)
+                    }
+                    ledger_rows.push(lrow);
                     latest = row;
                     if !ok {
-                        rd.write_ledger(&ledger_rows)?;
+                        rd.write_ledger(&ledger_rows, &ledger_extra)?;
                         bail!("§8.3 ledger identity violated at step {step}: |U - U_booked| = {err}");
                     }
                     if let Err(e) = atoms {
-                        rd.write_ledger(&ledger_rows)?;
+                        rd.write_ledger(&ledger_rows, &ledger_extra)?;
                         bail!("§2.2 atom conservation violated at step {step}: {e}");
                     }
                     if let Err(e) = bcons {
-                        rd.write_ledger(&ledger_rows)?;
+                        rd.write_ledger(&ledger_rows, &ledger_extra)?;
                         bail!("§2.3 bond table inconsistent at step {step}: {e}");
                     }
                 }
@@ -788,7 +822,12 @@ fn cmd_run(a: RunArgs) -> Result<()> {
             if let Some(c) = &sim.lock.chi {
                 stf.meta.chi = c.clone();
             }
-            stf.meta.spec_version = ark_engine::spec_version(sim.xlaw.on, true, &sim.lock.arm).into();
+            stf.meta.spec_version = ark_engine::spec_version(sim.xlaw.on, true, &sim.lock.arm, false).into();
+        }
+        if sim.light.on {
+            // ADR-0024: the final state carries the light flag (a --law-light run resumes with it)
+            stf.meta.law_light = true;
+            stf.meta.spec_version = ark_engine::SPEC_VERSION_LIGHT.into();
         }
         stf.write_with(&fs, &pos, &bonds, exc.as_deref(), sim.step)?;
         let mut evj = events_json(&sim.read_events());
@@ -796,7 +835,7 @@ fn cmd_run(a: RunArgs) -> Result<()> {
             evj["excitation"] = xevents_json(&xe);
         }
         std::fs::write(fs.join("events.json"), serde_json::to_string(&evj)?)?;
-        rd.write_ledger(&ledger_rows)?;
+        rd.write_ledger(&ledger_rows, &ledger_extra)?;
         if nframe > 1 {
             let media = rd.dir.join("media");
             std::fs::create_dir_all(&media)?;
@@ -821,7 +860,7 @@ fn cmd_run(a: RunArgs) -> Result<()> {
             Ok(())
         }
         Err(e) => {
-            let _ = rd.write_ledger(&ledger_rows);
+            let _ = rd.write_ledger(&ledger_rows, &ledger_extra);
             rd.write_progress("failed", sim.step, total, m.n, sps, &latest, Some(&format!("{e}")))?;
             Err(e)
         }
@@ -937,7 +976,8 @@ fn cmd_sample(
         "reactions": !a.no_reactions,
         "spec_version": ark_engine::spec_version(st.meta.excitation(a.law_excitation, a.k_att)?.on,
                                                  st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.on,
-                                                 &st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.arm),
+                                                 &st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.arm,
+                                                 st.meta.light(a.law_light, st.meta.excitation(a.law_excitation, a.k_att)?.on)?.on),
         "kinetic_lock_arm": st.meta.kinetic_lock(a.law_kinetic_lock, a.kinetic_lock_arm.as_deref())?.arm,
         "k_att": st.meta.attempt(a.k_att, None)?.k_att, "p_att": st.meta.attempt(a.k_att, None)?.p_att,
         "runs": runs,
@@ -958,11 +998,12 @@ fn cmd_bench(
     law_excitation: bool,
     law_kinetic_lock: bool,
     kinetic_lock_arm: Option<String>,
+    law_light: bool,
 ) -> Result<()> {
     let gpu = Arc::new(Gpu::new()?);
     println!("adapter: {}", gpu.describe());
-    println!("| N | L | wg | reactions | excitation | kinetic lock | steps/s | atom-steps/s | ms/step |");
-    println!("|---|---|---|---|---|---|---|---|---|");
+    println!("| N | L | wg | reactions | excitation | kinetic lock | light | steps/s | atom-steps/s | ms/step |");
+    println!("|---|---|---|---|---|---|---|---|---|---|");
     for dir in states {
         let st = State::load(dir)?;
         for &wg in wgs {
@@ -972,6 +1013,7 @@ fn cmd_bench(
                 law_excitation,
                 law_kinetic_lock,
                 kinetic_lock_arm: kinetic_lock_arm.clone(),
+                law_light,
                 ..Default::default()
             };
             let mut sim = GpuSim::new_opts(gpu.clone(), &st, opts)?;
@@ -997,13 +1039,14 @@ fn cmd_bench(
             let ev = sim.read_events();
             let r = steps as f64 / el;
             println!(
-                "| {} | {:.1} | {} | {} | {} | {} | {:.0} | {:.3e} | {:.3} |",
+                "| {} | {:.1} | {} | {} | {} | {} | {} | {:.0} | {:.3e} | {:.3} |",
                 st.meta.n,
                 st.meta.l,
                 wg,
                 sim.reactions,
                 sim.x_run,
                 if sim.lock.on { format!("arm {}", sim.lock.arm) } else { "off".into() },
+                if sim.light.on { format!("T_L {}", sim.light.t_l) } else { "off".into() },
                 r,
                 r * st.meta.n as f64,
                 1e3 / r

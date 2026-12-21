@@ -1524,12 +1524,12 @@ fn kinetic_lock_export_contract() {
     a.dg[0][0] = -1.0;
     assert!(a.kinetic_lock(false, None).is_err(), "negative ΔG accepted");
     // spec labels (oracle run.py)
-    assert_eq!(ark_engine::spec_version(false, false, "A"), "v0.2.3");
-    assert_eq!(ark_engine::spec_version(true, false, "A"), "v0.3-draft");
-    assert_eq!(ark_engine::spec_version(false, true, "F"), "v0.4-draft");
-    assert_eq!(ark_engine::spec_version(true, true, "F"), "v0.4-draft");
-    assert_eq!(ark_engine::spec_version(false, true, "A"), "v0.4");     // spec v0.4 run label (arm A)
-    assert_eq!(ark_engine::spec_version(true, true, "A"), "v0.4");
+    assert_eq!(ark_engine::spec_version(false, false, "A", false), "v0.2.3");
+    assert_eq!(ark_engine::spec_version(true, false, "A", false), "v0.3-draft");
+    assert_eq!(ark_engine::spec_version(false, true, "F", false), "v0.4-draft");
+    assert_eq!(ark_engine::spec_version(true, true, "F", false), "v0.4-draft");
+    assert_eq!(ark_engine::spec_version(false, true, "A", false), "v0.4");     // spec v0.4 run label (arm A)
+    assert_eq!(ark_engine::spec_version(true, true, "A", false), "v0.4");
     // final-state round trip keeps the flags, the arm, χ and ΔG
     let tmp = std::env::temp_dir().join(format!("ark_lock_rt_{}", std::process::id()));
     let pos: Vec<[f32; 2]> = st.pos.iter().map(|p| [p[0] as f32, p[1] as f32]).collect();
@@ -1565,4 +1565,253 @@ fn kinetic_lock_determinism() {
     for (wg, chunk, reorder, sg) in [(256, 37, 7, false), (128, 1, 0, true), (32, 50, 13, true)] {
         assert_eq!(a, run(wg, chunk, reorder, sg), "wg {wg}, chunk {chunk}, reorder {reorder}, subgroups {sg}");
     }
+}
+
+// ------------------------------------------------------------------ ADR-0024 (spec v0.5-draft, light)
+
+/// The ADR-0024 nesting cases (light off = v0.4): (name, fixture, steps, frozen sweeps), all with the
+/// kinetic lock on at the default G1 = 9, arm A. x_off: excitation law off (n4000v: vents, reactions);
+/// x_on: the excitation law on (x_cmp: hot vent, channel active); x_on_dead: uniform T = 2.5 (x_dead).
+const LIGHT_NEST_CASES: [(&str, &str, u64, u64); 3] =
+    [("x_off", "n4000v", 600, 100), ("x_on", "x_cmp", 1500, 200), ("x_on_dead", "x_dead", 600, 100)];
+
+fn light_nesting_ref_path() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata/nesting_v04.json")
+}
+
+/// Writes testdata/nesting_v04.json from the current build (run once on the pre-port engine).
+#[test]
+#[ignore]
+fn write_light_nesting_reference() {
+    let g = need_gpu!();
+    let mut hashes = serde_json::Map::new();
+    for (name, fx, steps, frozen) in LIGHT_NEST_CASES {
+        let st = fixture(fx);
+        let o = SimOptions { law_kinetic_lock: true, ..Default::default() };
+        hashes.insert(name.into(), lock_nesting_run(&g, &st, o, steps, frozen));
+    }
+    let doc = serde_json::json!({
+        "device": g.device_string(),
+        "note": "v0.4 engine before the ADR-0024 port (git 8164075, unmodified src), kinetic lock on (G1 = 9, arm A), \
+                 wg 128; x_off = n4000v 600 steps + 100 frozen sweeps, x_on = x_cmp 1500 + 200, x_on_dead = x_dead 600 + 100",
+        "hashes": hashes,
+    });
+    std::fs::write(light_nesting_ref_path(), serde_json::to_string_pretty(&doc).unwrap()).unwrap();
+    println!("{doc}");
+}
+
+/// Light ledger slot as a fixed-point number, and the exact Σ_t (up_t − down_t)·fix(E*_t) that the
+/// Flip bookings must add up to (every Flip and only Flips are booked to the light line, §8.2 v0.5).
+fn light_books(sim: &GpuSim, st: &State) -> (i128, i128) {
+    let led = sim.read_ledger().unwrap();
+    let slot = sim.light_slot().expect("light on");
+    let x = sim.read_xevents().unwrap();
+    let mut want = 0i128;
+    for t in 0..st.meta.k {
+        let q = fix(st.meta.estar[t] as f32).unwrap() as i128;
+        want += (x.flip[2 * t] as i128 - x.flip[2 * t + 1] as i128) * q;
+    }
+    (led.q[slot], want)
+}
+
+/// ADR-0024 nesting (R2) and flag semantics. Reference hashes were recorded from the unmodified v0.4
+/// build (git 8164075) on this device (testdata/nesting_v04.json; another device skips the cross-build
+/// comparison), with the kinetic lock on (G1 = 9, arm A) and the excitation law off (n4000v) and on
+/// (x_cmp, x_dead):
+/// (a) light off: hash-identical to the pre-port build, and the two former padding words stay 0;
+/// (b) light on at T_L = T(x) everywhere (x_dead: uniform T = 2.5, T_L = 2.5): positions, forces, energies,
+///     bonds, events and e are the light-off ones bit for bit; only the Flip heat moves to the light slot
+///     (exactly, in fixed point: Q_hot(off) = Q_hot(on) + Q_L(on));
+/// (c) control: light on at T_L = 3 changes the x_cmp state;
+/// (d) light needs the excitation law; a T_L override needs light; T_L > 0; spec label v0.5-draft.
+#[test]
+fn light_nesting() {
+    let g = need_gpu!();
+    let reff: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(light_nesting_ref_path()).unwrap()).unwrap();
+    let same_device = reff["device"].as_str() == Some(g.device_string().as_str());
+    if !same_device {
+        println!("device differs from the reference ({}); skipping the cross-build comparison", reff["device"]);
+    }
+    let lock = SimOptions { law_kinetic_lock: true, ..Default::default() };
+    for (name, fx, steps, frozen) in LIGHT_NEST_CASES {
+        let st = fixture(fx);
+        {
+            let sim = GpuSim::new_opts(g.clone(), &st, lock.clone()).unwrap();
+            assert!(!sim.light.on && sim.params.t_light == 0.0 && sim.params.light_slot == 0 && sim.light_slot().is_none());
+        }
+        let off = lock_nesting_run(&g, &st, lock.clone(), steps, frozen);
+        if same_device {
+            assert_eq!(off, reff["hashes"][name], "{name}: light off differs from the pre-port v0.4 build");
+        }
+        println!("{name}: light off == pre-port v0.4 build: {same_device}");
+    }
+    // (b) T_L = T everywhere: same trajectory, Flip heat on the light line
+    let st = fixture("x_dead");
+    let t = st.meta.vents[0][3];
+    let mut stl = st.clone();
+    stl.meta.law_light = true;
+    stl.meta.other.entry("physics_overrides").or_insert(serde_json::json!({}))["T_L"] = serde_json::json!(t);
+    let run = |s: &State| {
+        let mut sim = GpuSim::new_opts(g.clone(), s, SimOptions { wg: Some(128), ..lock.clone() }).unwrap();
+        sim.advance(800);
+        sim
+    };
+    let (a, b) = (run(&st), run(&stl));
+    assert!(b.light.on && b.light.t_l == t && b.params.t_light == t as f32 && b.light_slot() == Some(2));
+    let (mut ha, mut hb) = (state_hashes_x(&a), state_hashes_x(&b));
+    assert_ne!(ha["ledger"], hb["ledger"]);
+    ha["ledger"] = serde_json::json!(null);
+    hb["ledger"] = serde_json::json!(null);
+    assert_eq!(ha, hb, "light at T_L = T changed the trajectory");
+    let (la, lb) = (a.read_ledger().unwrap(), b.read_ledger().unwrap());
+    assert!(lb.q[2] != 0 && la.q[2] == 0);
+    assert_eq!(la.q[1], lb.q[1] + lb.q[2], "Flip heat not moved exactly to the light line");
+    assert_eq!(la.q[0], lb.q[0]);
+    assert_eq!(&la.q[4..], &lb.q[4..], "R, Σ_env, U differ");
+    let (ql, want) = light_books(&b, &stl);
+    assert_eq!(ql, want);
+    // (c) control
+    let stc = fixture("x_cmp");
+    let o = SimOptions { law_light: true, ..lock.clone() };
+    let on = lock_nesting_run(&g, &stc, o, 1500, 200);
+    let off = lock_nesting_run(&g, &stc, lock.clone(), 1500, 200);
+    assert_ne!(on["after_steps"]["excited"], off["after_steps"]["excited"], "light T_L = 3 had no effect");
+    // (d) flag semantics (as oracle simulation.py) and labels
+    let n4 = fixture("n4000v");
+    let err = GpuSim::new_opts(g.clone(), &n4, SimOptions { law_light: true, ..Default::default() }).err().unwrap();
+    assert!(format!("{err:#}").contains("excitation"), "{err:#}");
+    let mut s2 = stc.clone();
+    s2.meta.other.entry("physics_overrides").or_insert(serde_json::json!({}))["T_L"] = serde_json::json!(2.0);
+    assert!(GpuSim::new_opts(g.clone(), &s2, SimOptions::default()).is_err(), "T_L override with light off accepted");
+    s2.meta.other.get_mut("physics_overrides").unwrap()["T_L"] = serde_json::json!(0.0);
+    assert!(s2.meta.light(true, true).is_err(), "T_L = 0 accepted");
+    assert_eq!(stc.meta.light(true, true).unwrap().t_l, 3.0);
+    assert_eq!(ark_engine::spec_version(true, true, "A", true), "v0.5-draft");
+    assert_eq!(ark_engine::spec_version(true, false, "A", true), "v0.5-draft");
+}
+
+/// ADR-0024 engine port: statistical agreement with the oracle with light on (T_L = 3) on the x_cmp
+/// system (N = 1000, a hot vent T = 4, T0 = 1). Both codes run the same 12 run seeds for 3000 steps from
+/// the same state (oracle sequential, engine coloured; reference testdata/x_cmp/lref.json from
+/// tools/make_x_fixture.py --only x_cmp_light); per-seed means of the excited count per type, the
+/// window's §6.7 and §6.2 event counts, and the light line Q_L must agree within the combined
+/// statistical error. Each run also closes the ledger with the light line (exact fixed point, and
+/// ≤ 1e-6 against a float64 recompute) and books exactly Σ ±fix(E*) of its Flips to the light slot.
+#[test]
+fn light_matches_oracle() {
+    let g = need_gpu!();
+    let base = fixture("x_cmp");
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata/x_cmp");
+    let rf: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("lref.json")).unwrap()).unwrap();
+    assert_eq!(rf["light"]["T_L"].as_f64(), Some(3.0));
+    let (steps, every) = (rf["steps"].as_u64().unwrap(), rf["every"].as_u64().unwrap());
+    let k = base.meta.k;
+    let names: Vec<String> = (0..k)
+        .map(|t| format!("excited t{t}"))
+        .chain(["flip up", "flip down", "coupled Form", "coupled Break", "§6.2 Form", "§6.2 Break", "§6.2 Swap", "Q_light"]
+            .iter().map(|s| s.to_string()))
+        .collect();
+    let mut eng: Vec<Vec<f64>> = vec![];
+    let mut ora: Vec<Vec<f64>> = vec![];
+    for r in rf["runs"].as_array().unwrap() {
+        let seed = r["seed"].as_u64().unwrap();
+        let f = |key: &str, i: usize| r[key][i].as_f64().unwrap();
+        let mut o: Vec<f64> = (0..k).map(|t| f("excited_mean", t)).collect();
+        o.extend([f("xtotals", 5), f("xtotals", 6), f("xtotals", 7), f("xtotals", 8)]);
+        o.extend([f("totals", 1), f("totals", 2), f("totals", 3), r["q_light"].as_f64().unwrap()]);
+        ora.push(o);
+        let mut st = base.clone();
+        st.meta.run_seed = seed;
+        st.meta.move_key = ark_engine::philox::derive_key(seed, ark_engine::philox::PURPOSE_MOVE);
+        let mut sim = GpuSim::new_opts(g.clone(), &st, SimOptions { law_light: true, ..Default::default() }).unwrap();
+        assert!(sim.light.on && sim.light_slot() == Some(2) && sim.params.t_light == 3.0);
+        let mut acc = vec![0.0; k];
+        for _ in 0..steps / every {
+            sim.advance(every);
+            for (t, c) in excited_counts(&sim, &st).iter().enumerate() {
+                acc[t] += *c as f64 / (steps / every) as f64;
+            }
+        }
+        check_ledger_x(&sim, &st);
+        let (ql, want) = light_books(&sim, &st);
+        assert_eq!(ql, want, "seed {seed}: light slot is not exactly the Flip bookings");
+        let x = sim.read_xevents().unwrap().totals;
+        let ev = sim.read_events().totals;
+        acc.extend([x[5], x[6], x[7], x[8], ev[1], ev[2], ev[3]].map(|v| v as f64));
+        acc.push(ark_engine::sim::unfix128(ql));
+        eng.push(acc);
+    }
+    let stats = |v: &Vec<Vec<f64>>, i: usize| {
+        let n = v.len() as f64;
+        let m = v.iter().map(|r| r[i]).sum::<f64>() / n;
+        let sd = (v.iter().map(|r| (r[i] - m).powi(2)).sum::<f64>() / (n - 1.0)).sqrt();
+        (m, sd / n.sqrt())
+    };
+    let mut worst = 0.0f64;
+    for (i, nm) in names.iter().enumerate() {
+        let (me, se) = stats(&eng, i);
+        let (mo, so) = stats(&ora, i);
+        let z = (me - mo) / (se * se + so * so).sqrt().max(1e-9);
+        worst = worst.max(z.abs());
+        println!("{nm:>14}: engine {me:9.2} ± {se:6.2}   oracle {mo:9.2} ± {so:6.2}   z {z:+.2}");
+    }
+    assert!(worst < 4.0, "engine and oracle disagree with light on (worst |z| = {worst:.2})");
+}
+
+/// ADR-0024 ledger (R3, §8.3) and R7 on the GPU. A driven light-on run (x_cmp with the kinetic lock, light
+/// T_L = 3 > T0 = 1, hot vent), full steps then frozen sweeps, re-basing every 700 steps:
+/// (a) U_total = U(0) + Q_cold + Q_hot + Q_L + R holds exactly in fixed point at every check and agrees
+///     with a float64 recompute (≤ 1e-6 relative);
+/// (b) the light slot holds exactly Σ_t (up_t − down_t)·fix(E*_t): every Flip, and nothing else (no motion
+///     or reaction heat), is booked to the light line, across re-bases;
+/// (c) Σ_env grows over the driven run (after a burn-in of 1000 steps) and the light line absorbs (Q_L > 0);
+/// (d) R7: no int64 slot (the light one included) comes near 2^62 between re-bases; the worst case per
+///     re-base window, N·max E*·rebase_every in fixed point, stays below 2^62 for this run; and the
+///     host guard refuses any slot at 2^62, the light slot included (`ledger_overflow`).
+#[test]
+fn light_ledger_closes_and_no_overflow() {
+    let g = need_gpu!();
+    let st = fixture("x_cmp");
+    let opts = SimOptions { law_light: true, law_kinetic_lock: true, ..Default::default() };
+    let mut sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+    sim.rebase_every = 700;
+    let slot = sim.light_slot().unwrap();
+    let mut s1 = 0.0;
+    let mut max_raw = 0u64;
+    for i in 0..8 {
+        sim.advance(500);
+        check_ledger_x(&sim, &st);
+        let (ql, want) = light_books(&sim, &st);
+        assert_eq!(ql, want, "chunk {i}: light slot is not exactly the Flip bookings");
+        let raw = sim.ledger_raw();
+        assert!(ark_engine::sim::ledger_overflow(&raw).is_none());
+        max_raw = max_raw.max(raw[slot].unsigned_abs());
+        if i == 1 {
+            s1 = sim.read_ledger().unwrap().s();
+        }
+    }
+    let s8 = sim.read_ledger().unwrap().s();
+    assert!(s8 > s1, "Σ_env did not grow over 3000 driven steps ({s1} -> {s8})");
+    sim.advance_frozen(500);
+    check_ledger_x(&sim, &st);
+    let (ql, want) = light_books(&sim, &st);
+    assert_eq!(ql, want);
+    let led = sim.read_ledger().unwrap();
+    println!("Q classes {:?}, Q_L {:.3}, R {:.3}, Σ_env {:.3}, max |raw light| {max_raw:e}",
+             (0..3).map(|c| led.q_class(c)).collect::<Vec<_>>(), led.q_class(slot), led.r(), led.s());
+    assert!(led.q_class(slot) > 0.0, "the light line did not absorb");
+    // (d) R7
+    let emax = st.meta.estar.iter().cloned().fold(0.0, f64::max);
+    let worst = st.meta.n as f64 * emax * sim.rebase_every as f64 * 4294967296.0;
+    assert!(worst < (1u64 << 62) as f64, "worst-case light accumulation per re-base {worst:e} ≥ 2^62");
+    assert!((max_raw as f64) < 1e-6 * (1u64 << 62) as f64);
+    let mut raw = [0i64; ark_engine::sim::NQ];
+    assert_eq!(ark_engine::sim::ledger_overflow(&raw), None);
+    raw[slot] = (1i64 << 62) - 1;
+    assert_eq!(ark_engine::sim::ledger_overflow(&raw), None);
+    raw[slot] = 1i64 << 62;
+    assert_eq!(ark_engine::sim::ledger_overflow(&raw), Some(slot));
+    raw[slot] = -(1i64 << 62);
+    assert_eq!(ark_engine::sim::ledger_overflow(&raw), Some(slot));
 }

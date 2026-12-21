@@ -21,7 +21,10 @@ ground initially); U is then U_total = U + Σ_i e_i E*_{t_i} (§4.4) in the iden
 ADR-0023 proposed law (cfg.law_kinetic_lock; default off = the v0.3 code path, §6.9): the §6.2 sweep
 reads the §3.7 lock table ΔG (zeros with the law off) and the arm flag P[P_ARMF] in its Form/Break
 and Swap barriers (reactions.pair_barrier, swap_barrier). No state, energy or ledger term changes.
-Identity (§8.3): U(t) − U(0) = Σ_class Q_class + R. All accumulators are Kahan.
+ADR-0024 proposed law (cfg.law_light; needs law_excitation; default off = the v0.4 code path, §7.4):
+P[P_TL] = T_L and Q gets one more slot after the bath classes, the light line (index light_slot); the
+§6.7 Flip is accepted at T_L and booked there. Motion, §6.2 and coupled moves never book to it.
+Identity (§8.3): U(t) − U(0) = Σ_class Q_class (+ Q_light) + R. All accumulators are Kahan.
 F and E are always consistent with the current (x, S) up to rounding, and a
 checkpoint stores them so resumed runs are bit-identical.
 """
@@ -31,7 +34,7 @@ import numpy as np
 from numba import njit
 
 from .chemistry import Chemistry
-from .config import KINETIC_LOCK_ARMS, P_ARMF, P_PX, RunConfig
+from .config import KINETIC_LOCK_ARMS, P_ARMF, P_PX, P_TL, RunConfig
 from .dynamics import integrator_id, move
 from .bendseg import extra_energy, extra_forces
 from .energy import forces_energies, total_energy
@@ -173,6 +176,19 @@ class Simulation:
         self.dG = np.ascontiguousarray(self.dG, dtype=np.float64)
         self.chi = self.chem.kinetic_angles() if self.law_lock else None
         self.P[P_ARMF] = 1.0 if (self.law_lock and self.lock_arm == "F") else 0.0
+        # ADR-0024 proposed law (spec v0.5-draft; default off): §6.7 Flip at the uniform light temperature T_L,
+        # heat on its own ledger line Q[light_slot] (after the bath classes). Off: P[P_TL] = 0, v0.4 exactly.
+        self.law_light = bool(cfg.law_light)
+        self.light_slot = len(self.class_T) if self.law_light else None
+        if self.law_light:
+            if not self.law_x:
+                raise ValueError("ADR-0024: the light law (law_light) needs the excitation law (law_excitation)")
+            TL = float(self.phys.T_L)
+            if not (TL > 0.0 and np.isfinite(TL)):
+                raise ValueError(f"§9: T_L = {TL} must be finite and > 0")
+            self.P[P_TL] = TL
+        elif "T_L" in cfg.physics_overrides:
+            raise ValueError("T_L override given but the light law (law_light) is off")
         cut = max(self.phys.r_c, self.phys.r_react, self.phys.r_cat)
         if self.L < 2.0 * cut:
             raise ValueError(f"box L={self.L} too small for minimum image with cut-off {cut}")
@@ -185,7 +201,7 @@ class Simulation:
         self.E_new = np.zeros(N)
         self.T_old = np.zeros(N)
         self.cls_old = np.zeros(N, dtype=np.int64)
-        nclass = len(self.class_T)
+        nclass = len(self.class_T) + (1 if self.law_light else 0)    # + the ADR-0024 light line
         self.Q = np.zeros(nclass)
         self.Qc = np.zeros(nclass)
         self.R = np.zeros(1)
@@ -267,8 +283,13 @@ class Simulation:
         return float(self.S[0])
 
     def entropy_prod_classes(self) -> float:
-        """Display only: −Σ_class Q_class / T_class."""
-        return entropy_production(self.Q, self.class_T)
+        """Display only: −Σ_class Q_class / T_class (with light on, plus −Q_L/T_L)."""
+        T = np.append(self.class_T, self.phys.T_L) if self.law_light else self.class_T
+        return entropy_production(self.Q, T)
+
+    def q_light(self) -> float:
+        """ADR-0024 light line Q_L (> 0 = absorbed by the system; 0 with light off)."""
+        return float(self.Q[self.light_slot]) if self.law_light else 0.0
 
     def ledger_check(self) -> dict:
         """§8.2 ledger identity and §8.4 atom conservation (plus bond sanity)."""
@@ -281,6 +302,8 @@ class Simulation:
         bonds_ok, why = bonds_consistent(self.bonds, self.types, self.valence)
         rec = {"step": self.step, "U": U, "U_booked": Ub, "ledger_error": err, "ledger_tol": tol,
                "ledger_ok": bool(err <= tol), "atoms_ok": atoms_ok, "bonds_ok": bonds_ok, "bonds_msg": why}
+        if self.law_light:
+            rec["Q_light"] = self.q_light()   # ADR-0024: included in U_booked (one more heat term, §8.3)
         self.checks.append(rec)
         return rec
 
