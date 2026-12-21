@@ -138,3 +138,30 @@ Prediction: **row 3 or 4.** Without light, coupled Forms are supply-limited (exp
   - The minimum detectable Δ is 3.4 bonds at z = 3.5.
   - This is the supply-limited pattern the hypothesis predicted; it is not yet the decision.
 - The pilot diagnostics report the F0−A0 all-far shift as null for 1007; this is checked in the main analysis (A2.5).
+
+### Session restart (2026-12-21, about 15:30)
+- The lead session restarted while main was running. The runner and engine processes were not affected: 6/6 runs finished and none failed.
+- An interim analysis of the finished runs went to runs/exp-016-interim at 15:36. It changed nothing in the plan.
+
+## Result (2026-12-21, analysed 16:15 at 6a4a660; result.json)
+
+**Row 4: 0 of 3 store without light.** Row-1 checks pass (closure ≤ 5.0e-12 kT, configs, snapshots, smoke). No seed-1 storers, so seed 2 was not run (A2.6).
+
+Far primary-pair bonds over the late window, light off. The last two columns repeat exp-015 (same estimator, light on) for comparison; they are not pooled.
+
+| Chem | N-F9 | N-F0 | N-A9 | N-A0 | Δ (bonds) | z | Last 500 Δ | S(100) N-F9 / N-A9 | Stores | Δ with light | S(100) F9 with light |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1007 | 11.1 | 8.9 | 9.0 | 9.1 | +2.3 | 2.05 | +1.5 | 0.40 / 0.02 | no | +39.2 | 0.47 |
+| 1016 | 1.3 | 0.5 | 0.5 | 0.4 | +0.7 | 1.74 | 0.0 | 0.12 / 0.00 | no | +16.8 | 0.11 |
+| 1043 | 4.4 | 2.0 | 2.6 | 2.1 | +1.8 | 1.47 | +1.4 | 0.22 / 0.03 | no | +20.5 | 0.33 |
+
+- All three fail z and both bond floors. 1016 also fails the last-500 rules.
+- **Survival over 10 τ by local Λ (A2.1), lowest bin to highest bin:**
+  - 1007: N-F9 0.93 → 0.90, N-A9 0.69 → 0.01;
+  - 1043: N-F9 0.92 → 0.80 (n 20 in the top bin), N-A9 0.76 → 0.00 (n 5);
+  - 1016: N-F9 0.71–0.88 in bins with n ≥ 8, with no trend; N-A9 0.00–0.33 (n ≤ 30 per bin).
+- **Births of the stored pair in the late window (1500 τ), F9:** 156 without light against 611 with light (1007), 40 against 581 (1016), 82 against 555 (1043). Light-coupled births alone: 77 / 476, 36 / 560, 73 / 539.
+- **F0−A0 all-far bond shift (A2.5):** 1007 +43, 1016 +24, 1043 +0.1.
+- The hypothesis (row 3 or 4) held.
+
+Per the outcome table: v0.6 = v0.4 + F + light. The interpretation and the spec change wait for the Ember result review (ADR-0020).
