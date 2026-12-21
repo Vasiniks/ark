@@ -3,7 +3,7 @@
 - **Preregistered:** 2026-12-21 (commit before running).
 - **Spec:** v0.6. Density is changed as a world condition; no law and no other constant changes.
 - **Track:** B.
-- **Ember review:** docs/reviews/2026-12-21-exp-018.md, verdict pending.
+- **Ember review:** docs/reviews/2026-12-21-exp-018.md, **agree with fixes** (F1–F7; applied or answered in amendment A1).
 
 ## Question
 The three feedback chemistries that store hold only 18–56 far stored bonds per 10⁴ atoms, and nothing else organises (exp-017). Does making the world denser or thinner raise the stock, or make the far zone organise?
@@ -55,6 +55,18 @@ Row 4. The stock per far atom rises with density, but by less than 2×, because 
 - Start states: 6 × 700 τ, about 0.4 h.
 - Main: 12 runs × 3000 τ. At 4 jobs that is 3 batches, about 2.5–3.5 h (0.8 will be slower, 0.2 faster; the pilot measures it).
 - Seed 2 only if a row fires.
+
+## Pre-run amendment A1 (prereg review; added before any run)
+- **A1.1 Organisation contrast (F1).** Row 2 needs all of the following, for the same metric (O1, O2 or O3):
+  - [F9 − F0] at the new density passes the size and z thresholds;
+  - it differs from [F9 − F0] at 0.4 by ≥ 0.02 (both relative to their own F0). This replaces "if it fires at 0.4 it does not count".
+  - Both arms carry the cap, so the cap's own effect on kinetics cancels within a density. What stays in the contrast is the lock.
+- **A1.2 Used-up valence is not organisation (added by the lead).** A larger stock takes bonding slots from other pairs, so O1 and O3 without the storage pairs would fall even if nothing organises. For O1 and O3 the effect must therefore pass, with the same sign, **both without and with** the storage-capable pairs counted.
+- **A1.3 Pilot reports (F3):** ledger closure at both densities, the largest number of atoms within 1σ of any atom, and the far-zone share of area and atoms. By geometry the area share is 96% at 0.2, 92% at 0.4 and 84% at 0.8.
+  - Time step: the spec §4.4 bound at 9 neighbours is Δt < 0.0022, so Δt = 0.001 keeps a margin of 2 at density 0.8.
+- **A1.4 Comparability (F4).** New runs have excitation, lock arm F and light on, as exp-015's F arms. Vents stay at L/4 and 3L/4 of the new L, with R = 8. Labels: exp-015's runs say v0.5-draft in the engine and v0.6-draft-FL in the export; new runs say v0.6. The laws are the same.
+- **A1.5 Partner valence (F7).** The partner's free fraction (1 − saturation) is reported next to the stock at each density.
+- **A1.6 Power (F6).** From exp-015, the block SE of the stock contrast is about 11 bonds in 1007 and 2–4 in 1016 and 1043. A doubling gives z of about 3 in 1007 and 5 or more in the others. So row 3 rests mainly on 1016 and 1043. The window is not extended.
 
 ## Deviations (added after running; never edit the sections above)
 
