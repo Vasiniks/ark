@@ -177,3 +177,19 @@ Tool: `engine/tools/exp015.py` at 0699151. Selftest: 98/98. Smoke: `smoke.json`,
 
 - Seed-1 storers: 1007, 1016 and 1043, 3 of 6. If all three replicate, that is provisionally row 3.
 - Per A1 (F1), the seed-2 four-arm replicates for 1007, 1016 and 1043 were launched at 10:34:09, git c74e243 (12 runs). The row is decided after they finish.
+
+### Seed-2 replicates (12/12 runs, launched 10:34 at c74e243; analysed 13:27)
+
+| Chem | Δ seed 2 (bonds) | Same sign | Rel. floor | Bond floor | S(100) F9 / A9 seed 2 | Confirms |
+|---|---|---|---|---|---|---|
+| 1007 | +41.8 | yes | yes | yes | 0.48 / 0.06 | yes |
+| 1016 | +16.3 | yes | yes | yes | 0.12 / 0.00 | yes |
+| 1043 | +19.3 | yes | yes | yes | 0.32 / 0.10 | yes |
+
+All replicate ledgers pass.
+
+## Result (2026-12-21, analysis at c74e243; result.json)
+
+**Row 3: 3 of 6 self-catalysed chemistries store under arm F, and all 3 replicate.** Per the outcome table: accept arm F with light as the background (gate i). Next: (1) the no-light F gate, value-checked; (2) an organisation study on the storing chemistries; (3) day/night.
+
+The interpretation, caveats and review changes are added after the Ember result review (ADR-0020).
