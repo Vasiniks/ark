@@ -1,6 +1,6 @@
 # exp-015: Does capping crowd catalysis (ADR-0025, arm F) let self-catalysed pairs store?
 
-- **Status:** preregistered 2026-12-21. Ember prereg review: docs/reviews/2026-12-21-exp-015.md, **agree with fixes** F1–F8. They are applied as amendment A1 below, before any run.
+- **Status:** **done 2026-12-21, row 3.** 3 of 6 store and all replicate. Result review: docs/reviews/2026-12-21-exp-015-result.md (agree with changes). Preregistered 2026-12-21. Ember prereg review: docs/reviews/2026-12-21-exp-015.md, **agree with fixes** F1–F8. They are applied as amendment A1 below, before any run.
 - **Spec:** the new arms are **v0.6-draft-FL**: v0.4 kinetic locks with arm F, Λ_eff = min(Λ, κ₀), plus light (ADR-0024 flag, T_L = 3). The A arms are v0.5-draft (exp-014). **Track:** B (drawn).
 - **Builds on:**
   - exp-014 (row 5; result review R1–R5);
@@ -169,10 +169,10 @@ Tool: `engine/tools/exp015.py` at 0699151. Selftest: 98/98. Smoke: `smoke.json`,
 |---|---|---|---|---|---|---|---|---|---|
 | 1007 | 52.6 | 8.9 | 13.5 | 8.8 | +39.2 | 3.57 | +45.4 | 0.47 / 0.06 | yes |
 | 1016 | 18.3 | 0.5 | 1.4 | 0.4 | +16.8 | 7.28 | +17.0 | 0.11 / 0.00 | yes |
-| 1029 | 5.4 | 0.5 | 0.6 | 0.4 | +4.6 | 5.10 | +4.8 | 0.26 / 0.00 | no (bond floor) |
+| 1029 | 5.4 | 0.5 | 0.6 | 0.4 | +4.6 | 5.10 | +4.8 | 0.26 / 0.00 | no (fails both bond floors; passes z and the relative floor) |
 | 1043 | 33.1 | 2.1 | 12.4 | 2.0 | +20.5 | 5.62 | +18.9 | 0.33 / 0.10 | yes |
-| 1062 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.44 | 0.0 | 0 / 0 | no (no bonds) |
-| 1099 | 41.2 | 29.1 | 32.7 | 29.3 | +8.6 | 1.95 | +11.4 | 0.09 / 0.00 | no (z) |
+| 1062 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.44 | 0.0 | 0 / 0 | no (essentially no pair bonds; census n 2–9) |
+| 1099 | 41.2 | 29.1 | 32.7 | 29.3 | +8.6 | 1.95 | +11.4 | 0.09 / 0.00 | no (fails z and the full bond floor) |
 | 1034 (control) | 171.2 | 35.8 | 87.4 | 36.7 | +81.5 | 5.93 | +78.6 | 0.70 / 0.55 | yes |
 
 - Seed-1 storers: 1007, 1016 and 1043, 3 of 6. If all three replicate, that is provisionally row 3.
@@ -190,6 +190,28 @@ All replicate ledgers pass.
 
 ## Result (2026-12-21, analysis at c74e243; result.json)
 
-**Row 3: 3 of 6 self-catalysed chemistries store under arm F, and all 3 replicate.** Per the outcome table: accept arm F with light as the background (gate i). Next: (1) the no-light F gate, value-checked; (2) an organisation study on the storing chemistries; (3) day/night.
+**Row 3 (review: agree with changes): 3 of 6 self-catalysed chemistries store under arm F, and all 3 replicate.** Per the outcome table: accept arm F with light as the background (gate i). Next: (1) the no-light F gate, value-checked; (2) an organisation study on the storing chemistries; (3) day/night.
 
-The interpretation, caveats and review changes are added after the Ember result review (ADR-0020).
+### Interpretation (after review; docs/reviews/2026-12-21-exp-015-result.md)
+- **Capping crowd catalysis at one catalyst's worth lets self-catalysed pairs store.** Under arm A they did not.
+  - 3 of 6 drawn self-catalysed chemistries store, and all 3 replicate on an independent seed.
+  - The not-self-catalysed control (1034) keeps its storage and roughly doubles it (Δ +81.5 bonds).
+- **Mechanism evidence: within-chemistry survival by Λ** (result.json `survival_by_lambda_F9_vs_A9`).
+  - Under A9, 1007 survival at 10 τ falls from 0.77 (Λ < 0.5) to 0.02 (Λ ≥ 9). Under F9 it is flat, 0.95 → 0.90.
+  - In 1016, survival at 30 τ is 0 in every bin under A9 and about 0.5 under F9.
+  - So the same chemistry, at the same saturation, loses bonds where catalysts crowd, and the cap removes that dependence.
+- **Storage is weaker than in the control** (R3). F9 S(100) is 1007 0.47, 1016 0.11 and 1043 0.33, against 1034 0.70. In 1016 and 1043, part of the gain is more formation in crowds that now survives, not only longer persistence.
+
+### Caveats
+- **F changes kinetics overall (R1).** The far all-pair bond shift F0−A0 is 1007 +99, 1016 −51, 1029 −34, 1043 +9, 1062 +6, 1099 −32 and 1034 +59. The double difference removes this shift from the test statistic, but rates in dense clusters do differ under F (ADR-0025 cost 2).
+- **Failure modes (R2).**
+  - 1029 fails both bond floors (4.6 / 4.8 bonds) but passes z and the relative floor.
+  - 1062 has essentially no pair bonds in any arm.
+  - 1099 fails z (1.95) and the full bond floor.
+- **Saturation is not decoupled (R5).** Partner saturation is 0.48–0.97 in all six chemistries, and 1062 (0.97) does not store even under F. The result does not show that saturation is irrelevant.
+- **Light background only (R6).** This result is under light (v0.6-draft-FL). It says nothing about F without light, and nothing about accepting light; there is no pooling across labels.
+- **Organisation (descriptive only; not a decision in this experiment).**
+  - In the storers, F9−A9 shows fewer other far bonds per atom (O1: 1007 −0.0039, 1016 −0.0048) and more far bond energy per atom outside the storage pairs (O3: 1007 +0.0099, 1016 +0.0067). The t values are uncorrected.
+  - F0−A0 moves the other way in 1007 (O1 +0.0031, O3 −0.0082), so part of this is F's kinetic change.
+  - None of it is tested here. It is the starting point for the organisation study, which is confirmatory on seed 2 because seed 1 has now been seen.
+- **The "max" wording was not tested (R4, not applied).** The mean Λ_eff − Λ_max is 0.1–0.3 in the storers and 1.37 in 1034, so max is not a negligible variant.

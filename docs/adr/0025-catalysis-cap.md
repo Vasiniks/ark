@@ -1,7 +1,7 @@
-# ADR-0025: One catalyst's worth: cap crowd catalysis at κ₀ (ADR-0023 arm F) — PROPOSED
+# ADR-0025: One catalyst's worth: cap crowd catalysis at κ₀ (ADR-0023 arm F) — ACCEPTED for the light background (v0.6-draft-FL)
 
 - **Date:** 2026-12-21.
-- **Status:** proposed. Ember design review: **agree with changes**, R1–R7 (docs/reviews/2026-12-21-adr-0025.md), applied below. Pending the preregistered Track B test (exp-015) with a pilot that can falsify the mechanism (R2).
+- **Status:** **accepted 2026-12-21 for the light background (v0.6-draft-FL)**, after exp-015 row 3 and the result review (docs/reviews/2026-12-21-exp-015-result.md, agree with changes R1–R6). The standalone v0.6 (v0.4 + F, no light) waits for the no-light gate (R6). Before that, it was proposed. Ember design review: **agree with changes**, R1–R7 (docs/reviews/2026-12-21-adr-0025.md), applied below. Pending the preregistered Track B test (exp-015) with a pilot that can falsify the mechanism (R2).
 - **Evidence that a change is needed (ADR-0005):**
   - **exp-014 (row 5).** Light supplies energised atoms everywhere, but only 1 of 6 drawn chemistries stores.
   - **exp-014's R5 census, read against the chemistry tables (no new compute).** The six chemistries split cleanly into two kinds:
@@ -105,3 +105,25 @@ Adopt **ADR-0023 arm F** in place of arm A. The §6.3 plain-channel catalysis be
 ## Consequences
 - **If accepted:** the spec's catalysis has a single rule, "no more than one catalyst's worth", in both channels.
 - **If rejected:** feedback and storage stay mutually exclusive in drawn chemistry. That is itself a clean Track B map entry, and it points to option (c).
+
+## Outcome (exp-015, 2026-12-21: row 3)
+- **3 of 6 drawn self-catalysed chemistries store under F, and all 3 replicate on seed 2:**
+  - 1007: Δ +39.2 / +41.8 bonds, S(100) 0.47 against 0.06 under A;
+  - 1016: +16.8 / +16.3, S(100) 0.11 against 0.00;
+  - 1043: +20.5 / +19.3, S(100) 0.33 against 0.10.
+- **The control (1034) keeps its storage** (+81.5, S(100) 0.70).
+- **The mechanism is confirmed within chemistries.**
+  - Under A, survival falls steeply with local Λ; under F it is flat (1007 S(10): 0.77 → 0.02 under A, 0.95 → 0.90 under F).
+- **Not stored:**
+  - 1029: too few pair bonds (both bond floors fail);
+  - 1062: essentially no pair bonds;
+  - 1099: z 1.95.
+- **Overall kinetics change (R1).** F also shifts all-far bond counts: F0−A0 is +99, −51, −34, +9, +6, −32 and +59. The double-difference statistic removes this.
+- **Saturation (R5).** It is not decoupled: partner saturation is 0.48–0.97 in all six.
+- **Spec wording.** It stays **F = min(Σλ, κ₀)**, the tested form. "Max" (the single best catalyst) is not adopted: it was untested, and it differs materially where weak catalysts crowd (mean Λ_eff − Λ_max = 1.37 in 1034). It remains a candidate simplification (R4, not applied).
+- **Labels.**
+  - v0.4 = A.
+  - v0.5-draft = A + light.
+  - **v0.6-draft-FL = F + light: the working background from now on.**
+  - v0.6 = v0.4 + F waits for the no-light gate.
+  - No pooling.
