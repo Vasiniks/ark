@@ -1,0 +1,300 @@
+{
+ "id": "exp-013",
+ "analysis": "pilot (README 'Pilot and stopping rule', amendment R3)",
+ "created": "2026-12-20T20:44:19-05:00",
+ "analysis_git_commit": "a6711edd1fabe289e82b452468a66c7a0d0955bb",
+ "missing": {},
+ "per_chemistry": {
+  "1003": {
+   "primary_pair": [
+    4,
+    5
+   ],
+   "scarce_type": 5,
+   "ledger": {
+    "D9": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 1271.756845269825,
+      "nominal_change_kT_f32_Estar": 1271.7568452698197,
+      "abs_diff": 5.229594535194337e-12,
+      "abs_diff_f64_Estar": 1.1140565902678645e-05
+     },
+     "nominal_closure_ok": true,
+     "ok": true
+    },
+    "E9": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 331.7232801172868,
+      "nominal_change_kT_f32_Estar": 331.7232801172904,
+      "abs_diff": 3.637978807091713e-12,
+      "abs_diff_f64_Estar": 1.335189153905958e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true
+    },
+    "D0": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 1219.3636727771675,
+      "nominal_change_kT_f32_Estar": 1219.3636727771645,
+      "abs_diff": 2.9558577807620168e-12,
+      "abs_diff_f64_Estar": 1.1188413964191568e-05
+     },
+     "nominal_closure_ok": true,
+     "ok": true
+    },
+    "E0": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 165.33371753564484,
+      "nominal_change_kT_f32_Estar": 165.3337175356446,
+      "abs_diff": 2.2737367544323206e-13,
+      "abs_diff_f64_Estar": 3.268817181378836e-07
+     },
+     "nominal_closure_ok": true,
+     "ok": true
+    }
+   },
+   "ledger_ok": true,
+   "far_coupled_primary_forms_D9": {
+    "whole_run": 29,
+    "late_window": 15,
+    "by_500tau": [
+     5,
+     5,
+     4,
+     6,
+     5,
+     4
+    ]
+   },
+   "excited_fraction_core": {
+    "D9": {
+     "4": 0.1313228849439204,
+     "5": 0.14174983366600133
+    },
+    "E9": {
+     "4": 0.0030729989068383336,
+     "5": 0.0064114332518958915
+    },
+    "D0": {
+     "4": 0.12966660768900234,
+     "5": 0.14615631348230515
+    },
+    "E0": {
+     "4": 0.0017957460232718978,
+     "5": 0.008586257205041735
+    }
+   },
+   "excited_fraction_core_late": {
+    "D9": {
+     "4": 0.13066717571823996,
+     "5": 0.1431103838549124
+    },
+    "E9": {
+     "4": 0.0040490460721965505,
+     "5": 0.004041988416988417
+    },
+    "D0": {
+     "4": 0.12830055826585526,
+     "5": 0.14302410518626735
+    },
+    "E0": {
+     "4": 0.0011825684380032207,
+     "5": 0.008223244045446804
+    }
+   },
+   "steps_per_sec": {
+    "D9": 1310.23,
+    "E9": 1215.08,
+    "D0": 1509.94,
+    "E0": 870.15
+   },
+   "R3_power": {
+    "block_SE_of_delta": 0.00046302759222200177,
+    "block_SE_uncorrected": 0.00031663925730318214,
+    "rho_hat": 0.3627278848938771,
+    "n_eff": 7.014666561502306,
+    "n_blocks": 15,
+    "rho_clipped": false,
+    "neff_floored": false,
+    "min_detectable_delta_z3.5": 0.0016205965727770061,
+    "min_detectable_delta_z3.5_uncorrected": 0.0011082374005611374,
+    "min_detectable_delta_tcrit": 0.003179218861581287,
+    "min_detectable_delta_in_bonds": 2.06320310475671,
+    "far_scarce_atoms_D0_mean": 1273.1133333333332,
+    "floor": 0.007854760246534743,
+    "floor_in_bonds": 10.0,
+    "mdd_exceeds_floor": false,
+    "far_primary_bonds_mean": {
+     "D9": 4.626666666666667,
+     "E9": 2.92,
+     "D0": 3.1333333333333333,
+     "E0": 3.046666666666667
+    },
+    "note": "\u0394_s itself is not computed or reported in the pilot (SE and \u03c1\u0302 only)"
+   }
+  },
+  "1007": {
+   "primary_pair": [
+    0,
+    1
+   ],
+   "scarce_type": 0,
+   "ledger": {
+    "D9": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 945.973643095181,
+      "nominal_change_kT_f32_Estar": 945.9736430951816,
+      "abs_diff": 5.684341886080801e-13,
+      "abs_diff_f64_Estar": 4.5897473910372355e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true
+    },
+    "E9": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 206.19549038350073,
+      "nominal_change_kT_f32_Estar": 206.19549038350306,
+      "abs_diff": 2.3305801732931286e-12,
+      "abs_diff_f64_Estar": 2.110874049776612e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true
+    },
+    "D0": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 1150.0009097284287,
+      "nominal_change_kT_f32_Estar": 1150.0009097284274,
+      "abs_diff": 1.3642420526593924e-12,
+      "abs_diff_f64_Estar": 5.8229766182194e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true
+    },
+    "E0": {
+     "progress_ledger_error_0": true,
+     "ledger_csv_rows": 3001,
+     "ledger_csv_all_ok": true,
+     "nominal_closure": {
+      "sum_H_kT": 308.1240163551083,
+      "nominal_change_kT_f32_Estar": 308.1240163551047,
+      "abs_diff": 3.637978807091713e-12,
+      "abs_diff_f64_Estar": 3.2246680348180234e-06
+     },
+     "nominal_closure_ok": true,
+     "ok": true
+    }
+   },
+   "ledger_ok": true,
+   "far_coupled_primary_forms_D9": {
+    "whole_run": 115,
+    "late_window": 63,
+    "by_500tau": [
+     10,
+     25,
+     17,
+     22,
+     23,
+     18
+    ]
+   },
+   "excited_fraction_core": {
+    "D9": {
+     "0": 0.18818780335431784,
+     "1": 0.21157906213759675,
+     "3": 0.1599000151492198
+    },
+    "E9": {
+     "0": 0.013170799213001126,
+     "1": 0.017993600462724364,
+     "3": 0.007085432397528825
+    },
+    "D0": {
+     "0": 0.1879265759464157,
+     "1": 0.21092591494157423,
+     "3": 0.15745602520346547
+    },
+    "E0": {
+     "0": 0.011988506257492816,
+     "1": 0.014270332404531003,
+     "3": 0.003185272503824835
+    }
+   },
+   "excited_fraction_core_late": {
+    "D9": {
+     "0": 0.18531035259659795,
+     "1": 0.2107754309875333,
+     "3": 0.1713823767178658
+    },
+    "E9": {
+     "0": 0.010494397727528913,
+     "1": 0.02420178312885773,
+     "3": 0.002084842100643009
+    },
+    "D0": {
+     "0": 0.18707289293849658,
+     "1": 0.21091160086717284,
+     "3": 0.15763079425318516
+    },
+    "E0": {
+     "0": 0.0145763080604808,
+     "1": 0.015532259587792138,
+     "3": 0.002722481704423408
+    }
+   },
+   "steps_per_sec": {
+    "D9": 978.13,
+    "E9": 808.73,
+    "D0": 1520.74,
+    "E0": 1363.78
+   },
+   "R3_power": {
+    "block_SE_of_delta": 0.0005587060197853835,
+    "block_SE_uncorrected": 0.0003223898328015297,
+    "rho_hat": 0.5004167435483083,
+    "n_eff": 4.994444962706525,
+    "n_blocks": 15,
+    "rho_clipped": false,
+    "neff_floored": false,
+    "min_detectable_delta_z3.5": 0.001955471069248842,
+    "min_detectable_delta_z3.5_uncorrected": 0.0011283644148053539,
+    "min_detectable_delta_tcrit": 0.005876944533082757,
+    "min_detectable_delta_in_bonds": 5.632890852656829,
+    "far_scarce_atoms_D0_mean": 2880.58,
+    "floor": 0.003471523096043158,
+    "floor_in_bonds": 10.0,
+    "mdd_exceeds_floor": false,
+    "far_primary_bonds_mean": {
+     "D9": 9.006666666666666,
+     "E9": 9.846666666666666,
+     "D0": 9.093333333333334,
+     "E0": 8.713333333333333
+    },
+    "note": "\u0394_s itself is not computed or reported in the pilot (SE and \u03c1\u0302 only)"
+   }
+  }
+ },
+ "stop": false,
+ "stop_rule": "far coupled primary-pair Forms in D9 are 0 in both pilot chemistries \u2192 stop, record row 5 for the pilot chemistries as a diagnosed finding, diagnose before the main budget (A10: whole run)",
+ "verdict": "continue: run the remaining four chemistries unchanged"
+}

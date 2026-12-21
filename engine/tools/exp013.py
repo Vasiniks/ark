@@ -647,7 +647,11 @@ def check_config(r, rdir):
     ex = cfg.get("excitation") or {}
     kl = cfg.get("kinetic_lock") or {}
     errs = []
-    if not ex.get("on") or ex.get("G_x") != G_X or [float(v) for v in ex.get("Estar", [])] != em["Estar"] \
+    # E*: same 1-ULP serde_json parse tolerance as ΔG below (seen: c1007, 4.4e-16); the kernels use the f32 cast.
+    ea, eb = np.array(ex.get("Estar", []), float), np.array(em["Estar"], float)
+    estar_ok = ea.shape == eb.shape and (ea.size == 0 or np.abs(ea - eb).max() <= 1e-12) \
+        and np.array_equal(ea.astype(np.float32), eb.astype(np.float32))
+    if not ex.get("on") or ex.get("G_x") != G_X or not estar_ok \
             or abs(float(ex.get("p_x_effective", -1)) - 0.1) > 1e-12:
         errs.append(f"excitation {ex}")
     if not cfg.get("law_kinetic_lock") or kl.get("arm") != LOCK_ARM or float(kl.get("G1", -1)) != ARM_G1[r["arm"]]:

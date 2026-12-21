@@ -180,6 +180,24 @@ Review: docs/reviews/2026-12-20-exp-013.md (second part), **agree with fixes F1�
   - The row is decided after the replicates.
 
 ## Deviations (added after running; never edit the sections above)
+- **D1. Pilot checker fix (E\* parse tolerance).**
+  - What happened: all four c1007 pilot runs finished with rc = 0, but the runner's config check rejected them.
+  - Cause: one E\* value (type 1) was read back 1 ULP off: 0x1.f27a560405d7b vs 0x1.f27a560405d7a, a 4.4e-16 difference. This is the same serde_json float-parse quirk the check already allowed for ΔG.
+  - Why physics is unaffected: the kernels use E\* as f32, and the f32 values are identical.
+  - Fix: `check_config` now gives E\* the ΔG tolerance (≤ 1e-12 and f32-identical).
+  - The four runs were marked done in place, not re-run. Their sidecars note this. Selftest still passes 142/142.
+- **D2. R3 power note (pilot, before the main set).**
+  - The stop rule did not fire. Far coupled primary-pair Forms in D9 (late window): 1003 had 15, 1007 had 63.
+  - Ledgers close in all 8 runs.
+  - Block SE of Δ_s with AR(1) correction:
+    - 1003: 4.6e-4 (ρ̂ 0.36).
+    - 1007: 5.6e-4 (ρ̂ 0.50).
+  - Minimum detectable Δ at z = 3.5:
+    - 1003: 1.6e-3, or 2.1 bonds.
+    - 1007: 2.0e-3, or 5.6 bonds.
+  - So the z screen has power below the 10-bond floor in both chemistries. The floor, not z, is the binding guard, as A4 expected.
+  - Mean far primary-pair stocks are small (3–9 bonds in every arm). Expect null mode (ii) "sparse" to be common.
+  - Main set launched unchanged.
 
 ## Result
 Not run.
