@@ -1,6 +1,6 @@
 # ARK spec v0.4: the laws
 
-- Status: **current, v0.4** · 2026-12-20 · Supersedes v0.3 (spec-v0.3.md stays as the v0.3 record).
+- Status: **superseded by v0.6** (spec-v0.6.md, 2026-12-21); kept as the v0.4 record · 2026-12-20 · Supersedes v0.3 (spec-v0.3.md stays as the v0.3 record).
 - v0.4 = v0.3 plus **one law, kinetic locks** (ADR-0023, arm A): drawn per-pair bond barriers.
   - Accepted 2026-12-20 on the Track A storage proof exp-012e (row 2; result review docs/reviews/2026-12-20-exp-012e-result.md).
   - **What it buys:** storage. In the Track A chemistry, far-zone carrier-made X–A bonds persist (S(100) = 0.81). The drive holds a standing far-zone excess of 0.031 per X (z 11) over the unlocked twin, and the excess reaches more than 40σ into the bulk.

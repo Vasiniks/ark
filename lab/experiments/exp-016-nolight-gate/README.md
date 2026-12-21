@@ -3,7 +3,7 @@
 - **Preregistered:** 2026-12-21 (commit before running).
 - **Spec:** v0.4 + ADR-0025 arm F, light off, labelled **v0.6-draft-F**; compared with v0.4 (arm A, light off).
 - **Track:** B (drawn chemistries).
-- **Ember review:** docs/reviews/2026-12-21-exp-016.md (ADR-0020), verdict pending.
+- **Ember review:** docs/reviews/2026-12-21-exp-016.md (ADR-0020), **agree with fixes** (F1–F6, applied as A2). Result review: docs/reviews/2026-12-21-exp-016-result.md. **Status: done 2026-12-21, row 4.**
 
 ## Question
 exp-015 showed that, with light on, arm F lets 3 of 6 drawn self-catalysed chemistries store: 1007, 1016 and 1043, all replicated. Does the same happen **without light**, with only the vents driving?
@@ -164,4 +164,20 @@ Far primary-pair bonds over the late window, light off. The last two columns rep
 - **F0−A0 all-far bond shift (A2.5):** 1007 +43, 1016 +24, 1043 +0.1.
 - The hypothesis (row 3 or 4) held.
 
-Per the outcome table: v0.6 = v0.4 + F + light. The interpretation and the spec change wait for the Ember result review (ADR-0020).
+Per the outcome table: **v0.6 = v0.4 + F + light**, adopted after the result review (docs/reviews/2026-12-21-exp-016-result.md, agree with changes R1–R8).
+
+### Interpretation
+- **The cap works without light; the supply is missing.** Under F, survival does not fall with local Λ, with or without light. But births of the stored pair are 4–15 times fewer without light.
+- **The two laws act together.** Driven part of the stock, [G₁ = 9] − [G₁ = 0], in bonds. This table is descriptive: it sets four labels side by side and does not pool them.
+
+  | Chem | Neither (v0.4) | Cap only | Light only | Cap + light |
+  |---|---|---|---|---|
+  | 1007 | −0.1 | +2.1 | +4.7 | +43.7 |
+  | 1016 | +0.1 | +0.8 | +1.0 | +17.9 |
+  | 1043 | +0.6 | +2.4 | +10.4 | +31.0 |
+
+### Caveats
+- The three chemistries were selected because they store with cap + light. This is a test of whether light is needed for them, not of how common storage is.
+- 1016 has few bonds without light (0.4–1.3), so its per-bin survival is weak evidence.
+- 1029, 1062 and 1099 are UNVERIFIED non-storers without light (A2.2).
+- Light did not pass its own bar in exp-014 (1 of 6 under arm A). It is accepted here only as a pair with the cap.

@@ -1,4 +1,4 @@
-# ADR-0025: One catalyst's worth: cap crowd catalysis at κ₀ (ADR-0023 arm F) — ACCEPTED for the light background (v0.6-draft-FL)
+# ADR-0025: One catalyst's worth: cap crowd catalysis at κ₀ (ADR-0023 arm F) — ACCEPTED (spec v0.6, together with ADR-0024 light)
 
 - **Date:** 2026-12-21.
 - **Status:** **accepted 2026-12-21 for the light background (v0.6-draft-FL)**, after exp-015 row 3 and the result review (docs/reviews/2026-12-21-exp-015-result.md, agree with changes R1–R6). The standalone v0.6 (v0.4 + F, no light) waits for the no-light gate (R6). Before that, it was proposed. Ember design review: **agree with changes**, R1–R7 (docs/reviews/2026-12-21-adr-0025.md), applied below. Pending the preregistered Track B test (exp-015) with a pilot that can falsify the mechanism (R2).
@@ -127,3 +127,7 @@ Adopt **ADR-0023 arm F** in place of arm A. The §6.3 plain-channel catalysis be
   - **v0.6-draft-FL = F + light: the working background from now on.**
   - v0.6 = v0.4 + F waits for the no-light gate.
   - No pooling.
+
+## Outcome 2 (exp-016, 2026-12-21: row 4)
+- Without light, 0 of the 3 storers store under F. The cap still works: survival stays flat in local Λ.
+- The no-light gate (R6) is therefore closed: there is no standalone "v0.4 + F" spec. **Spec v0.6 = v0.4 + F + light** (docs/spec/spec-v0.6.md).

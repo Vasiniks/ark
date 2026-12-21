@@ -1,7 +1,7 @@
-# ADR-0024: Light — excitation exchanges energy with a hot radiation bath everywhere (spec v0.5) — NOT ACCEPTED AS IS (exp-014 row 5)
+# ADR-0024: Light — excitation exchanges energy with a hot radiation bath everywhere — ACCEPTED TOGETHER WITH ADR-0025 (spec v0.6)
 
 - **Date:** 2026-12-21.
-- **Status:** **not accepted as is**, 2026-12-21: exp-014 row 5 (1 of 6 store). The code stays as an opt-in flag (`--law-light`, label v0.5-draft); light-off runs are v0.4 bit for bit. Before that the status was proposed. The Ember design review is done (docs/reviews/2026-12-21-adr-0024.md): **agree with changes**, R1–R8, applied below. The law is pending the oracle and engine tests and a Track B test (exp-014).
+- **Status:** **accepted 2026-12-21 as a pair with ADR-0025's catalysis cap** (spec v0.6), after exp-016 row 4. Light alone did **not** pass its own bar: exp-014 row 5, 1 of 6 store. History: **not accepted as is**, 2026-12-21: exp-014 row 5 (1 of 6 store). The code stays as an opt-in flag (`--law-light`, label v0.5-draft); light-off runs are v0.4 bit for bit. Before that the status was proposed. The Ember design review is done (docs/reviews/2026-12-21-adr-0024.md): **agree with changes**, R1–R8, applied below. The law is pending the oracle and engine tests and a Track B test (exp-014).
 - **Evidence that a law is needed (ADR-0005):**
   - **exp-013 (row 5):** kinetic locks work bond by bond in drawn chemistry. Far S(100) is 0.33–0.78, against 0 unlocked. But 0/6 chemistries store.
     - Only 1–4% of far atoms are energised, so coupled Forms are rare: 4–63 per 1500 τ.
@@ -121,3 +121,11 @@ It adds **one constant, T_L**. We set it equal to the existing vent temperature,
   1. Conversion: only 3e-4 to 2.4e-3 of far up-flips end in a coupled Form, so almost all light energy relaxes back.
   2. Locks hold (S(100) ≥ 0.4) only in the three chemistries whose stored pair is *not* catalysed by its own atom types. In the three where it is (λ_self 2.3–3.0), the §6.3 catalytic sum around the pair (mean Λ 3.4–5.7, against 0.2–1.7) erodes the lock: S(100) ≤ 0.06. This is ADR-0023 known limit R1, seen in drawn chemistry.
 - **Next.** ADR-0025 (design question).
+
+## Outcome 2 (exp-015 + exp-016, 2026-12-21): accepted together with the cap
+- **With the cap (ADR-0025, arm F) and light,** 3 of 6 self-catalysed chemistries store, all replicated (exp-015).
+- **With the cap and no light,** none of those three stores (exp-016 row 4). Bonds still last, but births of the stored pair are 4–15 times fewer.
+- So light is the law that supplies the energy, and an experiment shows it is needed (ADR-0005). The result review agrees with changes (docs/reviews/2026-12-21-exp-016-result.md).
+- **What this is not.** It is not light passing exp-014's bar. The three chemistries were selected because they store with both laws, and about 5% of drawn chemistries have such a pair.
+- **T_L = 3** is set equal to the vent temperature. It is neither drawn nor tuned.
+- The draft spec text above was written for "v0.5". It is adopted unchanged in spec v0.6; v0.5 was never accepted.
