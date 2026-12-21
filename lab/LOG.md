@@ -516,6 +516,6 @@ exp-016: 0 of 3 storers store without light. The Ember result review agreed with
 
 The exp-018 review agreed with fixes (A1), and the tool build led to A2: the stricter z decides, one far boundary (14.3σ) is used, and the power figure is corrected. exp-017 measured C beyond 12.7σ by mistake; at 14.3σ the result is the same. The engine and oracle now label the full law set v0.6, with byte-identical dynamics. The six start states were launched at 16:50.
 
-## 2026-12-21 17:35 — exp-018 main running; free-partner screen; exp-019 drafted
+## 2026-12-21 17:20 — exp-018 main running; free-partner screen; exp-019 drafted
 
 The exp-018 pilot is clean and main (12 runs) was launched at 17:19. The pilot shows that the free partner density barely changes with density (×1.0, ×1.3, ×0.9 from 0.4 to 0.8), and a prediction was committed before any result. An exploratory screen of the 26 drawn chemistries with a storage pair finds six with 3–30× more free-partner meetings than any run so far; exp-019 is drafted on them and goes to review.

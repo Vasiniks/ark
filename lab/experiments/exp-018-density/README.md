@@ -92,6 +92,6 @@ Row 4. The stock per far atom rises with density, but by less than 2×, because 
   | 1016 (type 0) | 0.66 / 0.52 / 0.34 | 0.131 / 0.206 / 0.270 | ×1.31 |
   | 1043 (type 0) | 0.30 / 0.20 / 0.09 | 0.060 / 0.080 / 0.068 | ×0.85 |
 
-- **Prediction added 17:25, after the pilot and before any main result:** if meeting a free partner is what limits the stock, S(0.8)/S(0.4) should be about 1.0, 1.3 and 0.9 in 1007, 1016 and 1043. That gives row 4 for the stock. A clearly larger ratio would mean something else limits it.
+- **Prediction added 17:20, after the pilot and before any main result:** if meeting a free partner is what limits the stock, S(0.8)/S(0.4) should be about 1.0, 1.3 and 0.9 in 1007, 1016 and 1043. That gives row 4 for the stock. A clearly larger ratio would mean something else limits it.
 
 ## Result
