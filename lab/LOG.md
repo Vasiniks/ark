@@ -491,3 +491,7 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - Confound: every self-catalysed chemistry has a saturated partner (0.48–0.97).
 - **exp-015 prereg review:** agree with fixes F1–F8, applied as A1. Tool built (exp015.py, 0699151, selftest 98/98, smoke pass); smoke findings recorded as A2.
 - **Pilot** (1007 and 1099, F9 and F0) launched at 06:16, about 1 h. Stop rule: F9 far S(100) ≤ 0.15 in both.
+
+## 2026-12-21 07:20 — exp-015 pilot passes; main set running
+
+The stop rule did not fire. 1007 far S(100) is 0.47 under F9 against 0.06 under A9; 1099 is 0.09. Ledgers are clean. The main set (16 runs, about 4 h) was launched at 07:16 at 3f460ad. The pilot record is in the README Deviations.
