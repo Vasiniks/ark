@@ -164,5 +164,16 @@ The rows above. Floors are in bonds (10) and relative (5%). z is a screen.
 
 ## Deviations (added after running; never edit the sections above)
 
+**Pilot record (2026-12-21 02:32; not a deviation).** 4/4 runs done, about 52 min. Stop rule not fired, so the main set runs unchanged. Details are in `pilot-diagnostics.json`.
+
+- **Light reaches the far zone.** Far excited fraction with light on vs off, by pair type:
+  - 1003: 13.1% / 14.6%, vs 0.9% / 1.3% off (ratio 14× / 11×);
+  - 1007: 19.2% / 21.4%, vs 1.7% / 3.3% off (ratio 11× / 6.6×).
+  - Every value matches p* = 1/(1+e^{E*/3}) to within 0.001.
+- **Conversion rises.** Far coupled primary-pair Forms, L9 vs O9, whole run: 326 vs 29 (1003), 959 vs 115 (1007).
+- **Ledgers close.** Every arm closes. Q_light equals the summed Flip heat exactly.
+- **Power.** Min detectable Δ_s at z = 3.5 is 5.5 bonds (1003) and 5.0 bonds (1007), both below the 10-bond floor. ρ̂ is 0.26 and 0.39.
+- **Blinding.** Δ_s was not computed.
+
 ## Result
 Not run.

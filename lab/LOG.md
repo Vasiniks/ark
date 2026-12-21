@@ -451,3 +451,11 @@ Append-only. Newest at the bottom. Each entry: what was done, what was decided, 
   - Ember prereg review: agree with fixes, F1–F7 → A1.
   - Tool exp014.py: selftest 108/108. Smoke: light off reproduces exp-013-c1003-D9 bit for bit; light-on ledgers close; the T_L = 1 equilibrium smoke passes. Findings recorded as A2 (dfaa63e).
 - **Pilot** (1003, 1007; L9 and L0) launched at 01:32, about 1 h. Log: runs/exp-014-pilot.stdout. Next: `exp014.py analyze --pilot`, the stop rule, then `run --set main --jobs 4`.
+
+## 2026-12-21 02:33 — exp-014 pilot passes; main set launched
+- Pilot: 4/4 runs done (1003 and 1007, L9 and L0). Stop rule not fired.
+- Far excited fraction is 6.6–14× the light-off value, matching p* exactly.
+- Far coupled Forms are 8–11× higher with light on.
+- Ledgers close; power is fine (min detectable Δ is 5 bonds, under the 10-bond floor).
+- Main set (8 runs, the other 4 chemistries) launched at 02:33, about 2 h. Log: runs/exp-014-main.stdout.
+- Next: `exp014.py analyze`, then seed-2 for storing chemistries.
