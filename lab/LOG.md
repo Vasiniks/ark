@@ -577,3 +577,9 @@ The owner chose "longer" and gave at least 24 hours of autonomy without question
 - exp-021: four worlds running, no errors, about 1,000–1,300 steps/s each.
 - While the GPU works: measured size, kinds and repeats in 294 saved final states (lab/experiments/exp-022-breadth/saved_states.py). Some drawn chemistries do repeat large molecules (1069, 1014, 1012), but their twins without vents do so about as much, so it comes from the bond energies. None of those was ever run under v0.6.
 - Drafted exp-022 (breadth). It is a draft: it runs only if exp-021 ends in row 3 or 4, after its own review.
+
+## 2026-12-22 12:21 — exp-021: segment 1 of the four 1007 worlds done; analysis code tested on them
+- All four pass the run checks (12:08–12:12). The four 1095 worlds started.
+- Ran the exp-021 measuring code on them for the first time, as a code test: 200 snapshots each, no missing values, a few seconds per world.
+- This means segment 1 has been seen before the end. Thresholds and rows were committed before launch and stay as they are. Seen: molecule size in 1007 rises by about half in segment 1, in lit and dark alike (lit 44→69 and 45→67; dark 39→63 and 45→69; first and last 1000 τ). Repeats stay near 0.0004. Stored bonds hold in lit (about 50–60) and fall in dark (to about 12), as they should.
+- The decision still uses segments 2 and 3.
