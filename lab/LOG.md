@@ -530,3 +530,5 @@ exp-018 main is frozen (SIGSTOP) with its first four runs about 88% done and no 
 ## 2026-12-21 20:36 — resumed by the owner; exp-018 main restarted from the beginning
 
 The four frozen engines did not survive the session restart, so about 40 minutes of runs were lost. Their partial output was discarded unread. All 12 runs were restarted at 20:36 with the same exports and engine source.
+
+Correction: the pause entry said the first four runs were "about 88% done". The step counter starts at 0.7 million, not 0, so they were about 65% done (1.9–2.0 of 3.0 million steps).
