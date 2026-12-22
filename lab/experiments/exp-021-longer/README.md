@@ -53,6 +53,14 @@ Smoke: about 5,400 steps per second for four runs side by side, so 12.4 h for al
 - Three measures. Something new in shape or movement could be missed; snapshots are kept for a later look.
 - Six tests (two chemistries × three measures) with no correction. The rule asks for both seeds and for a lead over both dark worlds, and row 2 needs a confirmation run.
 
+## Review (Ember, before launch): agree with changes
+It checked in the engine code that dark leaves no source on and changes no law, and that the analysis follows the rule.
+- **Power of size, estimated from the saved runs:** the error of a growth is about 5.6% in 1007 and 1.8% in 1095. So only growth above roughly 17% in 1007 and 5% in 1095 can reach z 3. Accepted and stated here; thresholds are unchanged. The smallest growth that could have passed is reported with the result.
+- **Repeats** can only pass if they rise about 16-fold. Intended: smaller changes are counting noise.
+- **Missing snapshots** now stop the analysis instead of being averaged over: done.
+- **A third chemistry instead of a second seed:** not done. Runs of one chemistry differed by more than their block errors in exp-020, so one seed cannot carry a result.
+- A lower z for row 3: not done, to keep one bar.
+
 ## Deviations (added after running; never edit the sections above)
 
 ## Result

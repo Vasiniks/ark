@@ -1,6 +1,6 @@
 # ADR-0027: Longer: does more time change the answer?
 
-- Date: 2026-12-22 · Status: **proposed** (process; no spec change)
+- Date: 2026-12-22 · Status: **accepted** (process; no spec change; Ember: agree with changes, answered in the exp-021 README)
 - Trigger: after the written answer (ADR-0026) the owner chose to go longer, now, with full autonomy for at least 24 hours.
 
 ## Decision

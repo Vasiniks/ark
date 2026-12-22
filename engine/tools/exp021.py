@@ -237,6 +237,7 @@ NAMES = ("size", "kinds", "repeats", "largest", "stored", "n_big")
 def segment_blocks(a, col, seg):
     t = a[:, 0]
     lo = 3000 + (seg - 1) * 10_000
+    assert ((t > lo) & (t <= lo + 10_000)).sum() == SEG_STEPS // SNAP, "snapshots missing"
     return np.array([np.nanmean(a[(t > lo + 1000 * k) & (t <= lo + 1000 * (k + 1)), 1 + col]) for k in range(10)])
 
 
