@@ -96,11 +96,11 @@
    "id": "B11",
    "name": "Larger stock: density (exp-018)",
    "status": "active",
-   "note": "PAUSED by the owner at 17:59. Main set frozen: first 4 of 12 runs about 88% done, no result looked at"
+   "note": "Main set (12 runs, about 3 h) restarted at 20:36 after a pause; no result looked at"
   }
  ],
  "next_steps": [
-  "Paused. On resume: finish the exp-018 main set (about 2.5 h left)",
+  "Finish the exp-018 main set, then analyse it",
   "exp-019: six drawn chemistries with many free partners (preregistered, tool ready)",
   "Larger world and day/night only once the stock is larger"
  ],

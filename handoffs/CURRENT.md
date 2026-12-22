@@ -1,6 +1,4 @@
-# Current state — 2026-12-21 17:59 EST — PAUSED by the owner
-
-**Do not start or resume runs until the owner says so.** No loop timer is set.
+# Current state — 2026-12-21 20:36 EST
 
 ## Where we are
 - **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
@@ -13,19 +11,12 @@
 - **Process:** ADR-0020. Ember reviews every major decision; preregister before running.
 - **Dashboard:** http://127.0.0.1:8420, a background task of the lead session. It stops when the session restarts: `python3 tools/dashboard/server.py --port 8420`.
 
-## Paused
-- **exp-018 main (density 0.2 and 0.8 against 0.4)** was frozen at 17:59 with SIGSTOP. 0 of 12 runs are finished.
-  - Runner 89625. Engines 89629–89632: 1007 and 1016 at density 0.2, F9 and F0, each at about 2.6–2.7 of 3.0 million steps.
-  - The other 8 runs have not started.
-  - No main result has been looked at. Only the step counters were read.
-- **To resume** (unsandboxed):
-  1. Check that the processes still exist: `ps -o pid,stat,command -p 89625,89629,89630,89631,89632`.
-  2. If they do: `kill -CONT 89629 89630 89631 89632 89625`, then `nohup caffeinate -i -w 89625 >/dev/null 2>&1 &`. The old caffeinate was stopped so the Mac can sleep.
-  3. If they are gone (a reboot, for example): the four partial runs are lost. Run `nohup caffeinate -i $PY engine/tools/exp018.py run --set main --jobs 4 >/dev/null 2>&1 &`, which starts all 12 again.
-  4. Restart the loop timer. About 2.5 h of GPU time is left.
-- The steps_per_sec of these four runs may include the pause. Do not use it as a speed measurement.
+## Running
+- **exp-018 main (density 0.2 and 0.8 against 0.4)**, all 12 runs, restarted at 20:36 after a pause (17:59–20:36). About 3 h. Log: runs/exp-018-main.stdout.
+  - The first start (17:19) was frozen with SIGSTOP. Its four engines were gone after a session restart, and their partial output was discarded without being read.
+  - If the session restarts, check the log and the processes, restart the dashboard and set the loop timer again.
 
-## Next (after resuming)
+## Next
 With PY=oracle/.venv/bin/python, unsandboxed:
 1. When main is done: `$PY engine/tools/exp018.py analyze --jobs 4`, then `$PY engine/tools/exp019.py exp018`. **Take the row and the seed-2 list from the second command**; it applies the patch rule that was changed before any analysis.
 2. Run seed 2 only for what fires. Decide the row, get an Ember result review, update STRATEGY, status, LOG and this file.
@@ -36,7 +27,7 @@ With PY=oracle/.venv/bin/python, unsandboxed:
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.
 - ProcessPoolExecutor is blocked in the sandbox. Run `analyze --jobs 4` unsandboxed.
-- A session restart kills the dashboard and the loop timer, but not detached runs.
+- A session restart kills the dashboard and the loop timer, but not detached runs that are running. Runs frozen with SIGSTOP did not survive one (2026-12-21).
 - Far zone = 14.3σ from a vent centre (r_e 9.6 + 4.7), not 12.7σ.
 - The z in result files comes from a t with few effective samples. Do not recover an SE as effect / z.
 - A sandboxed and an unsandboxed shell see different $TMPDIR. Put logs for unsandboxed runs in runs/.

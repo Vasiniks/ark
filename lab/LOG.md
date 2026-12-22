@@ -526,3 +526,7 @@ The exp-019 review found that the free-partner screen counted same-type pairs tw
 
 ## 2026-12-21 17:59 — paused by the owner
 exp-018 main is frozen (SIGSTOP) with its first four runs about 88% done and no result looked at. exp-019 is preregistered and its tool is ready, but nothing of it has run. The loop timer is off. Resume steps are in handoffs/CURRENT.md.
+
+## 2026-12-21 20:36 — resumed by the owner; exp-018 main restarted from the beginning
+
+The four frozen engines did not survive the session restart, so about 40 minutes of runs were lost. Their partial output was discarded unread. All 12 runs were restarted at 20:36 with the same exports and engine source.

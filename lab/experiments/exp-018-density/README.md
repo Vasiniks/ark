@@ -90,6 +90,7 @@ Row 4. The stock per far atom rises with density, but by less than 2×, because 
 - **Start states:** 6/6, no protocol errors, all ledgers close. No gel: the largest molecule is 135 atoms of 10⁴.
 - **Smoke (1007 F9, 25 τ, at 0.2 and 0.8):** pass. Closure ≤ 3.6e-12 kT, deterministic, configs as planned. At most 6 atoms lie within 1σ of any atom at either density.
 - **Main** was launched at 17:19 (12 runs, git fe1e2e2).
+  - The owner paused it at 17:59 with 0 of 12 runs finished. The four partial runs were lost and discarded unread. All 12 were restarted at 20:36 (git b921101, engine source unchanged).
 - **Free partners.** The partner type's free fraction falls almost as fast as density rises:
 
   | Chem (partner) | Free fraction at 0.2 / 0.4 / 0.8 | Free fraction × density | Change 0.4 → 0.8 |
