@@ -55,3 +55,6 @@ The owner: "we do not steer evolution by creating more rules. we are simply seei
 ## Consequences
 - Larger worlds and day/night wait, unless the table selects them.
 - The report feeds the Track B map, the publishable minimum in STRATEGY.
+
+## Addendum 2026-12-22 (before any seed-2 result was read)
+Seed 1 showed that row 2 can fire when stored bonds only take the place of ordinary ones. A "yes" therefore also needs an effect beyond the swap null (docs/reviews/2026-12-22-swap-null.md). This was added after seed 1 and makes a "yes" harder, so the report states both the preregistered row and this reading.

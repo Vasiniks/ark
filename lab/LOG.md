@@ -544,3 +544,7 @@ No density comes near doubling the stock (largest ratio 1.18). The free-partner 
 ## 2026-12-22 02:07 — exp-019 seed 1: a large stock exists; one organisation effect to repeat
 
 Three of the six free-partner chemistries hold 383–1572 stored bonds per 10⁴ far atoms (the bar was 300; earlier chemistries reached 142 at most), and all three are steady. In those three nothing organises on seed 1. One effect passes elsewhere: bond energy per atom in 1102, which stores only 173. Seed 2 of these four chemistries (8 runs) is queued behind exp-018's repeat.
+
+## 2026-12-22 02:12 — a dull explanation for both open signals, checked before the repeats are read
+
+Both open row-2 effects (bond energy in 1102, molecule size in 1007 at density 0.2) come with stored bonds taking the place of ordinary ones. A swap null (F0 given F9's bond counts at random) reproduces the molecule sizes in all five runs tried; nothing is left over at the preregistered bar. The Ember review (agree with changes) found that the first version placed bonds near vents too; fixed. The rows stand as written; a claim of organisation must also beat the null (exp-018 A3, exp-019 A2, ADR-0026 addendum).

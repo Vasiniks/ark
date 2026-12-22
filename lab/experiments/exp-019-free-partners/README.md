@@ -97,3 +97,6 @@ The tool was checked on exp-015's 1034 and 1007 runs. That showed three rules th
 - **Row 2 is open** on one effect: O3 (bond energy per atom) in 1102. O1 in the same chemistry does not pass (−2.0% without, +9.3% with: opposite signs).
 - **Chains (do not decide):** clusters of stored bonds stay small (mean 1.0–1.5, largest 11).
 - **Seed 2 needed:** 1102 for row 2; 1115, 1103 and 1095 for row 3. Both arms, 8 runs.
+
+### A2 Swap null (2026-12-22 02:12; after seed 1 was seen, before any seed-2 result was read)
+The rows, thresholds and seed-2 rules above stand and are reported as written. Added reading: 1102 passes on O3 because its stored bonds, which are high in energy, take the place of ordinary bonds. A1.3 does not catch that. So a row-2 effect is called organisation only if it is more than a change in the number of bonds of each type. O1 and O3 are such counts and never suffice alone. O2 must differ from F0 snapshots that were given F9's bond counts at random (`swap_null.py` in exp-019), by ≥ 2% with |z| ≥ 3.8 on seed 1 and ≥ 2% with the same sign on seed 2, in both versions. C is unchanged. Rule, review and seed-1 numbers: docs/reviews/2026-12-22-swap-null.md. **On seed 1 no effect passes it.**
