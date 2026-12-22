@@ -572,3 +572,8 @@ The review agreed with changes, all small and applied. The answer to ADR-0026: n
 ## 2026-12-22 09:23 — exp-021 launched: 11 times longer, lit against dark
 
 The owner chose "longer" and gave at least 24 hours of autonomy without questions. ADR-0027: four saved worlds (1007 and 1095, two seeds each) are continued to 33,000 τ, each with a dark twin whose heat and light sources are at background temperature. Reason: the largest molecules were still growing at 3000 τ, with and without locks. Prediction on record: levelling off, or settling that the dark twin shows too. The review found no source left on in the dark arm; it warned that size in 1007 can only show growth above about 17%. Result due 12-23 12:00.
+
+## 2026-12-22 11:22 — exp-021 at 70% of segment 1; a zero-run look for the breadth screen
+- exp-021: four worlds running, no errors, about 1,000–1,300 steps/s each.
+- While the GPU works: measured size, kinds and repeats in 294 saved final states (lab/experiments/exp-022-breadth/saved_states.py). Some drawn chemistries do repeat large molecules (1069, 1014, 1012), but their twins without vents do so about as much, so it comes from the bond energies. None of those was ever run under v0.6.
+- Drafted exp-022 (breadth). It is a draft: it runs only if exp-021 ends in row 3 or 4, after its own review.
