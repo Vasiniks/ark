@@ -1,4 +1,4 @@
-# Current state — 2026-12-22 02:15 EST
+# Current state — 2026-12-22 04:22 EST
 
 ## Where we are
 - **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
@@ -16,17 +16,18 @@
 **Written answer by 2026-12-24 18:00, at most 20 GPU hours from 12-21 20:36 (ADR-0026).** exp-018 by 12-22 12:00, exp-019 by 12-22 22:00, one follow-up by 12-23 22:00.
 
 ## Running
-- **exp-019 seed 2** (1102, 1115, 1103, 1095, both arms, 8 runs) started 02:27 on 12-22. Log: runs/exp-019-seed2.stdout. To resume: `$PY engine/tools/exp019.py run --set seed2 --jobs 4 --targets 1102,1115,1103,1095`.
+- **exp-020** (1095 with 4 × 10⁴ atoms, both arms, seeds 1 and 2), launched 12-22, about 1.6 h. Logs: runs/exp-020-seed1.stdout, runs/exp-020-seed2.stdout. To resume: `$PY engine/tools/exp020.py run --set seed1`, then `--set seed2`.
 
 ## Known so far
-- **exp-018 is done:** density is not the lever. Row 2 fires as written (O2 in 1007 at 0.2, −12% and −15%), but it does not beat the swap null.
-- exp-019 seed 1: 1115, 1103 and 1095 hold ≥ 300 (S 1572, 383, 1073), all steady. Row 2 is open on O3 in 1102.
-- **Swap null** (docs/reviews/2026-12-22-swap-null.md): both open signals look like stored bonds replacing ordinary ones. A "yes" must beat it. It was added after seed 1 and before any seed-2 result was read; the report must say so.
+- **exp-018 (density):** not a lever on the stock. Row 2 fires as written (O2 in 1007 at 0.2) but does not beat the swap null.
+- **exp-019 (free partners):** 1115, 1103 and 1095 hold ≥ 300 on both seeds (about 1570, 400, 1076). Row 2 fires as written (O3 in 1102), a bond count.
+- **Swap null** (docs/reviews/2026-12-22-swap-null.md): added after seed 1, before seed 2; the report must say so. It overshoots by about 0.25% per 100 storage bonds in 1095 (replace_check.py).
+- What the report must state: docs/reviews/2026-12-22-exp-018-019-result.md.
 
 ## Next
 With PY=oracle/.venv/bin/python, unsandboxed:
-1. After exp-019 seed 2: `$PY engine/tools/exp019.py analyze --jobs 4`, and the swap null with suffix s2 on each repeated chemistry.
-2. Ember result review of both, then the one follow-up or none (ADR-0026).
+1. `$PY engine/tools/exp020.py analyze` when all four runs are done. Rows are in its README.
+2. Write the answer (due 2026-12-24 18:00), with an Ember review. No further runs (ADR-0026).
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

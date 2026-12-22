@@ -556,3 +556,7 @@ Density is not the lever on the stock. The one effect repeats: molecules in 1007
 ## 2026-12-22 04:20 — exp-019 done: large stocks repeat, nothing organises beyond bond counts
 
 1115, 1103 and 1095 hold ≥ 300 stored bonds per 10⁴ far atoms on both seeds. Row 2 fires as written on one bond-count effect (bond energy in 1102), which does not count as organisation under A2. In 1095 molecules are about 6–7% smaller than random placement of the same bonds would make them, on both seeds; seed 1 misses the bar, so this is a lead, not a result. Next: Ember result review and the choice of the follow-up (ADR-0026).
+
+## 2026-12-22 04:22 — exp-020 launched: the one follow-up, a world with four times the atoms
+
+The result review agreed with the reading of exp-018 and exp-019. Its first idea, a chemistry with both a large stock and self-catalysis, does not exist among the 26 that can store. A free check showed that part of the 1095 left-over is a flaw of the swap null: it overshoots as much per bond without locks. exp-020 runs 1095 at 4 × 10⁴ atoms, both arms, two seeds; the prediction on record is no organisation. The prereg review agreed with changes.
