@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T02:11:00-05:00",
+ "updated": "2026-12-22T02:41:00-05:00",
  "current_focus": "The laws are frozen at v0.6. Question: does stored energy build any organisation? Three of six new chemistries hold a large, steady stock (383-1572 bonds per 10,000 atoms, exp-019 seed 1), and nothing has organised around it so far. Two small signals look like stored bonds taking the place of ordinary ones. Repeat runs are next. Written answer by 2026-12-24 18:00.",
  "milestones": [
   {
@@ -95,8 +95,8 @@
   {
    "id": "B11",
    "name": "Larger stock: density (exp-018)",
-   "status": "active",
-   "note": "Seed 1 done: density does not raise the stock. One small signal is being repeated"
+   "status": "done",
+   "note": "Density is not the lever on the stock. Row 2 as written (smaller molecules in one thin world, repeated), but mostly explained by stored bonds replacing ordinary ones"
   },
   {
    "id": "B12",
@@ -106,9 +106,9 @@
   }
  ],
  "next_steps": [
-  "exp-018: one repeat run (1007 at density 0.2), ends about 02:30",
-  "exp-019: eight repeat runs start after it, end about 04:30 (due 12-22 22:00)",
-  "At most one follow-up (by 12-23 22:00), then the written answer by 2026-12-24 18:00 (ADR-0026)"
+  "exp-019: eight repeat runs, started 02:27, end about 04:15 (due 12-22 22:00)",
+  "Independent review of both results, then at most one follow-up (by 12-23 22:00)",
+  "Written answer by 2026-12-24 18:00 (ADR-0026)"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

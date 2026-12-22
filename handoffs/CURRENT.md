@@ -16,19 +16,17 @@
 **Written answer by 2026-12-24 18:00, at most 20 GPU hours from 12-21 20:36 (ADR-0026).** exp-018 by 12-22 12:00, exp-019 by 12-22 22:00, one follow-up by 12-23 22:00.
 
 ## Running
-- **exp-018 seed 2 of 1007 at density 0.2** (2 runs), started 01:57 on 12-22. Log: runs/exp-018-seed2.stdout.
-- **exp-019 seed 2** (1102, 1115, 1103, 1095, both arms, 8 runs) starts by itself when that ends. Log: runs/exp-019-seed2.stdout. If it did not start: `$PY engine/tools/exp019.py run --set seed2 --jobs 4 --targets 1102,1115,1103,1095`.
+- **exp-019 seed 2** (1102, 1115, 1103, 1095, both arms, 8 runs) started 02:27 on 12-22. Log: runs/exp-019-seed2.stdout. To resume: `$PY engine/tools/exp019.py run --set seed2 --jobs 4 --targets 1102,1115,1103,1095`.
 
 ## Known so far
-- exp-018 seed 1: density is not the lever. Row 2 waits for the repeat.
+- **exp-018 is done:** density is not the lever. Row 2 fires as written (O2 in 1007 at 0.2, −12% and −15%), but it does not beat the swap null.
 - exp-019 seed 1: 1115, 1103 and 1095 hold ≥ 300 (S 1572, 383, 1073), all steady. Row 2 is open on O3 in 1102.
 - **Swap null** (docs/reviews/2026-12-22-swap-null.md): both open signals look like stored bonds replacing ordinary ones. A "yes" must beat it. It was added after seed 1 and before any seed-2 result was read; the report must say so.
 
 ## Next
 With PY=oracle/.venv/bin/python, unsandboxed:
-1. After the exp-018 repeat: `$PY engine/tools/exp018.py analyze --jobs 4`, then `$PY engine/tools/exp019.py exp018` (take the row from this one), then `$PY lab/experiments/exp-019-free-partners/swap_null.py 1007 exp-018-c1007-d02 s2`.
-2. After exp-019 seed 2: `$PY engine/tools/exp019.py analyze --jobs 4`, and the swap null with suffix s2 on each repeated chemistry.
-3. Ember result review of both, then the one follow-up or none (ADR-0026).
+1. After exp-019 seed 2: `$PY engine/tools/exp019.py analyze --jobs 4`, and the swap null with suffix s2 on each repeated chemistry.
+2. Ember result review of both, then the one follow-up or none (ADR-0026).
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

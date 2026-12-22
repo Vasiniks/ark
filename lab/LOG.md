@@ -548,3 +548,7 @@ Three of the six free-partner chemistries hold 383–1572 stored bonds per 10⁴
 ## 2026-12-22 02:12 — a dull explanation for both open signals, checked before the repeats are read
 
 Both open row-2 effects (bond energy in 1102, molecule size in 1007 at density 0.2) come with stored bonds taking the place of ordinary ones. A swap null (F0 given F9's bond counts at random) reproduces the molecule sizes in all five runs tried; nothing is left over at the preregistered bar. The Ember review (agree with changes) found that the first version placed bonds near vents too; fixed. The rows stand as written; a claim of organisation must also beat the null (exp-018 A3, exp-019 A2, ADR-0026 addendum).
+
+## 2026-12-22 02:40 — exp-018 done: row 2 as written, but not organisation beyond composition
+
+Density is not the lever on the stock. The one effect repeats: molecules in 1007 at density 0.2 are 12% and 15% smaller with the lock. Random swapping of bonds alone gives 8% and 10%; what is left (4% and 5%, same sign) is below the bar. Both facts go into the report. exp-019's eight repeat runs started by themselves at 02:27.

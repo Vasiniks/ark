@@ -120,3 +120,10 @@ All 12 runs finished and all checks pass. Stock S in far stored bonds per 10⁴ 
 
 ### A3 Swap null (2026-12-22 02:12; after seed 1 was seen, before any seed-2 result was read)
 The rows, thresholds and seed-2 rules above stand and are reported as written. Added reading: in 1007 at density 0.2 the smaller molecules come with fewer ordinary bonds, and random swapping alone gives −8.4% of the −12.0%. So a row-2 effect is called organisation only if it is more than a change in the number of bonds of each type. O1 and O3 are such counts and never suffice alone. O2 must differ from F0 snapshots that were given F9's bond counts at random (`swap_null.py` in exp-019), by ≥ 2% with |z| ≥ 3.8 on seed 1 and ≥ 2% with the same sign on seed 2, in both versions. C is unchanged. Rule, review and seed-1 numbers: docs/reviews/2026-12-22-swap-null.md. **On seed 1 no effect passes it.**
+
+### Result (2026-12-22 02:40; seed 2 of 1007 at density 0.2, all checks pass)
+**Row 2 as preregistered; not organisation beyond composition (A3).**
+- **Preregistered rule:** O2 in 1007 at density 0.2 is −12.0% (z −4.3) on seed 1 and −15.0% on seed 2 (z −1.8; no z is required there). Same sign and ≥ 2%, so row 2 fires. (exp-018's own tool also asks for a repeat of 1016 at 0.2 on C; the corrected patch rule, set before the analysis, excludes it.)
+- **Swap null (A3, added after seed 1):** random swapping of bonds gives −8.4% and −10.2%. Left over: −3.6% ± 1.6% (z −2.0) and −4.9% ± 4.7% (z −0.8). It fails the seed-1 bar (|z| ≥ 3.8), so it is not claimed.
+- **Reading:** with the lock, molecules in this thin world are smaller, mostly because stored bonds take the place of ordinary cross-links. The left-over part has the same sign on both seeds and is not resolved: a small real effect of about 4% is possible.
+- **Action:** row 2 says "study what forms there first". The breakdown by bond type and the swap null are that study. Whether anything more follows is decided with exp-019 in the result review.
