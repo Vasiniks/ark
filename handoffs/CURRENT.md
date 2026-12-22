@@ -16,17 +16,15 @@
 **Written answer by 2026-12-24 18:00, at most 20 GPU hours from 12-21 20:36 (ADR-0026).** exp-018 by 12-22 12:00, exp-019 by 12-22 22:00, one follow-up by 12-23 22:00.
 
 ## Running
-- **exp-018 main (density 0.2 and 0.8 against 0.4)**, all 12 runs, restarted at 20:36 after a pause (17:59–20:36). About 3 h. Log: runs/exp-018-main.stdout.
-  - The first start (17:19) was frozen with SIGSTOP. Its four engines were gone after a session restart, and their partial output was discarded without being read.
-  - If the session restarts, check the log and the processes, restart the dashboard and set the loop timer again.
+- **exp-019 main (free partners)**, 12 runs, launched 23:30 on 12-21. Log: runs/exp-019-main.stdout.
+- **exp-018 seed 2 of 1007 at density 0.2** (2 runs) starts by itself when exp-019 main ends. Log: runs/exp-018-seed2.stdout. If it did not start: `$PY engine/tools/exp018.py run --set seed2 --jobs 4 --targets 1007:0.2`.
+- exp-018 seed 1 is analysed: row 3 is out, row 2 waits for that repeat (README "Seed 1").
 
 ## Next
 With PY=oracle/.venv/bin/python, unsandboxed:
-1. When main is done: `$PY engine/tools/exp018.py analyze --jobs 4`, then `$PY engine/tools/exp019.py exp018`. **Take the row and the seed-2 list from the second command**; it applies the patch rule that was changed before any analysis.
-2. Run seed 2 only for what fires. Decide the row, get an Ember result review, update STRATEGY, status, LOG and this file.
-3. **exp-019 (free partners)** is preregistered with amendment A1, and its tool is built (e633f31, selftest 81/81). Six drawn chemistries: 1115, 1103, 1041, 1102, 1095, 1094. No law change. Exports are built; the smoke has not been run.
-   - `$PY engine/tools/exp019.py smoke`, then `run --set main --jobs 4` (12 runs, about 3 h), then `analyze --jobs 4`.
-   - It does not depend on exp-018's row.
+1. `$PY engine/tools/exp019.py analyze --jobs 4`; then `run --set long` or `--set seed2` only for what the result asks.
+2. After the exp-018 repeat: `$PY engine/tools/exp018.py analyze --jobs 4`, then `$PY engine/tools/exp019.py exp018`. Take the row from the second command.
+3. Ember result review of both, then the one follow-up or none (ADR-0026).
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

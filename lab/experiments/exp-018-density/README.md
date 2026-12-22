@@ -102,3 +102,18 @@ Row 4. The stock per far atom rises with density, but by less than 2×, because 
 - **Prediction added 17:20, after the pilot and before any main result:** if meeting a free partner is what limits the stock, S(0.8)/S(0.4) should be about 1.0, 1.3 and 0.9 in 1007, 1016 and 1043. That gives row 4 for the stock. A clearly larger ratio would mean something else limits it.
 
 ## Result
+
+### Seed 1 (2026-12-21 23:31; result.json; row still open)
+All 12 runs finished and all checks pass. Stock S in far stored bonds per 10⁴ far atoms:
+
+| Chem | S at 0.2 | S at 0.4 | S at 0.8 | 0.8 / 0.4 | Predicted 0.8 / 0.4 |
+|---|---|---|---|---|---|
+| 1007 | 53.7 ± 2.8 | 47.2 ± 3.7 | 26.6 ± 5.8 | 0.56 | 1.0 |
+| 1016 | 15.8 ± 0.9 | 19.1 ± 0.7 | 14.6 ± 1.1 | 0.77 | 1.3 |
+| 1043 | 27.0 ± 1.7 | 33.7 ± 1.2 | 39.9 ± 2.9 | 1.18 | 0.9 |
+
+- **Row 3 is out:** no density comes near 2× (largest ratio 1.18).
+- **The free-partner prediction failed.** It was right that density would not double the stock, but wrong on each ratio, and in 1043 on the direction. Free partners in the start state do not explain how the stock changes with density. This weakens the reason for exp-019's choice of chemistries, not its test.
+- **Row 2 is open.** One contrast fires: O2 in 1007 at density 0.2, −12.0% (z −4.3), so the lock makes molecules *smaller*. The same sign is present at 0.4 (−8.4%, z −2.2). Seed 2 of 1007 at 0.2 runs after exp-019 main, as the rule requires.
+  - Before the repeat: smaller molecules can follow from stored bonds using up valence. exp-019 A1.3 guards against that; this preregistration does not. If it repeats, that has to be checked before it is called organisation.
+- 1016 at 0.2 has C = 1.94 [1.00, 3.01]. It passed the original patch rule but not the rule set before analysis (F9 must exceed F0), so it does not decide.

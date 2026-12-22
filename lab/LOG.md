@@ -536,3 +536,7 @@ Correction: the pause entry said the first four runs were "about 88% done". The 
 ## 2026-12-21 20:45 — ADR-0026 accepted: a time-boxed answer
 
 The owner asked for a result in a set amount of time. The plan: a written answer by 2026-12-24 18:00 within 20 GPU hours, on whether stored energy builds organisation. The Ember review (agree with changes) pointed out that "the stock is too small" is an untested guess, with a rival: nothing ties stored bonds to place. Both are now in the ADR, and exp-019 separates them if it reaches a large stock.
+
+## 2026-12-21 23:31 — exp-018 seed 1: density is not the lever; exp-019 main running
+
+No density comes near doubling the stock (largest ratio 1.18). The free-partner prediction of the ratios failed (seen 0.56, 0.77, 1.18; predicted 1.0, 1.3, 0.9). One contrast needs a seed-2 repeat: smaller molecules in 1007 at density 0.2, queued behind exp-019. The exp-019 smoke passed and main (12 runs) was launched at 23:30.
