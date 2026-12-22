@@ -540,3 +540,7 @@ The owner asked for a result in a set amount of time. The plan: a written answer
 ## 2026-12-21 23:31 — exp-018 seed 1: density is not the lever; exp-019 main running
 
 No density comes near doubling the stock (largest ratio 1.18). The free-partner prediction of the ratios failed (seen 0.56, 0.77, 1.18; predicted 1.0, 1.3, 0.9). One contrast needs a seed-2 repeat: smaller molecules in 1007 at density 0.2, queued behind exp-019. The exp-019 smoke passed and main (12 runs) was launched at 23:30.
+
+## 2026-12-22 02:07 — exp-019 seed 1: a large stock exists; one organisation effect to repeat
+
+Three of the six free-partner chemistries hold 383–1572 stored bonds per 10⁴ far atoms (the bar was 300; earlier chemistries reached 142 at most), and all three are steady. In those three nothing organises on seed 1. One effect passes elsewhere: bond energy per atom in 1102, which stores only 173. Seed 2 of these four chemistries (8 runs) is queued behind exp-018's repeat.

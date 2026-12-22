@@ -81,3 +81,19 @@ The tool was checked on exp-015's 1034 and 1007 runs. That showed three rules th
 ## Deviations (added after running; never edit the sections above)
 
 ## Result
+
+### Seed 1 (2026-12-22 02:07; 12 of 12 runs, all checks pass; row not decided)
+
+| Chem | S per 10⁴ far atoms | Last 500 τ / window | Share of ceiling | ≥ 300? | Organisation (seed 1) |
+|---|---|---|---|---|---|
+| 1115 | 1572 ± 30 | 1.02 | 11.0% | yes | none |
+| 1103 | 383 ± 10 | 1.04 | 3.8% | yes | none |
+| 1041 | 204 ± 3 | 0.98 | 5.4% | no | none |
+| 1102 | 173 ± 3 | 0.98 | 4.6% | no | **O3 +6.4% (z 6.9) without, +40.4% (z 9.6) with the storage bonds** |
+| 1095 | 1073 ± 21 | 1.01 | 15.0% | yes | none |
+| 1094 | 73 ± 3 | 1.02 | 2.2% | no | none |
+
+- **Stock:** three of six pass 300 on seed 1, and none is still rising, so no longer run is needed. Meet does not rank the six: 1095 is fifth by meet and second by stock.
+- **Row 2 is open** on one effect: O3 (bond energy per atom) in 1102. O1 in the same chemistry does not pass (−2.0% without, +9.3% with: opposite signs).
+- **Chains (do not decide):** clusters of stored bonds stay small (mean 1.0–1.5, largest 11).
+- **Seed 2 needed:** 1102 for row 2; 1115, 1103 and 1095 for row 3. Both arms, 8 runs.
