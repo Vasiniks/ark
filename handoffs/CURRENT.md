@@ -11,6 +11,9 @@
 - **Process:** ADR-0020. Ember reviews every major decision; preregister before running.
 - **Dashboard:** http://127.0.0.1:8420, a background task of the lead session. It stops when the session restarts: `python3 tools/dashboard/server.py --port 8420`.
 
+## Deadline
+**Written answer by 2026-12-24 18:00, at most 20 GPU hours from 12-21 20:36 (ADR-0026).** exp-018 by 12-22 12:00, exp-019 by 12-22 22:00, one follow-up by 12-23 22:00.
+
 ## Running
 - **exp-018 main (density 0.2 and 0.8 against 0.4)**, all 12 runs, restarted at 20:36 after a pause (17:59–20:36). About 3 h. Log: runs/exp-018-main.stdout.
   - The first start (17:19) was frozen with SIGSTOP. Its four engines were gone after a session restart, and their partial output was discarded without being read.
