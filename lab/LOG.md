@@ -568,3 +568,7 @@ Four times the atoms in 1095 gives the same stock (1053 and 1033 stored bonds pe
 ## 2026-12-22 06:19 — the written answer is final
 
 The review agreed with changes, all small and applied. The answer to ADR-0026: no, within limits, with one open lead (docs/reports/2026-12-22-stored-energy.md). Nothing is running or queued. The owner chooses what comes next.
+
+## 2026-12-22 09:23 — exp-021 launched: 11 times longer, lit against dark
+
+The owner chose "longer" and gave at least 24 hours of autonomy without questions. ADR-0027: four saved worlds (1007 and 1095, two seeds each) are continued to 33,000 τ, each with a dark twin whose heat and light sources are at background temperature. Reason: the largest molecules were still growing at 3000 τ, with and without locks. Prediction on record: levelling off, or settling that the dark twin shows too. The review found no source left on in the dark arm; it warned that size in 1007 can only show growth above about 17%. Result due 12-23 12:00.

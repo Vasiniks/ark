@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T06:19:00-05:00",
- "current_focus": "The written answer is finished: no, within limits. Large stores of energy exist, but we found nothing built from them. One small lead stays open. Nothing is running; the owner chooses what comes next.",
+ "updated": "2026-12-22T09:23:00-05:00",
+ "current_focus": "Longer. Four worlds are being run 11 times longer than before, each beside a dark twin with its heat and light switched off. If only the lit worlds keep growing, energy is building something.",
  "milestones": [
   {
    "id": "M0",
@@ -115,10 +115,17 @@
    "name": "Written answer",
    "status": "done",
    "note": "docs/reports/2026-12-22-stored-energy.md, reviewed"
+  },
+  {
+   "id": "B15",
+   "name": "Longer: lit against dark (exp-021)",
+   "status": "active",
+   "note": "33,000 τ, two chemistries, two seeds; result due 12-23 12:00"
   }
  ],
  "next_steps": [
-  "Owner decides: write up the map, settle the open lead from saved runs, or go larger and longer on the RTX 5070"
+  "exp-021: eight worlds, about 16 h, then the analysis (due 12-23 12:00)",
+  "If time is not what is missing: screen many more random chemistries under the same laws"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

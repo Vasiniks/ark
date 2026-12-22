@@ -1,4 +1,4 @@
-# Current state — 2026-12-22 06:19 EST
+# Current state — 2026-12-22 09:23 EST
 
 ## Where we are
 - **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
@@ -13,10 +13,10 @@
 - **Dashboard:** http://127.0.0.1:8420, a background task of the lead session. It stops when the session restarts: `python3 tools/dashboard/server.py --port 8420`.
 
 ## Deadline
-**Written answer by 2026-12-24 18:00, at most 20 GPU hours from 12-21 20:36 (ADR-0026).** exp-018 by 12-22 12:00, exp-019 by 12-22 22:00, one follow-up by 12-23 22:00.
+**exp-021 result by 2026-12-23 12:00 (ADR-0027).** ADR-0026 is closed: "no, within limits" (docs/reports/2026-12-22-stored-energy.md). The owner chose "longer" and gave at least 24 h of autonomy from 12-22 09:14, with no questions.
 
 ## Running
-Nothing. All runs allowed by ADR-0026 are done (about 9.5 of 20 GPU hours).
+- **exp-021**, launched 09:21, detached, about 16 h. Log: runs/exp-021.stdout. `$PY engine/tools/exp021.py status`. If it stopped: run `$PY engine/tools/exp021.py run --jobs 4` again; finished segments are kept (check first that no ark-engine is still running).
 
 ## Known so far
 - **exp-018 (density):** not a lever on the stock. Row 2 fires as written (O2 in 1007 at 0.2) but does not beat the swap null.
@@ -26,10 +26,9 @@ Nothing. All runs allowed by ADR-0026 are done (about 9.5 of 20 GPU hours).
 - What the report must state: docs/reviews/2026-12-22-exp-018-019-result.md.
 
 ## Next
-The written answer is final (docs/reports/2026-12-22-stored-energy.md); ADR-0026 is closed. **Wait for the owner's choice; start nothing new:**
-1. write up the map (recommended);
-2. settle the 1095 lead from saved runs (a null that keeps the number of bonds per atom);
-3. larger and longer worlds under the same laws, once the RTX 5070 is available.
+With PY=oracle/.venv/bin/python, unsandboxed:
+1. `$PY engine/tools/exp021.py analyze` when all 24 segments are OK. Rows are in its README. Ember review of the result, then record.
+2. Follow its row: row 2, confirm with a new seed; rows 3 and 4, breadth (screen many drawn chemistries), with its own preregistration and review.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.
