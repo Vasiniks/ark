@@ -46,16 +46,9 @@ def table(i, j, N, width):
     return out
 
 
-def swap(rng, pos, b, ctx, val, ratio):
+def add(rng, pos, i, j, ctx, val, want):
+    """Bonds i, j plus want[(p, q)] random far bonds of each type pair. Returns the bonds and how many found no place."""
     ty = ctx.types
-    i, j = X.edges(b)
-    lo, hi = np.minimum(ty[i], ty[j]), np.maximum(ty[i], ty[j])
-    far = far_bonds(pos, i, j, ctx)
-    want = {(p, q): int(round(((lo == p) & (hi == q) & far).sum() * (ratio[p, q] - 1)))
-            for p, q in zip(*np.nonzero(np.triu(ratio > 1)))}
-    ask = sum(want.values())
-    keep = ~far | (rng.random(len(i)) < np.minimum(ratio[lo, hi], 1))
-    i, j = i[keep], j[keep]
     free = val[ty] - np.bincount(i, minlength=len(ty)) - np.bincount(j, minlength=len(ty))
     have, new = set(zip(i.tolist(), j.tolist())), []
     for r in REACH:
@@ -79,7 +72,21 @@ def swap(rng, pos, b, ctx, val, ratio):
     if new:
         n = np.array(new)
         i, j = np.concatenate([i, n[:, 0]]), np.concatenate([j, n[:, 1]])
-    return table(i, j, len(ty), b.shape[1]), sum(want.values()), ask
+    return (i, j), sum(want.values())
+
+
+def swap(rng, pos, b, ctx, val, ratio):
+    ty = ctx.types
+    i, j = X.edges(b)
+    lo, hi = np.minimum(ty[i], ty[j]), np.maximum(ty[i], ty[j])
+    far = far_bonds(pos, i, j, ctx)
+    want = {(p, q): int(round(((lo == p) & (hi == q) & far).sum() * (ratio[p, q] - 1)))
+            for p, q in zip(*np.nonzero(np.triu(ratio > 1)))}
+    ask = sum(want.values())
+    keep = ~far | (rng.random(len(i)) < np.minimum(ratio[lo, hi], 1))
+    i, j = i[keep], j[keep]
+    (i, j), short = add(rng, pos, i, j, ctx, val, want)
+    return table(i, j, len(ty), b.shape[1]), short, ask
 
 
 def main(chem, prefix, suffix=""):
@@ -107,15 +114,19 @@ def main(chem, prefix, suffix=""):
         short, ask = short + sh, ask + ak
     s["null"] = np.array(null)
     print(f"{prefix}{suffix}: bonds that found no place {short}/{ask}")
-    passed = []
+    passed, out = [], {}
     for k, name in enumerate(("with", "without")):
         bl = {a: X.M.block_mean(times, v[:, k], tp) for a, v in s.items()}
         base = bl["F0"].mean()
         r, w = X.M.ar1_sample(bl["F9"] - bl["null"]), X.M.ar1_sample(bl["F9"] - bl["F0"])
+        out[name] = {"F9": w["mean"] / base, "null": bl["null"].mean() / base - 1, "left": r["mean"] / base,
+                     "se": r["se"] / base, "z": r["z"], "n_eff": r["n_eff"]}
         passed.append(int(np.sign(r["mean"])) if abs(r["mean"]) >= DELTA * abs(base) and abs(r["z"]) >= Z_MIN else 0)
         print(f"  O2 {name:8s} F9 {w['mean'] / base:+7.1%} (z {w['z']:.1f})   null {bl['null'].mean() / base - 1:+7.1%}   "
               f"left over {r['mean'] / base:+6.1%} ± {r['se'] / base:.1%} (z {r['z']:.1f})")
-    print("  beyond the null:", "yes" if passed[0] and passed[0] == passed[1] else "no")
+    out["beyond_null"] = bool(passed[0] and passed[0] == passed[1])
+    print("  beyond the null:", "yes" if out["beyond_null"] else "no")
+    return out
 
 
 if __name__ == "__main__":
