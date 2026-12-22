@@ -61,3 +61,26 @@ Ember, 2026-12-22, before launch: **agree with changes**. It rebuilt the tiled s
 ## Deviations (added after running; never edit the sections above)
 
 ## Result
+
+**Row 3 (2026-12-22; 4 of 4 runs, all checks pass): no organisation beyond composition by the preregistered rule, with a repeated lead in molecule size. The prediction on the lead was wrong.**
+
+| | Seed 1 | Seed 2 | Predicted |
+|---|---|---|---|
+| Stock S per 10⁴ far atoms | 1053 ± 7 | 1033 ± 4 | 1076 ± 5%: held |
+| C (different molecules) | 1.06 [1.05, 1.07] | 1.06 [1.05, 1.06] | 1.0–1.15: held |
+| C in F0 | 1.05 [1.00, 1.09] | 1.06 [1.02, 1.09] | |
+| O2 with storage bonds: F9 / null / left over | +20.8% / +31.7% / **−10.9%** ± 0.7% (z −5.4) | +25.5% / +31.8% / **−6.4%** ± 0.4% (z −6.0) | left over −2% to −5%: **failed** |
+| O2 without: F9 / null / left over | −9.2% / −2.1% / **−7.0%** ± 0.5% (z −3.2) | −4.2% / −1.8% / **−2.3%** ± 0.3% (z −3.9) | −2% to +1%, not significant: **failed** |
+| Row of exp-019 without the null | none fires | none fires | |
+
+- **Why row 3.** A2 needs |z| ≥ 3.8 on seed 1 in both versions. The version without storage bonds has z −3.2. The version with them passes on both seeds: this is the "one version only" case, reported as a lead.
+- **It is a near miss, and the test was weak there.** The blocks of seed 1 drift slowly (n_eff 3.6), so only an effect of about 18% could have reached the bar in that version. On seed 2 the figure is 2.2%. A miss here is not evidence of no effect.
+- **Direction.** Molecules are *smaller* than the same bonds placed at random would make them. Nothing larger is being built.
+- **Molecules and clusters:** largest far molecule 98 and 107 atoms (F0 91 and 95; about 89 in the small world). Largest cluster of stored bonds 15.
+- **Bonds in common between the four copies at 1500 τ:** 2.5% and 2.4% in F9, 0.2% in F0. The copies had come apart.
+
+### Exploratory (zero runs, after the result)
+- **Flaw of the null** (`replace_check.py`): putting the storage bonds back at random overshoots by 1.9% and 1.7% in F9, and by the same amount per bond in F0. That explains about 2 of the 10.9 and 6.4 points. It says nothing on the version without storage bonds.
+- **All four 1095 pairs, old and larger world.** Left over without storage bonds: −1.1, −3.5, −7.0, −2.3% (mean −3.5% ± 1.3% from the spread between runs, t = 2.7 on 3 df, p ≈ 0.07). With them: −6.2, −7.3, −10.9, −6.4% (mean −7.7% ± 1.1%, t = 7.0, p ≈ 0.006), of which 2–3 points are the null's flaw. All eight have the same sign.
+- **Runs differ more than their block errors say:** −7.0% ± 0.5% against −2.3% ± 0.3%. The error from time blocks of one world is too small for O2. Molecule size also still creeps up by 2–4% over the late window in all four runs (`o2_table.py`).
+- **Reading.** A small real effect is likely in the version with storage bonds: they join fewer large molecules than chance would. A dull cause is possible (which atoms lose their ordinary bonds is not random) and was not tested. Not claimed.

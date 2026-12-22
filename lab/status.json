@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T04:22:00-05:00",
- "current_focus": "The laws are frozen at v0.6. Three chemistries hold a large, steady stock of energy, and nothing organises around it beyond a change in bond counts. Last test before the written answer: one of them in a world with four times the atoms (exp-020).",
+ "updated": "2026-12-22T06:22:00-05:00",
+ "current_focus": "All planned runs are done. The larger world gave the same stock and no organisation by our rule. One lead stays open: in one chemistry, molecules are a little smaller than chance would make them. The written answer is drafted and in review.",
  "milestones": [
   {
    "id": "M0",
@@ -107,13 +107,19 @@
   {
    "id": "B13",
    "name": "Larger world (exp-020)",
+   "status": "done",
+   "note": "Same stock, no organisation by the preregistered rule. Molecules smaller than chance on both seeds: reported as a lead, not claimed"
+  },
+  {
+   "id": "B14",
+   "name": "Written answer",
    "status": "active",
-   "note": "The one follow-up of ADR-0026: 1095 with four times the atoms, two seeds"
+   "note": "Draft in review; due 2026-12-24 18:00"
   }
  ],
  "next_steps": [
-  "exp-020: four runs at 40,000 atoms, about 1.6 h (due 12-23 22:00)",
-  "Written answer by 2026-12-24 18:00 (ADR-0026)"
+  "Review and finish the written answer (due 2026-12-24 18:00). No further runs",
+  "Then the owner decides what comes next"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

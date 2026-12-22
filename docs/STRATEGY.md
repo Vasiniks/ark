@@ -26,6 +26,13 @@ What counts as progress is a result that moves one rung, or a clean negative res
    But compartments only pay off once there is driven chemistry to hold. After exp-009 is decided, compartment work pauses until the drive question is answered. The exception is the condensate detector, which measures "driven chemistry differs inside" and so serves both questions.
 4. **The random prior is skewed.** 90% of chemistries are "clusters". The coarse classes may hide the differences we care about. A §3.5 prior review is still open; it is low cost and has moderate value.
 
+## Diagnosis: storage and organisation (2026-12-22, after exp-018 to exp-020)
+- Laws are frozen at v0.6 (owner). Large stocks of stored energy exist in drawn chemistry: about 1570, 1076 and 400 stored bonds per 10⁴ far atoms in 1115, 1095 and 1103.
+- A large stock does not organise by our rule, nor does the one tested do so in a world four times larger. Density is not a lever on the stock.
+- One lead: molecules in 1095 are smaller than random placement of the same bonds would make them, in four of four pairs of runs. Not claimed.
+- Molecule size is our weakest measure: runs differ by more than their block errors, and slow drift leaves few independent samples. Any later test on it needs more seeds, not longer averaging.
+- The queue below is history. **Nothing is queued:** the written answer (docs/reports/2026-12-22-stored-energy.md) comes first, and the owner chooses what follows.
+
 ## Ranked queue (by value of information per compute hour)
 1. ~~exp-009 decision~~ **Done, 2026-12-19.** ADR-0019 rejected (Ember: agree). The covalent-ring route is parked: uniform scaling cannot give the bond-strength contrast that persistent rings need. We declined the Swap-suppression follow-up because it fails the value-of-information gate.
 2. ~~exp-010 "drive reach"~~ **Done, 2026-12-19.**
