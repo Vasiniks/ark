@@ -7,6 +7,7 @@
   - Engine and oracle label such runs v0.6 since f2b0a60. Older F + light runs say v0.5-draft in the engine and v0.6-draft-FL in the export; the laws are the same.
 - **exp-017 row 3:** no organisation on the blind seed-2 runs (O1–O3, and the patch ratio C).
 - **The stock is small:** 18–56 far stored bonds per 10⁴ atoms. In 1016 and 1043 about 80% of losses are the light-coupled Break, the reverse of the making reaction (STRATEGY "Stock budget").
+- **Laws are frozen at v0.6 (owner, 2026-12-21).** We don't steer with new rules; a new law needs the owner's approval (ADR-0026).
 - **Owner principles:** report in plain goal terms, with no experiment numbers or statistics; keep laws simple and natural.
 - **Process:** ADR-0020. Ember reviews every major decision; preregister before running.
 - **Dashboard:** http://127.0.0.1:8420, a background task of the lead session. It stops when the session restarts: `python3 tools/dashboard/server.py --port 8420`.

@@ -45,6 +45,13 @@ A "no" is about these chemistries, sizes and times. It is not a claim about the 
 3. A step that misses its time is cut down or dropped, not extended. The report says so.
 4. Thresholds do not move after a result has been seen.
 
+## Owner instruction, 2026-12-21 22:00: the laws are frozen at v0.6
+The owner: "we do not steer evolution by creating more rules. we are simply seeing whether super complex emergent complexity can arise from relatively simple systems."
+- No law is added to get a result, during this plan **or after it**. If complexity stops at some rung, that is the finding.
+- What may vary: which drawn chemistry, the starting state, density, world size and run time.
+- This narrows ADR-0005, which allowed a new law when an experiment showed it was needed. A new law now needs the owner's approval. Bug fixes do not.
+- Said openly: v0.3 to v0.6 added four pieces of physics (excited states, kinetic locks, light, the catalysis cap) because energy was not carried or kept without them. Any report must state this.
+
 ## Consequences
 - Larger worlds and day/night wait, unless the table selects them.
 - The report feeds the Track B map, the publishable minimum in STRATEGY.
