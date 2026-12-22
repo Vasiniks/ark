@@ -58,3 +58,6 @@ The owner: "we do not steer evolution by creating more rules. we are simply seei
 
 ## Addendum 2026-12-22 (before any seed-2 result was read)
 Seed 1 showed that row 2 can fire when stored bonds only take the place of ordinary ones. A "yes" therefore also needs an effect beyond the swap null (docs/reviews/2026-12-22-swap-null.md). This was added after seed 1 and makes a "yes" harder, so the report states both the preregistered row and this reading.
+
+## Closed 2026-12-22
+Answered two days early, with about 9.5 of 20 GPU hours: **no, within limits**, with one open lead (docs/reports/2026-12-22-stored-energy.md). The follow-up was exp-020 (row 3). What comes next is the owner's decision.

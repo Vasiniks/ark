@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T06:22:00-05:00",
- "current_focus": "All planned runs are done. The larger world gave the same stock and no organisation by our rule. One lead stays open: in one chemistry, molecules are a little smaller than chance would make them. The written answer is drafted and in review.",
+ "updated": "2026-12-22T06:19:00-05:00",
+ "current_focus": "The written answer is finished: no, within limits. Large stores of energy exist, but we found nothing built from them. One small lead stays open. Nothing is running; the owner chooses what comes next.",
  "milestones": [
   {
    "id": "M0",
@@ -113,13 +113,12 @@
   {
    "id": "B14",
    "name": "Written answer",
-   "status": "active",
-   "note": "Draft in review; due 2026-12-24 18:00"
+   "status": "done",
+   "note": "docs/reports/2026-12-22-stored-energy.md, reviewed"
   }
  ],
  "next_steps": [
-  "Review and finish the written answer (due 2026-12-24 18:00). No further runs",
-  "Then the owner decides what comes next"
+  "Owner decides: write up the map, settle the open lead from saved runs, or go larger and longer on the RTX 5070"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

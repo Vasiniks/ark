@@ -1,4 +1,4 @@
-# Current state — 2026-12-22 06:22 EST
+# Current state — 2026-12-22 06:19 EST
 
 ## Where we are
 - **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
@@ -26,8 +26,10 @@ Nothing. All runs allowed by ADR-0026 are done (about 9.5 of 20 GPU hours).
 - What the report must state: docs/reviews/2026-12-22-exp-018-019-result.md.
 
 ## Next
-1. Finish docs/reports/2026-12-22-stored-energy.md after its Ember review (due 2026-12-24 18:00). No further runs (ADR-0026).
-2. Give the owner a plain-language version. What comes after is the owner's choice; start nothing new.
+The written answer is final (docs/reports/2026-12-22-stored-energy.md); ADR-0026 is closed. **Wait for the owner's choice; start nothing new:**
+1. write up the map (recommended);
+2. settle the 1095 lead from saved runs (a null that keeps the number of bonds per atom);
+3. larger and longer worlds under the same laws, once the RTX 5070 is available.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

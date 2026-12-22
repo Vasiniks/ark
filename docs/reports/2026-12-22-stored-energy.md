@@ -1,6 +1,6 @@
 # Does stored energy build organisation? The answer under spec v0.6
 
-- **Status:** draft for review, 2026-12-22. Due 2026-12-24 18:00 (ADR-0026).
+- **Status:** final, 2026-12-22 (due 2026-12-24 18:00, ADR-0026). Independent review: agree with changes, applied (docs/reviews/2026-12-22-written-answer.md).
 - **Evidence:** exp-018, exp-019 and exp-020, with exp-010b to exp-017 behind them. All checks (energy ledger, atom counts, determinism, configuration) pass in every run used here.
 
 ## The answer
@@ -21,7 +21,7 @@ ARK has atoms, bonds, heat and light, and nothing biological. The question of AD
 | Does energy reach the whole world? | Not from hot vents alone: they drive chemistry only to 0.8σ (σ = one atom diameter). With excited atoms it travels about 10σ, and light supplies it everywhere. | exp-010b, 012c, 014 |
 | Is it kept? | Yes, in 3 of 6 self-catalysed chemistries, but only 18–56 stored bonds per 10⁴ far atoms. | exp-015, 016 |
 | Does crowding raise the stock? | No. Doubling the density changed it by factors of 0.56, 0.77 and 1.18. | exp-018 |
-| Do large stocks exist? | **Yes.** Three of six chemistries chosen for many free partners hold about 1570, 1076 and 400 per 10⁴ far atoms, steady, on two seeds. | exp-019 |
+| Do large stocks exist? | **Yes.** Three of six chemistries chosen for many free partners hold a steady stock on two seeds: 1572 and 1566 (chemistry 1115), 1073 and 1079 (1095), 383 and 411 (1103) per 10⁴ far atoms. | exp-019 |
 | Does a large stock organise? | **Not by our rule.** | exp-019 |
 | Was the world too small? | Four times the atoms in one of the three: same stock (1053, 1033), same outcome by the rule. | exp-020 |
 
@@ -47,7 +47,7 @@ Molecule size compared with random placement of the same bonds:
 | 10⁴ atoms, seed 2 | −7.3% | −3.5% |
 | 4 × 10⁴ atoms, seed 1 | −10.9% | −7.0% |
 | 4 × 10⁴ atoms, seed 2 | −6.4% | −2.3% |
-| Mean ± spread between runs | −7.7% ± 1.1% | −3.5% ± 1.3% |
+| Mean ± standard error, from the spread between the four pairs | −7.7% ± 1.1% | −3.5% ± 1.3% |
 
 - **By the rule it does not count.** In the larger world the first column passes on both seeds; the second misses on seed 1 (z −3.2 against 3.8).
 - **It is probably real in the first column.** All eight values are negative, and we had predicted they would shrink in the larger world. They did not. About 2–3 points come from a flaw of the null, which overshoots by the same amount per bond where there is no lock.
@@ -57,7 +57,7 @@ Molecule size compared with random placement of the same bonds:
 ## How strong is the "no"?
 - **Patches: strong in the three large stocks.** Stored bonds of different molecules are neighbours 0.94–1.07 times as often as at random. The bar was 1.5.
 - **Chains: strong.** The largest cluster of stored bonds has 15 bonds, among some 4,400 stored bonds.
-- **Molecule size: uneven.** The smallest effect that could have passed on seed 1, against the runs without the lock (not counting stored bonds):
+- **Molecule size: uneven.** The smallest effect that could have passed |z| ≥ 3.8 on seed 1, against the runs without the lock (not counting stored bonds). It uses the t distribution with the effective number of independent blocks; the "smallest detectable" values in the result files leave that out and are too optimistic:
 
   | Chemistry | Smallest effect that could pass, seed 1 |
   |---|---|

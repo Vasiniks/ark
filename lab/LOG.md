@@ -564,3 +564,7 @@ The result review agreed with the reading of exp-018 and exp-019. Its first idea
 ## 2026-12-22 06:20 — exp-020 done: row 3, with a repeated lead; the written answer is drafted
 
 Four times the atoms in 1095 gives the same stock (1053 and 1033 stored bonds per 10⁴ far atoms) and no patches. By the preregistered rule there is no organisation. It is a near miss: molecules are smaller than random placement of the same bonds would make them, on both seeds. Counting stored bonds this passes the bar twice (−10.9%, −6.4%); not counting them it passes on seed 2 only (−7.0% at z −3.2, −2.3% at z −3.9). The prediction that this left-over would fade was wrong. Also found: the seed-1 test without storage bonds could only have passed at about 18%, because the blocks drift, so the "no" on molecule size is weak. The report says so. Draft: docs/reports/2026-12-22-stored-energy.md. No further runs (ADR-0026).
+
+## 2026-12-22 06:19 — the written answer is final
+
+The review agreed with changes, all small and applied. The answer to ADR-0026: no, within limits, with one open lead (docs/reports/2026-12-22-stored-energy.md). Nothing is running or queued. The owner chooses what comes next.
