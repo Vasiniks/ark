@@ -583,3 +583,8 @@ The owner chose "longer" and gave at least 24 hours of autonomy without question
 - Ran the exp-021 measuring code on them for the first time, as a code test: 200 snapshots each, no missing values, a few seconds per world.
 - This means segment 1 has been seen before the end. Thresholds and rows were committed before launch and stay as they are. Seen: molecule size in 1007 rises by about half in segment 1, in lit and dark alike (lit 44→69 and 45→67; dark 39→63 and 45→69; first and last 1000 τ). Repeats stay near 0.0004. Stored bonds hold in lit (about 50–60) and fall in dark (to about 12), as they should.
 - The decision still uses segments 2 and 3.
+
+## 2026-12-22 15:18 — exp-021: segment 1 complete, segment 2 running
+- All eight segment 1 runs pass the checks (last at 15:00). Segment 1 took 5 h 38 min, so all three need about 17 h: end about 02:15 on 12-23. That is 1 h over the 16 GPU hours in ADR-0027; the 12:00 deadline is not affected. To be listed as a deviation with the result.
+- Seen while testing the analysis code on the 1095 worlds (first and last 1000 τ of segment 1): molecule size rises in lit (11.8→14.6 and 12.7→14.4) and stays level in dark (11.0→11.1 and 11.8→11.1). Stored bonds hold at 1120–1200 in lit and fall to 107–127 in dark. Kinds fall slowly in lit and faster in dark. Repeats stay below 0.001 everywhere.
+- So the two chemistries differ so far: 1007 grows in lit and dark alike, 1095 only in lit. Not a result: the decision uses segments 2 and 3, and thresholds are unchanged. If 1095 keeps this up it is row 2, and a slower approach to a fixed level in the lit world is the first thing to rule out.
