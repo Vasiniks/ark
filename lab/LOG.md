@@ -552,3 +552,7 @@ Both open row-2 effects (bond energy in 1102, molecule size in 1007 at density 0
 ## 2026-12-22 02:40 — exp-018 done: row 2 as written, but not organisation beyond composition
 
 Density is not the lever on the stock. The one effect repeats: molecules in 1007 at density 0.2 are 12% and 15% smaller with the lock. Random swapping of bonds alone gives 8% and 10%; what is left (4% and 5%, same sign) is below the bar. Both facts go into the report. exp-019's eight repeat runs started by themselves at 02:27.
+
+## 2026-12-22 04:20 — exp-019 done: large stocks repeat, nothing organises beyond bond counts
+
+1115, 1103 and 1095 hold ≥ 300 stored bonds per 10⁴ far atoms on both seeds. Row 2 fires as written on one bond-count effect (bond energy in 1102), which does not count as organisation under A2. In 1095 molecules are about 6–7% smaller than random placement of the same bonds would make them, on both seeds; seed 1 misses the bar, so this is a lead, not a result. Next: Ember result review and the choice of the follow-up (ADR-0026).

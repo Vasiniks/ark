@@ -100,3 +100,22 @@ The tool was checked on exp-015's 1034 and 1007 runs. That showed three rules th
 
 ### A2 Swap null (2026-12-22 02:12; after seed 1 was seen, before any seed-2 result was read)
 The rows, thresholds and seed-2 rules above stand and are reported as written. Added reading: 1102 passes on O3 because its stored bonds, which are high in energy, take the place of ordinary bonds. A1.3 does not catch that. So a row-2 effect is called organisation only if it is more than a change in the number of bonds of each type. O1 and O3 are such counts and never suffice alone. O2 must differ from F0 snapshots that were given F9's bond counts at random (`swap_null.py` in exp-019), by ≥ 2% with |z| ≥ 3.8 on seed 1 and ≥ 2% with the same sign on seed 2, in both versions. C is unchanged. Rule, review and seed-1 numbers: docs/reviews/2026-12-22-swap-null.md. **On seed 1 no effect passes it.**
+
+### Result (2026-12-22 04:20; seed 2 of four chemistries, 8 of 8 runs, all checks pass)
+**Row 2 as preregistered, on O3 in 1102 alone; it is not organisation beyond composition (A2). The three large stocks repeat.**
+
+| Chem | S seed 1 | S seed 2 | Stock ≥ 300 on both seeds | Organisation as preregistered | Beyond the swap null |
+|---|---|---|---|---|---|
+| 1115 | 1572 ± 30 | 1566 ± 59 | yes | no | no |
+| 1103 | 383 ± 10 | 411 ± 5 | yes | no | no |
+| 1095 | 1073 ± 21 | 1079 ± 4 | yes | no | no |
+| 1102 | 173 ± 3 | 178 ± 3 | no | **O3 +6.4% / +7.8%** (without storage bonds), +40% / +43% (with) | cannot be: O3 is a bond count |
+| 1041 | 204 ± 3 | not run | no | no | not tested |
+| 1094 | 73 ± 3 | not run | no | no | not tested |
+
+- **Row 2 as written** fires on 1102's O3. In 1102 stored bonds use the single slot of type-0 atoms, which then make fewer strong 0–1 bonds. That is a change in bond counts, so by A2 it is not claimed as organisation.
+- **Without that effect, row 3 would hold:** no organisation, and three chemistries with S ≥ 300 on both seeds.
+- **The hypothesis held on the stock** (several hundred in at least three). Meet did not rank the six chemistries.
+- **Left over in 1095 (reported, not claimed):** with the storage bonds, molecules grow by 28.5% and 25.4%, but random placement of the same bonds would give 34.7% and 32.7%. The left-over is −6.2% (z −2.1) and −7.3% (z −4.7). Seed 1 misses the bar, and the version without storage bonds misses it on both seeds.
+- **Stored bonds do not gather:** C is 0.94–1.07 in the three large-stock chemistries. Chains stay short (largest 12 bonds).
+
