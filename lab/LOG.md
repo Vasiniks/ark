@@ -605,3 +605,7 @@ All nine suspended processes were still alive and carried on from where they sto
 - The Mac is under heavy load from other work of the owner's (load average about 77). Engines run at about 800 steps/s instead of 1,000. Expected end 06:00–08:30; the 12:00 deadline still holds.
 - Seen on segment 2 (seed 2 of 1095, what_grows.py): in lit, the share of atoms in molecules of 40 or more goes from 0.041 at 13,000 τ to about 0.05 at 18,000 τ, then stays at 0.048–0.054; type 1 likewise levels off at 0.22–0.24. That fits slow settling. The full look finished just before I tried to stop it (next line).
 - Mean size, segment 1 → 2: 1095 lit 12.9→14.8 and 13.3→15.4, dark 10.6→11.9 and 10.9→12.1; 1007 lit 54→77 and 57→72, dark 52→74 and 54→84. Within segment 2 lit seed 1 of 1095 is level (14.7→15.1), and dark now rises too. Repeats stay below 0.001 everywhere. The lit-only growth of segment 1 is no longer lit-only.
+
+## 2026-12-23 01:42 — exp-021 in its last segment; exp-022 (breadth) drafted for review
+- exp-021 segment 3: the 1007 worlds were at 38% at 01:39, no errors.
+- exp-022: tool engine/tools/exp022.py, 240 start states built and checked (lit and dark differ only in the sources). Repeats turn out to be a steady measure (5% scatter, seeds agree), so 1000 τ per run is enough to see a doubling. Draft README sent to Ember. Nothing of it runs before exp-021's row is known.
