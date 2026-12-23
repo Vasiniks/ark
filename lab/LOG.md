@@ -596,3 +596,6 @@ The owner chose "longer" and gave at least 24 hours of autonomy without question
 
 ## 2026-12-22 20:28 — paused by the owner
 exp-021 is suspended in segment 2 (1095 worlds at about 84%; 1007 worlds finished segment 2 at 17:58, all checks passed). Nothing is lost while the processes stay alive. The 12-23 12:00 deadline moves by the length of the pause.
+
+## 2026-12-22 23:53 — resumed by the owner
+All nine suspended processes were still alive and carried on from where they stopped (1095, segment 2, at about 84%). Expected end about 06:00 on 12-23, so the 12:00 deadline can still hold and is kept. Steps/s in these runs' progress files are averages that include the pause.
