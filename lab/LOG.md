@@ -593,3 +593,6 @@ The owner chose "longer" and gave at least 24 hours of autonomy without question
 - Runs healthy. Exploratory description of segment 1, seen data only: lab/experiments/exp-021-longer/what_grows.py.
 - **It looks more like slow settling than building.** The mean over all molecules stays level in lit (about 4.15); only the large ones grow. They collect type 1, a rare atom (4% of all) with four bonds: its share in molecules of 20 or more atoms goes 0.15→0.20 and 0.16→0.22 in lit. In dark the same thing happens faster and further (0.23→0.43), and is over by about 7000 τ. Large molecules also become more ring-closed in both, and again further in dark.
 - Reading, not a result: the lit world moves the same way as the dark one, only slower, because light and locks keep the storing atoms bound. Then the lit growth should slow down and stop. Segments 2 and 3 test that. If row 2 fires, this is the explanation to rule out first; the row's action (describe, then a new seed from the original start state) does not change.
+
+## 2026-12-22 20:28 — paused by the owner
+exp-021 is suspended in segment 2 (1095 worlds at about 84%; 1007 worlds finished segment 2 at 17:58, all checks passed). Nothing is lost while the processes stay alive. The 12-23 12:00 deadline moves by the length of the pause.

@@ -1,5 +1,10 @@
 # Current state — 2026-12-22 09:23 EST
 
+> **PAUSED by the owner, 2026-12-22 20:28.** The exp-021 runner (pid 99587) and its four engines are suspended with SIGSTOP; the loop is stopped. Segment 2 of the 1095 worlds is at about 84%.
+> - To resume in the same session: `kill -CONT $(pgrep -f 'exp021.py run|ark-engine run .*exp-021')`, sandbox off.
+> - If those processes are gone: `$PY engine/tools/exp021.py run --jobs 4`. It restarts the unfinished segment from its beginning.
+> - About 5.5 h of running are left after the pause. Do not resume without the owner's word.
+
 ## Where we are
 - **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
   - exp-015: with both, 3 of 6 self-catalysed chemistries store (1007, 1016, 1043), all replicated; the control 1034 also stores.
