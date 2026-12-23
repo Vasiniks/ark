@@ -599,3 +599,8 @@ exp-021 is suspended in segment 2 (1095 worlds at about 84%; 1007 worlds finishe
 
 ## 2026-12-22 23:53 — resumed by the owner
 All nine suspended processes were still alive and carried on from where they stopped (1095, segment 2, at about 84%). Expected end about 06:00 on 12-23, so the 12:00 deadline can still hold and is kept. Steps/s in these runs' progress files are averages that include the pause.
+
+## 2026-12-23 00:46 — exp-021: segment 2 complete, segment 3 running
+- All eight segment 2 runs pass the checks (last at 00:22). Segment 3 (the last) started at 00:22; the 1007 worlds are at 11%.
+- The Mac is under heavy load from other work of the owner's (load average about 77). Engines run at about 800 steps/s instead of 1,000. Expected end 06:00–08:30; the 12:00 deadline still holds.
+- Seen on segment 2 (seed 2 of 1095, what_grows.py): in lit, the share of atoms in molecules of 40 or more goes from 0.041 at 13,000 τ to about 0.05 at 18,000 τ, then stays at 0.048–0.054; type 1 likewise levels off at 0.22–0.24. That fits slow settling. The full look was stopped to spare the machine; the final analysis covers everything.
