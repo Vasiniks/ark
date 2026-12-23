@@ -1,4 +1,5 @@
-"""exp-022: breadth. 120 drawn chemistries under v0.6, each lit and dark (lab/experiments/exp-022-breadth/README.md).
+"""exp-022: breadth. 120 drawn chemistries under v0.6, lit; those that repeat large molecules also dark
+(lab/experiments/exp-022-breadth/README.md).
 
 Same start states, laws and "dark" as exp-019/021. GPU parts need the sandbox off.
   $PY engine/tools/exp022.py build | smoke | run [--jobs 4] | status | analyze [--jobs 4]
@@ -19,7 +20,7 @@ REPO, RUNS = P.REPO, P.RUNS
 EXP_DIR, STARTS, SMOKE = REPO / "lab/experiments/exp-022-breadth", RUNS / "exp-022-starts", RUNS / "exp-022-smoke"
 CHEMS, ARMS = tuple(range(1001, 1121)), ("lit", "dark")
 START, OBS, SNAP = 700_000, 10_000, 25_000                                  # steps; 1 τ = 1000 steps
-LENGTH = {1: 1000, 2: 3000}                                                 # τ: screen (seed 1), confirmation (seed 2)
+LENGTH, WINDOW = {1: 1500, 2: 3000}, {1: 800, 2: 1500}                      # τ: screen (seed 1), confirmation (seed 2)
 LEAST, N_MIN, RATIO, FLOOR, Z_MIN = 8, 30, 2.0, 0.005, 5.0                   # preregistered thresholds
 
 
@@ -112,25 +113,38 @@ def one(job):
 
 
 def cmd_run(chems, s, jobs):
-    """Chemistry by chemistry, both arms together, so a stop leaves whole pairs. A failure stops the rest."""
+    """Screen: every chemistry lit, then dark for those whose lit world passes the lit part of the rule. Confirmation: both
+    arms of every chemistry. A failure stops the rest."""
     if not json.loads((SMOKE / "smoke.json").read_text())["pass"]:
         raise SystemExit("smoke has not passed")
-    todo = [(c, a, s) for c in chems for a in ARMS if not done(c, a, s)]
-    print(P.now(), len(todo), "runs, seed", s, "git", P.git(), flush=True)
-    failed = []
+    if s == 2:
+        return batch([(c, a, s) for c in chems for a in ARMS], jobs)
+    return batch([(c, "lit", s) for c in chems], jobs) and batch([(c, "dark", s) for c in repeaters(chems, s, jobs)], jobs)
+
+
+def repeaters(chems, s, jobs):
+    with cf.ProcessPoolExecutor(jobs) as ex:
+        data = dict(ex.map(measure, [(c, "lit", s) for c in chems]))
+    out = [c for c in chems if lit_passes(data[c, "lit", s])]
+    print(P.now(), len(out), "of", len(chems), "lit worlds repeat enough to need a dark twin:", out, flush=True)
+    return out
+
+
+def batch(runs, jobs):
+    todo, failed = [j for j in runs if not done(*j)], []
+    print(P.now(), len(todo), "runs, git", P.git(), flush=True)
 
     def go(j):
         if not failed and not one(j):
             failed.append(j)
     with cf.ThreadPoolExecutor(jobs) as ex:
         list(ex.map(go, todo))
-    print(P.now(), "failed" if failed else "all ok", failed, flush=True)
+    print(P.now(), "failed" if failed else "batch ok", failed, flush=True)
     return not failed
 
 
 def cmd_status(chems, s):
-    n = sum(done(c, a, s) for c in chems for a in ARMS)
-    print(f"{n} of {2 * len(chems)} runs ok")
+    print("runs ok:", {a: sum(done(c, a, s) for c in chems) for a in ARMS}, "of", len(chems), "chemistries")
     for f in sorted(RUNS.glob("exp-022-c*-s?/progress.json")):
         p = json.loads(f.read_text())
         if p["status"] != "done":
@@ -147,7 +161,7 @@ def cmd_smoke(chems):
     errs = {f"c{c}-{a}": P.check(SMOKE / f"c{c}-{a}", start_dir(c, a, 1), 25_000) for c, a in jobs}
     sps = {k: json.loads((SMOKE / k / "progress.json").read_text())["steps_per_sec"] for k in errs}
     q = {"exit": rc, "errors": errs, "repeats_exactly": P.sha(SMOKE / f"c{jobs[0][0]}-{jobs[0][1]}/final_state") == P.sha(SMOKE / "again/final_state"),
-         "steps_per_sec": sps, "hours_screen": round(240e6 / sum(sps.values()) / 3600, 1), "git": P.git()}
+         "steps_per_sec": sps, "hours_lit_screen": round(120 * LENGTH[1] * 1000 / sum(sps.values()) / 3600, 1), "git": P.git()}
     q["pass"] = not any(rc) and not any(errs.values()) and q["repeats_exactly"]
     (SMOKE / "smoke.json").write_text(json.dumps(q, indent=1))
     print(json.dumps(q, indent=1))
@@ -156,17 +170,18 @@ def cmd_smoke(chems):
 
 # ----------------------------------------------------------------------------------------------------------- analysis
 def measure(job):
-    """Second half of a run, every 25 τ: repeats, molecules >= 8 atoms, those with a twin, largest kind count, size, kinds."""
+    """Whole world, last WINDOW τ of a run, every 25 τ: repeats, molecules >= 8 atoms, those with a twin, largest kind count, size, kinds."""
     c, arm, s = job
     d = RUNS / rid(*job)
     ty, out = np.fromfile(d / "final_state/types.i32", "<i4"), []
     bonds = np.fromfile(d / "final_state/bonds.i32", "<i4").reshape(len(ty), -1)
-    for st in range(START + LENGTH[s] * 500 + SNAP, START + LENGTH[s] * 1000 + 1, SNAP):
+    for st in range(START + (LENGTH[s] - WINDOW[s]) * 1000 + SNAP, START + LENGTH[s] * 1000 + 1, SNAP):
         b = load_bonds(d, st, bonds.shape)
         size, h = P.molecules(None, b, ty)
         k = np.unique(h[size >= LEAST], return_counts=True)[1]
         out.append((np.nan_to_num(P.repeats(size, h, LEAST)), k.sum(), k[k > 1].sum(), k.max() if len(k) else 0,
                     (size ** 2).sum() / size.sum(), len(np.unique(h))))
+    assert len(out) == WINDOW[s] * 1000 // SNAP, "snapshots missing"
     return job, np.array(out, float)
 
 
@@ -181,33 +196,39 @@ def load_bonds(d, st, shape):
 NAMES = ("repeats", "large", "with_twin", "top_kind", "size", "kinds")
 
 
+def lit_passes(L):
+    return bool(L[:, 0].mean() >= FLOOR and L[:, 1].mean() >= N_MIN)
+
+
 def judge(L, D):
     """L, D: (snapshots, names) of the lit and the dark world. Four snapshots (100 τ) make a block."""
-    bl = lambda a: a[:len(a) // 4 * 4].reshape(-1, 4, a.shape[1]).mean(1)
+    bl = lambda a: a.reshape(-1, 4, a.shape[1]).mean(1)
     l, d = bl(L), bl(D)
     se = np.sqrt(l.var(0, ddof=1) / len(l) + d.var(0, ddof=1) / len(d))
     m, w = dict(zip(NAMES, l.mean(0))), dict(zip(NAMES, d.mean(0)))
     r = {"lit": m, "dark": w, "ratio": m["repeats"] / w["repeats"] if w["repeats"] else float("inf") if m["repeats"] else 1.0,
          "z": float((m["repeats"] - w["repeats"]) / se[0]) if se[0] else 0.0}
-    r["candidate"] = bool(m["repeats"] >= FLOOR and m["large"] >= N_MIN and r["ratio"] >= RATIO and r["z"] >= Z_MIN
+    half = len(L) // 2
+    r["drift"] = {a: float(q[half:, 0].mean() / q[:half, 0].mean() - 1) if q[:half, 0].any() else 0.0 for a, q in (("lit", L), ("dark", D))}
+    r["candidate"] = bool(lit_passes(L) and r["ratio"] >= RATIO and r["z"] >= Z_MIN
                           and m["with_twin"] > w["with_twin"])
     return r
 
 
 def cmd_analyze(chems, s, jobs):
-    todo = [(c, a, s) for c in chems if all(done(c, a, s) for a in ARMS) for a in ARMS]
+    todo = [(c, a, s) for a in ARMS for c in chems if done(c, a, s)]
     with cf.ProcessPoolExecutor(jobs) as ex:
         data = dict(ex.map(measure, todo))
-    res = {str(c): judge(data[c, "lit", s], data[c, "dark", s]) for c in chems if (c, "lit", s) in data}
-    print(len(res), "chemistries, seed", s)
-    print("chem   repeats lit    dark   ratio      z  large lit/dark  with twin lit/dark  top lit/dark")
+    lit = {str(c): dict(zip(NAMES, a.mean(0))) for (c, arm, _), a in data.items() if arm == "lit"}
+    res = {str(c): judge(data[c, "lit", s], data[c, "dark", s]) for c in chems if (c, "dark", s) in data}
+    print(len(lit), "lit worlds,", len(res), "with a dark twin, seed", s)
+    print("chem   repeats lit    dark   ratio      z  large lit/dark  with twin lit/dark  top lit/dark  drift lit/dark")
     for c, r in sorted(res.items(), key=lambda q: -q[1]["lit"]["repeats"] + q[1]["dark"]["repeats"]):
         l, d = r["lit"], r["dark"]
-        if r["candidate"] or max(l["repeats"], d["repeats"]) >= FLOOR and max(l["large"], d["large"]) >= N_MIN:
-            print(f"{c}  {l['repeats']:9.4f} {d['repeats']:9.4f} {r['ratio']:7.2f} {r['z']:6.1f}   {l['large']:5.0f} {d['large']:5.0f}"
-                  f"      {l['with_twin']:5.0f} {d['with_twin']:5.0f}        {l['top_kind']:4.0f} {d['top_kind']:4.0f}  {'CANDIDATE' if r['candidate'] else ''}")
+        print(f"{c}  {l['repeats']:9.4f} {d['repeats']:9.4f} {r['ratio']:7.2f} {r['z']:6.1f}   {l['large']:5.0f} {d['large']:5.0f}      {l['with_twin']:5.0f}"
+              f" {d['with_twin']:5.0f}        {l['top_kind']:4.0f} {d['top_kind']:4.0f}   {r['drift']['lit']:+6.0%} {r['drift']['dark']:+6.0%}  {'CANDIDATE' if r['candidate'] else ''}")
     print("candidates:", [c for c, r in res.items() if r["candidate"]])
-    (EXP_DIR / f"result-s{s}.json").write_text(json.dumps({"created": P.now(), "git": P.git(), "chemistries": res}, indent=1, default=float))
+    (EXP_DIR / f"result-s{s}.json").write_text(json.dumps({"created": P.now(), "git": P.git(), "lit": lit, "pairs": res}, indent=1, default=float))
     return True
 
 

@@ -609,3 +609,6 @@ All nine suspended processes were still alive and carried on from where they sto
 ## 2026-12-23 01:42 — exp-021 in its last segment; exp-022 (breadth) drafted for review
 - exp-021 segment 3: the 1007 worlds were at 38% at 01:39, no errors.
 - exp-022: tool engine/tools/exp022.py, 240 start states built and checked (lit and dark differ only in the sources). Repeats turn out to be a steady measure (5% scatter, seeds agree), so 1000 τ per run is enough to see a doubling. Draft README sent to Ember. Nothing of it runs before exp-021's row is known.
+
+## 2026-12-23 01:43 — exp-022 reviewed: agree with changes, all required ones made
+docs/reviews/2026-12-23-exp-022.md. The main change: all 120 lit first (1500 τ), then dark twins only for those that repeat enough. Same candidates, less compute. Still a draft: exp-021's row comes first, then the smoke, then preregistration.
