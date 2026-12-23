@@ -618,3 +618,6 @@ docs/reviews/2026-12-23-exp-022.md. The main change: all 120 lit first (1500 τ)
 - Close call: molecule size in 1007 grew in both lit worlds (+29%, z 4.5; +8%, z 2.3) and in neither dark one. Seed 2 needed 10.5%. The bar was not moved. Lit and dark molecules there look alike, and over the whole run lit is not consistently ahead, so it is recorded as an open lead.
 - Ember agrees with the row and with following the table (docs/reviews/2026-12-23-exp-021-result.md).
 - exp-022 smoke passed: checks clean, repeats bit for bit, 12.2 h for the 120 lit worlds. ADR-0028. Launch follows this commit.
+
+## 2026-12-23 10:07 — exp-022 paused by the owner
+24 of 120 lit worlds done, no errors; 1025–1028 suspended part-way. Resume (unsandboxed): `kill -CONT` on the processes matching `exp022.py run --jobs|ark-engine run .*exp-022`. If they are gone, run `$PY engine/tools/exp022.py run --jobs 4` again; finished runs are kept.
