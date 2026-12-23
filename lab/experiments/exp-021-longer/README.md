@@ -63,4 +63,40 @@ It checked in the engine code that dark leaves no source on and changes no law, 
 
 ## Deviations (added after running; never edit the sections above)
 
+- About 17 h of GPU time at full speed instead of the 16 h in ADR-0027, and longer in practice because the Mac was busy with other work.
+- The owner paused everything from 20:28 to 23:53 on 12-22 (processes suspended, then continued from the same step). The deadline was kept.
+- Segments 1 and 2 were looked at before segment 3 ended (LOG 12-22 12:21, 12-23 00:46). No threshold or row was changed.
+- what_grows.py and the p1→p3 comparison were added after seeing data: exploratory.
+
 ## Result
+Analysed 2026-12-23 07:10 (result.json; runs/exp-021-series.npz). All 24 segments pass every run check.
+
+**Row 4 fires as written: no measure passes "lit grows" on both seeds. One came close: size in 1007.**
+
+| Size, segment means | p1 | p2 | p3 | growth p2→p3 | z | smallest growth that could pass |
+|---|---|---|---|---|---|---|
+| 1007 lit, seed 1 | 54.3 | 76.8 | 99.5 | +29.5% | 4.5 | 19% |
+| 1007 lit, seed 2 | 57.3 | 72.1 | 78.0 | +8.2% | 2.3 | 10.5% |
+| 1007 dark, seed 1 | 52.3 | 73.6 | 73.0 | −0.9% | −0.1 | 18% |
+| 1007 dark, seed 2 | 54.1 | 83.8 | 83.8 | 0.0% | 0.0 | 14% |
+| 1095 lit, seed 1 | 12.9 | 14.8 | 15.7 | +6.2% | 8.2 | 5% |
+| 1095 lit, seed 2 | 13.3 | 15.4 | 16.4 | +6.8% | 1.6 | 13% |
+| 1095 dark, seed 1 | 10.6 | 11.9 | 13.4 | +12.6% | 1.7 | 22% |
+| 1095 dark, seed 2 | 10.9 | 12.1 | 12.0 | −0.6% | −0.1 | 23% |
+
+- **Kinds** fall slightly in every lit world (−1% to −6%). **Repeats** stay between 0.0001 and 0.0006 in all worlds and segments, a tenth of the floor or less.
+- **Near miss.** In 1007 both lit worlds grew by more than 5% and both are "ahead of dark". Only the z of seed 2 (2.3 against 3) keeps row 2 from firing. The threshold stays where it was. So "levelled off" is too strong for 1007: the rule did not find growth, and lit seed 1 was still rising at the end.
+- **1095** is not ahead of dark; had seed 2 reached z 3, that would have been row 3.
+
+Growth is p3 / p2 − 1. z uses the AR(1)-corrected errors, and "smallest growth that could pass" uses the errors of these same runs.
+
+### Exploratory, not deciding
+- 1007 at the end: lit 99 and 78, dark 73 and 84. The seeds differ as much as the arms do. From p1 to p3, lit grew 83% and 36%, dark 39% and 55%. Over the whole run lit is not consistently ahead; dark seed 2 did its growing one segment earlier.
+- In 1007 lit and dark molecules look alike (what_grows.py): the same mean size over all molecules (2.55 at the end in all four), the same atom types in the large ones, the same bonds per atom, and they fall apart equally fast. What grows is the few largest, at the cost of the middle ones.
+- 1095 as in segment 2: large molecules slowly collect the rare type 1, in lit and more so in dark.
+
+### Prediction
+Row 4, or row 3 on size in 1007: row 4 held, but in 1007 the close call was towards row 2, not row 3. Repeats near zero: held. In 1095, molecules in the dark were to shrink: they did not after 13,000 τ; they are smaller than in lit but grew slowly.
+
+### Review (Ember): agree
+docs/reviews/2026-12-23-exp-021-result.md. It recomputed the numbers from the series. Row 4 stands with 500 τ blocks and without the AR(1) correction; a bar of z ≥ 2 would have given row 2. Running the four 1007 worlds longer to get over the bar would be moving the goalposts, so breadth follows, as the table says.

@@ -612,3 +612,9 @@ All nine suspended processes were still alive and carried on from where they sto
 
 ## 2026-12-23 01:43 — exp-022 reviewed: agree with changes, all required ones made
 docs/reviews/2026-12-23-exp-022.md. The main change: all 120 lit first (1500 τ), then dark twins only for those that repeat enough. Same candidates, less compute. Still a draft: exp-021's row comes first, then the smoke, then preregistration.
+
+## 2026-12-23 07:15 — exp-021: row 4, with one close call; exp-022 (breadth) preregistered
+- All 24 segments pass (last at 06:57). No measure grows by the rule on both seeds. Repeats stay between 0.0001 and 0.0006 everywhere.
+- Close call: molecule size in 1007 grew in both lit worlds (+29%, z 4.5; +8%, z 2.3) and in neither dark one. Seed 2 needed 10.5%. The bar was not moved. Lit and dark molecules there look alike, and over the whole run lit is not consistently ahead, so it is recorded as an open lead.
+- Ember agrees with the row and with following the table (docs/reviews/2026-12-23-exp-021-result.md).
+- exp-022 smoke passed: checks clean, repeats bit for bit, 12.2 h for the 120 lit worlds. ADR-0028. Launch follows this commit.

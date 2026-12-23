@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T01:39:00-05:00",
- "current_focus": "Longer. Four worlds are being run 11 times longer than before, each beside a dark twin with its heat and light switched off. If only the lit worlds keep growing, energy is building something.",
+ "updated": "2026-12-23T07:15:00-05:00",
+ "current_focus": "A wider search. Eleven times more time did not make the two tested chemistries build anything that clearly needs energy. Now all 120 random chemistries are being tried under the same laws: does energy make any of them produce the same large molecules again and again?",
  "milestones": [
   {
    "id": "M0",
@@ -119,13 +119,19 @@
   {
    "id": "B15",
    "name": "Longer: lit against dark (exp-021)",
+   "status": "done",
+   "note": "Row 4: no growth passes the rule on both seeds after 33,000 τ, and large molecules do not repeat. Close call on molecule size in 1007: open lead, not claimed"
+  },
+  {
+   "id": "B16",
+   "name": "Breadth: 120 random chemistries (exp-022)",
    "status": "active",
-   "note": "33,000 τ, two chemistries, two seeds; paused 20:28–23:53, now running; result due 12-23 12:00"
+   "note": "Lit screen about 12 h, dark twins where they decide, then confirmation. Result due 12-24 14:00"
   }
  ],
  "next_steps": [
-  "exp-021: eight worlds, about 16 h, then the analysis (due 12-23 12:00)",
-  "If time is not what is missing: screen many more random chemistries under the same laws"
+  "exp-022: 120 lit worlds, then dark twins, then confirmation of any candidates (due 12-24 14:00)",
+  "If nothing is found: write up the answer. No law is added; the owner decides what comes next"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

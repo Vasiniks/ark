@@ -1,6 +1,6 @@
 # exp-022: Breadth: does energy flow make any random chemistry repeat its large molecules?
 
-- **Status: DRAFT for review, 2026-12-23.** It runs only if exp-021 ends in row 3 or 4. Nothing beyond start states and a smoke before it is committed as preregistered.
+- **Preregistered:** 2026-12-23, committed before any run beyond the smoke. **Decision:** ADR-0028. exp-021 ended in row 4, which sends us here.
 - **Spec:** v0.6, frozen. Only the drawn chemistry changes. **Track:** B.
 
 ## Question
@@ -38,7 +38,7 @@ Why twice: small shifts are certain somewhere among 120, because light changes h
 | 1 | A check fails | Stop, debug, rerun what it touched. |
 | 2 | At least one confirmed chemistry | **Energy flow makes copies there.** Study that chemistry: which molecule, which reactions make it, and does its presence speed up its own making? Each with its own preregistration. |
 | 3 | Candidates, none confirmed | Passing effect or chance. Report them; otherwise as row 4. |
-| 4 | No candidate | In 120 random chemistries under these laws, energy flow does not make large molecules repeat. Time (exp-021) and breadth are then both not what is missing at this scale. Write it up as the answer. No law is added; what comes next is the owner's decision. |
+| 4 | No candidate | In 120 random chemistries under these laws, energy flow does not make large molecules repeat. Breadth is then not what is missing at this scale, and time was not in the two chemistries tried (exp-021, with a close call on size in 1007 that must be reported with it). Write it up as the answer. No law is added; what comes next is the owner's decision. |
 
 **Also reported, not deciding:** among chemistries with a dark twin, how often energy flow raises or lowers repeats by more than 20%; size and kinds; and the drift of repeats from the first to the second half of the window. A candidate whose repeats still drift by more than 20% is flagged, and the 3000 τ confirmation decides.
 
@@ -57,6 +57,9 @@ Row 4. 10–30 lit worlds repeat enough to need a twin. In most of them the twin
 - Chemistries where energy flow *lowers* repeats below 0.005 get no dark twin, so that side is not counted.
 - 10⁴ atoms and one density. Copies must be exact (same graph of atom types and bonds).
 - Repeats show copies, not copying. Row 2 only opens that question.
+
+## Smoke (2026-12-23, passed)
+Two chemistries, lit and dark, 25 τ: all run checks pass, a repeated run is bit for bit the same, and step 1 should take about 12.2 h.
 
 ## Review (Ember, 2026-12-23, on the first draft): agree with changes
 - **Dark twins only where they can decide:** done. The first draft ran all 240; this finds the same candidates.
