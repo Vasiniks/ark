@@ -621,3 +621,6 @@ docs/reviews/2026-12-23-exp-022.md. The main change: all 120 lit first (1500 τ)
 
 ## 2026-12-23 10:07 — exp-022 paused by the owner
 24 of 120 lit worlds done, no errors; 1025–1028 suspended part-way. Resume (unsandboxed): `kill -CONT` on the processes matching `exp022.py run --jobs|ark-engine run .*exp-022`. If they are gone, run `$PY engine/tools/exp022.py run --jobs 4` again; finished runs are kept.
+
+## 2026-12-23 23:20 — exp-022 resumed by the owner
+Paused 10:07–23:20 (13 h 13 min). All nine processes carried on from where they stopped. The 30 h time box counts running time, so the result is now due by 2026-12-25 03:15 instead of 12-24 14:00. Nothing else changes.

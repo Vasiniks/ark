@@ -71,4 +71,6 @@ Two chemistries, lit and dark, 25 τ: all run checks pass, a repeated run is bit
 
 ## Deviations (added after running; never edit the sections above)
 
+- The owner paused the runs 2026-12-23 10:07–23:20 (processes suspended, then continued from the same step). The 30 h time box is moved by the pause, to 2026-12-25 03:15.
+
 ## Result
