@@ -15,7 +15,7 @@
 - **Dashboard:** http://127.0.0.1:8420, a background task of the lead session. It stops when the session restarts: `python3 tools/dashboard/server.py --port 8420`.
 
 ## Deadline
-**exp-022 result by 2026-12-25 03:15** (ADR-0028's 30 h, moved by the owner's 13 h pause). exp-021 is done: row 4, with a close call on size in 1007 (open lead). The owner gave autonomy without questions on 12-22 09:14 and said "continue" at 23:53.
+**exp-022 result by 2026-12-25 03:15** (ADR-0028's 30 h, moved by the owner's 13 h pause). exp-021 is done: row 4, with a close call on size in 1007 (open lead). The owner gave autonomy without questions on 12-22 09:14 and on 12-24, just after midnight: "auton until its done, no questions" (exp-022, through to its written result).
 
 ## Running
 - **exp-022**, detached. Log: runs/exp-022.stdout. `$PY engine/tools/exp022.py status`. If it stopped: run `$PY engine/tools/exp022.py run --jobs 4` again (check first that no ark-engine is running). It does the 120 lit worlds, then dark twins for those that repeat.
