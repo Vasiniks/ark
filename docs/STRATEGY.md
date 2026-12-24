@@ -32,7 +32,8 @@ What counts as progress is a result that moves one rung, or a clean negative res
 - One lead: molecules in 1095 are smaller than random placement of the same bonds would make them, in four of four pairs of runs. Not claimed.
 - Molecule size is our weakest measure: runs differ by more than their block errors, and slow drift leaves few independent samples. Any later test on it needs more seeds, not longer averaging.
 - **Longer (exp-021, 2026-12-23):** 11 times more time, lit against dark. No measure passes the growth rule on both seeds. Large molecules do not start to repeat. Size in 1007 came close and stays an open lead; its lit and dark molecules look alike.
-- **Now: breadth (exp-022, ADR-0028).** All 120 random chemistries, result by 2026-12-24 14:00. If nothing is found, write it up; the owner chooses what follows. The queue below is history.
+- **Wider (exp-022, 2026-12-24):** 120 random chemistries, 104 judged. In none does energy make large molecules repeat; where they repeat, the dark twin does so too.
+- **Nothing is queued.** The answer is docs/reports/2026-12-24-longer-and-wider.md; the owner chooses: paper (recommended), settle 1007, larger worlds on the RTX 5070, or new laws. The queue below is history.
 
 ## Ranked queue (by value of information per compute hour)
 1. ~~exp-009 decision~~ **Done, 2026-12-19.** ADR-0019 rejected (Ember: agree). The covalent-ring route is parked: uniform scaling cannot give the bond-strength contrast that persistent rings need. We declined the Swap-suppression follow-up because it fails the value-of-information gate.

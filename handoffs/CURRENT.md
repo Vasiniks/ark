@@ -1,6 +1,6 @@
-# Current state — 2026-12-24 02:09 EST
+# Current state — 2026-12-24 13:40 EST
 
-> exp-022 was paused by the owner twice (12-23 10:07–23:20, 12-24 00:31–02:08) and is running again.
+> Nothing is running. The answer is written: docs/reports/2026-12-24-longer-and-wider.md. What comes next is the owner's decision.
 
 ## Where we are
 - **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
@@ -14,25 +14,17 @@
 - **Process:** ADR-0020. Ember reviews every major decision; preregister before running.
 - **Dashboard:** http://127.0.0.1:8420, a background task of the lead session. It stops when the session restarts: `python3 tools/dashboard/server.py --port 8420`.
 
-## Deadline
-**exp-022 result by 2026-12-25 04:50** (ADR-0028's 30 h, moved by the owner's two pauses). exp-021 is done: row 4, with a close call on size in 1007 (open lead). The owner gave autonomy without questions on 12-22 09:14 and on 12-24, just after midnight: "auton until its done, no questions" (exp-022, through to its written result).
-
-## Running
-- **exp-022**, detached. Log: runs/exp-022.stdout. `$PY engine/tools/exp022.py status`. If it stopped: run `$PY engine/tools/exp022.py run --jobs 4` again (check first that no ark-engine is running). It does the 120 lit worlds, then dark twins for those that repeat.
-- Watch disk space: 14 GB free on 12-23 07:12, and something outside this project uses it up. exp-022 needs about 2 GB.
-
 ## Known so far
 - **exp-018 (density):** not a lever on the stock. Row 2 fires as written (O2 in 1007 at 0.2) but does not beat the swap null.
 - **exp-019 (free partners):** 1115, 1103 and 1095 hold ≥ 300 on both seeds (about 1570, 400, 1076). Row 2 fires as written (O3 in 1102), a bond count.
 - **Swap null** (docs/reviews/2026-12-22-swap-null.md): added after seed 1, before seed 2; the report must say so. It overshoots by about 0.25% per 100 storage bonds in 1095 (replace_check.py).
 - **exp-020 (larger world): row 3.** Same stock, no patches. A repeated lead in molecule size (smaller than chance), not claimed; the seed-1 test was weak there.
 - **exp-021 (longer): row 4.** Repeats stay near zero at 33,000 τ, lit and dark. Size in 1007 nearly passed (z 2.3 against 3 on seed 2): not claimed, not closed.
-- What the report must state: docs/reviews/2026-12-22-exp-018-019-result.md.
+- **exp-022 (wider): row 4.** 120 chemistries, 104 judged, 28 with dark twins, no candidate. Highest lit/dark ratio 1.14; the bar was 2.
+- What the 2026-12-22 report had to state: docs/reviews/2026-12-22-exp-018-019-result.md.
 
 ## Next
-With PY=oracle/.venv/bin/python, unsandboxed:
-1. `$PY engine/tools/exp022.py analyze --jobs 4` when all runs are OK. If there are candidates: `build --confirm c1,c2`, then `run --confirm c1,c2`, then analyze again.
-2. Ember review, record, follow its row. Row 4: write the answer; no new law; the owner decides.
+Ask nothing, start nothing: the owner chooses between writing the paper (recommended), settling 1007 (one new seed with its dark twin, about 6 h), larger worlds on the RTX 5070, and new laws. Each needs its own preregistration or plan and an Ember review.
 
 ## Traps
 - `.git` writes, port binding, Metal and detached runs need the sandbox disabled. localhost curl does too.

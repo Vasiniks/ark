@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T11:05:00-05:00",
- "current_focus": "A wider search. Eleven times more time did not make the two tested chemistries build anything that clearly needs energy. Now all 120 random chemistries are being tried under the same laws: does energy make any of them produce the same large molecules again and again?",
+ "updated": "2026-12-24T13:40:00-05:00",
+ "current_focus": "Answer ready. More time and 120 random chemistries gave no clear sign that energy builds anything under these laws. One close call on molecule size stays open. Nothing is running; the next step is the owner's choice.",
  "milestones": [
   {
    "id": "M0",
@@ -125,13 +125,18 @@
   {
    "id": "B16",
    "name": "Breadth: 120 random chemistries (exp-022)",
-   "status": "active",
-   "note": "All 120 lit worlds done; 28 repeat their large molecules enough to need a dark twin, running now. Then confirmation. Result due 12-25 04:50"
+   "status": "done",
+   "note": "Row 4: 0 candidates among 120 (104 judged). 28 repeat their large molecules, and their dark twins do so too"
+  },
+  {
+   "id": "B17",
+   "name": "Written answer: longer and wider",
+   "status": "done",
+   "note": "docs/reports/2026-12-24-longer-and-wider.md, reviewed"
   }
  ],
  "next_steps": [
-  "exp-022: 120 lit worlds, then dark twins, then confirmation of any candidates (due 12-25 04:50)",
-  "If nothing is found: write up the answer. No law is added; the owner decides what comes next"
+  "Owner decides: write the paper (recommended), settle chemistry 1007, larger worlds on the RTX 5070, or new laws"
  ],
  "alerts": [
   "exp-001: fail 6/7 (slow relaxation; ADR-0013).",

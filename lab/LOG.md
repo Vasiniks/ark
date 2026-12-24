@@ -633,3 +633,9 @@ Paused 00:31–02:08 (1 h 37 min). All processes carried on from where they stop
 
 ## 2026-12-24 11:04 — exp-022: lit screen complete, 28 dark twins running
 All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large molecules enough (≥ 0.005, ≥ 30 molecules) to need a dark twin, inside the predicted 10–30: 1005, 1010, 1012, 1014, 1016, 1018, 1025, 1027, 1028, 1030, 1036, 1037, 1039, 1053, 1056, 1060, 1062, 1069, 1070, 1071, 1072, 1074, 1082, 1088, 1092, 1094, 1114, 1116. Dark twins end at about 14:00.
+
+## 2026-12-24 13:40 — exp-022: row 4; the written answer is final
+- All 28 dark twins pass (last at 13:35). No candidate: lit repeats are 0.97 times the dark ones (median), at most 1.14 times; the bar was 2. Energy clearly lowers repeats in 1082, 1037 and 1092. No confirmation runs were needed.
+- 16 of 120 have too few large molecules to judge.
+- Ember: agree with changes, all made (docs/reviews/2026-12-24-longer-and-wider.md). Repeats recounted with separate code on 512 snapshots: same.
+- Answer: docs/reports/2026-12-24-longer-and-wider.md. Nothing is running or queued. Next is the owner's decision.

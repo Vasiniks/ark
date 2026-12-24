@@ -74,3 +74,23 @@ Two chemistries, lit and dark, 25 τ: all run checks pass, a repeated run is bit
 - The owner paused the runs 2026-12-23 10:07–23:20 (processes suspended, then continued from the same step). The 30 h time box is moved by the pause, to 2026-12-25 03:15. A second pause, 2026-12-24 00:31–02:08, moves it to 04:50.
 
 ## Result
+Analysed 2026-12-24 13:37 (result-s1.json). All 148 runs pass every run check. Running time 15.5 h, without the pauses.
+
+**Row 4: no candidate.** Energy flow does not make large molecules repeat in any of the 120 chemistries, by the rule. Step 3 was not needed.
+
+- **28 of 120** lit worlds repeat enough to need a dark twin. In all of them the dark twin repeats about as much, or more.
+- **Lit / dark:** median 0.97, highest 1.14 (1088, z 1.3); the bar was 2 with z ≥ 5. The largest z on the positive side is 1.3.
+- **The test could have seen it.** With the errors of these runs, a doubling would have had z ≥ 6 in every pair.
+- **Strongest repeats** (lit, dark): 1069 (0.164, 0.169), 1053 (0.096, 0.094), 1014 (0.094, 0.089), 1012 (0.064, 0.064). They come from the bond energies.
+- **Energy lowers repeats** by more than 20% in four: 1082 (0.58, z −11), 1037 (0.61, z −5.5), 1092 (0.70, z −8.7) and 1071 (0.80, z −1.4, so not clear). It raises them by more than 20% in none.
+- **Drift:** lit repeats in 1060 (+26%) and 1088 (−26%) still moved by more than 20% inside the window. Neither is a candidate.
+
+### What the screen could not judge
+- 16 of the 120 have fewer than 30 molecules of ≥ 8 atoms. Eight of those have repeats ≥ 0.005, the highest being 1009 (0.117, from 26 molecules) and 1102 (0.115, from 8). They were excluded by the rule and have no dark twin.
+- With none found among the 104 that could be judged, the true share can still be up to about 2.8% (one-sided 95%), for this start, length and size.
+
+### Prediction
+Row 4: held. 10–30 twins needed: 28. In most of them the twin repeats at least as much: 19 of 28.
+
+### Review (Ember): agree with changes
+docs/reviews/2026-12-24-longer-and-wider.md. Row 4 stands. A recount with separate code gives the same repeats. The answer: docs/reports/2026-12-24-longer-and-wider.md.
