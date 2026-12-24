@@ -624,3 +624,6 @@ docs/reviews/2026-12-23-exp-022.md. The main change: all 120 lit first (1500 τ)
 
 ## 2026-12-23 23:20 — exp-022 resumed by the owner
 Paused 10:07–23:20 (13 h 13 min). All nine processes carried on from where they stopped. The 30 h time box counts running time, so the result is now due by 2026-12-25 03:15 instead of 12-24 14:00. Nothing else changes.
+
+## 2026-12-24 00:31 — exp-022 paused by the owner
+36 of 120 lit worlds done, no errors; the running ones are suspended part-way. Resume as in the entry of 2026-12-23 10:07. The time box moves by the length of the pause.

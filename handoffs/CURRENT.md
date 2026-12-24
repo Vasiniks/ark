@@ -1,6 +1,6 @@
-# Current state — 2026-12-23 23:20 EST
+# Current state — 2026-12-24 00:31 EST
 
-> exp-022 was paused by the owner 12-23 10:07–23:20 and is running again.
+> exp-022 is PAUSED by the owner since 2026-12-24 00:31 (36 of 120 done). How to resume: LOG 2026-12-23 10:07.
 
 ## Where we are
 - **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
