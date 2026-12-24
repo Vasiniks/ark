@@ -630,3 +630,6 @@ Paused 10:07–23:20 (13 h 13 min). All nine processes carried on from where the
 
 ## 2026-12-24 02:08 — exp-022 resumed by the owner
 Paused 00:31–02:08 (1 h 37 min). All processes carried on from where they stopped. Result now due by 2026-12-25 04:50.
+
+## 2026-12-24 11:04 — exp-022: lit screen complete, 28 dark twins running
+All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large molecules enough (≥ 0.005, ≥ 30 molecules) to need a dark twin, inside the predicted 10–30: 1005, 1010, 1012, 1014, 1016, 1018, 1025, 1027, 1028, 1030, 1036, 1037, 1039, 1053, 1056, 1060, 1062, 1069, 1070, 1071, 1072, 1074, 1082, 1088, 1092, 1094, 1114, 1116. Dark twins end at about 14:00.

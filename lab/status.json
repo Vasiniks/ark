@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T02:09:00-05:00",
+ "updated": "2026-12-24T11:05:00-05:00",
  "current_focus": "A wider search. Eleven times more time did not make the two tested chemistries build anything that clearly needs energy. Now all 120 random chemistries are being tried under the same laws: does energy make any of them produce the same large molecules again and again?",
  "milestones": [
   {
@@ -126,7 +126,7 @@
    "id": "B16",
    "name": "Breadth: 120 random chemistries (exp-022)",
    "status": "active",
-   "note": "Lit screen running, then dark twins where they decide, then confirmation. Paused twice by the owner. Result due 12-25 04:50"
+   "note": "All 120 lit worlds done; 28 repeat their large molecules enough to need a dark twin, running now. Then confirmation. Result due 12-25 04:50"
   }
  ],
  "next_steps": [
