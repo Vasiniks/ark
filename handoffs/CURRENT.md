@@ -1,6 +1,6 @@
-# Current state — 2026-12-24 00:31 EST
+# Current state — 2026-12-24 02:09 EST
 
-> exp-022 is PAUSED by the owner since 2026-12-24 00:31 (36 of 120 done). How to resume: LOG 2026-12-23 10:07.
+> exp-022 was paused by the owner twice (12-23 10:07–23:20, 12-24 00:31–02:08) and is running again.
 
 ## Where we are
 - **Spec v0.6 is current** (docs/spec/spec-v0.6.md) = v0.4 + the catalysis cap (ADR-0025, arm F) + light (ADR-0024), adopted as a pair.
@@ -15,7 +15,7 @@
 - **Dashboard:** http://127.0.0.1:8420, a background task of the lead session. It stops when the session restarts: `python3 tools/dashboard/server.py --port 8420`.
 
 ## Deadline
-**exp-022 result by 2026-12-25 03:15** (ADR-0028's 30 h, moved by the owner's 13 h pause). exp-021 is done: row 4, with a close call on size in 1007 (open lead). The owner gave autonomy without questions on 12-22 09:14 and on 12-24, just after midnight: "auton until its done, no questions" (exp-022, through to its written result).
+**exp-022 result by 2026-12-25 04:50** (ADR-0028's 30 h, moved by the owner's two pauses). exp-021 is done: row 4, with a close call on size in 1007 (open lead). The owner gave autonomy without questions on 12-22 09:14 and on 12-24, just after midnight: "auton until its done, no questions" (exp-022, through to its written result).
 
 ## Running
 - **exp-022**, detached. Log: runs/exp-022.stdout. `$PY engine/tools/exp022.py status`. If it stopped: run `$PY engine/tools/exp022.py run --jobs 4` again (check first that no ark-engine is running). It does the 120 lit worlds, then dark twins for those that repeat.

@@ -627,3 +627,6 @@ Paused 10:07–23:20 (13 h 13 min). All nine processes carried on from where the
 
 ## 2026-12-24 00:31 — exp-022 paused by the owner
 36 of 120 lit worlds done, no errors; the running ones are suspended part-way. Resume as in the entry of 2026-12-23 10:07. The time box moves by the length of the pause.
+
+## 2026-12-24 02:08 — exp-022 resumed by the owner
+Paused 00:31–02:08 (1 h 37 min). All processes carried on from where they stopped. Result now due by 2026-12-25 04:50.
