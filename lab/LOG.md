@@ -653,3 +653,9 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - Speed: 1.9, 3.0 and 4.9 times the Mac at 10⁴, 10⁵ and 10⁶ atoms. Two 10⁴ worlds at a time is best here; four was best on the Mac.
 - The starter pack is not on the PC, so exp-023 rebuilds the worlds from the start lattice and compares them with the Mac's saved numbers. Ember: agree with changes; its one required change was a misreading (docs/reviews/2026-12-25-exp-023.md).
 - exp-023 starts after this commit: 39 runs, about 1 h 45 min.
+
+## 2026-12-25 18:18 — exp-023: row 2, one alarm; exp-023b preregistered
+- All 39 runs pass their checks (last at 17:50). Two stops on the way: 14:32 Windows ran low on memory; 15:10–16:47 the owner needed the GPU. Four cut-off worlds were rerun from their start.
+- Eight of eleven quantities agree with the Mac and two are unclear. Molecule size is flagged by the scatter test: 1095 lit, 3.4% above the Mac's single value. By the rule no PC result counts, so exp-024 and exp-025 wait.
+- The scatter test assumed that all chemistries vary equally; 1095 varies far more. Found after the result, so the row stands.
+- exp-023b judges the PC by the oracle: eight worlds each from the same 1095 start, plus six fresh worlds. On a grown 1095 world, random numbers, forces and motion already agree. Ember: agree with changes (docs/reviews/2026-12-25-exp-023b.md).

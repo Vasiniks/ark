@@ -75,5 +75,31 @@ Chemistry 1001 (not in the comparison): the whole chain runs, checks are clean, 
 docs/reviews/2026-12-25-exp-023.md. Its one required change rested on a misreading of the Mac's window and was not made; the reason is given there.
 
 ## Deviations (added after running; never edit the sections above)
+- The runs stopped twice. 14:32: Windows ran low on memory and the session's tool ended them. 15:10–16:47: the owner asked for the GPU. Four worlds were cut off (1082 dark and 1088 lit, seed 12; then 1115 lit, seed 12, and 1069 lit, seed 13). They were rerun from their start; the cut-off pieces are in runs/exp-023/partial. No finished world was touched.
+- Row 2 names the Mac's start states as the first step. They are not on this PC. The follow-up (exp-023b) tests against the oracle instead.
 
 ## Result
+Analysed 2026-12-25 17:50 (result.json). All 39 runs pass every run check.
+
+**Row 2: one quantity is flagged as different.** By the rule, no PC result counts until the cause is found. exp-023b looks for it.
+
+| Quantity | Verdict | Shift, Mac − PC (95%) | Allowed |
+|---|---|---|---|
+| bonds | same | +0.1% (−0.2 to +0.4) | 1% |
+| mean molecule size | same | +0.2% (−0.1 to +0.4) | 2% |
+| kinds, 500–700 τ | same | +0.3% (−0.8 to +1.4) | 5% |
+| largest molecule | same | +0.1% (−3.5 to +3.6) | 10% |
+| bond breaks | same | +0.3% (−0.8 to +1.4) | 3% |
+| entropy production | same | +0.5% (−3.8 to +4.8) | 5% |
+| **molecule size (weighted)** | **different** (scatter, p = 0.0005) | −0.4% (−0.8 to 0.0) | 5% |
+| kinds, 700–1500 τ | same | −0.2% (−1.5 to +1.0) | 5% |
+| molecules of ≥ 8 atoms | unclear | +3.1% (−5.6 to +11.8) | 7% |
+| repeats | same | +3.3% (−3.6 to +10.2) | 15% |
+| energy taken from the light | unclear | −0.7% (−3.9 to +2.6) | 3% |
+
+- **The flag comes from one world.** 1095 lit: Mac 8.93, PC 9.19, 9.27, 9.26. The other seven are within 1.2%.
+- **"Unclear" for large molecules** comes from 1115, which has about one such molecule per snapshot.
+- **A flaw in the rule, seen only now:** the scatter test assumes that all worlds vary equally between seeds. They do not: inside one run, the error of the mean size is 1.3–2.2% in 1095 and 0.1–0.5% in 1069, 1082 and 1088. That may explain the flag, but it was found after the result, so it does not change the row.
+
+### Prediction
+Row 4 or 3: wrong.
