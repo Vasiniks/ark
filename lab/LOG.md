@@ -639,3 +639,9 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - 16 of 120 have too few large molecules to judge.
 - Ember: agree with changes, all made (docs/reviews/2026-12-24-longer-and-wider.md). Repeats recounted with separate code on 512 snapshots: same.
 - Answer: docs/reports/2026-12-24-longer-and-wider.md. Nothing is running or queued. Next is the owner's decision.
+
+## 2026-12-25 12:06 — handoff to the PC; the Mac is cleaned up
+- The owner asked for a handoff to the PC (RTX 5070) and a cleanup here. handoffs/CURRENT.md has the setup, the known Mac-only spots, the port check to pass first, and the owner's four options, still open.
+- All raw runs (about 277,000 files, 22 GB) are packed into 22 archives in runs/_packed/ (8.6 GB with the starter pack). Every file matched its original by SHA-256 before the loose copy was removed; checksums are in lab/raw-packs.json. They are not in git and exist only on the Mac until copied.
+- Removed as rebuildable: engine/target, oracle/.venv, caches. Dashboard stopped.
+- Nothing has been run on the PC yet.

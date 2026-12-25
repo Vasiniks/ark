@@ -1,0 +1,142 @@
+{
+ "about": "Raw run archives, kept outside git in runs/_packed/. Every file was checked against the original by SHA-256 on 2026-12-25 before the loose copy was removed. Unpack from the repo root.",
+ "archives": {
+  "ark-raw-engine-runs.tar.zst": {
+   "files": 1776,
+   "raw_bytes": 208447211,
+   "packed_bytes": 49317593,
+   "sha256": "c726f0e6d114e2f7a708c6d03fc2bbb581b206f9d94d6f4f9898acdf225d377f"
+  },
+  "ark-raw-exp-001.tar.zst": {
+   "files": 544,
+   "raw_bytes": 24360401,
+   "packed_bytes": 16106200,
+   "sha256": "3e20889b60a2a555364bf88c74db372e593dfa338e817abb108ca9e404916dee"
+  },
+  "ark-raw-exp-002.tar.zst": {
+   "files": 2774,
+   "raw_bytes": 386744259,
+   "packed_bytes": 381263163,
+   "sha256": "03ce1c9ba736debc3067826c6c5a2768e461d89cf8252781fc46f6b6c52c9192"
+  },
+  "ark-raw-exp-003.tar.zst": {
+   "files": 2765,
+   "raw_bytes": 304252786,
+   "packed_bytes": 113315705,
+   "sha256": "4c180e4e1129bb93225268b38b9f0ca695bfd02fa353e6425f9a05bd201dca5c"
+  },
+  "ark-raw-exp-004.tar.zst": {
+   "files": 2961,
+   "raw_bytes": 400001794,
+   "packed_bytes": 247746604,
+   "sha256": "5928e8b1c712c39dcf5049e3127336c20de44d8150e64154a6e04f2940b6f1d3"
+  },
+  "ark-raw-exp-005.tar.zst": {
+   "files": 1634,
+   "raw_bytes": 39542449,
+   "packed_bytes": 12509547,
+   "sha256": "0d15e0de895da5c60a8d128cd694a8b1eb414a8bf9b0783e71683b301a2f96e9"
+  },
+  "ark-raw-exp-006.tar.zst": {
+   "files": 29569,
+   "raw_bytes": 721874999,
+   "packed_bytes": 277393694,
+   "sha256": "36d5d778cdc334952e13682fca1311cbd5da554bbdc3c69667d8c0f9db51d24f"
+  },
+  "ark-raw-exp-007.tar.zst": {
+   "files": 26259,
+   "raw_bytes": 950667289,
+   "packed_bytes": 284519825,
+   "sha256": "4b0b962279c1d9a66d175c518e0185e05fe0e1c3cbf9cd4a936e052f7aed34d1"
+  },
+  "ark-raw-exp-008.tar.zst": {
+   "files": 289,
+   "raw_bytes": 3583675,
+   "packed_bytes": 1346451,
+   "sha256": "bdaad47885c4cf9d4d710236edb0527426f70fd6d4b48fb277c8433b8b0d6639"
+  },
+  "ark-raw-exp-009.tar.zst": {
+   "files": 116738,
+   "raw_bytes": 2842577262,
+   "packed_bytes": 1044374178,
+   "sha256": "45d11f91826d1664268455900d0db40264c8c1bb98f3441a8bd45b33638a9273"
+  },
+  "ark-raw-exp-010.tar.zst": {
+   "files": 403,
+   "raw_bytes": 173748886,
+   "packed_bytes": 53479225,
+   "sha256": "22a094a1ddb614433b99e556d0982cfe7312bd9f72afcd7271c8a5881024de34"
+  },
+  "ark-raw-exp-012.tar.zst": {
+   "files": 16673,
+   "raw_bytes": 3022059930,
+   "packed_bytes": 935735431,
+   "sha256": "5ed4ec931cd9bf3289df0477534fb3b605b042a29584c1332299e94d6cff26c7"
+  },
+  "ark-raw-exp-013.tar.zst": {
+   "files": 8252,
+   "raw_bytes": 1736792000,
+   "packed_bytes": 632373812,
+   "sha256": "3eabad1e5b96da8e65716b27c191a43791d63dc79baae19306604d1ced7fa6cb"
+  },
+  "ark-raw-exp-014.tar.zst": {
+   "files": 5703,
+   "raw_bytes": 1271646238,
+   "packed_bytes": 462587749,
+   "sha256": "300aaabbd5e6caec1966ac6fd2db61aa02441878f775290710083589f7af1e82"
+  },
+  "ark-raw-exp-015.tar.zst": {
+   "files": 10576,
+   "raw_bytes": 2282837013,
+   "packed_bytes": 852333806,
+   "sha256": "0921f65b04cde34121e072c21aaee73ce46600f9977af89af72510dc33e8b30a"
+  },
+  "ark-raw-exp-016.tar.zst": {
+   "files": 3200,
+   "raw_bytes": 590006403,
+   "packed_bytes": 219367002,
+   "sha256": "94340e8a4625c31755d4c15cdb05a21f8cb59e0a5861a7e12c467d6a3303e97b"
+  },
+  "ark-raw-exp-018.tar.zst": {
+   "files": 4883,
+   "raw_bytes": 1031019360,
+   "packed_bytes": 426476194,
+   "sha256": "cb9753d91a84e3342a47cb95f5c6b8690e5c8c4ac6b44ce3b63828ebc60a16c9"
+  },
+  "ark-raw-exp-019.tar.zst": {
+   "files": 7685,
+   "raw_bytes": 1425781794,
+   "packed_bytes": 502330877,
+   "sha256": "2ec9b7e9c32da87e2829f42d2e4eaedb8fb5329a5689f03d30dfb3449053b78d"
+  },
+  "ark-raw-exp-020.tar.zst": {
+   "files": 1549,
+   "raw_bytes": 1153677901,
+   "packed_bytes": 484075902,
+   "sha256": "c2eab74457ade5375619394a9d4e59d2bfcd3f24f151c4588e3867a732dfd293"
+  },
+  "ark-raw-exp-021.tar.zst": {
+   "files": 10068,
+   "raw_bytes": 1190340799,
+   "packed_bytes": 535492259,
+   "sha256": "5cfa9599f20e4ff8d452d0f7ee02ac0f001042ba743d392ec744b33843aa73a2"
+  },
+  "ark-raw-exp-022.tar.zst": {
+   "files": 21349,
+   "raw_bytes": 2368929576,
+   "packed_bytes": 988324900,
+   "sha256": "a5cf99fff9168b7b7791308f7c85adce4514ddd441f065a7cafea1b81389b12a"
+  },
+  "ark-raw-misc.tar.zst": {
+   "files": 803,
+   "raw_bytes": 87210372,
+   "packed_bytes": 36947031,
+   "sha256": "4c9a3a05c62ee69367396434b01adb2e3887f819112a9f13f73726908d23dfee"
+  },
+  "ark-starter.tar.zst": {
+   "files": 2544,
+   "packed_bytes": 25002978,
+   "sha256": "7ddc1547b32cbd719ae9b6dbd2f63e4e78872b58d52ac0385145b4e13f8664db"
+  }
+ }
+}

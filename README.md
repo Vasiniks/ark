@@ -30,13 +30,13 @@ ARK does not reproduce Earth biochemistry. It defines its own internally consist
 
 ## Where to look
 
-- [Master plan](docs/MASTER_PLAN.md) · [Decisions](docs/DECISIONS.md) · [Spec v0.1: the laws](docs/spec/spec-v0.1.md)
+- [Master plan](docs/MASTER_PLAN.md) · [Decisions](docs/DECISIONS.md) · [Spec v0.6: the laws](docs/spec/spec-v0.6.md)
 - [Lab log](lab/LOG.md) · [Current state](handoffs/CURRENT.md) · [Related work](docs/research/related-work.md)
 - Progress dashboard: `python3 tools/dashboard/server.py`, then open http://127.0.0.1:8420
 
 ## Status
 
-Spec v0.1 drafted; Python reference oracle in progress. See [current state](handoffs/CURRENT.md).
+Spec v0.6. Worlds of random chemistry can capture, carry and store energy; so far nothing shows that energy builds organisation. See the [latest report](docs/reports/2026-12-24-longer-and-wider.md) and [current state](handoffs/CURRENT.md).
 
 ## License
 
