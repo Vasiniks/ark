@@ -1,5 +1,5 @@
 //! The backend boundary. Everything device-specific lives in this file:
-//! adapter selection (Metal now, Vulkan for the RTX 5070 later) and the tuning
+//! adapter selection (Metal on the M2 Pro, Vulkan on the RTX 5070) and the tuning
 //! knobs (workgroup size, steps per submit). Kernels and host logic are
 //! backend-agnostic WGSL / wgpu.
 
@@ -19,8 +19,7 @@ pub struct Tuning {
 }
 
 impl Tuning {
-    /// Defaults per device family. Apple values come from `ark-engine bench`
-    /// on the M2 Pro (see README); the NVIDIA entry is an untested starting point.
+    /// Defaults per device family, from `ark-engine bench` on the M2 Pro and the RTX 5070 (see README).
     ///
     /// Environment overrides: ARK_WG, ARK_REORDER_EVERY, ARK_NO_SUBGROUPS=1.
     pub fn for_adapter(info: &wgpu::AdapterInfo, features: wgpu::Features) -> Tuning {

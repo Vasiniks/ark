@@ -1,0 +1,2 @@
+# Same bytes on every machine: hashes and start states are compared across devices.
+* text=auto eol=lf

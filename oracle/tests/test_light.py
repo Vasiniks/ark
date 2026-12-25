@@ -31,7 +31,7 @@ from ark_oracle.config import (P_TL, SPEC_VERSION, SPEC_VERSION_EXCITATION, SPEC
 from ark_oracle.excitation import X_CBREAK, X_CFORM
 from ark_oracle.reactions import T_BREAK, T_FORM
 from ark_oracle.simulation import Simulation
-from conftest import full_state
+from conftest import full_state, here
 from test_excitation import CHEM4, POS4, _bond_states, _one_thread, _Ref
 
 VENT = [{"x": 8.0, "y": 8.0, "R": 6.0, "T": 3.0}]
@@ -76,7 +76,7 @@ def test_nesting_light_off_bit_identical_to_v04(seed):
     assert len(off.Q) == len(off.class_T) == 2
     off.advance(600)
     assert off.xflip_cnt.sum() > 50                              # the Flip was active
-    assert _full_hash(off) == V04_FULL[seed]
+    assert _full_hash(off) == here(V04_FULL[seed])
     on = Simulation(_cfg(chem={"seed": seed}, vents=VENT, lock=True, light=True, G_x=4.0))
     assert on.law_light and on.P[P_TL] == 3.0 and on.light_slot == 2 and len(on.Q) == 3
     on.advance(600)

@@ -1,19 +1,14 @@
 {
- "time": "2026-12-21T16:35:41-05:00",
+ "time": "2026-12-25T12:29:05-05:00",
  "passed": 263,
  "failed": 0,
  "skipped": 0,
  "suite": "oracle",
  "tests": [
   {
-   "name": "tests/test_amphi.py::test_initial_molecules_geometry_and_determinism",
+   "name": "tests/test_amphi.py::test_bilayer_order_flat_bilayer_micelle_and_gas",
    "outcome": "passed",
-   "detail": "0.68s"
-  },
-  {
-   "name": "tests/test_amphi.py::test_simulation_with_prebuilt_trimers_ledger_and_checks",
-   "outcome": "passed",
-   "detail": "22.84s"
+   "detail": "0.01s"
   },
   {
    "name": "tests/test_amphi.py::test_init_validation",
@@ -21,39 +16,29 @@
    "detail": "0.01s"
   },
   {
-   "name": "tests/test_amphi.py::test_vesicle_head_lined_and_tail_lined",
-   "outcome": "passed",
-   "detail": "1.66s"
-  },
-  {
-   "name": "tests/test_amphi.py::test_bilayer_order_flat_bilayer_micelle_and_gas",
-   "outcome": "passed",
-   "detail": "0.01s"
-  },
-  {
-   "name": "tests/test_amphi.py::test_prebuilt_vesicle_init_geometry_and_detection",
-   "outcome": "passed",
-   "detail": "0.42s"
-  },
-  {
-   "name": "tests/test_amphi.py::test_prebuilt_rings_init",
-   "outcome": "passed",
-   "detail": "0.52s"
-  },
-  {
-   "name": "tests/test_bendseg.py::test_flag_off_bit_identical_to_v023[0]",
+   "name": "tests/test_amphi.py::test_initial_molecules_geometry_and_determinism",
    "outcome": "passed",
    "detail": "0.44s"
   },
   {
-   "name": "tests/test_bendseg.py::test_flag_off_bit_identical_to_v023[1]",
+   "name": "tests/test_amphi.py::test_prebuilt_rings_init",
    "outcome": "passed",
-   "detail": "0.43s"
+   "detail": "0.19s"
   },
   {
-   "name": "tests/test_bendseg.py::test_v023_chemistry_draws_unchanged",
+   "name": "tests/test_amphi.py::test_prebuilt_vesicle_init_geometry_and_detection",
    "outcome": "passed",
-   "detail": "0.01s"
+   "detail": "0.48s"
+  },
+  {
+   "name": "tests/test_amphi.py::test_simulation_with_prebuilt_trimers_ledger_and_checks",
+   "outcome": "passed",
+   "detail": "0.09s"
+  },
+  {
+   "name": "tests/test_amphi.py::test_vesicle_head_lined_and_tail_lined",
+   "outcome": "passed",
+   "detail": "0.06s"
   },
   {
    "name": "tests/test_bendseg.py::test_bend_draws_prior_and_separate_stream",
@@ -61,29 +46,69 @@
    "detail": "0.01s"
   },
   {
-   "name": "tests/test_bendseg.py::test_law_with_zero_constants_equals_v023",
-   "outcome": "passed",
-   "detail": "0.41s"
-  },
-  {
    "name": "tests/test_bendseg.py::test_bend_term_value_and_gradient",
    "outcome": "passed",
-   "detail": "0.07s"
+   "detail": "0.03s"
   },
   {
-   "name": "tests/test_bendseg.py::test_seg_pair_distance_and_forces",
+   "name": "tests/test_bendseg.py::test_bond_states_boltzmann_with_law[1.0]",
    "outcome": "passed",
-   "detail": "2.32s"
+   "detail": "1.84s"
   },
   {
-   "name": "tests/test_bendseg.py::test_seg_pair_minimum_image",
+   "name": "tests/test_bendseg.py::test_bond_states_boltzmann_with_law[2.5]",
    "outcome": "passed",
-   "detail": "0.00s"
+   "detail": "1.82s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_cached_forces_match_fresh_after_reactions",
+   "outcome": "passed",
+   "detail": "0.22s"
   },
   {
    "name": "tests/test_bendseg.py::test_energy_cell_list_equals_bruteforce",
    "outcome": "passed",
-   "detail": "0.27s"
+   "detail": "0.03s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_flag_off_bit_identical_to_v023[0]",
+   "outcome": "passed",
+   "detail": "0.36s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_flag_off_bit_identical_to_v023[1]",
+   "outcome": "passed",
+   "detail": "0.12s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_forces_are_minus_gradient_with_law[polymer]",
+   "outcome": "passed",
+   "detail": "0.02s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_forces_are_minus_gradient_with_law[random]",
+   "outcome": "passed",
+   "detail": "0.41s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_law_determinism_threads_chunks_checkpoint",
+   "outcome": "passed",
+   "detail": "0.37s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_law_with_zero_constants_equals_v023",
+   "outcome": "passed",
+   "detail": "0.14s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_ledger_closure_polymer_with_segments",
+   "outcome": "passed",
+   "detail": "0.58s"
+  },
+  {
+   "name": "tests/test_bendseg.py::test_ledger_closure_with_law_and_vent",
+   "outcome": "passed",
+   "detail": "0.81s"
   },
   {
    "name": "tests/test_bendseg.py::test_per_atom_energies_sum_to_U",
@@ -91,47 +116,22 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_bendseg.py::test_cached_forces_match_fresh_after_reactions",
+   "name": "tests/test_bendseg.py::test_seg_pair_distance_and_forces",
    "outcome": "passed",
-   "detail": "0.73s"
+   "detail": "4.53s"
   },
   {
-   "name": "tests/test_bendseg.py::test_forces_are_minus_gradient_with_law[polymer]",
+   "name": "tests/test_bendseg.py::test_seg_pair_minimum_image",
    "outcome": "passed",
-   "detail": "0.03s"
+   "detail": "0.00s"
   },
   {
-   "name": "tests/test_bendseg.py::test_forces_are_minus_gradient_with_law[random]",
+   "name": "tests/test_bendseg.py::test_v023_chemistry_draws_unchanged",
    "outcome": "passed",
-   "detail": "2.20s"
+   "detail": "0.01s"
   },
   {
-   "name": "tests/test_bendseg.py::test_ledger_closure_with_law_and_vent",
-   "outcome": "passed",
-   "detail": "3.30s"
-  },
-  {
-   "name": "tests/test_bendseg.py::test_ledger_closure_polymer_with_segments",
-   "outcome": "passed",
-   "detail": "2.33s"
-  },
-  {
-   "name": "tests/test_bendseg.py::test_law_determinism_threads_chunks_checkpoint",
-   "outcome": "passed",
-   "detail": "1.50s"
-  },
-  {
-   "name": "tests/test_bendseg.py::test_bond_states_boltzmann_with_law[1.0]",
-   "outcome": "passed",
-   "detail": "34.87s"
-  },
-  {
-   "name": "tests/test_bendseg.py::test_bond_states_boltzmann_with_law[2.5]",
-   "outcome": "passed",
-   "detail": "32.77s"
-  },
-  {
-   "name": "tests/test_chemistry.py::test_prior_ranges_and_determinism",
+   "name": "tests/test_chemistry.py::test_designed_track_a_labelled",
    "outcome": "passed",
    "detail": "0.00s"
   },
@@ -146,17 +146,32 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_chemistry.py::test_designed_track_a_labelled",
+   "name": "tests/test_chemistry.py::test_prior_ranges_and_determinism",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_atoms_as_walls_closes_a_one_bond_gap",
+   "outcome": "passed",
+   "detail": "0.02s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_bonded_atoms_mode_and_percolation_flag",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.927590651355011-centre0]",
+   "name": "tests/test_compartments.py::test_chi2_sf",
    "outcome": "passed",
-   "detail": "1.70s"
+   "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.4150185072200883-centre1]",
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.0-centre41]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.03253977359937787-centre38]",
    "outcome": "passed",
    "detail": "0.00s"
   },
@@ -166,147 +181,7 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.940122020423439-centre3]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.6013928483953153-centre4]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.4777264301172575-centre5]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.90926739285703-centre6]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.0066418971689672-centre7]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.22418580334633095-centre8]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.762735076743948-centre9]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.1219478687923115-centre10]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.208898324158355-centre11]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.321865117245137-centre12]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.9705075950563139-centre13]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.2031101263004587-centre14]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[4.6606843177567026-centre15]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.1904270545160798-centre16]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.758501342065287-centre17]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.0296972244945413-centre18]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.3841306099504678-centre19]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.801680564080844-centre20]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.947429066537408-centre21]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.5289713928117266-centre22]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.3509102084987563-centre23]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.491987928045793-centre24]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.309758556393758-centre25]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.579650979048285-centre26]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.830203364835209-centre27]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.554693288326078-centre28]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.364286203241914-centre29]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.23912098456951467-centre30]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.440893437394107-centre31]",
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.1308996938995747-centre42]",
    "outcome": "passed",
    "detail": "0.00s"
   },
@@ -316,12 +191,67 @@
    "detail": "0.00s"
   },
   {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.22418580334633095-centre8]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.23912098456951467-centre30]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
    "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.7721538509429268-centre33]",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.6905871603512113-centre34]",
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.7853981633974483-centre40]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.8593138792026999-centre39]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.947429066537408-centre21]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.9705075950563139-centre13]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.0066418971689672-centre7]",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.208898324158355-centre11]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.3509102084987563-centre23]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.4150185072200883-centre1]",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[1.6013928483953153-centre4]",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.0296972244945413-centre18]",
    "outcome": "passed",
    "detail": "0.00s"
   },
@@ -336,269 +266,139 @@
    "detail": "0.00s"
   },
   {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.321865117245137-centre12]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.364286203241914-centre29]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.3841306099504678-centre19]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.5289713928117266-centre22]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.6905871603512113-centre34]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[2.940122020423439-centre3]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.1219478687923115-centre10]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.1904270545160798-centre16]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.2031101263004587-centre14]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.440893437394107-centre31]",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.4777264301172575-centre5]",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.579650979048285-centre26]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.758501342065287-centre17]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.801680564080844-centre20]",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.90926739285703-centre6]",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[3.927590651355011-centre0]",
+   "outcome": "passed",
+   "detail": "0.12s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[4.6606843177567026-centre15]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.309758556393758-centre25]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.491987928045793-centre24]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.554693288326078-centre28]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
    "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.712542107257041-centre37]",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.03253977359937787-centre38]",
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.762735076743948-centre9]",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.8593138792026999-centre39]",
+   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[5.830203364835209-centre27]",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.7853981633974483-centre40]",
+   "name": "tests/test_compartments.py::test_composition_inside_vs_outside",
+   "outcome": "passed",
+   "detail": "0.02s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_detector_never_mutates_inputs",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.0-centre41]",
+   "name": "tests/test_compartments.py::test_detector_on_simulation_state_is_read_only",
    "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_closed_ring_is_one_compartment[0.1308996938995747-centre42]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_area_converges_with_grid",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.927590651355011-centre0]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.4150185072200883-centre1]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.033082884284244704-centre2]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.940122020423439-centre3]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.6013928483953153-centre4]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.4777264301172575-centre5]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.90926739285703-centre6]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.0066418971689672-centre7]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.22418580334633095-centre8]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.762735076743948-centre9]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.1219478687923115-centre10]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.208898324158355-centre11]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.321865117245137-centre12]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.9705075950563139-centre13]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.2031101263004587-centre14]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[4.6606843177567026-centre15]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.1904270545160798-centre16]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.758501342065287-centre17]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.0296972244945413-centre18]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.3841306099504678-centre19]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.801680564080844-centre20]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.947429066537408-centre21]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.5289713928117266-centre22]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.3509102084987563-centre23]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.491987928045793-centre24]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.309758556393758-centre25]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.579650979048285-centre26]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.830203364835209-centre27]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.554693288326078-centre28]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.364286203241914-centre29]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.23912098456951467-centre30]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.440893437394107-centre31]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.15831660840852302-centre32]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.7721538509429268-centre33]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.6905871603512113-centre34]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.1627394054439173-centre35]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.2331306217633324-centre36]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.712542107257041-centre37]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.03253977359937787-centre38]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.8593138792026999-centre39]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.7853981633974483-centre40]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.0-centre41]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.1308996938995747-centre42]",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_one_sigma_gap_at_spec_grid_mostly_leaks",
-   "outcome": "passed",
-   "detail": "0.11s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_open_chain_gives_zero",
-   "outcome": "passed",
-   "detail": "0.00s"
+   "detail": "0.05s"
   },
   {
    "name": "tests/test_compartments.py::test_diagonal_diamond[0.0]",
    "outcome": "passed",
-   "detail": "0.00s"
+   "detail": "0.01s"
   },
   {
    "name": "tests/test_compartments.py::test_diagonal_diamond[0.13]",
@@ -616,17 +416,7 @@
    "detail": "0.01s"
   },
   {
-   "name": "tests/test_compartments.py::test_nested_rings_give_two",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_ring_across_periodic_boundary",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_wrapping_chain_is_not_an_enclosure",
+   "name": "tests/test_compartments.py::test_grid_tiles_torus",
    "outcome": "passed",
    "detail": "0.00s"
   },
@@ -636,19 +426,259 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_composition_inside_vs_outside",
+   "name": "tests/test_compartments.py::test_nested_rings_give_two",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_chi2_sf",
+   "name": "tests/test_compartments.py::test_one_sigma_gap_at_spec_grid_mostly_leaks",
+   "outcome": "passed",
+   "detail": "0.14s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_open_chain_gives_zero",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_atoms_as_walls_closes_a_one_bond_gap",
+   "name": "tests/test_compartments.py::test_performance_n10k",
    "outcome": "passed",
-   "detail": "0.02s"
+   "detail": "0.14s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_across_periodic_boundary",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_area_converges_with_grid",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.0-centre41]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.03253977359937787-centre38]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.033082884284244704-centre2]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.1308996938995747-centre42]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.15831660840852302-centre32]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.22418580334633095-centre8]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.23912098456951467-centre30]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.7721538509429268-centre33]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.7853981633974483-centre40]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.8593138792026999-centre39]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.947429066537408-centre21]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[0.9705075950563139-centre13]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.0066418971689672-centre7]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.208898324158355-centre11]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.3509102084987563-centre23]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.4150185072200883-centre1]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[1.6013928483953153-centre4]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.0296972244945413-centre18]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.1627394054439173-centre35]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.2331306217633324-centre36]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.321865117245137-centre12]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.364286203241914-centre29]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.3841306099504678-centre19]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.5289713928117266-centre22]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.6905871603512113-centre34]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[2.940122020423439-centre3]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.1219478687923115-centre10]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.1904270545160798-centre16]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.2031101263004587-centre14]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.440893437394107-centre31]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.4777264301172575-centre5]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.579650979048285-centre26]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.758501342065287-centre17]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.801680564080844-centre20]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.90926739285703-centre6]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[3.927590651355011-centre0]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[4.6606843177567026-centre15]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.309758556393758-centre25]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.491987928045793-centre24]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.554693288326078-centre28]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.712542107257041-centre37]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.762735076743948-centre9]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_ring_with_one_bond_removed_leaks[5.830203364835209-centre27]",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_scanner_engine_run_with_snapshots",
+   "outcome": "passed",
+   "detail": "0.04s"
+  },
+  {
+   "name": "tests/test_compartments.py::test_tracking_birth_and_death",
+   "outcome": "passed",
+   "detail": "0.00s"
   },
   {
    "name": "tests/test_compartments.py::test_tracking_moved_ring_is_same_compartment",
@@ -661,119 +691,109 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_compartments.py::test_tracking_birth_and_death",
+   "name": "tests/test_compartments.py::test_wrapping_chain_is_not_an_enclosure",
    "outcome": "passed",
    "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_detector_never_mutates_inputs",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_detector_on_simulation_state_is_read_only",
-   "outcome": "passed",
-   "detail": "0.25s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_performance_n10k",
-   "outcome": "passed",
-   "detail": "0.10s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_grid_tiles_torus",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_bonded_atoms_mode_and_percolation_flag",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_compartments.py::test_scanner_engine_run_with_snapshots",
-   "outcome": "passed",
-   "detail": "0.04s"
   },
   {
    "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[1.0]",
    "outcome": "passed",
-   "detail": "40.64s"
+   "detail": "2.82s"
   },
   {
    "name": "tests/test_detailed_balance.py::test_bond_states_boltzmann[2.5]",
    "outcome": "passed",
-   "detail": "43.38s"
-  },
-  {
-   "name": "tests/test_determinism.py::test_same_seeds_bit_identical[lm]",
-   "outcome": "passed",
-   "detail": "0.72s"
-  },
-  {
-   "name": "tests/test_determinism.py::test_same_seeds_bit_identical[euler]",
-   "outcome": "passed",
-   "detail": "0.68s"
-  },
-  {
-   "name": "tests/test_determinism.py::test_different_seeds_differ[lm]",
-   "outcome": "passed",
-   "detail": "0.17s"
-  },
-  {
-   "name": "tests/test_determinism.py::test_different_seeds_differ[euler]",
-   "outcome": "passed",
-   "detail": "0.18s"
-  },
-  {
-   "name": "tests/test_determinism.py::test_integrators_differ",
-   "outcome": "passed",
-   "detail": "0.01s"
-  },
-  {
-   "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[lm]",
-   "outcome": "passed",
-   "detail": "0.59s"
-  },
-  {
-   "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[euler]",
-   "outcome": "passed",
-   "detail": "0.61s"
-  },
-  {
-   "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[lm]",
-   "outcome": "passed",
-   "detail": "0.45s"
+   "detail": "2.58s"
   },
   {
    "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[euler]",
    "outcome": "passed",
-   "detail": "0.39s"
-  },
-  {
-   "name": "tests/test_energy.py::test_forces_are_minus_gradient",
-   "outcome": "passed",
-   "detail": "0.27s"
-  },
-  {
-   "name": "tests/test_energy.py::test_per_atom_energies_sum_to_U",
-   "outcome": "passed",
    "detail": "0.08s"
   },
   {
-   "name": "tests/test_energy.py::test_pair_terms_c1_at_cutoffs",
+   "name": "tests/test_determinism.py::test_checkpoint_resume_bit_identical[lm]",
+   "outcome": "passed",
+   "detail": "0.09s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_different_seeds_differ[euler]",
+   "outcome": "passed",
+   "detail": "0.04s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_different_seeds_differ[lm]",
+   "outcome": "passed",
+   "detail": "0.05s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_integrators_differ",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_energy.py::test_forces_bounded_by_core",
+   "name": "tests/test_determinism.py::test_same_seeds_bit_identical[euler]",
    "outcome": "passed",
-   "detail": "0.87s"
+   "detail": "0.15s"
   },
   {
-   "name": "tests/test_excitation.py::test_nesting_law_off_and_px0_bit_identical_to_v023",
+   "name": "tests/test_determinism.py::test_same_seeds_bit_identical[lm]",
    "outcome": "passed",
-   "detail": "1.72s"
+   "detail": "0.18s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[euler]",
+   "outcome": "passed",
+   "detail": "0.24s"
+  },
+  {
+   "name": "tests/test_determinism.py::test_threads_and_chunking_invariant[lm]",
+   "outcome": "passed",
+   "detail": "0.27s"
+  },
+  {
+   "name": "tests/test_energy.py::test_forces_are_minus_gradient",
+   "outcome": "passed",
+   "detail": "0.04s"
+  },
+  {
+   "name": "tests/test_energy.py::test_forces_bounded_by_core",
+   "outcome": "passed",
+   "detail": "0.18s"
+  },
+  {
+   "name": "tests/test_energy.py::test_pair_terms_c1_at_cutoffs",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_energy.py::test_per_atom_energies_sum_to_U",
+   "outcome": "passed",
+   "detail": "0.01s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[0]",
+   "outcome": "passed",
+   "detail": "0.08s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[1]",
+   "outcome": "passed",
+   "detail": "0.09s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[2]",
+   "outcome": "passed",
+   "detail": "0.11s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[4]",
+   "outcome": "passed",
+   "detail": "0.15s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[8]",
+   "outcome": "passed",
+   "detail": "0.23s"
   },
   {
    "name": "tests/test_excitation.py::test_chem_groups_0_to_3_unchanged_and_estar_draw",
@@ -781,19 +801,39 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_excitation.py::test_spec_version_recorded_and_engine_export_carries_e_and_estar",
+   "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[clamp]",
    "outcome": "passed",
-   "detail": "1.41s"
+   "detail": "0.26s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[strong+8weak]",
+   "outcome": "passed",
+   "detail": "1.25s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[strong]",
+   "outcome": "passed",
+   "detail": "0.62s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_dead_universe_excited_fraction_flux_ledger",
+   "outcome": "passed",
+   "detail": "1.71s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_determinism_with_excitation",
+   "outcome": "passed",
+   "detail": "0.36s"
   },
   {
    "name": "tests/test_excitation.py::test_exact_detailed_balance_enumerated[1.0-plain]",
    "outcome": "passed",
-   "detail": "1.17s"
+   "detail": "0.18s"
   },
   {
    "name": "tests/test_excitation.py::test_exact_detailed_balance_enumerated[1.0-wrapped]",
    "outcome": "passed",
-   "detail": "0.10s"
+   "detail": "0.12s"
   },
   {
    "name": "tests/test_excitation.py::test_exact_detailed_balance_enumerated[2.5-plain]",
@@ -803,17 +843,32 @@
   {
    "name": "tests/test_excitation.py::test_exact_detailed_balance_enumerated[2.5-wrapped]",
    "outcome": "passed",
-   "detail": "0.10s"
+   "detail": "0.12s"
   },
   {
-   "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[sum_not_max]",
+   "name": "tests/test_excitation.py::test_flip_decay_rate_uncatalysed[False]",
    "outcome": "passed",
-   "detail": "0.10s"
+   "detail": "0.20s"
   },
   {
-   "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[drop_estar_dE]",
+   "name": "tests/test_excitation.py::test_flip_decay_rate_uncatalysed[True]",
    "outcome": "passed",
-   "detail": "0.10s"
+   "detail": "0.38s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_ledger_over_coupled_form_then_plain_break_cycles",
+   "outcome": "passed",
+   "detail": "0.36s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_neighbour_list_sorted_by_index_position_only",
+   "outcome": "passed",
+   "detail": "0.26s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_nesting_law_off_and_px0_bit_identical_to_v023",
+   "outcome": "passed",
+   "detail": "0.31s"
   },
   {
    "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[drop_estar_U]",
@@ -821,144 +876,89 @@
    "detail": "0.10s"
   },
   {
+   "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[drop_estar_dE]",
+   "outcome": "passed",
+   "detail": "0.11s"
+  },
+  {
    "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[naive_midpoint]",
+   "outcome": "passed",
+   "detail": "0.11s"
+  },
+  {
+   "name": "tests/test_excitation.py::test_reference_check_is_not_vacuous[sum_not_max]",
    "outcome": "passed",
    "detail": "0.10s"
   },
   {
-   "name": "tests/test_excitation.py::test_neighbour_list_sorted_by_index_position_only",
-   "outcome": "passed",
-   "detail": "1.00s"
-  },
-  {
    "name": "tests/test_excitation.py::test_sampled_oracle_kernel_matches_boltzmann",
    "outcome": "passed",
-   "detail": "100.57s"
+   "detail": "4.64s"
   },
   {
-   "name": "tests/test_excitation.py::test_dead_universe_excited_fraction_flux_ledger",
+   "name": "tests/test_excitation.py::test_spec_version_recorded_and_engine_export_carries_e_and_estar",
    "outcome": "passed",
-   "detail": "12.55s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_flip_decay_rate_uncatalysed[False]",
-   "outcome": "passed",
-   "detail": "1.93s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_flip_decay_rate_uncatalysed[True]",
-   "outcome": "passed",
-   "detail": "2.14s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[0]",
-   "outcome": "passed",
-   "detail": "0.52s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[1]",
-   "outcome": "passed",
-   "detail": "0.51s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[2]",
-   "outcome": "passed",
-   "detail": "0.53s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[4]",
-   "outcome": "passed",
-   "detail": "0.62s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_catalysed_loss_follows_max_not_sum[8]",
-   "outcome": "passed",
-   "detail": "0.79s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[strong]",
-   "outcome": "passed",
-   "detail": "3.62s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[strong+8weak]",
-   "outcome": "passed",
-   "detail": "5.14s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_coupled_rate_lowered_by_lambda_hat[clamp]",
-   "outcome": "passed",
-   "detail": "1.37s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_ledger_over_coupled_form_then_plain_break_cycles",
-   "outcome": "passed",
-   "detail": "2.28s"
-  },
-  {
-   "name": "tests/test_excitation.py::test_determinism_with_excitation",
-   "outcome": "passed",
-   "detail": "1.74s"
+   "detail": "0.11s"
   },
   {
    "name": "tests/test_invariants.py::test_ledger_closure_and_conservation_uniform_T",
    "outcome": "passed",
-   "detail": "1.94s"
+   "detail": "0.99s"
   },
   {
    "name": "tests/test_invariants.py::test_ledger_closure_with_hot_vent",
    "outcome": "passed",
-   "detail": "2.41s"
-  },
-  {
-   "name": "tests/test_invariants.py::test_valence_never_exceeded_and_bonds_sane",
-   "outcome": "passed",
-   "detail": "7.36s"
+   "detail": "0.82s"
   },
   {
    "name": "tests/test_invariants.py::test_no_bond_forms_beyond_r_react",
    "outcome": "passed",
-   "detail": "3.27s"
+   "detail": "0.09s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[2-False]",
+   "name": "tests/test_invariants.py::test_valence_never_exceeded_and_bonds_sane",
    "outcome": "passed",
-   "detail": "1.91s"
+   "detail": "1.81s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[2-True]",
+   "name": "tests/test_kinetic_lock.py::test_m10_formation_contrast_coupled_vs_ordinary",
    "outcome": "passed",
-   "detail": "2.91s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[7-False]",
-   "outcome": "passed",
-   "detail": "4.10s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[7-True]",
-   "outcome": "passed",
-   "detail": "4.62s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m1_nesting_track_A_moving_driven",
-   "outcome": "passed",
-   "detail": "2.43s"
+   "detail": "0.45s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m1_flags_recording_and_engine_refusal",
    "outcome": "passed",
-   "detail": "0.30s"
+   "detail": "0.26s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m3_v03_tables_frozen_and_chi_from_group_5",
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[2-False]",
    "outcome": "passed",
-   "detail": "0.03s"
+   "detail": "0.67s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[2-True]",
+   "outcome": "passed",
+   "detail": "0.42s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[7-False]",
+   "outcome": "passed",
+   "detail": "0.92s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03[7-True]",
+   "outcome": "passed",
+   "detail": "0.90s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m1_nesting_track_A_moving_driven",
+   "outcome": "passed",
+   "detail": "0.36s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m2_detailed_balance_locked_swap_exact[1.0-A]",
    "outcome": "passed",
-   "detail": "0.26s"
+   "detail": "0.14s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m2_detailed_balance_locked_swap_exact[1.0-F]",
@@ -976,12 +976,17 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[swap_broken_only]",
+   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[cap_mean]",
+   "outcome": "passed",
+   "detail": "0.15s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[lock_form_only]",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[lock_form_only]",
+   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[swap_broken_only]",
    "outcome": "passed",
    "detail": "0.00s"
   },
@@ -991,59 +996,24 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m2_reference_check_is_not_vacuous[cap_mean]",
-   "outcome": "passed",
-   "detail": "0.12s"
-  },
-  {
    "name": "tests/test_kinetic_lock.py::test_m2_sampled_real_sweep_locked_swap[A]",
    "outcome": "passed",
-   "detail": "2.54s"
+   "detail": "3.71s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m2_sampled_real_sweep_locked_swap[F]",
    "outcome": "passed",
-   "detail": "0.92s"
+   "detail": "0.38s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[A-plain]",
+   "name": "tests/test_kinetic_lock.py::test_m3_v03_tables_frozen_and_chi_from_group_5",
    "outcome": "passed",
-   "detail": "0.20s"
+   "detail": "0.04s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[A-wrapped]",
+   "name": "tests/test_kinetic_lock.py::test_m4_ledger_form_coupled_break_flip_cycle",
    "outcome": "passed",
-   "detail": "0.21s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[F-plain]",
-   "outcome": "passed",
-   "detail": "0.21s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[F-wrapped]",
-   "outcome": "passed",
-   "detail": "0.21s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m7_sampled_boltzmann_coupled_channel_and_locks[A]",
-   "outcome": "passed",
-   "detail": "5.14s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m7_sampled_boltzmann_coupled_channel_and_locks[F]",
-   "outcome": "passed",
-   "detail": "5.24s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m5_barrier_symmetry_random_configurations[A]",
-   "outcome": "passed",
-   "detail": "0.36s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m5_barrier_symmetry_random_configurations[F]",
-   "outcome": "passed",
-   "detail": "0.36s"
+   "detail": "0.60s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m5_adr_barrier_numbers_at_section9_constants",
@@ -1051,59 +1021,114 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m4_ledger_form_coupled_break_flip_cycle",
+   "name": "tests/test_kinetic_lock.py::test_m5_barrier_symmetry_random_configurations[A]",
    "outcome": "passed",
-   "detail": "3.99s"
+   "detail": "0.37s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m5_barrier_symmetry_random_configurations[F]",
+   "outcome": "passed",
+   "detail": "0.41s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[A-plain]",
+   "outcome": "passed",
+   "detail": "0.23s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[A-wrapped]",
+   "outcome": "passed",
+   "detail": "0.25s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[F-plain]",
+   "outcome": "passed",
+   "detail": "0.25s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m6_arm_F_cap_keeps_exact_detailed_balance[F-wrapped]",
+   "outcome": "passed",
+   "detail": "0.25s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m7_sampled_boltzmann_coupled_channel_and_locks[A]",
+   "outcome": "passed",
+   "detail": "1.89s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m7_sampled_boltzmann_coupled_channel_and_locks[F]",
+   "outcome": "passed",
+   "detail": "1.95s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m8_locked_bond_break_rate_matches_barrier[bare]",
    "outcome": "passed",
-   "detail": "0.51s"
+   "detail": "0.15s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m8_locked_bond_break_rate_matches_barrier[crowd-A]",
    "outcome": "passed",
-   "detail": "0.27s"
+   "detail": "0.08s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m8_locked_bond_break_rate_matches_barrier[crowd-F]",
    "outcome": "passed",
-   "detail": "0.28s"
-  },
-  {
-   "name": "tests/test_kinetic_lock.py::test_m8_swap_rate_includes_max_lock[True]",
-   "outcome": "passed",
-   "detail": "0.67s"
+   "detail": "0.09s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m8_swap_rate_includes_max_lock[False]",
    "outcome": "passed",
-   "detail": "0.19s"
+   "detail": "0.06s"
+  },
+  {
+   "name": "tests/test_kinetic_lock.py::test_m8_swap_rate_includes_max_lock[True]",
+   "outcome": "passed",
+   "detail": "0.23s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m9_estar_below_B_control_decays_at_coupled_rate[3.0]",
    "outcome": "passed",
-   "detail": "2.94s"
+   "detail": "1.25s"
   },
   {
    "name": "tests/test_kinetic_lock.py::test_m9_estar_below_B_control_decays_at_coupled_rate[5.0]",
    "outcome": "passed",
-   "detail": "3.59s"
+   "detail": "1.39s"
   },
   {
-   "name": "tests/test_kinetic_lock.py::test_m10_formation_contrast_coupled_vs_ordinary",
+   "name": "tests/test_light.py::test_dilute_gas_stationary_excited_fraction",
    "outcome": "passed",
-   "detail": "1.83s"
+   "detail": "4.96s"
   },
   {
-   "name": "tests/test_light.py::test_nesting_light_off_bit_identical_to_v04[2]",
+   "name": "tests/test_light.py::test_entropy_production_nonnegative_with_light[vents0]",
    "outcome": "passed",
-   "detail": "0.75s"
+   "detail": "0.45s"
   },
   {
-   "name": "tests/test_light.py::test_nesting_light_off_bit_identical_to_v04[7]",
+   "name": "tests/test_light.py::test_entropy_production_nonnegative_with_light[vents1]",
    "outcome": "passed",
-   "detail": "0.68s"
+   "detail": "0.43s"
+  },
+  {
+   "name": "tests/test_light.py::test_ledger_closed_cycle_flip_coupled_form_plain_break_motion",
+   "outcome": "passed",
+   "detail": "0.02s"
+  },
+  {
+   "name": "tests/test_light.py::test_ledger_closes_in_driven_light_runs[vents0]",
+   "outcome": "passed",
+   "detail": "0.25s"
+  },
+  {
+   "name": "tests/test_light.py::test_ledger_closes_in_driven_light_runs[vents1]",
+   "outcome": "passed",
+   "detail": "0.26s"
+  },
+  {
+   "name": "tests/test_light.py::test_light_at_T0_without_vents_is_light_off_trajectory",
+   "outcome": "passed",
+   "detail": "0.31s"
   },
   {
    "name": "tests/test_light.py::test_light_needs_excitation_and_flag_semantics",
@@ -1111,59 +1136,29 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_light.py::test_spec_label_run_outputs_and_export",
+   "name": "tests/test_light.py::test_nesting_light_off_bit_identical_to_v04[2]",
    "outcome": "passed",
-   "detail": "3.89s"
+   "detail": "0.38s"
   },
   {
-   "name": "tests/test_light.py::test_light_at_T0_without_vents_is_light_off_trajectory",
+   "name": "tests/test_light.py::test_nesting_light_off_bit_identical_to_v04[7]",
    "outcome": "passed",
-   "detail": "2.34s"
+   "detail": "0.16s"
   },
   {
    "name": "tests/test_light.py::test_sampled_kernel_with_light_matches_boltzmann",
    "outcome": "passed",
-   "detail": "52.51s"
+   "detail": "2.68s"
+  },
+  {
+   "name": "tests/test_light.py::test_spec_label_run_outputs_and_export",
+   "outcome": "passed",
+   "detail": "0.28s"
   },
   {
    "name": "tests/test_light.py::test_uniform_T_equals_T_L_excited_fraction_and_zero_flux",
    "outcome": "passed",
-   "detail": "12.25s"
-  },
-  {
-   "name": "tests/test_light.py::test_dilute_gas_stationary_excited_fraction",
-   "outcome": "passed",
-   "detail": "14.94s"
-  },
-  {
-   "name": "tests/test_light.py::test_ledger_closed_cycle_flip_coupled_form_plain_break_motion",
-   "outcome": "passed",
-   "detail": "0.42s"
-  },
-  {
-   "name": "tests/test_light.py::test_ledger_closes_in_driven_light_runs[vents0]",
-   "outcome": "passed",
-   "detail": "1.11s"
-  },
-  {
-   "name": "tests/test_light.py::test_ledger_closes_in_driven_light_runs[vents1]",
-   "outcome": "passed",
-   "detail": "1.11s"
-  },
-  {
-   "name": "tests/test_light.py::test_entropy_production_nonnegative_with_light[vents0]",
-   "outcome": "passed",
-   "detail": "2.48s"
-  },
-  {
-   "name": "tests/test_light.py::test_entropy_production_nonnegative_with_light[vents1]",
-   "outcome": "passed",
-   "detail": "2.55s"
-  },
-  {
-   "name": "tests/test_motion.py::test_lm_step_uses_noise_counters_n_and_n_plus_1",
-   "outcome": "passed",
-   "detail": "0.30s"
+   "detail": "2.15s"
   },
   {
    "name": "tests/test_motion.py::test_euler_step_uses_noise_counter_n_only",
@@ -1171,34 +1166,29 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_motion.py::test_free_particle_step_statistics[lm-0.5-0.5]",
-   "outcome": "passed",
-   "detail": "0.14s"
-  },
-  {
    "name": "tests/test_motion.py::test_free_particle_step_statistics[euler-1.0-0.0]",
    "outcome": "passed",
-   "detail": "0.13s"
+   "detail": "0.09s"
+  },
+  {
+   "name": "tests/test_motion.py::test_free_particle_step_statistics[lm-0.5-0.5]",
+   "outcome": "passed",
+   "detail": "0.10s"
+  },
+  {
+   "name": "tests/test_motion.py::test_lm_step_uses_noise_counters_n_and_n_plus_1",
+   "outcome": "passed",
+   "detail": "0.03s"
   },
   {
    "name": "tests/test_observe.py::test_observe_does_not_mutate_state",
    "outcome": "passed",
-   "detail": "1.61s"
+   "detail": "0.25s"
   },
   {
    "name": "tests/test_observe.py::test_wl_hash_isomorphism",
    "outcome": "passed",
    "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_reach.py::test_torus_delta_and_nearest_centre",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
-   "name": "tests/test_reach.py::test_local_count_matches_brute_force_on_torus",
-   "outcome": "passed",
-   "detail": "0.78s"
   },
   {
    "name": "tests/test_reach.py::test_atom_observables",
@@ -1211,14 +1201,24 @@
    "detail": "0.00s"
   },
   {
+   "name": "tests/test_reach.py::test_local_count_matches_brute_force_on_torus",
+   "outcome": "passed",
+   "detail": "0.04s"
+  },
+  {
    "name": "tests/test_reach.py::test_standardise_removes_pure_density_confound",
    "outcome": "passed",
    "detail": "0.01s"
   },
   {
-   "name": "tests/test_reaction_rate.py::test_p_att_derived_from_k_att",
+   "name": "tests/test_reach.py::test_torus_delta_and_nearest_centre",
    "outcome": "passed",
    "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_reaction_rate.py::test_break_rate_per_tau_is_dt_invariant",
+   "outcome": "passed",
+   "detail": "11.76s"
   },
   {
    "name": "tests/test_reaction_rate.py::test_p_att_above_limit_is_an_error",
@@ -1226,29 +1226,19 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_reaction_rate.py::test_break_rate_per_tau_is_dt_invariant",
-   "outcome": "passed",
-   "detail": "37.34s"
-  },
-  {
-   "name": "tests/test_rings.py::test_synthetic_ring_detected_tracked_and_broken",
-   "outcome": "passed",
-   "detail": "0.52s"
-  },
-  {
-   "name": "tests/test_rings.py::test_short_rings_ignored_and_min_len",
+   "name": "tests/test_reaction_rate.py::test_p_att_derived_from_k_att",
    "outcome": "passed",
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_rings.py::test_wrapping_chain_gives_no_ring",
+   "name": "tests/test_rings.py::test_barrier_overrides_base_bit_identical_and_recorded",
    "outcome": "passed",
-   "detail": "0.00s"
+   "detail": "0.26s"
   },
   {
    "name": "tests/test_rings.py::test_mcb_weight_matches_bruteforce",
    "outcome": "passed",
-   "detail": "0.33s"
+   "detail": "0.06s"
   },
   {
    "name": "tests/test_rings.py::test_ring_inside_polycyclic_block",
@@ -1256,24 +1246,39 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_rings.py::test_tracker_on_simulation_state_is_read_only_and_fast",
+   "name": "tests/test_rings.py::test_scaling_applies_to_tables_and_is_recorded",
    "outcome": "passed",
-   "detail": "1.91s"
+   "detail": "0.09s"
   },
   {
    "name": "tests/test_rings.py::test_scaling_one_is_v023_bit_identical",
    "outcome": "passed",
-   "detail": "0.45s"
+   "detail": "0.11s"
   },
   {
-   "name": "tests/test_rings.py::test_scaling_applies_to_tables_and_is_recorded",
+   "name": "tests/test_rings.py::test_short_rings_ignored_and_min_len",
    "outcome": "passed",
-   "detail": "0.13s"
+   "detail": "0.00s"
   },
   {
-   "name": "tests/test_rings.py::test_barrier_overrides_base_bit_identical_and_recorded",
+   "name": "tests/test_rings.py::test_synthetic_ring_detected_tracked_and_broken",
    "outcome": "passed",
-   "detail": "0.97s"
+   "detail": "0.05s"
+  },
+  {
+   "name": "tests/test_rings.py::test_tracker_on_simulation_state_is_read_only_and_fast",
+   "outcome": "passed",
+   "detail": "1.62s"
+  },
+  {
+   "name": "tests/test_rings.py::test_wrapping_chain_gives_no_ring",
+   "outcome": "passed",
+   "detail": "0.00s"
+  },
+  {
+   "name": "tests/test_rng.py::test_key_scheme_v02",
+   "outcome": "passed",
+   "detail": "0.00s"
   },
   {
    "name": "tests/test_rng.py::test_philox_known_answers",
@@ -1286,29 +1291,19 @@
    "detail": "0.00s"
   },
   {
-   "name": "tests/test_rng.py::test_key_scheme_v02",
-   "outcome": "passed",
-   "detail": "0.00s"
-  },
-  {
    "name": "tests/test_rng.py::test_uniforms_and_picks",
    "outcome": "passed",
-   "detail": "0.13s"
+   "detail": "0.07s"
   },
   {
    "name": "tests/test_run_cli.py::test_run_writes_contract",
    "outcome": "passed",
-   "detail": "0.55s"
+   "detail": "0.12s"
   },
   {
    "name": "tests/test_run_cli.py::test_run_writes_engine_format_snapshots",
    "outcome": "passed",
-   "detail": "0.15s"
-  },
-  {
-   "name": "tests/test_swap_catalysis.py::test_catalysis_symmetric",
-   "outcome": "passed",
-   "detail": "0.22s"
+   "detail": "0.10s"
   },
   {
    "name": "tests/test_swap_catalysis.py::test_catalysis_changes_rates_not_equilibria",
@@ -1316,9 +1311,14 @@
    "detail": "0.00s"
   },
   {
+   "name": "tests/test_swap_catalysis.py::test_catalysis_symmetric",
+   "outcome": "passed",
+   "detail": "0.07s"
+  },
+  {
    "name": "tests/test_swap_catalysis.py::test_swap_reversible",
    "outcome": "passed",
-   "detail": "0.94s"
+   "detail": "0.18s"
   }
  ]
 }

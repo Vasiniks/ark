@@ -645,3 +645,11 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - All raw runs (about 277,000 files, 22 GB) are packed into 22 archives in runs/_packed/ (8.6 GB with the starter pack). Every file matched its original by SHA-256 before the loose copy was removed; checksums are in lab/raw-packs.json. They are not in git and exist only on the Mac until copied.
 - Removed as rebuildable: engine/target, oracle/.venv, caches. Dashboard stopped.
 - Nothing has been run on the PC yet.
+
+## 2026-12-25 12:41 — the PC runs ARK; exp-023 preregistered
+- Engine built natively on Windows with Rust 1.98.1. It finds the RTX 5070 through Vulkan. No kernel or host code changed; three runner scripts lost their Mac-only parts.
+- Engine tests 29/29 GPU and 3/3 unit, both `validate` states, bit-for-bit repeats with all v0.6 laws and zero ledger error at 10⁴, 10⁵ and 10⁶ atoms.
+- Oracle: 14 of 263 tests failed, all of them hashes recorded on the Mac. Shown to be last-bit rounding (docs/research/2026-12-25-pc-port.md). PC hashes computed from the old commits and recorded beside the Mac's. Now 263/263.
+- Speed: 1.9, 3.0 and 4.9 times the Mac at 10⁴, 10⁵ and 10⁶ atoms. Two 10⁴ worlds at a time is best here; four was best on the Mac.
+- The starter pack is not on the PC, so exp-023 rebuilds the worlds from the start lattice and compares them with the Mac's saved numbers. Ember: agree with changes; its one required change was a misreading (docs/reviews/2026-12-25-exp-023.md).
+- exp-023 starts after this commit: 39 runs, about 1 h 45 min.

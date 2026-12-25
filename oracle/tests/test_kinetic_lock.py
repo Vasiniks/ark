@@ -40,7 +40,7 @@ from ark_oracle.rng import Purpose, derive_key, philox_py
 from ark_oracle.simulation import Simulation
 from ark_oracle.simulation import advance as _advance_kernel
 from ark_oracle.world import is_bonded
-from conftest import full_state, small_sim
+from conftest import full_state, here, small_sim
 from test_excitation import _kernel_x, _nb, _Ref, _set_state, _T
 
 def _lsim(N=None, chem=None, L=None, run_seed=1, vents=(), positions=None, density=0.4, law_x=False, arm="A",
@@ -111,7 +111,7 @@ def test_m1_nesting_G1_zero_arm_A_bit_identical_to_v03(law_x, seed):
     forces, per-atom energies, every ledger accumulator, event counters, e) bit for bit, with the §6.7
     channel off and on. Non-vacuous: seed 7 has a drawn lock ΔG = 8.6 and G1 = 9 changes its trajectory;
     arm F at G1 = 0 also changes it (Λ > κ0 occurs: arm F does not nest, ADR-0023 §6.9)."""
-    want = V03_FULL[(law_x, seed)]
+    want = here(V03_FULL[(law_x, seed)])
     off = Simulation(_m1_cfg(law_x, seed))
     assert not off.law_lock and not off.dG.any() and off.P[P_ARMF] == 0.0
     off.advance(2000)
@@ -237,7 +237,7 @@ def test_m3_v03_tables_frozen_and_chi_from_group_5():
         iu = np.triu_indices(c.K)
         n_pairs += len(iu[0])
         n_locked += int(np.count_nonzero(dG[iu] >= 6.0))
-    assert m.hexdigest() == V03_CHEM
+    assert m.hexdigest() == here(V03_CHEM)
     frac = n_locked / n_pairs
     print(f"locked fraction {frac:.4f} over {n_pairs} drawn type pairs (ADR: 0.101)")
     assert abs(frac - 0.101) < 0.02

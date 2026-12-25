@@ -30,7 +30,7 @@ Status (2026-12-19):
 ```sh
 cd engine
 cargo build --release -j 4
-cargo test --release -- --test-threads=2       # needs a GPU adapter (see note)
+cargo test --release -- --test-threads=2       # needs a GPU adapter (see note); about 2.5 min on the RTX 5070
 ./target/release/ark-engine info                # adapter, limits, tuning
 ./target/release/ark-engine validate --state testdata/n4000
 ./target/release/ark-engine run --state testdata/n4000 --steps 20000 --n-obs 100
@@ -458,12 +458,28 @@ Per-kernel time with reactions (`ark-engine profile`, wg 128):
   atoms need about 1.7 GB.
 - Above 65535·wg atoms, dispatches are split 2-D; this path is tested.
 
+## Benchmark (RTX 5070, Vulkan, Windows, 2026-12-25)
+
+Same command. States equilibrated on the GPU: 30,000 steps (8000 at 10⁶). Workgroup 128, steps/s:
+
+| N | before the later laws | all v0.6 laws | against the M2 Pro (first column) |
+|---|---|---|---|
+| 10⁴ | 6 956 | 4 883 | 1.9× |
+| 10⁵ | 4 661 | 3 528 | 3.0× |
+| 10⁶ | 1 065 | 834 | 4.9× |
+
+- Workgroup 128 is best or level with the best. Steps per submit (25–500) and the reorder interval (50–1000) change
+  speed by at most 3%, so the defaults stay.
+- **Run two 10⁴ worlds at a time.** Total steps/s with all laws: one 4 872, two 8 690, four 6 592, eight 4 986.
+- 10⁶ atoms run without losing the device at 250 steps per submit.
+- Evidence: `docs/research/2026-12-25-pc-port.md`.
+
 ## Known limitations and caveats
 
 - **Metal fast math.** wgpu-hal compiles MSL with Metal's default fast-math (FMA
   contraction, approximate log/sin/cos), and wgpu exposes no switch for it.
   - Runs are bit-reproducible on the same device and driver.
-  - They are *not* bit-identical across devices: the RTX 5070 under Vulkan will give
+  - They are *not* bit-identical across devices: the RTX 5070 under Vulkan gives
     different bits.
   - A future bit-exact "oracle f32 mode" (§10.4, M4) cannot reproduce the GPU's
     instruction-level rounding unless the engine gets precise-math compilation. See the
@@ -478,5 +494,4 @@ Per-kernel time with reactions (`ark-engine profile`, wg 128):
 - **int64 ledger horizon.** Handled by re-basing (§10.6): every 10⁴ steps the host moves
   the GPU's int64 accumulators into i128 totals and zeroes them. A read fails loudly if
   any slot ever reaches 2⁶².
-- Tuning for the RTX 5070 / Vulkan is an untested placeholder in `gpu.rs`.
 - At most 8 types (§3.5), 16 vents and 4 bath classes (cold plus 3 vent temperatures).

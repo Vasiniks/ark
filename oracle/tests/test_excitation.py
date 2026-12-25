@@ -36,7 +36,7 @@ from ark_oracle.reactions import (T_BREAK, T_FORM, T_SWAP, acceptance, catalysis
 from ark_oracle.rng import Purpose, derive_key, philox_py
 from ark_oracle.simulation import Simulation
 from ark_oracle.temperature import temp_and_class
-from conftest import full_state, small_sim
+from conftest import full_state, here, small_sim
 
 
 def _xsim(N=None, chem=None, L=None, run_seed=1, vents=(), positions=None, density=0.4, **phys):
@@ -99,14 +99,14 @@ def test_nesting_law_off_and_px0_bit_identical_to_v023():
     assert not a.law_x and a.p_x == 0.0
     a.advance(2000)
     assert a.chem.K >= 3 and a.Q[1] != 0.0                       # multi-type and driven
-    assert _hash(a.pos, a.bonds) == V023_POS_BONDS
-    assert _full_hash(a) == V023_FULL                            # no new state keys with the law off
+    assert _hash(a.pos, a.bonds) == here(V023_POS_BONDS)
+    assert _full_hash(a) == here(V023_FULL)                            # no new state keys with the law off
     cfg = RunConfig(N=DRIVEN["N"], run_seed=DRIVEN["run_seed"], chemistry=DRIVEN["chem"], vents=DRIVEN["vents"],
                     law_excitation=True, physics_overrides={"p_x": 0.0})
     b = Simulation(cfg)
     assert b.law_x and b.p_x == 0.0
     b.advance(2000)
-    assert _hash(b.pos, b.bonds) == V023_POS_BONDS
+    assert _hash(b.pos, b.bonds) == here(V023_POS_BONDS)
     assert not b.e.any() and b.xtotals.sum() == 0
 
 
@@ -125,7 +125,7 @@ def test_chem_groups_0_to_3_unchanged_and_estar_draw():
             u = ((w[0] >> 5) * 67108864.0 + (w[1] >> 6)) / 9007199254740992.0
             assert es[t] == 3.0 + 4.0 * u
         assert np.all((es >= 3.0) & (es < 7.0))
-    assert m.hexdigest() == V023_CHEM
+    assert m.hexdigest() == here(V023_CHEM)
     with pytest.raises(ValueError):                              # Track A must give E*
         Chemistry.designed([1], eps=[[0.0]], B=[[0.0]]).excitation_energies()
     assert list(Chemistry.designed([1], eps=[[0.0]], B=[[0.0]], Estar=[2.5]).excitation_energies()) == [2.5]

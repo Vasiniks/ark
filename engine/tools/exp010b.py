@@ -59,7 +59,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ENGINE = HERE.parent
 REPO = ENGINE.parent
 RUNS = REPO / "runs"
-BIN = ENGINE / "target" / "release" / "ark-engine"
+BIN = ENGINE / "target" / "release" / ("ark-engine.exe" if sys.platform == "win32" else "ark-engine")
 EXP_DIR = REPO / "lab" / "experiments" / "exp-010b-drive-reach-direct"
 EXP003_RESULT = REPO / "lab" / "experiments" / "exp-003-chemistry-map-pilot" / "result.json"
 LOG_ROOT = ENGINE / "runs" / "exp010b-logs"

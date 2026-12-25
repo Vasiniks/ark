@@ -80,7 +80,7 @@ TITLE = "Random-chemistry map, pilot (Track B)"
 EXP_DIR = REPO / "lab" / "experiments" / "exp-003-chemistry-map-pilot"
 SAMPLES = REPO / "lab" / "samples"
 RUNS = REPO / "runs"
-BIN = ENGINE / "target" / "release" / "ark-engine"
+BIN = ENGINE / "target" / "release" / ("ark-engine.exe" if sys.platform == "win32" else "ark-engine")
 WORK = ENGINE / "runs"
 SPEC_VERSION = "v0.2.3"
 

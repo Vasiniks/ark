@@ -89,7 +89,7 @@ def cmd_build(chems, s):
 def launch(state, out, run_id, steps, snap=SNAP):
     out.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(out / run_id, ignore_errors=True)
-    cmd = ["caffeinate", "-i", str(P.BIN), "run", "--state", str(state), "--steps", str(steps), "--n-obs", str(OBS),
+    cmd = [*P.AWAKE, str(P.BIN), "run", "--state", str(state), "--steps", str(steps), "--n-obs", str(OBS),
            "--run-id", run_id, "--experiment", "exp-022", "--out", str(out), "--snapshot-every", str(snap)]
     logs = RUNS / "exp-022-logs"
     logs.mkdir(exist_ok=True)

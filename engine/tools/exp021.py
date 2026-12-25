@@ -21,7 +21,8 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(REPO / "oracle"), str(REPO / "lab/experiments/exp-019-free-partners")]
-RUNS, BIN = REPO / "runs", REPO / "engine/target/release/ark-engine"
+RUNS, BIN = REPO / "runs", REPO / "engine/target/release" / ("ark-engine.exe" if sys.platform == "win32" else "ark-engine")
+AWAKE = ["caffeinate", "-i"] if sys.platform == "darwin" else []             # keeps a Mac from sleeping
 EXP_DIR, STARTS, SMOKE = REPO / "lab/experiments/exp-021-longer", RUNS / "exp-021-starts", RUNS / "exp-021-smoke"
 SOURCE = {(1007, 1): "exp-015-c1007-F9", (1007, 2): "exp-015-c1007-F9s2",
           (1095, 1): "exp-019-c1095-F9", (1095, 2): "exp-019-c1095-F9s2"}
@@ -71,7 +72,7 @@ def cmd_build():
 
 # --------------------------------------------------------------------------------------------------------------- runs
 def cmd_for(state, out, run_id, steps):
-    return ["caffeinate", "-i", str(BIN), "run", "--state", str(state), "--steps", str(steps), "--n-obs", str(OBS),
+    return [*AWAKE, str(BIN), "run", "--state", str(state), "--steps", str(steps), "--n-obs", str(OBS),
             "--run-id", run_id, "--experiment", "exp-021", "--out", str(out), "--snapshot-every", str(SNAP)]
 
 

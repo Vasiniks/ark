@@ -22,7 +22,7 @@ from ark_oracle.chemistry import Chemistry
 from ark_oracle.config import RunConfig
 from ark_oracle.energy import forces_energies, u_b, u_nb
 from ark_oracle.simulation import Simulation
-from conftest import full_state, small_sim
+from conftest import full_state, here, small_sim
 
 
 def _hash(sim):
@@ -61,7 +61,7 @@ def test_flag_off_bit_identical_to_v023(case):
     sim = small_sim(**kw)
     assert not sim.bn
     sim.advance(1000)
-    assert _hash(sim) == h
+    assert _hash(sim) == here(h)
 
 
 def test_v023_chemistry_draws_unchanged():
@@ -71,7 +71,7 @@ def test_v023_chemistry_draws_unchanged():
         c = Chemistry.from_seed(seed)
         for a in (np.int64(c.K), c.valence.astype(np.int64), c.fractions, c.eps, c.B, c.lam, c.counts(2000)):
             m.update(np.ascontiguousarray(a).tobytes())
-    assert m.hexdigest() == "2fa95b20c88c9ee5bcab6f8cdbda910922039edb2115ee2ebe2aac28cc32972d"
+    assert m.hexdigest() == here("2fa95b20c88c9ee5bcab6f8cdbda910922039edb2115ee2ebe2aac28cc32972d")
 
 
 def test_bend_draws_prior_and_separate_stream():

@@ -11,7 +11,7 @@ import pytest
 from ark_oracle.config import RunConfig
 from ark_oracle.rings import _mcb_block, find_rings, track_rings
 from ark_oracle.simulation import Simulation
-from conftest import full_state, small_sim
+from conftest import full_state, here, small_sim
 
 
 def _bonds_from_edges(N, edges):
@@ -181,7 +181,7 @@ def test_scaling_one_is_v023_bit_identical():
     cfg = RunConfig(N=500, run_seed=7, chemistry={"seed": 2}, scale_B=1.0, scale_eps=1.0)
     sim = Simulation(cfg)
     sim.advance(1000)
-    assert _hash(sim) == "9d2875a8cdbb06240481de24789971044953830e601b9b6934db3aac999f04ca"
+    assert _hash(sim) == here("9d2875a8cdbb06240481de24789971044953830e601b9b6934db3aac999f04ca")
 
 
 def test_scaling_applies_to_tables_and_is_recorded(tmp_path):
@@ -210,10 +210,10 @@ def test_barrier_overrides_base_bit_identical_and_recorded(tmp_path):
     from ark_oracle.run import execute
     sim = Simulation(RunConfig(N=500, run_seed=7, chemistry={"seed": 2}, physics_overrides={"G0": 4.0, "G0s": 3.0}))
     sim.advance(1000)
-    assert _hash(sim) == "9d2875a8cdbb06240481de24789971044953830e601b9b6934db3aac999f04ca"
+    assert _hash(sim) == here("9d2875a8cdbb06240481de24789971044953830e601b9b6934db3aac999f04ca")
     sim = Simulation(RunConfig(N=500, run_seed=7, chemistry={"seed": 2}, physics_overrides={"G0": 7.0, "G0s": 6.0}))
     sim.advance(1000)
-    assert _hash(sim) != "9d2875a8cdbb06240481de24789971044953830e601b9b6934db3aac999f04ca"
+    assert _hash(sim) != here("9d2875a8cdbb06240481de24789971044953830e601b9b6934db3aac999f04ca")
     cfg = RunConfig(run_id="g7", N=300, steps=100, n_obs=100, n_check=100, chemistry={"seed": 1003}, scale_B=2.0,
                     physics_overrides={"G0": 7.0, "G0s": 6.0})
     j = json.loads((execute(cfg, tmp_path, quiet=True) / "config.json").read_text())
