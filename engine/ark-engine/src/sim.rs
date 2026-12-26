@@ -29,7 +29,9 @@ pub const Q_S: usize = 5;
 pub const Q_U: usize = 6;
 pub const Q_BAD: usize = 7;
 const MAXK: usize = 8;
-const MAX_VENTS: usize = 16;
+/// Vents that fit in the fixed part of the tables; more go after TABLE_LEN and are found through a grid (§7.1).
+const FIXED_VENTS: usize = 16;
+const MAX_VENTS: usize = 4096;
 const TABLE_LEN: usize = 800;
 const OFF_LAM: usize = 208;
 const OFF_VAL: usize = 720;
@@ -141,6 +143,13 @@ pub struct Params {
     pub kappa0: f32,
     /// Philox keys for XORDER, XPROPOSE, XKIND, XPICK, XACCEPT (§10.1, purposes 11..15).
     pub xkeys: [u32; 10],
+    // ---- §7.1 vents: offsets in `tables`, and the lookup grid (vg_n = 0: loop over all vents)
+    pub v_base: u32,
+    pub vc_base: u32,
+    pub vg_n: u32,
+    pub vg_cap: u32,
+    pub vg_base: u32,
+    pub vg_pad: u32,
 }
 
 /// Snapshot of the ledger (§8, fixed point, quantum 2^-32). The GPU keeps int64
@@ -366,6 +375,9 @@ pub struct SimOptions {
     /// Switch the ADR-0024 light law on although the export does not (CLI --law-light; needs the
     /// excitation law). An export with law_light is always on.
     pub law_light: bool,
+    /// Find the vents near a point through a grid (true) or loop over all of them (false). None: grid above 16
+    /// vents. Same bits either way; tests compare the two.
+    pub vent_grid: Option<bool>,
 }
 
 impl Default for SimOptions {
@@ -382,8 +394,46 @@ impl Default for SimOptions {
             law_kinetic_lock: false,
             kinetic_lock_arm: None,
             law_light: false,
+            vent_grid: None,
         }
     }
+}
+
+/// §7.1 lookup grid: for every cell (side ≥ 4 σ) the vents whose disc of radius 1.2 R (where s(q) > 0) can reach a
+/// point in it, ascending. Returns (cells per axis, entries per cell, entries; -1 = none). The 0.05 σ margin covers
+/// f32 rounding of the cell index and of the distance.
+fn vent_grid(vents: &[[f64; 4]], l: f64) -> (u32, u32, Vec<f32>) {
+    let n = ((l / 4.0).floor() as usize).clamp(1, 512);
+    let side = l / n as f64;
+    let mut cells: Vec<Vec<usize>> = vec![Vec::new(); n * n];
+    for (v, c) in vents.iter().enumerate() {
+        for gy in 0..n {
+            // distance along one axis from the vent centre to the nearest point of a cell, minimum image
+            let gap = |g: usize, x: f64| {
+                let d = (g as f64 + 0.5) * side - x;
+                ((d - l * (d / l).round()).abs() - 0.5 * side).max(0.0)
+            };
+            let dy = gap(gy, c[1]);
+            let reach = 1.2 * c[2] + 0.05;
+            if dy > reach {
+                continue;
+            }
+            for gx in 0..n {
+                let dx = gap(gx, c[0]);
+                if dx * dx + dy * dy <= reach * reach {
+                    cells[gy * n + gx].push(v);
+                }
+            }
+        }
+    }
+    let cap = cells.iter().map(|c| c.len()).max().unwrap_or(0).max(1);
+    let mut flat = vec![-1f32; n * n * cap];
+    for (i, c) in cells.iter().enumerate() {
+        for (k, &v) in c.iter().enumerate() {
+            flat[i * cap + k] = v as f32;
+        }
+    }
+    (n as u32, cap as u32, flat)
 }
 
 struct Pipes {
@@ -558,6 +608,10 @@ impl GpuSim {
         if m.vents.len() > MAX_VENTS {
             bail!("more than {MAX_VENTS} vents");
         }
+        let many_vents = m.vents.len() > FIXED_VENTS;
+        if many_vents && opts.hist.is_some() {
+            bail!("the event histogram keeps one table per vent and supports at most {FIXED_VENTS} vents");
+        }
         let integrator = match m.integrator.as_str() {
             "lm" => 1,
             "euler" => 0,
@@ -672,6 +726,12 @@ impl GpuSim {
         let nblocks = ncell.div_ceil(wg);
         // two-level ledger reduction when there are more partials than one workgroup
         let (fin_off, fin_n) = if nwg_atoms > wg { (nwg_atoms * NQ as u32, nwg_atoms.div_ceil(wg)) } else { (0, nwg_atoms) };
+        // vents: in the fixed part of the tables, or after it; the grid comes last
+        let nv = m.vents.len();
+        let (v_base, vc_base, vg_base) =
+            if many_vents { (TABLE_LEN, TABLE_LEN + 4 * nv, TABLE_LEN + 5 * nv) } else { (128, 192, TABLE_LEN) };
+        let (v_base, vc_base, vg_base) = (v_base as u32, vc_base as u32, vg_base as u32);
+        let grid = (nv > 0 && opts.vent_grid.unwrap_or(many_vents)).then(|| vent_grid(&m.vents, l));
         let params = Params {
             n,
             nc,
@@ -737,8 +797,14 @@ impl GpuSim {
             lock_armf: lock.arm_f() as u32,
             kappa0: if lock.arm_f() { lock.kappa0 as f32 } else { 0.0 },
             xkeys,
+            v_base,
+            vc_base,
+            vg_n: grid.as_ref().map_or(0, |g| g.0),
+            vg_cap: grid.as_ref().map_or(0, |g| g.1),
+            vg_base,
+            vg_pad: 0,
         };
-        let mut tables = vec![0f32; TABLE_LEN];
+        let mut tables = vec![0f32; vg_base as usize];
         for a in 0..m.k {
             for b in 0..m.k {
                 tables[a * MAXK + b] = m.eps[a][b] as f32;
@@ -747,9 +813,12 @@ impl GpuSim {
         }
         for (v, row) in m.vents.iter().enumerate() {
             for c in 0..4 {
-                tables[128 + 4 * v + c] = row[c] as f32;
+                tables[v_base as usize + 4 * v + c] = row[c] as f32;
             }
-            tables[192 + v] = m.vent_class[v] as f32;
+            tables[vc_base as usize + v] = m.vent_class[v] as f32;
+        }
+        if let Some(g) = &grid {
+            tables.extend_from_slice(&g.2);
         }
         if lam_ok {
             for c in 0..k {

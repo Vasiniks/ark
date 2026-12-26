@@ -494,4 +494,7 @@ Same command. States equilibrated on the GPU: 30,000 steps (8000 at 10⁶). Work
 - **int64 ledger horizon.** Handled by re-basing (§10.6): every 10⁴ steps the host moves
   the GPU's int64 accumulators into i128 totals and zeroes them. A read fails loudly if
   any slot ever reaches 2⁶².
-- At most 8 types (§3.5), 16 vents and 4 bath classes (cold plus 3 vent temperatures).
+- At most 8 types (§3.5), 4096 vents and 4 bath classes (cold plus 3 vent temperatures).
+  Above 16 vents each atom looks up the vents near it in a grid instead of looping over all of them
+  (ADR-0030); the bits are the same (test `vent_grid_matches_loop`). The event histogram
+  (`--rxn-hist-width`) stays limited to 16 vents.

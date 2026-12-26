@@ -1820,3 +1820,95 @@ fn light_ledger_closes_and_no_overflow() {
     raw[slot] = -(1i64 << 62);
     assert_eq!(ark_engine::sim::ledger_overflow(&raw), Some(slot));
 }
+
+/// Vent states for the grid test: `per_axis`² vents of radius r on a jittered lattice, T_v alternating between two
+/// values, some across the box edge and (with a large r) overlapping.
+fn with_vents(st: &State, per_axis: usize, r: f64) -> State {
+    let mut s = st.clone();
+    let (l, m) = (s.meta.l, &mut s.meta);
+    let step = l / per_axis as f64;
+    m.vents.clear();
+    m.vent_class.clear();
+    for i in 0..per_axis * per_axis {
+        let (x, y) = ((i % per_axis) as f64, (i / per_axis) as f64);
+        let t = if i % 3 == 0 { 0.5 } else { 3.0 };
+        m.vents.push([x * step + 0.37 * (i % 5) as f64, y * step - 0.21 * (i % 4) as f64, r, t]);
+        m.vent_class.push(if i % 3 == 0 { 2 } else { 1 });
+    }
+    m.class_t = vec![1.0, 3.0, 0.5];
+    s
+}
+
+/// §7.1: finding vents through the grid gives the same bits as looping over all of them: positions, bonds, forces,
+/// energies and every ledger line (heat per bath class, entropy), for few, many, small and overlapping vents.
+#[test]
+fn vent_grid_matches_loop() {
+    let g = need_gpu!();
+    let base = fixture("n4000v");
+    let light = fixture("x_cmp");
+    let cases = [
+        ("n4000v, 2 vents", base.clone(), false),
+        ("x_cmp with locks and light, 1 vent", light, true),
+        ("16 vents", with_vents(&base, 4, 5.0), false),
+        ("36 vents", with_vents(&base, 6, 4.0), false),
+        ("36 overlapping vents", with_vents(&base, 6, 9.0), false),
+        ("100 vents", with_vents(&base, 10, 2.5), false),
+    ];
+    for (name, st, laws) in cases {
+        let run = |grid: Option<bool>| {
+            let opts = SimOptions {
+                law_kinetic_lock: laws,
+                kinetic_lock_arm: laws.then(|| "F".to_string()),
+                law_light: laws,
+                vent_grid: grid,
+                ..Default::default()
+            };
+            let mut sim = GpuSim::new_opts(g.clone(), &st, opts).unwrap();
+            sim.advance(1500);
+            let led = sim.read_ledger().unwrap();
+            assert_eq!(led.bad(), 0, "{name}");
+            (state_hashes(&sim), led)
+        };
+        let (a, la) = run(Some(false));
+        let (b, lb) = run(Some(true));
+        let (c, lc) = run(None);
+        assert_eq!(a, b, "{name}: grid differs from loop");
+        assert_eq!(la, lb, "{name}: ledger");
+        assert_eq!((&a, &la), (&c, &lc), "{name}: default");
+        assert!(la.q_class(1).abs() > 0.0, "{name}: no heat from the vents");
+        println!("{name}: same bits; heat per class {:?}", (0..st.meta.class_t.len()).map(|q| la.q_class(q)).collect::<Vec<_>>());
+    }
+}
+
+/// The same in a box as wide as the million-atom worlds, where f32 positions are coarsest (about 1e-4 σ): the fixture
+/// repeated 16 x 16 (L = 16 times larger) with 400 vents, grid against loop.
+#[test]
+fn vent_grid_matches_loop_large_box() {
+    let g = need_gpu!();
+    let base = fixture("n4000v");
+    let (n0, l0, k) = (base.pos.len(), base.meta.l, 16usize);
+    let mut st = base.clone();
+    st.meta.l = l0 * k as f64;
+    st.meta.n = n0 * k * k;
+    st.pos.clear();
+    st.types.clear();
+    st.bonds.clear();
+    for t in 0..k * k {
+        let (ox, oy) = ((t % k) as f64 * l0, (t / k) as f64 * l0);
+        st.pos.extend(base.pos.iter().map(|p| [((p[0] + ox) as f32) as f64, ((p[1] + oy) as f32) as f64]));
+        st.types.extend_from_slice(&base.types);
+        st.bonds.extend(base.bonds.iter().map(|r| r.map(|j| if j < 0 { j } else { j + (t * n0) as i32 })));
+    }
+    st.exc = vec![0; st.meta.n];
+    let st = with_vents(&st, 20, 8.0);
+    let run = |grid: bool| {
+        let mut sim = GpuSim::new_opts(g.clone(), &st, SimOptions { vent_grid: Some(grid), ..Default::default() }).unwrap();
+        sim.advance(300);
+        let led = sim.read_ledger().unwrap();
+        assert_eq!(led.bad(), 0);
+        (state_hashes(&sim), led)
+    };
+    let (a, b) = (run(false), run(true));
+    assert_eq!(a, b, "grid differs from loop, L = {}", st.meta.l);
+    println!("large box: same bits, n = {}, L = {}", st.meta.n, st.meta.l);
+}

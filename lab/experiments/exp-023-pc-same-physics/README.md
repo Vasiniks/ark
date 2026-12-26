@@ -103,3 +103,5 @@ Analysed 2026-12-25 17:50 (result.json). All 39 runs pass every run check.
 
 ### Prediction
 Row 4 or 3: wrong.
+
+**Follow-up (2026-12-25 22:08):** exp-023b found the engine in agreement with the oracle on 1095. The PC is accepted through it (ADR-0029); row 2 above stands as scored.

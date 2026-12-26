@@ -44,10 +44,9 @@ const Q_S: u32 = 5u;          // entropy production Σ_env (§8.4)
 const Q_U: u32 = 6u;          // U = Σ_i E_i (instantaneous, assigned not added)
 const Q_BAD: u32 = 7u;        // count of non-finite / out-of-range values (must stay 0)
 const MAXK: u32 = 8u;
-const OFF_EPS: u32 = 0u;      // tables layout (f32): eps[8][8], B[8][8], vents[16][4], vent_class[16]
+const OFF_EPS: u32 = 0u;      // tables layout (f32): eps[8][8], B[8][8], vents[16][4], vent_class[16];
+                              // more than 16 vents, and the vent grid, come after word 800 (P.v_base, P.vc_base, P.vg_base)
 const OFF_B: u32 = 64u;
-const OFF_VENT: u32 = 128u;
-const OFF_VCLASS: u32 = 192u;
 const OFF_LAM: u32 = 208u;    // lam[c][a][b] (§3.4), 8x8x8
 const OFF_VAL: u32 = 720u;    // valence[8]
 const OFF_ESTAR: u32 = 728u;  // §3.6 E*_t[8] (ADR-0022; zeros with the law off)
@@ -161,6 +160,13 @@ struct Params {
     kxq1: u32,
     kxa0: u32,
     kxa1: u32,
+    // ---- §7.1 vents: where they are in tables, and the lookup grid (vg_n = 0: loop over all vents)
+    v_base: u32,        // rows (cx, cy, R, T_v)
+    vc_base: u32,       // bath class per vent
+    vg_n: u32,          // grid cells per axis
+    vg_cap: u32,        // entries per grid cell: vent indices in ascending order, then -1
+    vg_base: u32,
+    vg_pad: u32,
 }
 
 // Is ledger slot q in use? (uniform: depends only on P)
@@ -348,8 +354,25 @@ fn temp_class(p: vec2<f32>) -> vec2<f32> {
     var T = P.t0;
     var best = 0.0;
     var bestv = -1;
-    for (var v = 0u; v < P.nvents; v++) {
-        let o = OFF_VENT + 4u * v;
+    // With the grid only the vents that reach this cell are visited, in the same order. The others add exactly 0
+    // (s(q) = 0 beyond 1.2 R), so both ways give the same bits (test vent_grid_matches_loop).
+    var count = P.nvents;
+    var list = 0u;
+    if (P.vg_n > 0u) {
+        let g = vec2<u32>(clamp(floor((p / P.box_l - floor(p / P.box_l)) * f32(P.vg_n)), vec2<f32>(0.0), vec2<f32>(f32(P.vg_n - 1u))));
+        list = P.vg_base + (g.y * P.vg_n + g.x) * P.vg_cap;
+        count = P.vg_cap;
+    }
+    for (var n = 0u; n < count; n++) {
+        var v = n;
+        if (P.vg_n > 0u) {
+            let id = tables[list + n];
+            if (id < 0.0) {
+                break;
+            }
+            v = u32(id);
+        }
+        let o = P.v_base + 4u * v;
         var dx = p.x - tables[o];
         var dy = p.y - tables[o + 1u];
         dx = dx - P.box_l * round(dx / P.box_l);
@@ -364,7 +387,7 @@ fn temp_class(p: vec2<f32>) -> vec2<f32> {
     }
     var cls = 0.0;
     if (abs(T - P.t0) > P.hot_thr && bestv >= 0) {
-        cls = tables[OFF_VCLASS + u32(bestv)];
+        cls = tables[P.vc_base + u32(bestv)];
     }
     return vec2<f32>(T, cls);
 }
@@ -840,7 +863,7 @@ fn h_bin(p: vec2<f32>) -> vec2<u32> {
     var best = 3.0e38;
     var bv = 0u;
     for (var v = 0u; v < P.nvents; v++) {
-        let o = OFF_VENT + 4u * v;
+        let o = P.v_base + 4u * v;
         var dx = p.x - tables[o];
         var dy = p.y - tables[o + 1u];
         dx = dx - P.box_l * round(dx / P.box_l);

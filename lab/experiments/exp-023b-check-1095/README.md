@@ -67,3 +67,23 @@ docs/reviews/2026-12-25-exp-023b.md. Row 4 was added because of it, and three te
 - The oracle's workers were set to a lower Windows priority during the first run (the tool's own call had failed). This changes speed only.
 
 ## Result
+
+**2026-12-25 22:08. Nothing differs; entropy production stays open after the one allowed extension. Molecule size is not shifted and B is plausible, so the PC is accepted (rows 3 and 5), with entropy production named in ADR-0029.** 16 worlds per side, last 800 τ, oracle minus engine:
+
+| Quantity | Verdict | Shift (95%) | Allowed |
+|---|---|---|---|
+| bonds | same | −0.1% (−0.3 to +0.2) | 1% |
+| mean molecule size | same | −0.1% (−0.4 to +0.2) | 2% |
+| largest molecule | same | +0.0% (−3.6 to +3.6) | 10% |
+| bond breaks | same | +0.2% (−0.3 to +0.8) | 3% |
+| size (weighted), exp-023's alarm | same | −0.1% (−1.2 to +0.9) | 5% |
+| kinds | same | 0.0% (−0.3 to +0.3) | 5% |
+| molecules of ≥ 8 atoms | same | −0.1% (−0.8 to +0.5) | 7% |
+| energy taken from the light | same | +1.0% (−0.8 to +2.8) | 3% |
+| **entropy production** | **unclear** | **+3.8% (+0.5 to +7.0), p = 0.026** | 5% |
+
+**B.** Six fresh 1095 worlds: size 9.11 to 9.56, spread 1.7%. The Mac's 8.93 is 3.5% below their mean, p = 0.11: plausible. The prediction (row 5, spread 1–2%) held, apart from the open quantity.
+
+**Entropy production, looked at afterwards (exploratory).** The gap is only in the judged window: −0.5% over the first 700 τ, +3.8% over the last 800 τ, +1.7% over all 1500 τ (p = 0.21). It sits in the heat from the vents, not in the light. With nine quantities, one p of 0.03 is not surprising. Most likely noise, but a small real difference is not excluded.
+
+**Review (Ember): agree with changes**, both made. docs/reviews/2026-12-25-exp-023b-result.md

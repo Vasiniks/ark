@@ -10,3 +10,4 @@ target/
 runs/
 lab/samples/*.mp4
 lab/samples/*.gif
+target-*/
