@@ -678,3 +678,8 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - **What still waits for the owner** (their standing rules, not lifted): new laws or changed constants, submitting or posting anything outside this repo, deleting data that cannot be rebuilt. Such points are collected in handoffs/CURRENT.md under "For the owner".
 - Unchanged: time boxes, plans committed before runs, and a pause while the owner's game runs.
 - exp-025: the first stage of 1095 took 12 min at 955 steps/s. Free disk 19 GB, about 8 GB needed.
+
+## 2026-12-26 15:06 — exp-025 paused for the owner's game
+- Stopped at 15:05, ten seconds after the game started. 1095 is finished; 1007 has one piece left (dark, piece 6 of 6); 1115 and 1016 have not started. About one minute of computing lost.
+- It resumes once the game has been closed for a minute; about five hours of computing are left. The time box moves by the length of the pause (ADR-0030).
+- 1095 was measured at 12:55 as a test of the measuring at full size: 12 pieces in under a minute. Only the count was read, no result.
