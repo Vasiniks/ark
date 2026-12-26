@@ -1,6 +1,6 @@
 # ADR-0029: A second machine: the RTX 5070 PC
 
-- Date: 2026-12-25 · Status: **accepted** 2026-12-25 22:12, through exp-023b (below). Ember: agree with changes, made (docs/reviews/2026-12-25-exp-023b-result.md)
+- Date: 2026-12-25 · Status: **accepted** 2026-12-25 22:10, through exp-023b (below). Ember: agree with changes, made (docs/reviews/2026-12-25-exp-023b-result.md)
 - Changes ADR-0014, rule 2. No physics change.
 
 ## Context

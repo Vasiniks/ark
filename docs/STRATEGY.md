@@ -34,7 +34,8 @@ What counts as progress is a result that moves one rung, or a clean negative res
 - **Longer (exp-021, 2026-12-23):** 11 times more time, lit against dark. No measure passes the growth rule on both seeds. Large molecules do not start to repeat. Size in 1007 came close and stays an open lead; its lit and dark molecules look alike.
 - **Wider (exp-022, 2026-12-24):** 120 random chemistries, 104 judged. In none does energy make large molecules repeat; where they repeat, the dark twin does so too.
 - **Moving to the PC (2026-12-25).** The engine on Vulkan agrees with the CPU oracle, also on 1095, where one comparison with the Mac had raised an alarm (exp-023, exp-023b). Entropy production stays open there.
-- **Next (owner, 2026-12-25, ADR-0030):** settle 1007 (exp-024), then worlds of a million atoms (exp-025), now that the PC is accepted (ADR-0029). If both say no, more time, more chemistries, density and world size have all been tried under these laws; what is left is the paper, or new laws with the owner's word. The queue below is history.
+- **The open lead is closed (exp-024, 2026-12-26):** in worlds nine times larger, 1007's molecules grow as much in the dark as in the light. It is slow settling, not building by energy.
+- **Running (owner, 2026-12-25, ADR-0030):** worlds of a million atoms (exp-025), on the PC (accepted, ADR-0029). If they show nothing, more time, more chemistries, density and world size have all been tried under these laws; what is left is the paper, or new laws with the owner's word. The queue below is history.
 
 ## Ranked queue (by value of information per compute hour)
 1. ~~exp-009 decision~~ **Done, 2026-12-19.** ADR-0019 rejected (Ember: agree). The covalent-ring route is parked: uniform scaling cannot give the bond-strength contrast that persistent rings need. We declined the Swap-suppression follow-up because it fails the value-of-information gate.

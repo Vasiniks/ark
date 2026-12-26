@@ -47,3 +47,28 @@ At full size, 2 τ each: the 700 τ stage's first steps, lit and dark. All check
 
 ## Review (Ember, before launch): agree with changes
 docs/reviews/2026-12-25-larger-worlds.md. Nothing to change here; it recomputed the noise as 2.2%.
+
+## Deviations (added after running; never edit the sections above)
+- The run was stopped once, 2026-12-26 00:17, because the PC ran low on memory. It went on from the last finished piece; two minutes were lost.
+- Finished pieces were measured while the last ones still ran. No number was looked at before all four worlds were complete.
+
+## Result
+**2026-12-26 10:18. Row 3: both lit worlds grow, and the dark ones grow as much. The lead is closed.** 1007 keeps building larger molecules for 33,000 τ, but it needs no energy for that. All 132 pieces pass their checks, one engine build (sha e2e3131a…), 12 GPU hours.
+
+| World | Size in the four segments | Growth p2 → p3 | z | Could pass from | Largest molecule (mean of p3) |
+|---|---|---|---|---|---|
+| lit, seed 21 | 33, 59, 78, 89 | +14.1% | 3.0 | 13.9% | 583 |
+| lit, seed 22 | 35, 57, 74, 91 | +23.2% | 4.6 | 15.2% | 595 |
+| dark, seed 21 | 33, 54, 72, 86 | +18.1% | 2.9 | 18.7% | 729 |
+| dark, seed 22 | 33, 53, 72, 88 | +23.2% | 3.9 | 18.0% | 616 |
+
+- **Ahead of dark?** No. The lower lit growth (14.1%) would have had to reach 28.2%.
+- **How firm:** lit seed 21 passes the z bar only just (3.03 against 3). Just below it the row would be 4, which also closes the lead.
+- **The noise was not the 2% expected, but 4.6–6.2%.** The rule takes the steady rise inside a segment for slow noise. With that rise removed, the error of a segment is 0.5–1.7%, as planned. So the bar was stricter than meant, for lit and dark alike. exp-021's 5.6% probably had the same cause.
+- **Lit molecules are a little larger** in every segment (1–9%), and the lead does not widen. Described, not tested.
+- **Large molecules do not start to repeat,** lit or dark: about 5 × 10⁻⁴ of pairs are the same kind at the end.
+- **The largest molecules are larger than in the small worlds:** 583–729 atoms here, 330 and 445 there (exp-021, on the Mac; context only). Nine times the atoms also means more chances for a large one.
+- **Not shown:** that the growth ever stops (still 14–23% in the last 10,000 τ), or anything about other chemistries. One chemistry, two seeds, one size.
+- **Prediction** (row 3 or 5; larger molecules than in small worlds): right.
+
+**Review (Ember): agree with row 3.** Sizes recomputed from six raw snapshots with separate code: identical. docs/reviews/2026-12-26-exp-024-result.md

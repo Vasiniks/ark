@@ -1,6 +1,6 @@
-# Current state — 2026-12-25: ARK runs on the PC; the open lead and larger worlds are next
+# Current state — 2026-12-26: the open lead is closed; larger worlds are running
 
-> The PC is accepted: its engine agrees with the exact CPU reference (ADR-0029). Entropy production is still open there, so no result may rest on it. **exp-024 (the open lead) is running** since 2026-12-25 22:15, then exp-025 (larger worlds). Both are due by 2026-12-27 02:00.
+> The PC is accepted: its engine agrees with the exact CPU reference (ADR-0029). Entropy production is still open there, so no result may rest on it. The open lead is closed (exp-024). **exp-025 (larger worlds) is running,** due by 2026-12-27 02:00.
 
 ## Read first
 1. This file, then `CLAUDE.md`, then docs/reports/2026-12-24-longer-and-wider.md (the answer so far).
@@ -10,18 +10,17 @@
 - **Question:** how far can a small, fixed set of physical laws go towards life, with nothing biological programmed in?
 - **Answer so far:** worlds can capture, carry and store energy. No sign yet that energy builds anything: no lasting compartments, metabolism, heredity or evolution. Density, a 4 times larger world, 11 times more time and 120 random chemistries were each tried. This is evidence about these laws at this scale, not proof that they never can.
 - **Laws are frozen at spec v0.6.** Versions 0.3 to 0.6 added four pieces of physics (excited states, kinetic locks, light, a cap on catalysis). Every report must say so.
-- **Open leads, not claimed:** 1007's largest molecules grow only with energy, one of two seeds too weak (exp-021; exp-024 settles it). 1095's molecules are slightly smaller than chance predicts (exp-020).
+- **Open leads, not claimed:** 1095's molecules are slightly smaller than chance predicts (exp-020).
 
 ## The owner's choice (2026-12-25)
 Settle the open lead, then much larger worlds, same laws (ADR-0030). The paper and new laws were not chosen now.
 
-**exp-024** (chemistry 1007, 9 × 10⁴ atoms, 33,000 τ, two seeds, lit and dark; about 11 h):
-1. `PYTHONUTF8=1 oracle/.venv/Scripts/python.exe engine/tools/bigworld.py --exp 024 run` from the repo root. Stopped? The same command goes on; at most one piece (5 min) is lost. `status` shows progress.
-2. Then `--exp 024 measure --jobs 6` and `--exp 024 analyze`. Follow the outcome table in lab/experiments/exp-024-open-lead/README.md.
+**exp-024, the open lead: closed (row 3).** 1007's molecules keep growing for 33,000 τ, as much in the dark as in the light.
 
-**exp-025** (four chemistries, 10⁶ atoms, 3000 τ, lit and dark; about 10 h): the same commands with `--exp 025`. Run `--chems 1095` first as the pilot, then `--chems 1007`, `1115`, `1016`.
-
-Each result gets an Ember review, then a plain report to the owner.
+**exp-025, larger worlds: running** since 2026-12-26 10:18 (four chemistries, 10⁶ atoms, 3000 τ, lit and dark; about 10 h).
+1. From the repo root, for 1095, then 1007, 1115, 1016: `PYTHONUTF8=1 oracle/.venv/Scripts/python.exe engine/tools/bigworld.py --exp 025 --chems 1095 run`. Stopped? The same command goes on; at most one piece (12 min) is lost. `--exp 025 status` shows progress.
+2. Then `--exp 025 measure --jobs 4` and `--exp 025 analyze`. Follow the outcome table in lab/experiments/exp-025-larger-worlds/README.md.
+3. Ember review of the result, a report in docs/reports/ on both experiments, then a plain message to the owner.
 
 ## Owner's rules that are not in CLAUDE.md
 - **Don't steer.** No law is added to get a result, and a new law needs the owner's approval. Bug fixes don't. What may vary: the drawn chemistry, start state, density, world size, run time, and sources off as a control.

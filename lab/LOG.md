@@ -660,9 +660,15 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - The scatter test assumed that all chemistries vary equally; 1095 varies far more. Found after the result, so the row stands.
 - exp-023b judges the PC by the oracle: eight worlds each from the same 1095 start, plus six fresh worlds. On a grown 1095 world, random numbers, forces and motion already agree. Ember: agree with changes (docs/reviews/2026-12-25-exp-023b.md).
 
-## 2026-12-25 22:12 — the PC is accepted (exp-023b); exp-024 starts
+## 2026-12-25 22:10 — the PC is accepted (exp-023b); exp-024 starts
 - First look at 20:15, eight worlds per side: eight of nine quantities same, entropy production unclear (row 3). Eight more per side, once, with the pooling rule committed first (845d2b7).
 - Final at 22:08: molecule size, exp-023's alarm, agrees with the oracle (−0.1%, 95% −1.2 to +0.9). Entropy production stays open (+3.8%, 95% +0.5 to +7.0, allowed 5%); no PC result may rest on it. The Mac's 1095 value is plausible beside six fresh worlds (p = 0.11).
 - ADR-0029 accepted. Ember: agree with changes, both made (docs/reviews/2026-12-25-exp-023b-result.md).
 - Engine: vents are found through a grid above 16 (ADR-0030). 3 unit and 31 GPU tests pass; same bits as before on small worlds. Self-test and both full-size smokes pass on the final build (sha e2e3131a…).
 - Measured: 3390 steps/s at 9 × 10⁴ atoms, about 740 at 10⁶, one world at a time. exp-024 needs about 11 h, exp-025 about 10 h after it. ADR-0030's time box was set from this before any run: 2026-12-27 02:00, 24 GPU hours.
+
+## 2026-12-26 10:20 — exp-024: row 3, the open lead is closed; exp-025 running
+- 1007 at 9 × 10⁴ atoms, 33,000 τ, two seeds. Molecule size grows 14% and 23% over the last 10,000 τ in the light, 18% and 23% in the dark. Slow settling, no energy needed. Ember: agree (docs/reviews/2026-12-26-exp-024-result.md).
+- One stop at 00:17 for low memory on the PC (another program's browsers); two minutes lost. The run ended at 10:18.
+- Lesson for the growth rule: it counts a steady rise as noise, so more atoms do not lower its bar. Remove the trend first if it is used again.
+- exp-025 started at 10:18: 1095, 1007, 1115, 1016 at 10⁶ atoms, about 10 h.
