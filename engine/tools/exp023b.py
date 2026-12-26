@@ -21,7 +21,7 @@ import exp023 as T
 
 P, B, REPO = T.P, T.B, T.REPO
 EXP_DIR, ROOT, START = REPO / "lab/experiments/exp-023b-check-1095", P.RUNS / "exp-023b", T.ROOT / "starts/c1095-lit-s11"
-E_SEEDS, O_SEEDS, FRESH = tuple(range(201, 209)), tuple(range(101, 109)), tuple(range(17, 23))
+E_SEEDS, O_SEEDS, FRESH = tuple(range(201, 217)), tuple(range(101, 117)), tuple(range(17, 23))       # first look: 201-208, 101-108; row 3 added the rest
 S0, STEPS, OBS, SNAP, W0 = 700_000, 1_500_000, 10_000, 25_000, 700_000       # steps; 1 τ = 1000. Window: the last 800 τ, as in exp-022
 MARGIN = {k: T.MARGIN[k] for k in ("n_bonds", "mean_size", "largest_molecule", "break_rate", "size", "kinds", "large", "Q_light")} | {"sigma": T.MARGIN["sigma_D"]}
 MAC_SIZE, P_OUT = 8.933093749999996, 0.01                                    # exp-022 result-s1.json, 1095 lit
@@ -36,7 +36,9 @@ def oracle(job):
     seed, out, steps = job
     if sys.platform == "win32":
         import ctypes
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)   # below normal
+        k = ctypes.windll.kernel32
+        k.GetCurrentProcess.restype, k.SetPriorityClass.argtypes = ctypes.c_void_p, (ctypes.c_void_p, ctypes.c_uint32)
+        k.SetPriorityClass(k.GetCurrentProcess(), 0x4000)                    # below normal, so the PC stays usable
     import ark_export as ax
     from ark_oracle.observe import event_totals, summary
     out.mkdir(parents=True, exist_ok=True)
@@ -274,7 +276,7 @@ def cmd_status():
     for s in O_SEEDS:
         f = ROOT / f"oracle-s{s}/series.json"
         print("oracle", s, f"{(json.loads(f.read_text())['molecules'][-1][0] - S0) / STEPS:.0%}" if f.exists() else "-")
-    print("engine", sum((ROOT / f"engine-s{s}/ok.json").exists() for s in E_SEEDS), "of 8; fresh",
+    print("engine", sum((ROOT / f"engine-s{s}/ok.json").exists() for s in E_SEEDS), f"of {len(E_SEEDS)}; fresh",
           sum((T.ROOT / B.rid(1095, "lit", s) / "exp023-ok.json").exists() for s in FRESH), "of 6")
     return True
 

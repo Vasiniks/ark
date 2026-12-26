@@ -62,5 +62,8 @@ A: 8 oracle worlds side by side on the CPU, about 2 h; 8 engine worlds, about 45
 docs/reviews/2026-12-25-exp-023b.md. Row 4 was added because of it, and three texts were made exact.
 
 ## Deviations (added after running; never edit the sections above)
+- **2026-12-25 20:15, first look: row 3.** Eight quantities same, none different, entropy production unclear (shift +3.2%, 95% −1.3% to +7.6%, allowed ±5%; its spread between worlds is 4.1%, against 2.4% in exp-023). Kept in `result-first8.json`.
+- **Written before the added worlds ran:** eight more on each side (engine seeds 209–216, oracle 109–116), same start, binary and tool. The rule is then applied once to all 16 per side, for all nine quantities, and rows 1, 2 and 4–6 are read as they stand. A quantity still unclear is named in ADR-0029 and does not block acceptance; a quantity different on 16 is row 2, also if it was "same" on 8. There is no third look. Time box now 2026-12-26 00:15.
+- The oracle's workers were set to a lower Windows priority during the first run (the tool's own call had failed). This changes speed only.
 
 ## Result
