@@ -22,6 +22,11 @@ Settle the open lead, then much larger worlds, same laws (ADR-0030). The paper a
 2. Then `--exp 025 measure --jobs 4` and `--exp 025 analyze`. Follow the outcome table in lab/experiments/exp-025-larger-worlds/README.md.
 3. Ember review of the result, a report in docs/reports/ on both experiments, then a plain message to the owner.
 
+## For the owner (away since 2026-12-26; full autonomy given, decisions in lab/LOG.md)
+Waits for you: new laws, submitting or posting anything outside the repo, deleting data that cannot be rebuilt.
+- Windows has a restart pending. Updates are paused, so it should not force one. If the PC restarts, the runs stop until a new session starts them again; finished pieces are kept.
+- The disk is 98% full (19 GB free). This project uses 4 GB of it.
+
 ## Owner's rules that are not in CLAUDE.md
 - **Don't steer.** No law is added to get a result, and a new law needs the owner's approval. Bug fixes don't. What may vary: the drawn chemistry, start state, density, world size, run time, and sources off as a control.
 - **Time-box every line of work:** a question, a deadline, a compute cap, predictions, and an action for each outcome, all written before the run.

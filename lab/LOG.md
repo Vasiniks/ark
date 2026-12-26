@@ -672,3 +672,9 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - One stop at 00:17 for low memory on the PC (another program's browsers); two minutes lost. The run ended at 10:18.
 - Lesson for the growth rule: it counts a steady rise as noise, so more atoms do not lower its bar. Remove the trend first if it is used again.
 - exp-025 started at 10:18: 1095, 1007, 1115, 1016 at 10⁶ atoms, about 10 h.
+
+## 2026-12-26 10:31 — the owner is on leave: full autonomy, decisions logged
+- The owner's words: "full auton, log descisions, etc, im going on leave". Claude decides the next steps and logs each one here, with an ADR and an Ember review for the major ones.
+- **What still waits for the owner** (their standing rules, not lifted): new laws or changed constants, submitting or posting anything outside this repo, deleting data that cannot be rebuilt. Such points are collected in handoffs/CURRENT.md under "For the owner".
+- Unchanged: time boxes, plans committed before runs, and a pause while the owner's game runs.
+- exp-025: the first stage of 1095 took 12 min at 955 steps/s. Free disk 19 GB, about 8 GB needed.
