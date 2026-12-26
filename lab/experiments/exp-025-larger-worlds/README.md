@@ -55,3 +55,7 @@ At full size, 2 τ each, lit and dark. All checks pass, and 2 τ in one piece eq
 
 ## Review (Ember, before launch): agree with changes
 docs/reviews/2026-12-25-larger-worlds.md. The tool now names the outcome row itself. The vent lookup was also tested in a box of this size. Two limits were added above.
+
+## Deviations (added after running; never edit the sections above)
+- Paused 2026-12-26 15:05 to 17:23 while the owner used the PC. It went on from the last finished piece; about one minute of computing was lost. ADR-0030 moves the time box by the length of the pause, to 2026-12-27 04:18.
+- Finished pieces are measured while others still run. Only the number of pieces is printed; no result is looked at before all worlds are complete.

@@ -683,3 +683,7 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - Stopped at 15:05, ten seconds after the game started. 1095 is finished; 1007 has one piece left (dark, piece 6 of 6); 1115 and 1016 have not started. About one minute of computing lost.
 - It resumes once the game has been closed for a minute; about five hours of computing are left. The time box moves by the length of the pause (ADR-0030).
 - 1095 was measured at 12:55 as a test of the measuring at full size: 12 pieces in under a minute. Only the count was read, no result.
+
+## 2026-12-26 17:23 — exp-025 resumed
+- The game was closed between 17:01 and 17:22. The run went on with the last piece of 1007 (dark). 1115 and 1016 follow, expected done about 22:35. The time box is now 2026-12-27 04:18 (2 h 18 min pause).
+- The program that waits for the game to close was stopped at 15:36 because the PC ran low on memory. Decision: no new one while memory was short, a check every 20 minutes instead.
