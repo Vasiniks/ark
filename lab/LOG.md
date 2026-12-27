@@ -759,3 +759,8 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - Review: agree. Its own code gives the same stocks (docs/reviews/2026-12-27-exp-027-result.md).
 - **Own error, and the reviewer's:** the argument "self-help speeds up loading and loss alike" left out swaps, which it speeds up less. Counted from saved events: a tenth of the losses. So a lasting gain of up to about 1.1 is possible under the laws; the paper must not say that it cannot be.
 - **Decision:** the short test (self-help switched off in filled worlds) stays a question for the owner. Its plan must allow for a gain of 1.0 to 1.1, not only for zero.
+
+## 2026-12-27 14:36 — Paper draft updated with exp-026 and exp-027
+- New sections 5.10 (similar molecules) and 5.11 (a store that helps to fill itself); changed: abstract, 4, 6, 7, 8. The discussion no longer says "we would look there first": we have looked.
+- Said openly: "larger" is unclear, the prediction had overlooked swaps, four chemistries and the repeat were not run, the time limit was exceeded.
+- All numbers traced again (`claims.py`, 141 claims, no problem; four planted errors were caught). Review of the changed parts is under way.

@@ -50,6 +50,53 @@ E24, E25, E25C, E25S = ("exp-024-open-lead/result.json", "exp-025-larger-worlds/
                         "exp-025-larger-worlds/spots.json")
 
 
+E26, E27, E27S, E27R = ("exp-026-similar-molecules/result.json", "exp-027-stock-and-feedback/result-a.json", "exp-027-stock-and-feedback/screen.json",
+                        "exp-027-stock-and-feedback/routes.json")
+
+
+def similar(ref, what, field):
+    v = [t[ref][what][field] for t in J(E26)["tests"].values()]
+    assert len(v) == 5 and J(E26)["row"] == 4
+    return min(v), max(v)
+
+
+def screen27():
+    s = J(E27S)
+    assert 280 < s["drawn"] / s["both"] < 310
+    return s["drawn"], s["both"]
+
+
+def built27():
+    r = J(E27)
+    assert not r["passed"] and len(r["missing"]) == 4 and all(r["chemistries"][c]["stock"]["lit"]["S"] >= 300 for c in r["large_stock"])
+    return len(r["large_stock"]), len(r["chemistries"])
+
+
+def patches27():
+    v = [c["tests"]["patches"] for c in J(E27)["chemistries"].values() if c["stock"]["lit"]["S"] >= 100]
+    return (max(t["lit"] / t["control"] for t in v),)
+
+
+def gain27():
+    g = J(E27)["gain"]
+    assert g["outcome"] == "unclear"
+    return g["median"], *g["ci95"], g["used"]
+
+
+def fade27():
+    r = J(E27)
+    m = lambda c, a, i, j: max(sum(r["chemistries"][c]["stock"][a]["course"][i:j]) / (j - i), 1.0)
+    q = [median(m(c, "lit", i, i + 5) / m(c, "nohelp", i, i + 5) for c in r["gain"]["each"]) for i in (0, 5, 10, 15)]
+    assert q == sorted(q, reverse=True)
+    return q[0], q[-1]
+
+
+def swaps27():
+    r = J(E27R)
+    assert all(w["closes"] for c in r.values() for w in c.values())
+    return (100 * median(r[c]["nohelp"]["swap_out"] / sum(r[c]["nohelp"][k] for k in ("swap_out", "break", "unload")) for c in J(E27)["gain"]["each"]),)
+
+
 def signs():
     return [v["delta"] for v in J(E3)["metrics"]["sigma_dot"].values()]
 
@@ -242,7 +289,9 @@ W = [  # claims made in words: the function asserts that the result file agrees
     ("5.3", "None of them was better organised for it", E12C, lambda: holds(J(E12C)["decision"]["row"] == 5)),
     ("5.7", "No measure passed our rule for growth", E21, lambda: holds(J(E21)["row"] == 4 and not any(v["lit_grows"] for v in J(E21)["tests"].values()))),
     ("5.8", "None passed (Figure 4)", E22, lambda: holds(not any(v["candidate"] for v in pairs22()))),
-    ("5.9", "Nothing passed.", E25, lambda: holds(J(E25)["row"] == 4 and not any(J(E25)["hits"].values()))),
+    ("0", "energy did not favour them either", E26, lambda: holds(J(E26)["row"] == 4 and not J(E26)["hits"])),
+    ("0", "The loop filled the store faster, but again we found nothing built", E27, lambda: holds(J(E27)["gain"]["faster_with_help"] > 0.9 and not J(E27)["passed"])),
+    ("5.9", "Nothing passed. In the two", E25, lambda: holds(J(E25)["row"] == 4 and not any(J(E25)["hits"].values()))),
 ]
 V = [  # section, text of the paper with {} for the computed numbers, source, function
     ("0", "energy was turned over in all {} random chemistries we tried", E3, lambda: (sum(x > 0 for x in signs()),)),
@@ -297,6 +346,21 @@ V = [  # section, text of the paper with {} for the computed numbers, source, fu
     ("5.9", "| 1115 | {:.2f} |", E25, lambda: (uneven(1115),)),
     ("5.9", "per atom matched those of the small worlds within 2%", E25C, match25),
     ("5.9", "are found at least {} times in 20", E25S, spots),
+    ("5.10", "Relatives were rarer with energy, {:.2f} to {:.2f} times as common as in the twin", E26, lambda: similar("dark", "family", "ratio")),
+    ("5.10", "near each other about as often as chance has it, {:.2f} to {:.2f} times", E26, lambda: similar("dark", "neighbours", "lit")),
+    ("5.10", "relatives are {:.2f} times as common as random placement makes them", E26, lambda: similar("control", "family", "ratio")[1:]),
+    ("5.11", "drew {:,} new chemistries from the same distribution and selected the {} that have both, about 1 in 300", E27S, screen27),
+    ("5.11", "In {} of the {} the stock was 300 or more per 10⁴ far atoms", E27, built27),
+    ("5.11", "We ran {} of them", E27, lambda: built27()[1:]),
+    ("5.11", "could be judged in {} of the {} only", E27, lambda: (len(J(E27)["chemistries"]) - len(J(E27)["not_judged"]), len(J(E27)["chemistries"]))),
+    ("5.11", "stored bonds lay together {:.2f} times as often as under random placement", E27, patches27),
+    ("5.11", "was there after {:.0f} τ instead of {:.0f} τ (medians)", E27, lambda: (J(E27)["gain"]["half_time_lit"], J(E27)["gain"]["half_time_nohelp"])),
+    ("5.11", "by a factor of {:.2f} (95% interval {:.2f} to {:.2f}, {} chemistries)", E27, gain27),
+    ("5.11", "from {:.2f} in the first 500 τ to {:.2f} in the last 500 τ", E27, fade27),
+    ("5.11", "Swaps were about {:.0f}% of the losses", E27R, swaps27),
+    ("6", "in the {} of Section 5.11 that could be judged", E27, lambda: (len(J(E27)["chemistries"]) - len(J(E27)["not_judged"]),)),
+    ("7", "Four of the {} and a planned repeat", E27S, lambda: holds(len(J(E27)["missing"]) == 4, J(E27S)["both"])),
+    ("8", "and at {} selected from it", E27, lambda: built27()[1:]),
     ("6", "changes below {:.0f}% could have been missed in one of the three", E17, eps17),
     ("7", "by {:.1f}% in one test chemistry and {:.1f}% in another", E2B, dt),
 ]
@@ -304,6 +368,7 @@ V = [  # section, text of the paper with {} for the computed numbers, source, fu
 R9, R12C = LAB + "exp-009-prior-bond-scale/README.md", LAB + "exp-012c-carrier-trackB/README.md"
 R21, R22, R24, R25 = (LAB + f"exp-{x}/README.md" for x in ("021-longer", "022-breadth", "024-open-lead", "025-larger-worlds"))
 STORED = "docs/reports/2026-12-22-stored-energy.md"
+R26, R27 = LAB + "exp-026-similar-molecules/README.md", LAB + "exp-027-stock-and-feedback/README.md"
 
 T = [  # section, text of the paper, source, quotes that must stand in the source
     ("0", "runs eleven times longer than before", "docs/DECISIONS.md", ["to 33,000 τ (11 times longer)"]),
@@ -330,7 +395,7 @@ T = [  # section, text of the paper, source, quotes that must stand in the sourc
     ("5.3", "in the worst case a change of 13% would have been missed", R12C, ["O2 is underpowered for some chemistries:** 1042 (0.13;"]),
     ("5.5", "By the rule as we had written it, the answer would have been yes", STORED, ["without it the formal answer would have been \"yes\" on those two effects"]),
     ("5.5", "what is left of it does not pass our bar", "docs/reviews/2026-12-22-swap-null.md", ["−3.6% ± 1.6% (z −2.0)"]),
-    ("8", "In the three with large stocks, the atoms of the locked bond do not catalyse it strongly", LAB + "exp-019-free-partners/README.md",
+    ("5.11", "In the three with large stocks, the atoms of the locked bond do not catalyse it strongly", LAB + "exp-019-free-partners/README.md",
      ["None is self-catalysed at the exp-015 level"]),
     ("3.5", "at least 8 atoms are the same kind", R22, ["molecules of ≥ 8 atoms"]),
     ("3.6", "(Apple M2 Pro)", "docs/adr/0029-second-machine.md", ["from the M2 Pro to a Windows PC with an RTX 5070"]),
@@ -364,12 +429,21 @@ T = [  # section, text of the paper, source, quotes that must stand in the sourc
     ("6", "from a little over 2 to 4 times chance", R25, ["from about 2.5 to 4 times chance (planted copies), 1016 from a little over 2 times"]),
     ("6", "above 160 σ, waves stronger than 7% to 32%", R25, ["a single wave of 11–14%", "of 7–12%", "23–32%"]),
     ("6", "At 40 to 80 σ only strong ones, of 23% or more", R25, ["At 40–80 σ only strong ones, 23% and more"]),
-    ("6", "molecules of at least 8 atoms. A family", R25, ["exact copies of molecules of 8 or more atoms"]),
     ("7", "may depend on the time step by up to 20%", LAB + "exp-002b-dt-invariance/README.md", ["small residual Δt dependence (≤ 20%)"]),
-    ("8", "among the 26 of our random chemistries that have a pair able to store, none combines many free partners with strong self-catalysis", STORED,
+    ("5.11", "among the 26 of our random chemistries that have a pair able to store, none combines many free partners with strong self-catalysis", STORED,
      ["Among the 26 drawn chemistries able to store, none has both many free partners and strong self-catalysis"]),
     ("8", "looked at 120 chemistries in one distribution", R22, ["all 120 with saved start states"]),
     ("8", "for up to 33,000 τ", R24, ["33,000 τ after the switch"]),
+    ("5.10", "at least 60% of all the pieces of both", R26, ["**Relatives** have a likeness of at least 0.6"]),
+    ("5.10", "where we had asked for 1.5", R26, ["pass: 1.5 times both dark and the control"]),
+    ("5.11", "in worlds of 10⁴ atoms for 2000 τ, each in three versions", R27, ["all 34, three worlds each, seed 41 | 10⁴ | 2000 τ"]),
+    ("5.11", "where 1.5 was needed", R27, ["lit ≥ 1.5, ≥ 1.5 × control"]),
+    ("5.11", "speeds that up less", R27, ["| swap | 0.10 | 1.29 |", "| plain breaking | 0.44 | 1.59 |"]),
+    ("6", "if they were 2% of the large molecules in 1095, 10% to 15% in 1007 and 30% in 1016", R26, ["| 1095 | 15% | 2% | 6 |", "| 10–15% | 12 (small worlds 6) |", "| 1016 | cannot pass | 30% | 6 |"]),
+    ("6", "from about 6 to 12 relatives in one place", R26, ["| 1095 | 15% | 2% | 6 |", "12 (small worlds 6)"]),
+    ("6", "only if it was 15% to 40% of the large molecules, and in 1016 not at all", R26, ["40% (small worlds 30%)", "cannot pass"]),
+    ("6", "copies of molecules of at least 8 atoms. Similar ones", R25, ["exact copies of molecules of 8 or more atoms"]),
+    ("7", "and by mistake exceeded", R27, ["the cap of ten GPU hours was broken"]),
     # words, not digits: checked by hand once, quoted here so that they stay true to their source
     ("5.2", "In about half the chemistries at least one measure of organisation shifted", LAB + "exp-003-chemistry-map-pilot/README.md",
      ["differs in 63/120 = 52.5% (Holm)"]),
@@ -402,9 +476,9 @@ def main():
             rows.append((sec, said, src if src.startswith(("docs", "lab", "git")) else LAB + src, kind))
     body = left[left.index("## Abstract"):left.index("## References")]
     body = re.sub(r"`[^`]*`|\]\([^)]*\)|\[\d+(, \d+)*\]", " ", body)
-    body = re.sub(r"(Sections?|Figures?|Tables?) \d(\.\d)?((, | and | to )\d(\.\d)?)*|\bv0\.\d\b|#+ \d(\.\d)?|Apache 2\.0", " ", body)
+    body = re.sub(r"(Sections?|Figures?|Tables?) \d(\.\d+)?((, | and | to )\d(\.\d+)?)*|\bv0\.\d\b|#+ \d(\.\d+)?|Apache 2\.0", " ", body)
     body = re.sub(CHEMS, " ", body)
-    body = re.sub(r"(?<= )[1-6]\. (?=[A-Z])", " ", body)              # numbered lists
+    body = re.sub(r"(?<= )[1-7]\. (?=[A-Z])", " ", body)              # numbered lists
     for m in re.finditer(r"\d[\d.,]*", body):
         bad.append("no source: ..." + body[max(0, m.start() - 50):m.end() + 30])
     print(f"{len(rows)} claims, {sum(r[3] == 'V' for r in rows)} recomputed from result files; {len(bad)} problems")
