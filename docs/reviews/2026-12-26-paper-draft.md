@@ -36,3 +36,8 @@ Verdict: major revision.
 - The placed vesicle had twice the attraction that the laws allow. Now in 5.6.
 - "The three with large stocks do not catalyse their own bond" was too strong: they are below the level that we call self-catalysed. Corrected in 8.
 - Stocks at half the density were left out. Added in 5.5.
+
+## Round 2, the revised draft
+- **Referee:** accept. Eight points resolved, two partly (picked chemistries are now labelled; the order stays historical). They asked for a definition of the reach: added in 5.2, checked by us against exp-010b's README.
+- **Against the evidence:** no problem left in the changed sentences or in the new entries of claims.py. "Draft can stand."
+- **Limits of these reviews:** both come from a language model that could read our own reports. No person and no expert in the field has read the draft.

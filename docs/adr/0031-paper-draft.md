@@ -1,6 +1,6 @@
 # ADR-0031: Draft the paper in the repo
 
-- Date: 2026-12-26 · Status: **accepted** (process; no spec change; Ember: agree with changes, applied in docs/reviews/2026-12-26-report-and-paper-plan.md)
+- Date: 2026-12-26 · Status: **accepted, closed 2026-12-26** (process; no spec change; Ember: agree with changes, applied in docs/reviews/2026-12-26-report-and-paper-plan.md)
 - Trigger: exp-025 ended in row 4. Under the frozen laws, more time, more chemistries, density and world size have each been tried. The owner is away and gave full autonomy; new laws and anything sent outside the repo wait for them.
 
 ## Decision
@@ -39,3 +39,8 @@ Write a full draft of a paper about what the project has shown so far, in `docs/
 | The deadline passes first | Commit what exists, marked unfinished, with a list of what is missing. |
 
 **Prediction:** most numbers trace; a few in older texts will not match their files exactly.
+
+## Outcome (2026-12-26 23:19)
+**Row 4: the draft is complete and both reviews agree** (docs/reviews/2026-12-26-paper-draft.md). Work on it stops; submitting, changing or dropping it is the owner's decision.
+- The prediction was wrong in part: every number traced, and none in the older texts was off. What needed correcting was wording, and four things the draft had left out.
+- To do before submitting: decide on authors and on how the AI's part is stated; have a person check it; read six cited works in full (docs/research/2026-12-26-paper-references.md).

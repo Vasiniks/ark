@@ -1,6 +1,6 @@
 # Captured, carried and stored, but not organised: random chemistries in continuous space with an exact energy ledger
 
-*Draft, 2026-12-27. Not submitted anywhere. Authors and affiliations: to be decided by the project's owner. Every number below is traced to a file of this repository in [claims.md](claims.md).*
+*Draft, 2026-12-26. Not submitted anywhere. Authors and affiliations: to be decided by the project's owner. Every number below is traced to a file of this repository in [claims.md](claims.md).*
 
 ## Abstract
 

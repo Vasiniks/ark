@@ -716,3 +716,10 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - **References** checked in the registries, abstracts read: docs/research/2026-12-26-paper-references.md. Six works should be read in full before submitting. The research agent could not start (model not available), so the main session did it.
 - **Order of commits checked:** in all 33 experiments the plan was committed before the first result file.
 - Next: two independent reviews, one against the evidence and one as a sceptical referee.
+
+## 2026-12-26 23:19 — Paper: reviewed, draft complete (ADR-0031 closed, row 4)
+- **Two independent reviews, two rounds.** First round: one "can stand after changes", one "major revision". After the changes: "can stand" and "accept". Each point and what we did: docs/reviews/2026-12-26-paper-draft.md.
+- **The most important corrections.** (1) By our rule as first written, two cases counted as organised; the paper now says so, and that the comparison which overturned them came later. (2) The barrier that protects an excited atom was raised by hand so that energy would travel far enough. (3) In one large world the clumping was about a third stronger with energy, below the bar. (4) The blind spot, only exact copies are seen, is now in the abstract. (2) and (3) were found by us and not by the reviewers.
+- **Numbers:** 115 claims, 55 recomputed from result files, no mismatch.
+- **Closest earlier work read:** the thesis behind DigiHive. Same kind of space and conserved energy, no detailed balance in it, functions written in a language. Section 2 now names it first.
+- **Decision: stop here.** ADR-0031's table says so, and everything that could follow needs the owner. No runs are active.

@@ -1,6 +1,6 @@
-# Current state — 2026-12-26: larger worlds show nothing new; the paper is being drafted
+# Current state — 2026-12-26 23:19: the paper draft is done; everything next needs the owner
 
-> Both questions of ADR-0030 are answered. The open lead is closed (exp-024) and worlds of a million atoms do nothing the small ones did not (exp-025). **Now: a paper draft in the repo (ADR-0031),** reviewed by 2026-12-27 18:00. No GPU runs are planned.
+> The open lead is closed (exp-024), worlds of a million atoms do nothing the small ones did not (exp-025), and the paper draft is written and reviewed (ADR-0031). **Nothing is running and nothing is planned.** The owner chooses what comes next.
 
 ## Read first
 1. This file, then `CLAUDE.md`, then docs/reports/2026-12-26-larger-worlds.md (the newest answer) and docs/reports/2026-12-24-longer-and-wider.md.
@@ -12,13 +12,18 @@
 - **Laws are frozen at spec v0.6.** Versions 0.3 to 0.6 added four pieces of physics (excited states, kinetic locks, light, a cap on catalysis). Every report must say so.
 - **Open leads, not claimed:** 1095's molecules are slightly smaller than chance predicts (exp-020). Not pursued: ADR-0031 says why.
 
-## The work now: the paper draft (ADR-0031)
-In `docs/paper/`: the draft, `claims.md` (every number with its source file), a script that checks the numbers, figures from saved results. Rules, outcome table and deadline are in the ADR. When an independent review agrees with the draft, stop: submitting is the owner's decision.
+## The paper draft (ADR-0031, closed)
+`docs/paper/paper.md`, five figures, and `claims.md` (every number with its source). After any change to the text run `python docs/paper/claims.py --write`; it fails if a number has no source or does not match. Reviews: docs/reviews/2026-12-26-paper-draft.md. Not submitted anywhere.
 
 ## For the owner (away since 2026-12-26; full autonomy given, decisions in lab/LOG.md)
 Waits for you: new laws, submitting or posting anything outside the repo, deleting data that cannot be rebuilt.
-- **What next?** The paper (draft in the repo), new laws, new measures on the saved million-atom worlds (similar molecules instead of exact copies), or still larger and longer worlds. exp-025's plan rules the last one out without your word.
-- Windows has a restart pending. Updates are paused, so it should not force one.
+1. **What next?**
+   - Submit the paper. Needed first: who the authors are, how the AI's part is stated, a person who checks it, and six cited works read in full (docs/research/2026-12-26-paper-references.md).
+   - New measures on the saved million-atom worlds: similar molecules instead of exact copies. This looks into part of the paper's largest blind spot (cycles of reactions would still be missed) and needs no GPU for a first look. It needs its own plan, and a hit would need new worlds. It is what we would do first.
+   - A chemistry with both a large stock and strong self-catalysis. None of the 120 has both; more would have to be drawn.
+   - New laws, or still larger and longer worlds. exp-025's plan rules the last one out without your word.
+2. Windows has a restart pending. Updates are paused, so it should not force one.
+3. CLAUDE.md still names the M2 Pro as the dev machine. The PC has been used since exp-023 (ADR-0029).
 
 ## Owner's rules that are not in CLAUDE.md
 - **Don't steer.** No law is added to get a result, and a new law needs the owner's approval. Bug fixes don't. What may vary: the drawn chemistry, start state, density, world size, run time, and sources off as a control.
