@@ -32,5 +32,6 @@ The first plan only asked whether these chemistries build something. The review 
 
 ## Rules
 - **Time box:** both results by 2026-12-27 22:00; at most 10 GPU hours. A pause for the owner's use of the PC moves the date by its length.
+  - **2026-12-27 12:35: broken.** Stage a ran for 11.7 hours, because nothing in the tool enforced the cap. No further GPU time is used for exp-027 unless the owner agrees.
 - The outcome tables in the two READMEs decide what follows. No measure or threshold changes after launch.
 - While `cs2.exe` runs, everything computing stops.

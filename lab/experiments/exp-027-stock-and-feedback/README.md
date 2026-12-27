@@ -101,3 +101,7 @@ Chemistry 2032, 2 τ each: both sizes, lit, dark and no self-help. All checks pa
 
 ## Deviations (added after launch; never edit the sections above)
 - **2026-12-27 01:00, before any result was looked at:** the control does not copy lit's bond numbers snapshot by snapshot. Each dark snapshot gets the *average* change from dark to lit for every type pair, over the judged time. The dark world's own scatter stays, which z needs. The code was committed this way before the first world had finished (8ac6db7).
+- **2026-12-27 12:35, before any result was looked at: the cap of ten GPU hours was broken.** Stage a had used ten hours at 10:53 and ran on until 12:34, when the owner's game stopped it: 11.7 hours. The cap was a rule on paper and nothing in the tool enforced it. The worlds ran at about 2400 steps/s each, two at a time, a little over half of the speed that the plan was made with. The cause is not known; other programs were using the PC.
+  - **Done:** 30 of 34 chemistries, all three worlds each. 24 of them were complete at the cap, 6 after it. Missing: 10216, 10564, 10733, 11336, the last in seed order.
+  - **Used:** all 30. They are the first 30 in seed order and nobody had seen a result. The outcome for the 24 inside the cap is reported next to it.
+  - **Stage b is not started.** By the plan it may only start if it ends inside ten hours. More GPU time is the owner's decision. Without b, row 2 cannot be reached, and any pass is row 3.

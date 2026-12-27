@@ -227,8 +227,12 @@ def gain(ch):
             "unsettled": len(rising) > len(use) / 4, "outcome": "no gain" if hi < 1.1 else "gain" if lo > 1.1 else "unclear"}
 
 
-def cmd_stage_a(jobs, chems=B.SCREEN):
-    res = {"created": P.now(), "git": P.git(), "chemistries": {}}
+IN_CAP = 24                                                                     # chemistries complete, in seed order, when the ten GPU hours were used up
+
+
+def cmd_stage_a(jobs):
+    chems = [c for c in B.SCREEN if all(B.ok(B.World("027a", c, a, 41).piece(0)) for a in ("lit", "dark", "nohelp"))]
+    res = {"created": P.now(), "git": P.git(), "missing": [c for c in B.SCREEN if c not in chems], "chemistries": {}}
     with cf.ProcessPoolExecutor(jobs) as ex:
         for c, r in ex.map(chemistry_a, chems):
             res["chemistries"][str(c)] = r
@@ -237,17 +241,17 @@ def cmd_stage_a(jobs, chems=B.SCREEN):
                   + "".join(f"  {n} {v['lit']:.3g} / {v['dark']:.3g} / {v['control']:.3g}{' PASS' if v['pass'] else '' if v['judged'] else ' (not judged)'}" for n, v in t.items())
                   + ("  CONTROL SHORT" if r["control_short"] > SHORT else ""), flush=True)
     ch = res["chemistries"]
-    res["gain"] = gain(ch)
+    res["gain"], res["gain_in_cap"] = gain(ch), gain({str(c): ch[str(c)] for c in chems[:IN_CAP]})
     passed = sorted((c for c in ch if any(v["pass"] for v in ch[c]["tests"].values())), key=lambda c: -sum(v["pass"] for v in ch[c]["tests"].values()))
     rest = sorted((c for c in ch if c not in passed), key=lambda c: -ch[c]["stock"]["lit"]["S"])
     res["passed"] = {c: [n for n, v in ch[c]["tests"].items() if v["pass"]] for c in passed}
     res["large_stock"] = [c for c in ch if ch[c]["stock"]["lit"]["S"] >= BIG]
     res["not_judged"] = [c for c in ch if not ch[c]["tests"]["copies"]["judged"]]
     res["for_stage_b"] = (passed + rest)[:B_MAX]
-    print({k: v for k, v in res["gain"].items() if k != "each"})
+    for g in ("gain", "gain_in_cap"):
+        print(g, {k: v for k, v in res[g].items() if k != "each"})
     print("passed", res["passed"], " stock >= 300:", len(res["large_stock"]), " not judged for copies:", len(res["not_judged"]), " stage b:", res["for_stage_b"])
-    if tuple(chems) == B.SCREEN:
-        (OUT / "result-a.json").write_text(json.dumps(res, indent=1, default=float))
+    (OUT / "result-a.json").write_text(json.dumps(res, indent=1, default=float))
     return True
 
 

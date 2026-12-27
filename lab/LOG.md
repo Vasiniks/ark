@@ -742,3 +742,9 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - Around 01:33 the harness stopped the run and the CS2 watcher because the PC was short of memory. The memory was used by tests of another project on this PC (left alone). Our run needs less than 1 GB.
 - Lost: two start states that were being computed. They start over from the same seeds. The 23 finished ones are kept.
 - **Decision:** the check for CS2 is now part of the run (`engine/tools/unless_gaming.sh`, tested with a stand-in program), so there is no run without a watcher. If memory stops it again, it is resumed when there is room.
+
+## 2026-12-27 12:35 — exp-027 stage a: over the cap, then stopped by the game
+- **Mistake: the ten GPU hours were exceeded by 1.7 hours.** Reached at 10:53, stopped at 12:34 when CS2 started. The estimate of 08:15 to 08:30 was wrong too: the worlds ran at a little over half of the planned speed. Nothing in the tool stopped the run at the cap, and nobody checked in between.
+- 30 of 34 chemistries are complete. **Decision, before looking at any result:** use all 30, and report the 24 that were inside the cap next to them.
+- **Decision:** no more GPU time for exp-027 (four chemistries, stage b) without the owner's word. The analysis runs on the processor once the game is closed.
+- For next time: a run gets its time limit in the command that starts it.
