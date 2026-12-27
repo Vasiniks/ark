@@ -737,3 +737,8 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - Review: agree (docs/reviews/2026-12-27-exp-026-result.md). Its own code gives the same shares.
 - **Decision:** it goes into the paper together with exp-027, not before, so that the text and its numbers are traced once.
 - exp-027, stage a, runs since 00:51. **Decision:** its results are not looked at until all 34 chemistries are done.
+
+## 2026-12-27 01:36 — exp-027 stage a interrupted for lack of memory, resumed
+- Around 01:33 the harness stopped the run and the CS2 watcher because the PC was short of memory. The memory was used by tests of another project on this PC (left alone). Our run needs less than 1 GB.
+- Lost: two start states that were being computed. They start over from the same seeds. The 23 finished ones are kept.
+- **Decision:** the check for CS2 is now part of the run (`engine/tools/unless_gaming.sh`, tested with a stand-in program), so there is no run without a watcher. If memory stops it again, it is resumed when there is room.
