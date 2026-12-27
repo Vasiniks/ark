@@ -707,3 +707,12 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - Seen in lit and dark alike: atoms slowly gather into denser clumps, and molecules still grow at 3000 τ.
 - Row 4's action: write it up; no larger world and no more chemistries at this size without the owner. ADR-0030 is closed.
 - Next step proposed in ADR-0031: a paper draft in the repo, no GPU, nothing sent out. In review together with the report.
+
+## 2026-12-26 23:25 — Paper: first full draft (ADR-0031)
+- **docs/paper/paper.md** written from the reports, the experiment READMEs and the result files. Five figures (`figures.py`), all from saved results; the picture of the world is cut from the last snapshot of exp-024. No runs.
+- **Every number is checked by `docs/paper/claims.py`:** 54 claims recomputed from result files, 48 quoted from a text in the repo. Whatever number is left in the paper without a source is an error. Tested on five planted mistakes: all caught. The list is claims.md.
+- **No older number turned out wrong.** What had to be corrected were sentences of the draft that said more than the source: a "median distance" that is a fall-off length, the averages of large worlds (the number of large molecules in 1115 does differ), the reason for the cap on catalysis, "all chemistries" where the PC check covered one.
+- **Decisions.** (1) The four law additions, the picked chemistries and six mistakes in our plans get their own sections. (2) The text says that an AI agent did the work. (3) Authors are left open for the owner. (4) The blind spot named first: our measures see only exact copies.
+- **References** checked in the registries, abstracts read: docs/research/2026-12-26-paper-references.md. Six works should be read in full before submitting. The research agent could not start (model not available), so the main session did it.
+- **Order of commits checked:** in all 33 experiments the plan was committed before the first result file.
+- Next: two independent reviews, one against the evidence and one as a sceptical referee.

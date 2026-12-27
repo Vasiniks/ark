@@ -1,0 +1,270 @@
+# Captured, carried and stored, but not organised: random chemistries in continuous space with an exact energy ledger
+
+*Draft, 2026-12-27. Not submitted anywhere. Authors and affiliations: to be decided by the project's owner. Every number below is traced to a file of this repository in [claims.md](claims.md).*
+
+## Abstract
+
+Artificial chemistries whose structures grow, copy or divide usually owe part of that to rules written for it, or leave open what the process costs in energy. We ask how far a chemistry gets with neither. Atoms with a few traits move by Brownian motion in a continuous two-dimensional world. Molecules are whatever graphs their bonds form. Every reaction obeys detailed balance with the heat bath it exchanges energy with, and every change of energy is booked. Energy enters only through hot spots and, later in the study, a uniform "light". The interaction constants are drawn at random, not tuned, and every claim about energy rests on a comparison world that lacks it or lacks the law in question. Under the first laws, energy was turned over in all 120 random chemistries we tried, but it reached less than one atom diameter beyond the hot spots. We then made four additions to the laws, each because an experiment had shown a gap. With them, energy is captured, carried about ten diameters, and stored in bonds of which, in the best chemistries, most are still there a hundred time units later. We found nothing that this energy organises. It did not make large molecules repeat in any of 120 chemistries. In runs eleven times longer than before, molecules kept growing in one chemistry, but just as much without energy. Four worlds of a million atoms showed no pattern and no local copies that their twins without energy lacked. We report where this map ends, what each test could have seen, what was put in by hand, and the mistakes in our own plans.
+
+## 1. Introduction
+
+How much of life's organisation follows from physics and chemistry alone, and how much has to be there already? Artificial chemistries are a natural place to ask [1, 2]. They have shown self-copying molecules, dividing cells and evolving populations. When one looks at how, there are usually two gaps. Either the rules contain the behaviour, for example a reaction that copies a strand, or the energy bill is missing: bonds form and break without anyone checking whether a machine that runs for free has slipped in.
+
+This paper closes both gaps at once and reports what is left. The rules of the study were:
+
+1. No cells, membranes, genomes or organisms in the simulation code, and no rule for copying, feeding, moving or growing.
+2. Matter is conserved exactly, every reaction obeys detailed balance, and every change of energy is booked.
+3. The constants of a chemistry are drawn from a fixed distribution, not tuned. Chemistries designed by hand were used only to show that something is possible at all, and are labelled as such.
+4. A law may be added only when an experiment has shown that it is needed.
+
+The question is how far up a ladder such a world climbs: chemistry, compartments, metabolism, heredity, evolution. The answer, so far, is that it stops on the first rungs. We think the way it stops is worth reporting. Each step that worked needed its own law. Once energy could be captured, carried and stored, we looked for anything built with it, in more time, in more chemistries, at other densities and in larger worlds, and found nothing.
+
+## 2. Related work
+
+**Systems that grow, copy or divide.** Lattice models showed self-maintaining and self-reproducing cells early on [3, 4]. Hutton's molecules copy themselves, and his cells carry genes, make enzymes and divide, through a set of local reaction rules written for the purpose [5, 6]. In the first of these the copiers appear by themselves from a random soup; the rules that make copying possible are given. Fellermann and others simulated the full life cycle of a designed protocell [7]. In Cabaret's particle system, vesicles made from four kinds of particles grow, repair themselves and reproduce in two dimensions [8]. DigiHive places bonded particles in a two-dimensional world with conserved mass and energy, and studies the parts of a self-replicating system, a constructor and a copying machine, whose functions are encoded in the structures in a programming language [9]. These works show that such behaviour can be had. We ask what appears when nobody has arranged for it.
+
+**Emergence without a rule for it.** Self-reproducing structures appear in a chemistry of logical expressions with conserved matter [10] and in soups of interacting programs [11]. Mass-conserving cellular automata support localised patterns with rules of their own [12]. These systems have no notion of what a reaction costs in energy.
+
+**Chemistry as graphs.** Molecules as labelled graphs and reactions as graph rewriting go back to Benkö and others [13], and general tools exist [14]. Müller and others worked out when an abstract network can stand for a real chemistry at all, with matter conserved and no machine that yields energy from nothing [15]. These models have no space.
+
+**Energy and thermodynamics.** Closest in spirit is the work of Virgo and others, who showed that simple chemistries which respect reversibility can organise into complex autocatalytic cycles; their model has no space, and the direct reactions had to be suppressed for the cycles to appear [16]. Ducharme and others built a simulator around bond and internal energy, with controlled supply and removal of energy [17]. Driven random reaction networks can drift towards states finely tuned to their energy source [18], and driven particles exploring a toy chemical space can settle into structures that resonate with the drive [19], in line with the idea of dissipative adaptation [20]. In those studies the drive suits some states better than others by design. Ours is plain heat and light.
+
+We found no earlier work that combines molecules as graphs, continuous space, detailed balance with a closed energy ledger, constants drawn rather than chosen, and a comparison world without energy. Each of these exists on its own. We may have missed some.
+
+## 3. The world
+
+### 3.1 Atoms, molecules, chemistries
+
+Atoms are discs in a periodic square. The unit of length is the atom's diameter σ, the unit of energy is k_BT₀, with T₀ the temperature of the background, and the unit of time is τ = σ²/(μk_BT₀), about the time an atom needs to diffuse its own size. An atom has a type and may hold as many bonds as its type's valence, from 1 to 4. A molecule is a connected set of bonded atoms. The program has no list of molecules; they are found afterwards, for measurement only.
+
+A chemistry has 3 to 8 types. Each type has a handful of random angles, and all interactions follow from sums of angles: how strongly two types attract, how much energy their bond holds (from −4 to +4 k_BT₀, so some bonds are downhill and some uphill), and which reactions the type catalyses. Because the form is a cosine of a sum, like does not attract like by default, and nothing in it favours copying. Valences, angles and the shares of the types are all drawn from a seed. Chemistries are named by their seeds, 1001 to 1120 for the main set.
+
+### 3.2 Motion and reactions
+
+Atoms follow overdamped Langevin dynamics, integrated with the scheme of Leimkuhler and Matthews [21]. Three reactions change bonds: two atoms form a bond, a bond breaks, or an atom swaps one partner for another. A reaction is proposed with equal probability in both directions and accepted with probability
+
+P = exp(−[max(E_i, E_f) + G − E_i] / k_BT),
+
+where E_i and E_f are the energies before and after and G is a barrier shared by both directions. At uniform temperature this gives detailed balance exactly. An atom near a reaction may lower its barrier if its catalytic angle fits, so catalysts change speeds, never equilibria.
+
+### 3.3 Energy in, and where it goes
+
+Hot spots, or vents, have three times the background temperature. A vent's heat shakes atoms and speeds up reactions inside it, and what is made there drifts out into the cold. In the final laws there is a second source, a uniform light: a bath at the same three-fold temperature that acts only on an atom's excited state (Section 3.4).
+
+Heat is booked for every step of every atom, following Sekimoto [22], and for every reaction, at the temperature where it happens. The sum must equal the change of the total energy, and it is checked throughout. The integrator's own error has a separate line, so that it cannot hide.
+
+### 3.4 What was added by hand
+
+The first laws had only heat. Four additions followed, each after an experiment had shown the need (Table 1). They are general laws with drawn parameters, but we wrote them because we wanted energy to be carried and kept. They are the largest human contribution to the result and should be read that way.
+
+**Table 1.** The additions to the laws.
+
+| Version | Addition | The gap that it answers |
+|---|---|---|
+| v0.3 | **Excited state.** An atom can hold 3 to 7 k_BT₀, by type, and can spend it on making a bond. | Energy did not leave the vents (Section 5.2). |
+| v0.4 | **Kinetic lock.** About 10% of the pairs of types get a much higher barrier, so their bonds form and break slowly unless an excited atom helps. | Energy was used far away but not kept (Section 5.3). |
+| v0.6 | **Cap on catalysis.** A crowd of catalysts lowers a barrier by no more than one perfect catalyst. | In crowds, locked bonds were lost at once (Section 5.4). |
+| v0.6 | **Light.** Atoms anywhere can be excited, not only in vents. | Too few excited atoms far from the vents (Section 5.4). |
+
+The last two were adopted together, because neither was enough alone. Other ideas were tested and rejected: stiff bond angles with bonds that cannot cross, a uniform increase of all bond energies and barriers, and carrying energy through slow bonds alone. On 2026-12-21 the laws were frozen, and nothing has been added since.
+
+### 3.5 What is measured
+
+We use four kinds of measure.
+
+- **Stored bonds:** bonds between types whose pair is locked and uphill in energy. The *stock* is their number per 10⁴ atoms far from the vents, with the lock on, minus the same with the lock off.
+- **Size:** the number of atoms in the molecule to which an average bond belongs.
+- **Repeats:** the chance that two molecules of at least 8 atoms are the same kind. Kinds are told apart by a graph hash of the Weisfeiler–Lehman type [23]. A molecule that is copied, or that wins a competition, raises this number.
+- **Space:** whether stored bonds or equal molecules lie closer together than chance, and whether the density of molecules is uneven over long distances.
+
+### 3.6 Two programs
+
+The laws exist twice: as a slow, exact reference program for the processor and as a fast one for graphics cards. Random numbers come from a counter-based generator [24], so a run can be repeated bit for bit on the same machine and build. The study began on a laptop (Apple M2 Pro) and moved to a desktop computer (Nvidia RTX 5070) for its last two experiments. Before that move counted, the fast program on the new machine was compared with the reference in one chemistry, over 16 worlds on each side. Eight of nine quantities agreed within limits set in advance. The ninth, entropy production, stayed unclear, so no result from that machine rests on it. Worlds are never compared across machines.
+
+![A piece of two worlds of chemistry 1007, with energy and without.](fig1-world.png)
+
+**Figure 1.** The same chemistry (1007) after 33,000 τ with energy (left) and in its twin without (right): the middle of each world, 44 σ wide, from worlds of 90,000 atoms. Large molecules form dense clumps in both. Stored bonds are the bonds of locked pairs.
+
+## 4. How the study was run
+
+**Plans first.** Each of the 33 experiments has a file with the question, the measures, the pass marks and a table that assigns an action to every possible outcome. In all 33 the plan was committed to the repository before the result. Later changes are marked as such, and failed predictions are kept.
+
+**A world to compare with.** A driven world is judged against one that differs in a single thing. To test the effect of energy, that is a *twin*: the same atoms and laws, with vents and light at background temperature. To test a law, it is the same driven world without that law. The twin matters more than any other choice we made. Driven worlds do many interesting things, and most of them happen in the twin too.
+
+**Reviews.** From the second day on, plans, results and the adoption of laws were reviewed by a second language model that was given the files and not our conclusion. The reviews are in the repository, including those that found us wrong and those in which the reviewer was wrong.
+
+**Who did the work.** The simulations, the analysis and this text were made by an AI agent (Claude, by Anthropic) under a plan approved by the project's human owner, who also decided to freeze the laws and to try longer runs and larger worlds. No person has yet checked every step. The repository contains the full log.
+
+## 5. Results
+
+### 5.1 The books balance
+
+Without an energy source the world must come to rest at the right equilibrium. Six of seven checks of this passed, among them conservation, the ledger, and the bonded share of atoms against the Boltzmann distribution. The seventh, that no kind of bond drifts, failed in 1 of 153 tests, in a chemistry that was still settling. We let it stand as a failure. Its lesson was that such worlds settle slowly, and that a driven world has to be compared with a twin and not with an assumed state of rest.
+
+In the first survey of 120 random chemistries, 168,240 checks of atoms, bonds and energy found no violation.
+
+### 5.2 Energy is turned over everywhere, and stays where it enters
+
+In that survey every chemistry had a world with four vents and a twin without. The vents raised the production of entropy in 120 of 120 chemistries, by 45 to 453 k_B per τ. They changed little else. Twelve chemistries stayed a gas and 108 formed clusters, with vents and without, and not one changed its class. In about half the chemistries at least one measure of organisation shifted, and where molecule size changed, the molecules were mostly smaller.
+
+The reason became clear when we followed the energy itself (Figure 2). The energy taken up in a vent is given back close to its edge, and what is left falls off with distance over a length that we call the reach. In 12 chemistries the median reach was 0.81 σ (95% interval 0.72 to 0.95). A bond made in the heat is worth nothing a step later, because the same catalysts and barriers that made it quickly also unmake it quickly.
+
+![How far the energy reaches beyond a hot spot, before and after the excited state was added.](fig2-reach.png)
+
+**Figure 2.** The reach: the length over which the release of vent energy falls off with distance from the vent. Each dot is one chemistry; diamonds and bars are medians with 95% intervals. Before: total energy. After: the part carried by excited atoms.
+
+### 5.3 It can be carried
+
+With the excited state, atoms charged in a vent keep their energy long enough to diffuse away. In a chemistry designed for the test, the energy carried by excited atoms reached 7.1 σ (6.4 to 7.8), and it paid for uphill bonds far from the vent. Our planned measure said something else. It was the reach of all energy together, and that stayed at 0.65 σ, because most of the energy still travels in bonds and is given back at the rim. The carried part was separated by an analysis that we defined after seeing that result but before computing it.
+
+In eight random chemistries the reach was 9.8 σ (8.5 to 11.0). None of them was better organised for it, in runs of about 5000 τ. The energy arrived, was used to make a bond, and was lost when that bond broke.
+
+### 5.4 It can be stored, if two conditions are met
+
+In the designed chemistry, a kinetic lock was enough: 81% of the locked bonds far from the vent were still there 100 τ later, and the stock spread through the world. In random chemistries the same law stored nothing, in 0 of 6. Two things were missing, and we found them one at a time.
+
+*Supply.* Few excited atoms get far from the vents. With light everywhere, 1 of 6 chemistries stored, and two more missed the bar narrowly.
+
+*Protection.* The other three were chemistries in which the atoms of the locked bond also catalyse it. That helps when the bond is made, but in a crowd of such atoms their effects add up and cancel the lock. With catalysis capped, and light on, 3 of 6 chemistries of this kind stored, and all three did so again with a second seed. With the cap but without light, none of these three did.
+
+Figure 3 shows the two conditions acting together. The six chemistries of the last test were not a random sample: they were all that we had in which the locked pair catalyses itself, a property of about 5% of the chemistries drawn.
+
+![Stored bonds under four versions of the laws, in three chemistries.](fig3-storage.png)
+
+**Figure 3.** Stored bonds that the lock adds far from the vents, in worlds of 10⁴ atoms, under four versions of the laws. These are the three chemistries that store with both additions, so the figure shows what each addition does there, not how common storage is.
+
+### 5.5 A large stock organises nothing
+
+The stocks of these three chemistries were small, 19 to 47 stored bonds per 10⁴ atoms. Perhaps there was simply too little to build with. Changing the density did not help: at twice the usual density the stock was 0.56, 0.77 and 1.18 times as large.
+
+We then picked, from the random set, the six chemistries whose storing atoms had the most free partners. Three of them held several hundred to more than a thousand stored bonds per 10⁴ atoms, and did so again with a second seed (Table 2). In a world four times as large, chemistry 1095 held the same stock per atom, 1053 and 1033 on two seeds.
+
+**Table 2.** Three chemistries with a large stock.
+
+| Chemistry | Stock per 10⁴ atoms, first seed | Second seed | Still there after 100 τ |
+|---|---|---|---|
+| 1115 | 1572 | 1566 | 87% |
+| 1095 | 1073 | 1079 | 86% |
+| 1103 | 383 | 411 | 75% |
+
+None of them was organised by it. Stored bonds did not gather in patches, and molecules did not become larger than the added bonds would make them by chance.
+
+Our rule for "organised" did fire twice in this series, and both cases deserve a word. In chemistry 1007 at half the usual density, molecules were 12% and 15% *smaller* with the lock. In chemistry 1102, bonds held 6.4% and 7.8% more energy per atom. In both, stored bonds had taken the places of ordinary bonds. That changes the number of bonds of each type, and random placement of the same bonds gives most of the first effect; the second is itself a count of bonds. We added this comparison after seeing the first seed and before reading the second. By it, neither counts as organisation.
+
+One lead stayed open. In chemistry 1095, molecules are somewhat smaller than the same bonds placed at random would make them, by 3.5% ± 1.3% over four pairs of worlds (7.7% ± 1.1% with the stored bonds counted in, of which 2 to 3 points come from a flaw in the comparison). If it is real, the stock joins slightly fewer large molecules than chance would, which is less building, not more. We did not follow it.
+
+### 5.6 No containers
+
+Compartments were studied before the four additions, and not again after them. Dense clumps enclose small pockets all the time, but the median pocket lasted 5 τ, the time between two pictures, and there were as many without energy. We then tried to make lasting ones on purpose.
+
+- **Rings of bonds.** The life of an isolated ring grows exponentially with the barrier, as theory says. But when we raised bond energies and barriers in 48 random chemistries, at most 3 had a ring that lasted 100 τ, against the 20% that we had asked for. What keeps a ring closed also freezes everything around it.
+- **Vesicles.** We placed a finished vesicle of designed two-sided molecules in the world, a double layer closed into a ring. It opened within 15 τ and fell apart into small droplets. In two dimensions a droplet is the better shape for such molecules. In no run did one form by itself.
+
+### 5.7 More time
+
+Four worlds, two each of chemistries 1007 and 1095, were continued to 33,000 τ, eleven times their former length, each with a twin whose energy was switched off. No measure passed our rule for growth. One came close. In chemistry 1007 the molecules of both lit worlds had grown over the last third, by 29.5% and 8.2%, and those of the twins had not. Only the second value was too uncertain to pass.
+
+So we repeated this chemistry alone, with new seeds and in worlds nine times larger (Figure 5). Now both lit worlds passed the rule for growth, by 14.1% and 23.2%. But the twins grew as well, by 18.1% and 23.2%. Molecules in this chemistry do keep growing for as long as we have watched. They need no energy for it. It is slow settling.
+
+### 5.8 More chemistries
+
+Perhaps organisation is rare and we had looked in the wrong chemistries. We ran all 120 random chemistries under the final laws and asked in which of them energy makes large molecules repeat. The pass mark was twice the repeats of the twin, beyond doubt (z ≥ 5).
+
+In 28 chemistries molecules repeated enough to need a twin. None passed (Figure 4). The median ratio of lit to dark was 0.97 and the highest 1.14. Where molecules repeat, they do so because of their bond energies, with or without a source. In four chemistries energy lowered the repeats by a fifth or more; in none did it raise them that much.
+
+Of the 120, 16 made too few large molecules to judge. For the other 104, finding none means that up to about 2.8% of such chemistries could still do it (one-sided 95% limit), for this start, this size and runs of 1500 τ.
+
+![Repeats of large molecules with energy and without, in 28 chemistries.](fig4-breadth.png)
+
+**Figure 4.** Repeats with energy against repeats without, for the 28 chemistries in which they are common enough to compare. On the line, energy makes no difference.
+
+![Growth of molecules over time in chemistry 1007.](fig5-time.png)
+
+**Figure 5.** Molecule size in chemistry 1007, in worlds of 90,000 atoms, averaged over four spans of time. Two worlds with energy and their two twins without.
+
+### 5.9 More space
+
+A structure may need room. We ran four chemistries, three with known stocks and the open case 1007, in worlds of a million atoms, 1581 σ wide, for 3000 τ, each with a twin. We looked for two things (Table 3): large molecules or stored bonds spread unevenly over distances of 40 σ and more, and equal molecules lying near each other, as they would if something were being copied on the spot.
+
+**Table 3.** Worlds of a million atoms. *Unevenness* is the largest ratio of lit to dark over all distances and both measures (for 1115 stored bonds only, as it makes almost no large molecules); the pass mark was 1.5. *Copies nearby* is the number of equal neighbours over the number expected by chance; the pass mark was 2, and twice the value of the twin.
+
+| Chemistry | Unevenness, lit over dark | Copies nearby, lit | Copies nearby, dark |
+|---|---|---|---|
+| 1095 | 0.99 | 0.96 | 0.98 |
+| 1007 | 1.08 | 1.23 | 1.22 |
+| 1016 | 1.01 | 1.09 | 1.10 |
+| 1115 | 0.75 | too few large molecules | too few large molecules |
+
+Nothing passed. In the two chemistries where we can compare, molecule size and the numbers of bonds and stored bonds per atom matched those of the small worlds within 2%. What did happen, happened in lit and dark worlds alike: in three of the four, the atoms slowly gathered into denser clumps, as a cooling vapour does, and had not finished at the end.
+
+The planned test for copies had a hole. To guard against flukes it leaves out one region of the world at a time, and so it can never accept copies that all lie in a single region, which is exactly how a first copier would begin. We found this after the result and added a direct search for the most crowded kind of molecule at five moments of each world. In 1095 and 1007 it found nothing beyond chance. In 1016 some common molecules lie slightly closer together than chance, with energy and without. We tried the search on worlds with planted copies: three equal neighbours of a rare kind are found at least 19 times in 20.
+
+## 6. What the tests could have seen
+
+A negative result is worth as much as the test's power to say otherwise.
+
+- **Organisation with a small stock** (Section 5.5, the three self-catalysed chemistries): a change of about 1% in bonds or bond energy per atom would have been seen. Molecule size was measured less well; changes below 14% could have been missed in one of the three.
+- **Breadth:** with the errors of these runs, a doubling of the repeats would have stood out clearly (z ≥ 6) in every pair.
+- **Copies in the large worlds:** if spread over the whole world, from a little over 2 to 4 times chance, depending on the chemistry. In a single spot, three neighbours of a rare kind. A few extra copies of a molecule that is already common would be missed.
+- **Patterns in the large worlds:** above 160 σ, waves stronger than 7% to 32%, depending on the chemistry and the measure. At 40 to 80 σ only strong ones, of 23% or more.
+
+All copy measures look for *exact* copies of molecules of at least 8 atoms. A family of similar molecules, a cycle of reactions that sustains itself without any one molecule becoming common [25, 26], or a composition that is inherited without a sequence [27] would not be seen by them. We consider this the most important blind spot of the study.
+
+## 7. Limits, and mistakes in our plans
+
+**Limits.** The world is flat, and containers are harder in two dimensions. Most of our random chemistries form clumps, so the map says little about others. The time step leaves a mark: halving it shifted the extra production of entropy in driven worlds by 4.3% in one test chemistry and 17.0% in another, so rates in chemistries that form networks may depend on the time step by up to 20%. The chemistries in Sections 5.5, 5.7 and 5.9 were picked for what they had shown before. The large worlds had one seed per chemistry and were not at rest when we stopped. Each chemistry of the survey had a single starting state.
+
+**Mistakes.** We list those that could have changed a conclusion.
+
+1. The first integrator was too inaccurate for our own equilibrium checks and was replaced. In the first driven worlds, the speed of reactions depended on the time step. Both were found by planned checks and corrected before the survey.
+2. The measure of reach planned for the excited state added up two channels and hid the one that mattered (Section 5.3).
+3. The first rule for organisation could be satisfied by a mere change in the number of bonds (Section 5.5).
+4. The rule for growth took a steady rise for noise, which made it stricter than intended. That is one reason why the case of chemistry 1007 stayed open until it was repeated.
+5. The planned test for copies was blind to the case it was meant for (Section 5.9).
+6. When we moved to the new machine, we assumed that all chemistries vary equally from run to run. One does not, and it raised a false alarm that took a second experiment to clear.
+
+Several predictions failed too. The best known to us: free partners were expected to rank the chemistries by their stock, and did not.
+
+## 8. Discussion
+
+Three steps worked, and each needed a law of its own. Energy is *captured* in every chemistry as soon as there is a hot spot. To be *carried*, it needs a form that catalysts cannot spend at once. To be *stored*, it needs a slow bond, a way around the slowness that only energy can use, and protection from crowds. None of this came from random drawing alone, but once the laws allowed it, random chemistries did it without further help. We take the four additions as a list of what the first laws lacked for this, not as proof that no other list would do.
+
+The next step did not follow. It is tempting to think that storing energy leads to building, and in our worlds it does not. A stored bond is a bond like any other: it takes up a place, joins two atoms and waits. Nothing in the laws lets a stored bond decide what is made next. In a cell, stored energy is spent by machinery that is itself made with that energy. Here the loop does not close. The chemistries that come closest, in which the locked bond is catalysed by its own atoms, hold small stocks, and those with large stocks do not catalyse themselves. Among the 26 of our random chemistries that have a pair able to store, none has both. Whether a loop would close in one that does is a question we have not tested, and it is where we would look first.
+
+The twins changed our reading again and again. Growing molecules, dense clumps, repeating molecules, closed pockets: all of these are in the driven worlds and could be shown in a striking film, and all are in the twins as well. We suspect that this holds for other systems, and suggest that a twin without energy be a standard control wherever the claim is that a driven system organises itself.
+
+None of this shows that such laws can never lead further. We have looked at 120 chemistries in one distribution, at worlds of up to a million atoms, for up to 33,000 τ, with measures that see exact copies and patterns and little else. Within those bounds the result is clear enough to report: energy that can be captured, carried and stored is not, by itself, energy that builds.
+
+## 9. Data, code and reproducibility
+
+Laws, programs, plans, results, reviews and the log are in the project's repository under the Apache 2.0 license. The laws are in `docs/spec/spec-v0.6.md`, each experiment in `lab/experiments/`, the decisions in `docs/adr/`. A run is identified by the version of the laws, the seed of the chemistry, the seed of the run and the commit. Raw runs are too large for the repository; those made on the desktop computer are kept there, the earlier ones on the laptop. Figures 2 to 5 are drawn from result files in the repository by `docs/paper/figures.py`, Figure 1 from a small extract. `docs/paper/claims.py` recomputes the numbers in this text from their sources and fails if one does not match.
+
+## References
+
+1. P. Dittrich, J. Ziegler, W. Banzhaf. Artificial chemistries: a review. *Artificial Life* 7(3):225–275, 2001. doi:10.1162/106454601753238636
+2. M. A. Bedau, J. S. McCaskill, N. H. Packard, S. Rasmussen, C. Adami, D. G. Green, T. Ikegami, K. Kaneko, T. S. Ray. Open problems in artificial life. *Artificial Life* 6(4):363–376, 2000. doi:10.1162/106454600300103683
+3. N. Ono, T. Ikegami. Self-maintenance and self-reproduction in an abstract cell model. *Journal of Theoretical Biology* 206(2):243–253, 2000. doi:10.1006/jtbi.2000.2121
+4. D. Madina, N. Ono, T. Ikegami. Cellular evolution in a 3D lattice artificial chemistry. In *Lecture Notes in Computer Science*, pp. 59–68, 2003. doi:10.1007/978-3-540-39432-7_7
+5. T. J. Hutton. Evolvable self-replicating molecules in an artificial chemistry. *Artificial Life* 8(4):341–356, 2002. doi:10.1162/106454602321202417
+6. T. J. Hutton. Evolvable self-reproducing cells in a two-dimensional artificial chemistry. *Artificial Life* 13(1):11–30, 2007. doi:10.1162/artl.2007.13.1.11
+7. H. Fellermann, S. Rasmussen, H.-J. Ziock, R. V. Solé. Life cycle of a minimal protocell: a dissipative particle dynamics study. *Artificial Life* 13(4):319–345, 2007. doi:10.1162/artl.2007.13.4.319
+8. T. Cabaret. Emergence of autopoietic vesicles able to grow, repair and reproduce in a minimalist particle system. arXiv:2311.10761, 2023.
+9. R. Sienkiewicz, W. Jędruch. DigiHive: artificial chemistry environment for modeling of self-organization phenomena. *Artificial Life* 29(2):235–260, 2023. doi:10.1162/artl_a_00398
+10. G. Kruszewski, T. Mikolov. Emergence of self-reproducing metabolisms as recursive algorithms in an artificial chemistry. arXiv:2103.08245, 2021.
+11. B. Agüera y Arcas, J. Alakuijala, J. Evans, B. Laurie, A. Mordvintsev, E. Niklasson, E. Randazzo, L. Versari. Computational life: how well-formed, self-replicating programs emerge from simple interaction. arXiv:2406.19108, 2024.
+12. E. Plantec, G. Hamon, M. Etcheverry, P.-Y. Oudeyer, C. Moulin-Frier, B. W.-C. Chan. Flow-Lenia: towards open-ended evolution in cellular automata through mass conservation and parameter localization. arXiv:2212.07906, 2022.
+13. G. Benkö, C. Flamm, P. F. Stadler. A graph-based toy model of chemistry. *Journal of Chemical Information and Computer Sciences* 43(4):1085–1093, 2003. doi:10.1021/ci0200570
+14. J. L. Andersen, C. Flamm, D. Merkle, P. F. Stadler. A software package for chemically inspired graph transformation. In *Lecture Notes in Computer Science*, pp. 73–88, 2016. doi:10.1007/978-3-319-40530-8_5
+15. S. Müller, C. Flamm, P. F. Stadler. What makes a reaction network "chemical"? *Journal of Cheminformatics* 14(1), 2022. doi:10.1186/s13321-022-00621-8
+16. N. Virgo, T. Ikegami, S. McGregor. Complex autocatalysis in simple chemistries. *Artificial Life* 22(2):138–152, 2016. doi:10.1162/artl_a_00195
+17. V. Ducharme, R. Egli, C. Y. Legault. Energy-based artificial chemistry simulator. In *Artificial Life 13*, pp. 449–456, 2012. doi:10.1162/978-0-262-31050-5-ch059
+18. J. M. Horowitz, J. L. England. Spontaneous fine-tuning to environment in many-species chemical reaction networks. *PNAS* 114(29):7565–7570, 2017. doi:10.1073/pnas.1700617114
+19. T. Kachman, J. A. Owen, J. L. England. Self-organized resonance during search of a diverse chemical space. *Physical Review Letters* 119(3):038001, 2017. doi:10.1103/PhysRevLett.119.038001
+20. J. L. England. Dissipative adaptation in driven self-assembly. *Nature Nanotechnology* 10(11):919–923, 2015. doi:10.1038/nnano.2015.250
+21. B. Leimkuhler, C. Matthews. Rational construction of stochastic numerical methods for molecular sampling. *Applied Mathematics Research eXpress*, pp. 34–56, 2012. doi:10.1093/amrx/abs010
+22. K. Sekimoto. Langevin equation and thermodynamics. *Progress of Theoretical Physics Supplement* 130:17–27, 1998. doi:10.1143/PTPS.130.17
+23. N. Shervashidze, P. Schweitzer, E. J. van Leeuwen, K. Mehlhorn, K. M. Borgwardt. Weisfeiler-Lehman graph kernels. *Journal of Machine Learning Research* 12(77):2539–2561, 2011.
+24. J. K. Salmon, M. A. Moraes, R. O. Dror, D. E. Shaw. Parallel random numbers: as easy as 1, 2, 3. In *Proc. 2011 International Conference for High Performance Computing, Networking, Storage and Analysis*, pp. 1–12, 2011. doi:10.1145/2063384.2063405
+25. S. A. Kauffman. Autocatalytic sets of proteins. *Journal of Theoretical Biology* 119(1):1–24, 1986. doi:10.1016/S0022-5193(86)80047-9
+26. W. Hordijk, M. Steel. Detecting autocatalytic, self-sustaining sets in chemical reaction systems. *Journal of Theoretical Biology* 227(4):451–461, 2004. doi:10.1016/j.jtbi.2003.11.020
+27. D. Segré, D. Ben-Eli, D. Lancet. Compositional genomes: prebiotic information transfer in mutually catalytic noncovalent assemblies. *PNAS* 97(8):4112–4117, 2000. doi:10.1073/pnas.97.8.4112
