@@ -61,3 +61,53 @@ docs/reviews/2026-12-25-larger-worlds.md. The tool now names the outcome row its
 - Paused again 2026-12-26 20:07 to 20:29 for the same reason; the first piece of 1016 (lit) started again from its beginning, about eight minutes lost. Time box: 2026-12-27 04:40.
 - Stopped 2026-12-26 about 21:38 because the PC ran low on memory (other programs; the engine itself uses 0.4 GB). Started again at once from the last finished piece, under two minutes lost.
 - Finished pieces are measured while others still run. Only the number of pieces is printed; no result is looked at before all worlds are complete.
+- Added after the result, deciding nothing: how weak a wave each pattern test could still pass (`engine/tools/exp025_compare.py`), and how all atoms are spread over time (`engine/tools/exp025_atoms.py`).
+
+## Result
+**2026-12-26 22:46. Row 4: nothing passes.** No pattern wider than the old worlds in any of the four chemistries, and no local copies in the three that make enough large molecules to tell. All 48 pieces pass their checks, one engine build (sha e2e3131a…), 9.8 GPU hours.
+
+**Patterns: lit over dark** (pass: at least 1.5, and lit at least 1.2). In brackets the lit value itself; 1 is random.
+
+| Chemistry | Large molecules: over 160 σ | 80–160 σ | 40–80 σ | Stored bonds: over 160 σ | 80–160 σ | 40–80 σ |
+|---|---|---|---|---|---|---|
+| 1095 | 0.77 (0.49) | 0.86 (0.63) | 0.99 (0.86) | 0.56 (0.53) | 0.66 (0.62) | 0.86 (0.88) |
+| 1007 | 1.08 (0.76) | 0.98 (0.90) | 0.95 (1.80) | 0.98 (0.95) | 1.02 (0.98) | 1.00 (0.99) |
+| 1115 | no real test | no real test | no real test | 0.64 (0.62) | 0.75 (0.70) | 0.75 (0.72) |
+| 1016 | 0.96 (0.59) | 0.97 (0.90) | 0.96 (1.50) | 0.98 (0.96) | 0.97 (0.99) | 1.01 (1.00) |
+
+**Local copies: same-kind neighbours over chance** (pass: lit at least 2, and twice the dark value)
+
+| Chemistry | Lit | Dark | Same-kind pairs per snapshot, lit |
+|---|---|---|---|
+| 1095 | 0.96 | 0.98 | 22 |
+| 1007 | 1.23 | 1.22 | 17 |
+| 1115 | no test: almost no large molecules | | 0 |
+| 1016 | 1.09 | 1.10 | 2867 |
+
+**Single spots (added after the result; `engine/tools/exp025_spots.py`).** The planned copy rule has a blind spot. It leaves out each region in turn, so it can never pass when all copies sit in one place, however many there are, and one place is what the question asks about. The self-test had planted its copies everywhere, so it missed this. A direct search for the kind that is most crowded together, against kinds dealt out at random over the same places, at five times from 1000 to 3000 τ:
+
+| Chemistry | Lit: smallest p of five | Dark: smallest p of five | Same-kind neighbours it can find |
+|---|---|---|---|
+| 1095 | 0.40 | 0.37 | 3 of a rare kind, 8 of the commonest |
+| 1007 | 0.15 | 0.14 | 3 of a rare kind, 8–12 of the commonest |
+| 1016 | 0.010 | 0.015 | 3 of a rare kind; the commonest (1571 in the world) not even reliably at 32 |
+
+- 1095 and 1007 show nothing. In 1016 some common molecules sit slightly closer together than chance, lit and dark alike, so energy does not cause it. The planned measure says the same (1.09 and 1.10).
+- 1115 has almost no large molecules (180 in a million atoms), so copying was not tested there.
+
+**What the planned tests could see**
+- Copies spread over the world: 1095 and 1007 would have passed from about 2.5 to 4 times chance (planted copies), 1016 from a little over 2 times. The scripts are in `checks/`.
+- Patterns over 160 σ: a single wave of 11–14% in the large molecules (not 1115), of 7–12% in the stored bonds of 1095 and 1115, 23–32% in those of 1007 and 1016. At 40–80 σ only strong ones, 23% and more.
+- The stored bonds of lit 1095 and 1115 are spread *more* evenly than at random (0.5–0.7). Probably because so many atoms carry one that there is little room for unevenness; not tested. "Stored bonds do not have this limit" under Known limits was therefore wrong for these two.
+
+**Against the small worlds** (lit, 10⁴ atoms, three seeds, same span, per atom): size, bonds and stored bonds agree within 2% in 1095 and 1115. The largest molecule is larger (96 against 51 atoms in 1095), as more atoms give more chances. 1115 has fewer large molecules (1.8 against 2.4 per 10⁴ atoms); looked at afterwards, not explained.
+
+**Not at rest after 3000 τ**
+- Molecules still grow: 1007 by 14% (lit) and 11% (dark) within the judged half, the others by 0–4%.
+- In all but 1115 the atoms slowly gather into denser clumps, and the large molecules with them (`atoms.json`; the power at 40–80 σ rises from about 4 to between 6 and 18). Lit and dark do it about equally; 1095 a third more when lit, which is below the bar. This looks like ordinary condensation.
+
+**How far this goes:** four chemistries picked from small worlds, one seed, 3000 τ, exact copies of molecules of 8 or more atoms, spec v0.6. The verdict is about patterns and copies, not about worlds at rest.
+
+**Prediction** (row 4): right.
+
+**Reviews (two, Ember): agree with row 4.** docs/reviews/2026-12-26-exp-025-result.md. Six snapshots and the spot search were also recomputed with separate code: identical, the direct wave sums within 1%.
