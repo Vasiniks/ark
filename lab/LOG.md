@@ -748,3 +748,9 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - 30 of 34 chemistries are complete. **Decision, before looking at any result:** use all 30, and report the 24 that were inside the cap next to them.
 - **Decision:** no more GPU time for exp-027 (four chemistries, stage b) without the owner's word. The analysis runs on the processor once the game is closed.
 - For next time: a run gets its time limit in the command that starts it.
+
+## 2026-12-27 14:31 — exp-027 stage a: nothing built (row 4); self-help fills faster, "larger" is unclear
+- 21 of 30 chemistries have a large stock and a self-catalysed storage bond. None builds anything by our measures.
+- Self-help fills the stock about four times faster. The stock was also about a fifth larger, against our prediction, but this gain fades through the whole run because the worlds without self-help are still filling. By the rule: unclear.
+- **Own error:** the mark for "still rising" was too coarse to catch this.
+- **Decision:** the four missing chemistries and the larger worlds are no longer the best use of more GPU time, since nothing passed that could be repeated. A short test that switches self-help off in filled worlds would answer the open half. It needs the owner's yes and its own plan.

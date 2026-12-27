@@ -105,3 +105,40 @@ Chemistry 2032, 2 τ each: both sizes, lit, dark and no self-help. All checks pa
   - **Done:** 30 of 34 chemistries, all three worlds each. 24 of them were complete at the cap, 6 after it. Missing: 10216, 10564, 10733, 11336, the last in seed order.
   - **Used:** all 30. They are the first 30 in seed order and nobody had seen a result. The outcome for the 24 inside the cap is reported next to it.
   - **Stage b is not started.** By the plan it may only start if it ends inside ten hours. More GPU time is the owner's decision. Without b, row 2 cannot be reached, and any pass is row 3.
+- **Added after the result, deciding nothing:** `fade.py`, on how the gain changes with time.
+- **The "still rising" mark was too coarse.** It asks for the last 500 τ to be 10% above the mean of the last 1000 τ, which means growth of about 22% between the two halves. No world reached that, yet many were still filling (below).
+
+## Result of stage a (2026-12-27 14:31; stage b was not run)
+30 chemistries, 90 worlds, no check failed (`result-a.json`).
+
+### Question 1, what self-help does to a stock: **unclear** by the rule
+| | All 30 | The 24 inside the cap |
+|---|---|---|
+| Chemistries used (stock ≥ 100) | 27 | 21 |
+| Stock with self-help / without, median [95%] | **1.21 [1.04, 1.23]** | 1.23 [1.06, 1.23] |
+| Median time to half of the final stock, with / without | 75 / 300 τ | 75 / 300 τ |
+| Faster with self-help | 26 of 27 | 21 of 21 |
+
+- **Faster: yes,** about four times, as predicted.
+- **Larger: the prediction (median 0.7 to 1.0) was wrong for these 2000 τ.** The interval lies above 1. It includes 1.1, so neither "gain" nor "no gain" applies.
+- **The gain fades with time** (looked at afterwards):
+
+| Time | Stock with / without self-help, median [95%] | Above 1 in |
+|---|---|---|
+| 0–500 τ | 2.39 [1.92, 2.68] | 27 of 27 |
+| 500–1000 | 1.48 [1.18, 1.60] | 24 |
+| 1000–1500 | 1.24 [1.07, 1.33] | 22 |
+| 1500–2000 | 1.14 [1.03, 1.19] | 20 |
+
+  - From 1000–1500 to 1500–2000 τ the stock with self-help stays level (0.99 [0.98, 1.01]). Without it, it still grows (1.07 [1.01, 1.12]), by more than 5% in 16 of 27. The ratio falls in 24 of 27.
+  - This is what "faster, not larger" looks like when the slow worlds have not finished. **It is not shown.** The ratio may also settle a little above 1; in 5 chemistries it is still 1.25 or more.
+- **What would settle it:** take worlds that filled with self-help, switch it off, and run on. If self-help only sets the speed, the stock stays. That needs GPU time and its own plan.
+
+### Question 2, does anything get built: **no pass, row 4**
+- 21 of 30 chemistries hold a stock of 300 or more (5 were needed). Prediction (at least 10 of 34): right.
+- **No chemistry passes any measure.** Against the same bonds at random, lit molecules are 0.94 to 1.06 times as large. The control found places for its bonds everywhere.
+- **Copies and relatives could be judged in 12 of 30 only.** The other 18 have fewer than 30 large molecules, as feared in the limits. For them only size and patches speak.
+- **Closest:** patches in 8821, 1.53 in lit and 1.17 in the control, so 1.31 times (1.5 needed), z 11. Its stored bonds sit closer together than chance, more so than in any other chemistry with a stock (others up to 1.10). Not a lead by the rule; written down because it is the only one.
+- **Without stage b** there is no repeat and no larger world. Since nothing passed, there was nothing to repeat; whether larger worlds of this kind show more is open.
+
+**How far this goes:** 30 chemistries selected for two traits, about 1 in 300; one start and one seed each; 10⁴ atoms; 2000 τ.
