@@ -723,3 +723,10 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - **Numbers:** 115 claims, 55 recomputed from result files, no mismatch.
 - **Closest earlier work read:** the thesis behind DigiHive. Same kind of space and conserved energy, no detailed balance in it, functions written in a language. Section 2 now names it first.
 - **Decision: stop here.** ADR-0031's table says so, and everything that could follow needs the owner. No runs are active.
+
+## 2026-12-27 00:51 — The owner is back for a word: continue, ten more GPU hours (ADR-0032)
+- **Their words:** "continue, draft the paper when it's done, maybe new laws but then we lose out on emergence", then "try another 10 hour compute session". Read as: no new laws, one more session, then the paper.
+- **Decision: exp-026,** similar molecules in the saved large worlds (processor). **Decision: exp-027,** the case that the paper names as open: a large stock together with a storage bond that its own atoms catalyse. 34 of 10,000 new draws have both.
+- **The plan changed before launch.** The reviewer called "does it build something" a weak bet, since a stored bond makes no new catalyst. Working that out gave a sharper question with a control inside each chemistry: self-help should fill a stock faster and not make it larger.
+- **Pass marks of exp-026 lowered before any lit world was measured:** the self-test showed that no planted family could reach them in 1016.
+- Two reviews before launch: docs/reviews/2026-12-27-exp-026-027-plan.md.

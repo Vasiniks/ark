@@ -1,0 +1,82 @@
+{
+ "exp-025 1095 s31": {
+  "large": 28877,
+  "family_at_start": 0.0078445,
+  "two_mutants_are_relatives": 0.5007,
+  "family_passes_from": 0.15,
+  "neighbours_pass_from": 0.02,
+  "spot_unplanted": {
+   "score": 7.05251072441461,
+   "p": 0.6087824351297405,
+   "chance99": 11.181353095727205
+  },
+  "spot_found_of_20": {
+   "3": 0,
+   "4": 0,
+   "6": 14,
+   "8": 20,
+   "12": 20,
+   "20": 20
+  }
+ },
+ "exp-025 1007 s31": {
+  "large": 15437,
+  "family_at_start": 0.0332325,
+  "two_mutants_are_relatives": 0.3557,
+  "family_passes_from": 0.4,
+  "neighbours_pass_from": 0.1,
+  "spot_unplanted": {
+   "score": 6.510280683702286,
+   "p": 0.46706586826347307,
+   "chance99": 10.20316641409723
+  },
+  "spot_found_of_20": {
+   "3": 0,
+   "4": 1,
+   "6": 9,
+   "8": 11,
+   "12": 15,
+   "20": 20
+  }
+ },
+ "exp-025 1016 s31": {
+  "large": 25853,
+  "family_at_start": 0.188812,
+  "two_mutants_are_relatives": 0.55475,
+  "family_passes_from": null,
+  "neighbours_pass_from": 0.3,
+  "spot_unplanted": {
+   "score": 7.362200266939024,
+   "p": 0.3013972055888224,
+   "chance99": 11.0156796439101
+  },
+  "spot_found_of_20": {
+   "3": 0,
+   "4": 0,
+   "6": 15,
+   "8": 19,
+   "12": 20,
+   "20": 20
+  }
+ },
+ "exp-024 1007 s21": {
+  "large": 1386,
+  "family_at_start": 0.03150639973744667,
+  "two_mutants_are_relatives": 0.4514,
+  "family_passes_from": 0.3,
+  "neighbours_pass_from": 0.15,
+  "spot_unplanted": {
+   "score": 4.158198910868453,
+   "p": 0.5748502994011976,
+   "chance99": 7.064196411307736
+  },
+  "spot_found_of_20": {
+   "3": 1,
+   "4": 4,
+   "6": 13,
+   "8": 17,
+   "12": 19,
+   "20": 19
+  }
+ }
+}

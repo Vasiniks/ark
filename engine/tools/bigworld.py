@@ -2,6 +2,7 @@
 
   exp-024: chemistry 1007, 9 x 10^4 atoms, 33,000 τ, two seeds   (lab/experiments/exp-024-open-lead/README.md)
   exp-025: four chemistries, 10^6 atoms, 3000 τ                  (lab/experiments/exp-025-larger-worlds/README.md)
+  exp-027: new chemistries with a large stock and self-catalysis  (lab/experiments/exp-027-stock-and-feedback/README.md; analysis: exp027.py)
 
 Same route as exp-021/022: 700 τ under the v0.2.3 laws with hot vents, then v0.6. "dark" is the same state and laws with
 every source at T = 1. Vent spacing and density are those of the 10^4 worlds; the start lattice is drawn for the whole world.
@@ -25,8 +26,13 @@ import exp003 as A
 import exp021 as P
 
 BIN = pathlib.Path(os.environ.get("ARK_BIN", P.BIN))
+SELF_PAIR = {int(c): r[0]["pair"] for c, r in json.loads((P.REPO / "lab/experiments/exp-027-stock-and-feedback/screen.json").read_text())["chemistries"].items()}
+SCREEN = tuple(SELF_PAIR)
 EXPS = {"024": dict(chems=(1007,), tiles=3, seeds=(21, 22), piece=1000, pieces=33, dir="exp-024-open-lead"),
-        "025": dict(chems=(1095, 1007, 1115, 1016), tiles=10, seeds=(31,), piece=500, pieces=6, dir="exp-025-larger-worlds")}
+        "025": dict(chems=(1095, 1007, 1115, 1016), tiles=10, seeds=(31,), piece=500, pieces=6, dir="exp-025-larger-worlds"),
+        # exp-027: a = every chemistry of the screen in small worlds, b = the ones chosen from them, nine times larger
+        "027a": dict(chems=SCREEN, tiles=1, seeds=(41,), piece=2000, pieces=1, snap=25, arms=("lit", "dark", "nohelp"), dir="exp-027-stock-and-feedback"),
+        "027b": dict(chems=SCREEN, tiles=3, seeds=(51,), piece=1000, pieces=3, dir="exp-027-stock-and-feedback")}
 # A world runs in pieces of `piece` τ, each from the last one's final state (exact, see smoke), so a stop costs one piece.
 ARMS, START, OBS, SNAP = ("lit", "dark"), 700_000, 10_000, 100_000           # steps; 1 τ = 1000 steps
 T_HOT, T_LIGHT, R_FAR, LEAST = 3.0, 3.0, 14.3, 8                             # far zone from a vent centre (exp-018 D3); "large" molecule
@@ -41,6 +47,7 @@ class World:
         self.tiles = tiles or EXPS[exp]["tiles"]
         self.N, self.root = 10_000 * self.tiles ** 2, P.RUNS / f"exp-{exp}"
         self.L = ax.f32_box(self.N, A.DENSITY)
+        self.snap = 1000 * EXPS.get(exp, {}).get("snap", SNAP // 1000)
         self.name = f"exp-{exp}-c{chem}-{arm}-s{seed}"
 
     def vents(self, hot):
@@ -99,7 +106,14 @@ def build_start(w):
     sim = Simulation(w.config(True))
     assert np.array_equal(sim.types, np.fromfile(src / "types.i32", "<i4")), "atom order"
     m = write_state(w.start, sim, w, pos, bonds, START, np.zeros(w.N, np.int8))
-    ph, t = m["physics"], (T_LIGHT, T_HOT) if w.arm == "lit" else (1.0, 1.0)
+    if w.arm == "nohelp":                                                      # exp-027's control: the storage pair is not catalysed by its own two types
+        (a, b), lam = SELF_PAIR[w.chem], np.array(m["lam"])
+        assert max(lam[a, a, b], lam[b, a, b]) >= 1.5 and np.array_equal(lam, lam.transpose(0, 2, 1)), "catalysis table"
+        for c in (a, b):
+            lam[c, a, b] = lam[c, b, a] = 0.0
+        m["lam"] = lam.tolist()
+        ax.write_meta(w.start / "meta.json", m)
+    ph, t = m["physics"], (T_LIGHT, T_HOT) if w.arm != "dark" else (1.0, 1.0)
     assert (m["law_light"], m["law_kinetic_lock"], m["kinetic_lock_arm"], m["law_excitation"]) == (True, True, "F", True)
     assert (ph["G1"], ph["G_x"], ph["T_L"], max(m["class_t"]), m["spec_version"]) == (9, 10, *t, "v0.6")
     return w.start
@@ -145,7 +159,7 @@ def run_piece(w, k):
         build_start(w)
     shutil.rmtree(d, ignore_errors=True)                                      # a piece that was cut off starts over
     steps = EXPS[w.exp]["piece"] * 1000
-    rc = engine(w, w.state_for(k), d, steps, ["--snapshot-every", str(SNAP)])
+    rc = engine(w, w.state_for(k), d, steps, ["--snapshot-every", str(w.snap)])
     return finish(d, [f"engine exit {rc}"] if rc else P.check(d, w.state_for(k), steps))
 
 
@@ -161,7 +175,7 @@ def cmd_run(exp, chems, seeds, jobs):
     print(P.now(), "chems", chems, "seeds", seeds, "git", P.git(), flush=True)
     good = pool(run_early, [(World(exp, c, "lit", s),) for c in chems for s in seeds], jobs)
     for k in range(EXPS[exp]["pieces"]):                                      # every world gets a piece before any gets the next
-        good = good and pool(run_piece, [(World(exp, c, a, s), k) for c in chems for s in seeds for a in ARMS], jobs)
+        good = good and pool(run_piece, [(World(exp, c, a, s), k) for c in chems for s in seeds for a in EXPS[exp].get("arms", ARMS)], jobs)
     print(P.now(), "batch ok" if good else "FAILED", flush=True)
     return good
 
@@ -189,7 +203,7 @@ def cmd_smoke(exp):
 
 def cmd_status(exp, chems, seeds):
     n = EXPS[exp]["pieces"]
-    for w in (World(exp, c, a, s) for c in chems for s in seeds for a in ARMS):
+    for w in (World(exp, c, a, s) for c in chems for s in seeds for a in EXPS[exp].get("arms", ARMS)):
         done = [k for k in range(n) if ok(w.piece(k))]
         sps = [json.loads((w.piece(k) / "progress.json").read_text())["steps_per_sec"] for k in done[-1:]]
         print(f"{w.name:30s} early {'ok' if ok(w.early) else '-':3s} {len(done)} of {n} pieces  {sps[0] if sps else '-'} steps/s")
