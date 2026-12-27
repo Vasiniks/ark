@@ -691,3 +691,7 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 ## 2026-12-26 20:08 — exp-025 paused again for the owner's game
 - Stopped at 20:07, seconds after the game started. 1095, 1007 and 1115 are finished; 1016 has its first stage done and all 12 pieces left, a bit over two hours. The cut-off piece starts again, about eight minutes lost.
 - A check every 20 minutes for the game's end, as this afternoon. The time box moves by the length of the pause.
+
+## 2026-12-26 20:29 — exp-025 resumed
+- The game was closed by 20:28. 1016 starts its 12 pieces now, expected done about 22:45. The time box is now 2026-12-27 04:40 (two pauses, 2 h 40 min).
+- 1115 measured, only the count read.
