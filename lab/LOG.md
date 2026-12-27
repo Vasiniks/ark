@@ -687,3 +687,7 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 ## 2026-12-26 17:23 — exp-025 resumed
 - The game was closed between 17:01 and 17:22. The run went on with the last piece of 1007 (dark). 1115 and 1016 follow, expected done about 22:35. The time box is now 2026-12-27 04:18 (2 h 18 min pause).
 - The program that waits for the game to close was stopped at 15:36 because the PC ran low on memory. Decision: no new one while memory was short, a check every 20 minutes instead.
+
+## 2026-12-26 20:08 — exp-025 paused again for the owner's game
+- Stopped at 20:07, seconds after the game started. 1095, 1007 and 1115 are finished; 1016 has its first stage done and all 12 pieces left, a bit over two hours. The cut-off piece starts again, about eight minutes lost.
+- A check every 20 minutes for the game's end, as this afternoon. The time box moves by the length of the pause.
