@@ -699,3 +699,11 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 ## 2026-12-26 21:39 — exp-025: stopped for low memory, resumed
 - The run was stopped at about 21:38 because the PC ran low on memory. The engine uses 0.4 GB; most of the rest is browsers and other programs, left alone because they are not mine. Resumed at 21:38 from the last finished piece, under two minutes lost. Seven pieces left, expected done about 22:56.
 - Decision: if this keeps happening, start again each time and do not work around the protection.
+
+## 2026-12-26 22:57 — exp-025: row 4, larger worlds show nothing new
+- All eight worlds of a million atoms ended at 22:45 and pass their checks (48 pieces, 9.8 GPU hours; three stops, about 11 minutes of computing lost). No pattern passes and no local copies pass. The prediction was row 4.
+- **Decision: a search was added after the result.** The reviewer said some copy tests could never pass. Checking that with planted copies showed something else: the planned rule cannot see copies gathered in one place, which is what the question asks about. A direct search for single spots on the saved snapshots finds none that energy causes. It is marked as added afterwards.
+- **Decision: separate code written by us,** because neither reviewer's recomputation was independent. Same numbers.
+- Seen in lit and dark alike: atoms slowly gather into denser clumps, and molecules still grow at 3000 τ.
+- Row 4's action: write it up; no larger world and no more chemistries at this size without the owner. ADR-0030 is closed.
+- Next step proposed in ADR-0031: a paper draft in the repo, no GPU, nothing sent out. In review together with the report.

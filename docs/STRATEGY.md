@@ -35,7 +35,9 @@ What counts as progress is a result that moves one rung, or a clean negative res
 - **Wider (exp-022, 2026-12-24):** 120 random chemistries, 104 judged. In none does energy make large molecules repeat; where they repeat, the dark twin does so too.
 - **Moving to the PC (2026-12-25).** The engine on Vulkan agrees with the CPU oracle, also on 1095, where one comparison with the Mac had raised an alarm (exp-023, exp-023b). Entropy production stays open there.
 - **The open lead is closed (exp-024, 2026-12-26):** in worlds nine times larger, 1007's molecules grow as much in the dark as in the light. It is slow settling, not building by energy.
-- **Running (owner, 2026-12-25, ADR-0030):** worlds of a million atoms (exp-025), on the PC (accepted, ADR-0029). If they show nothing, more time, more chemistries, density and world size have all been tried under these laws; what is left is the paper, or new laws with the owner's word. The queue below is history.
+- **Much larger (exp-025, 2026-12-26):** four chemistries at a million atoms, 3000 τ. No patterns wider than the old worlds and no local copies that energy makes. Atoms slowly condense into clumps, lit and dark alike.
+- **So:** more time, more chemistries, density and world size have each been tried under these laws, and none gave organisation that energy builds. What is left is writing it down (ADR-0031), or new laws with the owner's word. The queue below is history.
+- **For any later plan:** plant the signal in the shape the question describes. exp-025's copy rule could not see copies in one place, and its self-test did not show it.
 
 ## Ranked queue (by value of information per compute hour)
 1. ~~exp-009 decision~~ **Done, 2026-12-19.** ADR-0019 rejected (Ember: agree). The covalent-ring route is parked: uniform scaling cannot give the bond-strength contrast that persistent rings need. We declined the Swap-suppression follow-up because it fails the value-of-information gate.
