@@ -82,9 +82,9 @@ def row19(chem):
     return chem, stock(1, chem), stock(2, chem), kept(chem)
 
 
-def ratio18():
+def ratio18(rho="0.8"):
     s = J(E18)["per_run_seed1"]
-    return [s[f"{c}@0.8"]["stock"]["S"] / s[f"{c}@0.4"]["stock"]["S"] for c in ("1007", "1016", "1043")]
+    return [s[f"{c}@{rho}"]["stock"]["S"] / s[f"{c}@0.4"]["stock"]["S"] for c in ("1007", "1016", "1043")]
 
 
 def small_stock():
@@ -246,7 +246,8 @@ W = [  # claims made in words: the function asserts that the result file agrees
 ]
 V = [  # section, text of the paper with {} for the computed numbers, source, function
     ("0", "energy was turned over in all {} random chemistries we tried", E3, lambda: (sum(x > 0 for x in signs()),)),
-    ("0", "did not make large molecules repeat in any of {} chemistries", E22, lambda: (len(J(E22)["lit"]) + sum(v["candidate"] for v in pairs22()),)),
+    ("0", "did not make large molecules repeat in any of the {} chemistries, out of {}, that could be judged, which leaves room for at most about {:.1f}% that do", E22,
+     lambda: holds(not any(v["candidate"] for v in pairs22()), judged()[1], len(J(E22)["lit"]), bound()[1])),
     ("3.6", "in one chemistry, over 16 worlds on each side. Eight of nine quantities agreed within limits set in advance", E23, nine),
     ("4", "Each of the {} experiments has a file", "exp-*", experiments),
     ("4", "In all {} the plan was committed to the repository before the result", "git log", planfirst),
@@ -257,8 +258,8 @@ V = [  # section, text of the paper with {} for the computed numbers, source, fu
     ("5.2", "Twelve chemistries stayed a gas and {1} formed clusters, with vents and without, and not one changed its class", E3,
      lambda: holds(classes()[0] == 12, *classes())),
     ("5.2", "In 12 chemistries the median reach was {:.2f} σ (95% interval {:.2f} to {:.2f})", E10, lambda: med(J(E10)["median"])),
-    ("5.3", "the energy carried by excited atoms reached {:.1f} σ ({:.1f} to {:.1f})", E12X, lambda: med(J(E12X)["components"]["H_x"])),
-    ("5.3", "that stayed at {:.2f} σ", E12B, lambda: (J(E12B)["primary"]["ell"],)),
+    ("5.3", "This part reached {:.1f} σ ({:.1f} to {:.1f})", E12X, lambda: med(J(E12X)["components"]["H_x"])),
+    ("5.3", "the reach of all energy together, stayed at {:.2f} σ", E12B, lambda: (J(E12B)["primary"]["ell"],)),
     ("5.3", "In eight random chemistries the reach was {:.1f} σ ({:.1f} to {:.1f})", E12C, head12c),
     ("5.4", "{:.0f}% of the locked bonds far from the vent were still there 100 τ later", E12E,
      lambda: (100 * J(E12E)["decision"]["persistence"]["A"]["S"],)),
@@ -266,9 +267,11 @@ V = [  # section, text of the paper with {} for the computed numbers, source, fu
     ("5.4", "With light everywhere, 1 of 6 chemistries stored", E14, lambda: stores(E14, 1, [1034])),
     ("5.4", "3 of 6 chemistries of this kind stored, and all three did so again with a second seed", E15, lambda: stores(E15, 3, [1007, 1016, 1043])),
     ("5.4", "With the cap but without light, none of these three did", E16, lambda: stores(E16, 0)),
-    ("5.5", "The stocks of these three chemistries were small, {:.0f} to {:.0f} stored bonds per 10⁴ atoms", E18, small_stock),
+    ("5.5", "The stocks of these three chemistries were small, {:.0f} to {:.0f} stored bonds per 10⁴ far atoms", E18, small_stock),
     ("5.5", "at twice the usual density the stock was {:.2f}, {:.2f} and {:.2f} times as large", E18, ratio18),
-    ("5.5", "In a world four times as large, chemistry 1095 held the same stock per atom, {:.0f} and {:.0f} on two seeds", E20, stock20),
+    ("5.5", "at half of it {:.2f}, {:.2f} and {:.2f} times", E18, lambda: ratio18("0.2")),
+    ("5.5", "In a world four times as large, chemistry 1095 held nearly the same stock per atom, {:.0f} and {:.0f} on two seeds", E20,
+     lambda: holds(all(abs(a / b - 1) < 0.05 for a in stock20() for b in row19("1095")[1:3]), *stock20())),
     ("5.5", "| {} | {:.0f} | {:.0f} | {:.0f}% |", E19, lambda: row19("1115")),
     ("5.5", "| {} | {:.0f} | {:.0f} | {:.0f}% |", E19, lambda: row19("1095")),
     ("5.5", "| {} | {:.0f} | {:.0f} | {:.0f}% |", E19, lambda: row19("1103")),
@@ -312,7 +315,23 @@ T = [  # section, text of the paper, source, quotes that must stand in the sourc
     ("3.4", "can hold 3 to 7 k_BT₀", SPEC, ["| E*_lo, E*_hi | 3, 7 |"]),
     ("3.4", "About 10% of the pairs of types", SPEC, ["about 10% of type pairs are locked"]),
     ("3.4", "On 2026-12-21 the laws were frozen", "docs/DECISIONS.md", ["Laws frozen at v0.6 by the owner (2026-12-21)"]),
-    ("3.5", "per 10⁴ atoms far from the vents", LAB + "exp-019-free-partners/README.md", ["per 10⁴ far atoms"]),
+    ("3.5", "number of far stored bonds per 10⁴ far atoms", LAB + "exp-019-free-partners/README.md", ["per 10⁴ far atoms"]),
+    ("3.5", "at least 4.7 σ from a vent's edge, about 90% of the area", LAB + "exp-018-density/README.md",
+     ["14.3σ from a vent centre (r_e = 9.6 plus 4.7)", "90% at 0.4"]),
+    ("3.5", "changed one of three quantities by at least 2% with z ≥ 3.8", LAB + "exp-018-density/README.md",
+     ["|Δ| ≥ 0.02 relative and |z| ≥ 3.8 for O1–O3; C ≥ 1.5 with CI lower bound > 1"]),
+    ("3.5", "at least 1.5 times as often as chance", LAB + "exp-018-density/README.md", ["C ≥ 1.5"]),
+    ("3.4", "Light had failed the test that we had set for it by itself (3 of 6 chemistries that store; it was 1)", LAB + "exp-014-light-trackB/README.md",
+     ["The acceptance bar is set in the ADR: a lock excess above the floor in ≥ 3 of 6 chemistries"]),
+    ("3.4", "was raised, after an estimate and before any run with vents under that law", "docs/adr/0022-excited-state-carrier.md",
+     ["G_x = 8 → 10", "This is set before any vented law-on run"]),
+    ("4", "for 700 τ under the first laws or, in the first test of longer times, for 3000 τ in a lit world", R24, ["700 τ under the v0.2.3 laws with hot vents, then v0.6"]),
+    ("4", "So the twin is a world that runs down", R21, ["at 3000 τ", "so the world must run down to equilibrium"]),
+    ("5.3", "in the worst case a change of 13% would have been missed", R12C, ["O2 is underpowered for some chemistries:** 1042 (0.13;"]),
+    ("5.5", "By the rule as we had written it, the answer would have been yes", STORED, ["without it the formal answer would have been \"yes\" on those two effects"]),
+    ("5.5", "what is left of it does not pass our bar", "docs/reviews/2026-12-22-swap-null.md", ["−3.6% ± 1.6% (z −2.0)"]),
+    ("8", "In the three with large stocks, the atoms of the locked bond do not catalyse it strongly", LAB + "exp-019-free-partners/README.md",
+     ["None is self-catalysed at the exp-015 level"]),
     ("3.5", "at least 8 atoms are the same kind", R22, ["molecules of ≥ 8 atoms"]),
     ("3.6", "(Apple M2 Pro)", "docs/adr/0029-second-machine.md", ["from the M2 Pro to a Windows PC with an RTX 5070"]),
     ("3.6", "(Nvidia RTX 5070)", "docs/adr/0029-second-machine.md", ["RTX 5070"]),
@@ -325,11 +344,11 @@ T = [  # section, text of the paper, source, quotes that must stand in the sourc
     ("5.3", "in runs of about 5000 τ", R12C, ["drive without organisation at 5000 τ"]),
     ("5.4", "a property of about 5% of the chemistries drawn", SPEC, ["5% of drawn chemistries (20 of 400) have a self-catalysed storage pair"]),
     ("5.4", "in worlds of 10⁴ atoms, under four versions of the laws", LAB + "exp-014-light-trackB/README.md", ["at N = 10⁴"]),
-    ("5.5", "more than a thousand stored bonds per 10⁴ atoms", LAB + "exp-019-free-partners/README.md", ["1572 ± 30", "1073 ± 21"]),
-    ("5.5", "Stock per 10⁴ atoms, first seed | Second seed | Still there after 100 τ", LAB + "exp-019-free-partners/README.md", ["per 10⁴ far atoms"]),
+    ("5.5", "more than a thousand stored bonds per 10⁴ far atoms", LAB + "exp-019-free-partners/README.md", ["1572 ± 30", "1073 ± 21"]),
+    ("5.5", "Stock per 10⁴ far atoms, first seed | Second seed | Still there after 100 τ", LAB + "exp-019-free-partners/README.md", ["per 10⁴ far atoms"]),
     ("5.5", "by 3.5% ± 1.3% over four pairs of worlds (7.7% ± 1.1% with the stored bonds counted in, of which 2 to 3 points come from a flaw",
      LAB + "exp-020-larger-world/README.md", ["mean −3.5% ± 1.3%", "mean −7.7% ± 1.1%", "of which 2–3 points are the null's flaw"]),
-    ("5.6", "It opened within 15 τ", LAB + "exp-007c-attraction-strength/README.md", ["the s_ε = 2 vesicle survives 0–15 τ"]),
+    ("5.6", "Even with the attraction between atoms doubled, it opened within 15 τ", LAB + "exp-007c-attraction-strength/README.md", ["the s_ε = 2 vesicle survives 0–15 τ"]),
     ("5.7", "were continued to 33,000 τ, eleven times", R21, ["30,000 τ more", "at 3000 τ"]),
     ("5.8", "(z ≥ 5)", R22, ["at least **twice** those in dark, with z ≥ 5"]),
     ("5.8", "this size and runs of 1500 τ", R22, ["all 120 under v0.6 as specified, 1500 τ"]),
@@ -338,6 +357,7 @@ T = [  # section, text of the paper, source, quotes that must stand in the sourc
     ("5.9", "distances of 40 σ and more", R25, ["80–160 σ and 40–80 σ"]),
     ("5.9", "the pass mark was 1.5", R25, ["lit / dark ≥ 1.5"]),
     ("5.9", "the pass mark was 2, and twice the value of the twin", R25, ["lit ≥ 2, lit / dark ≥ 2"]),
+    ("5.9", "In 1095 the clumping of the atoms was about a third stronger with energy", R25, ["1095 a third more when lit, which is below the bar"]),
     ("6", "a change of about 1% in bonds or bond energy per atom", LAB + "exp-017-organisation-seed2/README.md",
      ["unchanged to within about 1% in bonds and bond energy per atom"]),
     ("6", "(z ≥ 6) in every pair", R22, ["a doubling would have had z ≥ 6 in every pair"]),
@@ -346,7 +366,7 @@ T = [  # section, text of the paper, source, quotes that must stand in the sourc
     ("6", "At 40 to 80 σ only strong ones, of 23% or more", R25, ["At 40–80 σ only strong ones, 23% and more"]),
     ("6", "molecules of at least 8 atoms. A family", R25, ["exact copies of molecules of 8 or more atoms"]),
     ("7", "may depend on the time step by up to 20%", LAB + "exp-002b-dt-invariance/README.md", ["small residual Δt dependence (≤ 20%)"]),
-    ("8", "Among the 26 of our random chemistries that have a pair able to store, none has both", STORED,
+    ("8", "among the 26 of our random chemistries that have a pair able to store, none combines many free partners with strong self-catalysis", STORED,
      ["Among the 26 drawn chemistries able to store, none has both many free partners and strong self-catalysis"]),
     ("8", "looked at 120 chemistries in one distribution", R22, ["all 120 with saved start states"]),
     ("8", "for up to 33,000 τ", R24, ["33,000 τ after the switch"]),

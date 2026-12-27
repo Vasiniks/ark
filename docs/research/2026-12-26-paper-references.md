@@ -10,7 +10,7 @@
 | 4 | Madina 2003 | Crossref | **title only** |
 | 5, 6, 7 | Hutton 2002, 2007; Fellermann 2007 | Crossref | abstract |
 | 8 | Cabaret 2023 | arXiv | abstract (and docs/research/related-work.md) |
-| 9 | DigiHive 2023 | Crossref | abstract; "conserved mass and energy" from **search excerpts** of its section 2 only (publisher's page refused access) |
+| 9 | DigiHive 2023 | Crossref | abstract, and search excerpts of its section 2 (publisher's page refused access) |
 | 10 | Kruszewski & Mikolov 2021 | arXiv | abstract |
 | 11, 12 | Agüera y Arcas 2024; Plantec 2022 | arXiv | title, and the check of 2026-12-19 |
 | 13 | Benkö 2003 | Crossref | abstract |
@@ -25,7 +25,8 @@
 | 23 | Shervashidze 2011 | JMLR page | title (the method is standard) |
 | 25, 26 | Kauffman 1986; Hordijk & Steel 2004 | Crossref | title |
 | 27 | Segré 2000 | Crossref | abstract |
+| 28 | Sienkiewicz 2010, the thesis behind DigiHive | the thesis itself (free, 53,000 words) | its chapter 5 (space, bond and activation energy, photons, conservation); words searched in the whole text: "detailed balance" does not occur, "reversible" only in a reference |
 
-**To do before submitting:** read 3, 4, 9, 16, 17 and 20 in full. DigiHive matters most: it is the closest in space and energy, and we have to know whether its reactions are reversible and whether energy was ever scarce.
+**To do before submitting:** read 3, 4, 9, 16, 17 and 20 in full. DigiHive (9) matters most: it is the closest in space and energy. In the thesis a change goes through if it releases at least the activation energy, if need be paid from internal energy; the 2023 article may differ.
 
 **Search for closer work** (six web searches): nothing found that combines molecules as graphs, continuous space, detailed balance with a closed ledger, drawn constants and a no-energy twin. New to our table and now cited: 9, 15, 16, 17. Also seen, not cited: Champagne-Ruel, Kempes & Mathis 2025 (arXiv:2509.04547; how space shifts the complexity that lifeless chemistry reaches), Young & Neshatian (a constructive chemistry with conserved energy; only seen in excerpts).

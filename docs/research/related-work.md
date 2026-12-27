@@ -25,3 +25,13 @@ Verified by a research agent on 2026-12-18 unless marked. Closest to ARK first.
 | Reviews: Dittrich, Ziegler & Banzhaf 2001, Artif. Life 7:225; Bedau et al. 2000; Packard et al. 2019, Artif. Life 25:93 | — | Artificial chemistry and open-ended evolution | — |
 
 **Conclusion (2026-12-18):** no work found combines graph-structured molecules, continuous 2D space, detailed-balance energy accounting and no hardcoded biology.
+
+## Added 2026-12-26, while writing the paper (ADR-0031)
+| Work | Why it matters to us | What it lacks compared with ARK |
+|---|---|---|
+| Sienkiewicz & Jędruch, DigiHive (*Artificial Life* 2023; thesis 2010) | The closest in physics: bonded particles in continuous 2D, mass and energy conserved, photons | Functions of structures are written in a programming language; no detailed balance in the thesis; no world without energy to compare with, as far as we read |
+| Virgo, Ikegami & McGregor 2016 | The closest in its question: reversible, simple chemistries that organise into autocatalytic cycles | No space in the abstract; direct reactions suppressed |
+| Ducharme et al. 2012 | Bond and internal energy, controlled supply and removal of energy | Read as an abstract only |
+| Müller, Flamm & Stadler 2022 | When a reaction network can stand for real chemistry (matter, no perpetual motion) | Theory of networks, no space |
+
+How each reference was checked: 2026-12-26-paper-references.md.

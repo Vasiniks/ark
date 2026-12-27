@@ -708,7 +708,7 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - Row 4's action: write it up; no larger world and no more chemistries at this size without the owner. ADR-0030 is closed.
 - Next step proposed in ADR-0031: a paper draft in the repo, no GPU, nothing sent out. In review together with the report.
 
-## 2026-12-26 23:25 — Paper: first full draft (ADR-0031)
+## 2026-12-26 23:13 — Paper: first full draft (ADR-0031)
 - **docs/paper/paper.md** written from the reports, the experiment READMEs and the result files. Five figures (`figures.py`), all from saved results; the picture of the world is cut from the last snapshot of exp-024. No runs.
 - **Every number is checked by `docs/paper/claims.py`:** 54 claims recomputed from result files, 48 quoted from a text in the repo. Whatever number is left in the paper without a source is an error. Tested on five planted mistakes: all caught. The list is claims.md.
 - **No older number turned out wrong.** What had to be corrected were sentences of the draft that said more than the source: a "median distance" that is a fall-off length, the averages of large worlds (the number of large molecules in 1115 does differ), the reason for the cap on catalysis, "all chemistries" where the PC check covered one.
