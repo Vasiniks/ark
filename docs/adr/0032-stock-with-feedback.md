@@ -35,3 +35,9 @@ The first plan only asked whether these chemistries build something. The review 
   - **2026-12-27 12:35: broken.** Stage a ran for 11.7 hours, because nothing in the tool enforced the cap. No further GPU time is used for exp-027 unless the owner agrees.
 - The outcome tables in the two READMEs decide what follows. No measure or threshold changes after launch.
 - While `cs2.exe` runs, everything computing stops.
+
+## Outcome (2026-12-27 14:38)
+- **exp-026: row 4.** Similar molecules are not favoured by energy. Review: agree.
+- **exp-027, stage a: question 1 unclear, question 2 row 4.** 30 of 34 chemistries. Self-help fills a stock faster; it was also larger, but less and less so. Nothing is built. Review: agree. Stage b was not run.
+- **The paper** holds both. Review: accept after changes, made.
+- **Open:** a short test that switches self-help off in filled worlds. It needs the owner's yes and its own plan.

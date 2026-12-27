@@ -13,7 +13,7 @@ Written by `docs/paper/claims.py`, which checks all of this again and fails if s
 | abstract | carried about ten diameters | lab/experiments/exp-012c-carrier-trackB/result.json | recomputed |
 | abstract | of which, in the best chemistries, most are still there a hundred time units later | lab/experiments/exp-019-free-partners/result.json | recomputed |
 | abstract | energy did not favour them either | lab/experiments/exp-026-similar-molecules/result.json | recomputed |
-| abstract | The loop filled the store faster, but again we found nothing built | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
+| abstract | The loop filled the store faster, but again we found nothing built, though fewer than half of these chemistries made enough large molecules | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
 | abstract | runs eleven times longer than before | docs/DECISIONS.md | quoted |
 | abstract | two-dimensional | docs/spec/spec-v0.6.md | quoted |
 | 3.1 | valence, from 1 to 4 | docs/spec/spec-v0.6.md | quoted |
@@ -118,7 +118,7 @@ Written by `docs/paper/claims.py`, which checks all of this again and fails if s
 | 5.10 | where we had asked for 1.5 | lab/experiments/exp-026-similar-molecules/README.md | quoted |
 | 5.11 | drew 10,000 new chemistries from the same distribution and selected the 34 that have both, about 1 in 300 | lab/experiments/exp-027-stock-and-feedback/screen.json | recomputed |
 | 5.11 | In 21 of the 30 the stock was 300 or more per 10⁴ far atoms | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
-| 5.11 | We ran 30 of them | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
+| 5.11 | We ran 30 of them; the time | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
 | 5.11 | could be judged in 12 of the 30 only | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
 | 5.11 | stored bonds lay together 1.31 times as often as under random placement | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
 | 5.11 | was there after 75 τ instead of 300 τ (medians) | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
@@ -127,9 +127,13 @@ Written by `docs/paper/claims.py`, which checks all of this again and fails if s
 | 5.11 | Swaps were about 10% of the losses | lab/experiments/exp-027-stock-and-feedback/routes.json | recomputed |
 | 5.11 | In the three with large stocks, the atoms of the locked bond do not catalyse it strongly | lab/experiments/exp-019-free-partners/README.md | quoted |
 | 5.11 | among the 26 of our random chemistries that have a pair able to store, none combines many free partners with strong self-catalysis | docs/reports/2026-12-22-stored-energy.md | quoted |
-| 5.11 | in worlds of 10⁴ atoms for 2000 τ, each in three versions | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
+| 5.11 | in worlds of 10⁴ atoms for 2000 τ, in three versions | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
 | 5.11 | where 1.5 was needed | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
 | 5.11 | speeds that up less | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
+| 5.11 | at least half the greatest possible strength | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
+| 5.11 | an estimate of free partners of at least 300, where the three chemistries of Table 2 have 206 to 1583 | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
+| 5.11 | with a stock of at least 100 in one of the two versions | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
+| 5.11 | the gain by this route cannot be much larger than 10% | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
 | 6 | in the 12 of Section 5.11 that could be judged | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
 | 6 | changes below 14% could have been missed in one of the three | lab/experiments/exp-017-organisation-seed2/result.json | recomputed |
 | 6 | a change of about 1% in bonds or bond energy per atom | lab/experiments/exp-017-organisation-seed2/README.md | quoted |
@@ -142,9 +146,10 @@ Written by `docs/paper/claims.py`, which checks all of this again and fails if s
 | 6 | only if it was 15% to 40% of the large molecules, and in 1016 not at all | lab/experiments/exp-026-similar-molecules/README.md | quoted |
 | 6 | copies of molecules of at least 8 atoms. Similar ones | lab/experiments/exp-025-larger-worlds/README.md | quoted |
 | 7 | Four of the 34 and a planned repeat | lab/experiments/exp-027-stock-and-feedback/screen.json | recomputed |
+| 7 | a stock 1.23 times as large, 1.06 to 1.23) | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
 | 7 | by 4.3% in one test chemistry and 17.0% in another | lab/experiments/exp-002b-dt-invariance/result.json | recomputed |
 | 7 | may depend on the time step by up to 20% | lab/experiments/exp-002b-dt-invariance/README.md | quoted |
-| 7 | and by mistake exceeded | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
+| 7 | exceeded, by 1.7 hours, in which the last 6 of the 30 were finished. The 24 finished in time | lab/experiments/exp-027-stock-and-feedback/README.md | quoted |
 | 8 | and at 30 selected from it | lab/experiments/exp-027-stock-and-feedback/result-a.json | recomputed |
 | 8 | looked at 120 chemistries in one distribution | lab/experiments/exp-022-breadth/README.md | quoted |
 | 8 | for up to 33,000 τ | lab/experiments/exp-024-open-lead/README.md | quoted |

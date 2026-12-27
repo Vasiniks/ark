@@ -764,3 +764,8 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - New sections 5.10 (similar molecules) and 5.11 (a store that helps to fill itself); changed: abstract, 4, 6, 7, 8. The discussion no longer says "we would look there first": we have looked.
 - Said openly: "larger" is unclear, the prediction had overlooked swaps, four chemistries and the repeat were not run, the time limit was exceeded.
 - All numbers traced again (`claims.py`, 141 claims, no problem; four planted errors were caught). Review of the changed parts is under way.
+
+## 2026-12-27 14:38 — Paper update reviewed; handoff rewritten
+- Review: accept after changes (docs/reviews/2026-12-27-paper-update.md). All made but two, with reasons. Numbers traced again: 146 claims, no problem.
+- **Decision:** from now on every run starts with a time limit in its command and with the CS2 check (handoff, "The PC").
+- Nothing is running. One question is with the owner: a two-hour test with self-help switched off in filled worlds.

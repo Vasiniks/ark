@@ -36,7 +36,9 @@ What counts as progress is a result that moves one rung, or a clean negative res
 - **Moving to the PC (2026-12-25).** The engine on Vulkan agrees with the CPU oracle, also on 1095, where one comparison with the Mac had raised an alarm (exp-023, exp-023b). Entropy production stays open there.
 - **The open lead is closed (exp-024, 2026-12-26):** in worlds nine times larger, 1007's molecules grow as much in the dark as in the light. It is slow settling, not building by energy.
 - **Much larger (exp-025, 2026-12-26):** four chemistries at a million atoms, 3000 τ. No patterns wider than the old worlds and no local copies that energy makes. Atoms slowly condense into clumps, lit and dark alike.
-- **So:** more time, more chemistries, density and world size have each been tried under these laws, and none gave organisation that energy builds. It is written down in a reviewed paper draft (docs/paper/, ADR-0031, 2026-12-26). What comes next needs the owner; the options are in handoffs/CURRENT.md. The queue below is history.
+- **Similar molecules (exp-026, 2026-12-27):** not favoured by energy in the saved worlds of three chemistries.
+- **A stock with self-catalysis (exp-027, 2026-12-27):** 30 chemistries selected from 10,000 draws. Nothing built. Self-help fills the stock about four times faster; whether it also makes it larger is open, and a short test would settle it (waits for the owner). A stored bond brings no new catalyst, so a loop would have to run through several reactions.
+- **So:** more time, more chemistries, density and world size have each been tried under these laws, and none gave organisation that energy builds. It is written down in a reviewed paper draft (docs/paper/, ADR-0031 and ADR-0032, 2026-12-27). What comes next needs the owner; the options are in handoffs/CURRENT.md. The queue below is history.
 - **For any later plan:** plant the signal in the shape the question describes. exp-025's copy rule could not see copies in one place, and its self-test did not show it.
 
 ## Ranked queue (by value of information per compute hour)
