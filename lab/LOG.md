@@ -695,3 +695,7 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 ## 2026-12-26 20:29 — exp-025 resumed
 - The game was closed by 20:28. 1016 starts its 12 pieces now, expected done about 22:45. The time box is now 2026-12-27 04:40 (two pauses, 2 h 40 min).
 - 1115 measured, only the count read.
+
+## 2026-12-26 21:39 — exp-025: stopped for low memory, resumed
+- The run was stopped at about 21:38 because the PC ran low on memory. The engine uses 0.4 GB; most of the rest is browsers and other programs, left alone because they are not mine. Resumed at 21:38 from the last finished piece, under two minutes lost. Seven pieces left, expected done about 22:56.
+- Decision: if this keeps happening, start again each time and do not work around the protection.

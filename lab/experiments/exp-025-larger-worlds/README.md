@@ -59,4 +59,5 @@ docs/reviews/2026-12-25-larger-worlds.md. The tool now names the outcome row its
 ## Deviations (added after running; never edit the sections above)
 - Paused 2026-12-26 15:05 to 17:23 while the owner used the PC. It went on from the last finished piece; about one minute of computing was lost. ADR-0030 moves the time box by the length of the pause, to 2026-12-27 04:18.
 - Paused again 2026-12-26 20:07 to 20:29 for the same reason; the first piece of 1016 (lit) started again from its beginning, about eight minutes lost. Time box: 2026-12-27 04:40.
+- Stopped 2026-12-26 about 21:38 because the PC ran low on memory (other programs; the engine itself uses 0.4 GB). Started again at once from the last finished piece, under two minutes lost.
 - Finished pieces are measured while others still run. Only the number of pieces is printed; no result is looked at before all worlds are complete.
