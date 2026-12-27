@@ -58,3 +58,44 @@ Row 4. In exp-025 energy changed almost nothing about large molecules. Neighbour
 - Three chemistries, picked from small worlds for what they had shown. In 1007, 300 atoms can hang together; two such giants are hardly ever relatives.
 - A cycle of reactions, or a composition without common fragments, would still be missed.
 - These worlds were analysed before, with other measures, so we knew that little differs between lit and dark.
+
+## Deviations (added after running; never edit the sections above)
+- The control used every third snapshot of a world, not all: 5 of 15 and 4 of 10. Said in the code, not in the plan.
+- Added after the result, deciding nothing: `control_error.py` and `rings.py`.
+
+## Result
+**2026-12-27 00:57. Row 4: nothing passes.** Similar molecules do not take over, gather or crowd in one place where energy flows, in any of the five pairs of worlds.
+
+**Family: chance that two large molecules are relatives** (pass: 1.5 times both dark and the control)
+
+| World | Lit | Dark | Control | Lit / dark | Lit / control |
+|---|---|---|---|---|---|
+| 1095, 10⁶ atoms | 0.0027 | 0.0086 | 0.0022 | 0.31 | 1.21 |
+| 1007, 10⁶ | 0.034 | 0.038 | 0.035 | 0.90 | 0.99 |
+| 1016, 10⁶ | 0.182 | 0.192 | 0.184 | 0.94 | 0.99 |
+| 1007, 9 × 10⁴, seed 21 | 0.037 | 0.042 | 0.039 | 0.88 | 0.95 |
+| 1007, 9 × 10⁴, seed 22 | 0.038 | 0.043 | 0.042 | 0.88 | 0.91 |
+
+**Neighbours: relatives within 20 σ over chance** (pass: 1.25, and 1.25 times both)
+
+| World | Lit | Dark | Control | Lit / dark | Lit / control |
+|---|---|---|---|---|---|
+| 1095, 10⁶ | 0.94 | 0.97 | 0.95 | 0.97 | 0.99 |
+| 1007, 10⁶ | 0.96 | 0.98 | 0.97 | 0.98 | 0.99 |
+| 1016, 10⁶ | 1.09 | 1.09 | 1.09 | 0.99 | 0.99 |
+| 1007, 9 × 10⁴, seed 21 | 1.12 | 1.15 | 1.15 | 0.97 | 0.97 |
+| 1007, 9 × 10⁴, seed 22 | 1.17 | 1.12 | 1.14 | 1.05 | 1.03 |
+
+**Spots:** one of 25 lit snapshots reached p = 0.002 (three of five in one world were needed), none of the dark ones; the lowest dark value is 0.024.
+
+- **Energy makes molecules less alike, not more.** In all five pairs lit is below dark, most in 1095, where stored bonds are ten times as many as in the dark and mix the molecules up. Random placement of the same bonds does the same, so this is mostly a matter of counting.
+- **What is left in 1095** (looked at afterwards): lit molecules are 21% more alike than the control makes them, z 12, far below the mark of 50%.
+  - The control's own error is about 3% there.
+  - Putting the stored bonds elsewhere on lit's own positions leaves 12%. So there is a small real arrangement.
+  - The same test gives molecules 1.1% smaller than random placement (three snapshots). That is the direction of exp-020's open lead (3.5% there), and smaller.
+  - We thought that stored bonds might close rings inside molecules more often than chance. **They do not:** the number of rings agrees within 0.2%. The cause is not known.
+- **What could have been seen** is in the table above: neighbours from 2% (1095), 10–15% (1007) and 30% (1016) of the large molecules, six to twelve relatives in one place. Family is coarse and cannot pass in 1016.
+
+**Prediction** (row 4): right. "Neighbours a little above 1 in lit and dark alike": only in 1016 and the small worlds of 1007; in the others it is a little below 1.
+
+**How far this goes:** three chemistries, picked; relatives by shared fragments with a likeness of 0.6. Cycles of reactions and compositions without common fragments would still be missed.
