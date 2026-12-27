@@ -4,7 +4,10 @@
   $PY engine/tools/exp026.py selftest     plants families in the common 700 τ states; lit worlds are not touched
   $PY engine/tools/exp026.py analyze"""
 import json
+import os
 import sys
+
+os.environ.setdefault("NUMBA_NUM_THREADS", "2")
 
 import numpy as np
 
@@ -191,21 +194,54 @@ def cmd_selftest():
     return True
 
 
+def world_pair(job):
+    """One lit world against its dark twin and against the same bonds at random."""
+    import exp027 as C
+    exp, chem, seed = job
+    w = {a: B.World(exp, chem, a, seed) for a in B.ARMS}
+    val = np.array(json.loads((w["lit"].start / "meta.json").read_text())["valence"])
+    W, n, counts = {}, {}, {}
+    for a in B.ARMS:
+        rows, counts[a] = [], []
+        for t in TIMES[exp]:
+            pos, b, ty = state(w[a], t)
+            s, f, cen, far, _ = large(w[a], pos, b, ty)
+            rows.append(one(w[a].L, s, f, cen, far, np.random.default_rng([chem, seed, t])))
+            counts[a].append(C.bond_counts(ty, b, len(val)))
+        W[a], n[a] = add(rows), float(np.mean([r["large"] for r in rows]))
+    change = np.rint(np.mean(counts["lit"], 0) - np.mean(counts["dark"], 0)).astype(np.int64)
+    rows, short = [], []
+    for t in list(TIMES[exp])[::3]:                                             # a third of the snapshots is plenty: they are strongly alike
+        pos, b, ty = state(w["dark"], t)
+        b, sh = C.control(pos, b, ty, val, w["dark"].L, np.maximum(C.bond_counts(ty, b, len(val)) + change, 0), np.random.default_rng([chem, seed, t, 27]))
+        s, f, cen, far, _ = large(w["dark"], pos, b, ty)
+        rows.append(one(w["dark"].L, s, f, cen, far, np.random.default_rng([chem, seed, t])))
+        short.append(sh)
+    W["control"], n["control"] = add(rows), float(np.mean([r["large"] for r in rows]))
+    sp = {a: spots(w[a], SPOTS[exp], seed) for a in B.ARMS}
+    return job, {"large": n, "bonds_changed": int(np.abs(change).sum()), "control_short": float(np.mean(short)), "dark": compare(W["lit"], W["dark"]),
+                 "control": compare(W["lit"], W["control"]), "spots": sp, "spot_pass": spot_pass(sp["lit"], sp["dark"])}
+
+
+def row(tests):
+    both = [k for k, r in tests.items() if r["spot_pass"] or any(r["dark"][m]["pass"] and r["control"][m]["pass"] for m in ("family", "neighbours"))]
+    single = [k for k, r in tests.items() if any(r["dark"][m]["pass"] or r["control"][m]["pass"] for m in ("family", "neighbours"))]
+    return (2, both) if both else (3, single) if single else (4, [])
+
+
 def cmd_analyze():
+    from concurrent.futures import ProcessPoolExecutor
     res = {"created": P.now(), "git": P.git(), "like": S.LIKE, "tests": {}}
-    for exp, chem, seed in WORLDS:
-        W, n = {}, {}
-        for a in B.ARMS:
-            w, rows = B.World(exp, chem, a, seed), []
-            for t in TIMES[exp]:
-                s, f, cen, far, _ = large(w, *state(w, t))
-                rows.append(one(w.L, s, f, cen, far, np.random.default_rng([chem, seed, t])))
-            W[a], n[a] = add(rows), float(np.mean([r["large"] for r in rows]))
-        sp = {a: spots(B.World(exp, chem, a, seed), SPOTS[exp], seed) for a in B.ARMS}
-        r = {"large": n, **compare(W["lit"], W["dark"]), "spots": sp, "spot_pass": spot_pass(sp["lit"], sp["dark"])}
-        res["tests"][f"exp-{exp} {chem} s{seed}"] = r
-        print(f"exp-{exp} {chem} s{seed}  large {n['lit']:.0f} / {n['dark']:.0f}", *(f" {k}: lit {r[k]['lit']:.4g} dark {r[k]['ref']:.4g} ratio {r[k]['ratio']:.3f} z {r[k]['z']:.1f}"
-              f"{' PASS' if r[k]['pass'] else ''}" for k in ("family", "neighbours")), " spot p", *(f"{a} {[round(q['p'], 3) for q in sp[a]]}" for a in B.ARMS), "PASS" if r["spot_pass"] else "", flush=True)
+    with ProcessPoolExecutor(3) as ex:
+        for (exp, chem, seed), r in ex.map(world_pair, WORLDS):
+            res["tests"][f"exp-{exp} {chem} s{seed}"] = r
+            print(f"exp-{exp} {chem} s{seed}  large {({k: round(v) for k, v in r['large'].items()})}  bonds changed {r['bonds_changed']}, no place for {r['control_short']:.1%}")
+            for m in ("family", "neighbours"):
+                d, c = r["dark"][m], r["control"][m]
+                print(f"   {m:10s} lit {d['lit']:.4f}  dark {d['ref']:.4f} (x{d['ratio']:.3f}, z {d['z']:.1f}{' PASS' if d['pass'] else ''})  control {c['ref']:.4f} (x{c['ratio']:.3f}, z {c['z']:.1f}{' PASS' if c['pass'] else ''})")
+            print("   spot", "PASS" if r["spot_pass"] else "", *(f" {a}: p {[round(q['p'], 3) for q in r['spots'][a]]} score {[round(q['score'], 1) for q in r['spots'][a]]}" for a in B.ARMS), flush=True)
+    res["row"], res["hits"] = row(res["tests"])
+    print("row", res["row"], res["hits"])
     (OUT / "result.json").write_text(json.dumps(res, indent=1, default=float))
     return True
 

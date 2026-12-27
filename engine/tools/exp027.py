@@ -204,3 +204,45 @@ def chemistry_a(c):
     out["patches_first_500"] = float(sum(r["patch_seen"] for r in e) / max(sum(r["patch_chance"] for r in e), 1e-9))
     out["world"] = {a: {k: float(np.mean([r[k] for r in v])) for k in ("large", "largest", "stock")} for a, v in {**L, "control": ctrl}.items()}
     return c, out
+
+
+# -------------------------------------------------------------------------------------------------------------- self-test
+def cmd_selftest():
+    """The control on common 700 τ states, and the measures against older code and against planted cases."""
+    for exp, c, seed in (("024", 1007, 21), ("025", 1095, 31)):
+        w, rng = B.World(exp, c, "lit", seed), np.random.default_rng(c)
+        pos, b, ty = F.state(w, None)
+        val = np.array(json.loads((w.start / "meta.json").read_text())["valence"])
+        now = bond_counts(ty, b, len(val))
+        same, sh = control(pos, b, ty, val, w.L, now, rng)
+        assert np.array_equal(np.sort(same, 1), np.sort(b, 1)) and sh == 0, "nothing to change must change nothing"
+        want = now.copy()
+        want[np.argmax(now)] = int(0.7 * now.max())
+        less, _ = control(pos, b, ty, val, w.L, want, rng)
+        back, sh = control(pos, less, ty, val, w.L, now, rng)
+        assert np.array_equal(bond_counts(ty, less, len(val)), want) and (sh > 0 or np.array_equal(bond_counts(ty, back, len(val)), now))
+        i, k = np.nonzero(back >= 0)
+        assert (back[back[i, k]] == i[:, None]).any(1).all() and ((back >= 0).sum(1) <= val[ty]).all(), "bond table"
+        size = [(lambda q: float((q[0] * q[1]).sum() / q[1].sum()))(B.molecules(pos, x, ty, w.L)[:2]) for x in (b, less, back)]
+        print(f"exp-{exp} {c}: size at start {size[0]:.1f}, 30% of the commonest bond taken out {size[1]:.1f}, put back at random {size[2]:.1f} (no place for {sh:.1%})")
+    # patches: against exp-019's C, on a chemistry with a stock (last snapshot of exp-023b's first engine world)
+    d = P.RUNS / "exp-023b/engine-s201"
+    m = json.loads((d / "final_state/meta.json").read_text())
+    st = max(int(f.stem[4:]) for f in (d / "snapshots").glob("pos_*.f32"))
+    pos, b = np.fromfile(d / f"snapshots/pos_{st}.f32", "<f4").astype(float).reshape(-1, 2), np.fromfile(d / f"snapshots/bonds_{st}.i32", "<i4").reshape(-1, 4).astype(np.int64)
+    ty, w = np.fromfile(d / "final_state/types.i32", "<i4"), B.World("027a", 1095, "lit", 201)
+    assert m["l"] == w.L
+    mol = B.molecules(pos, b, ty, w.L)[4]
+    o, e = patches(w, pos, b, ty, (6, 6), mol)
+    old = X.patch_ratio([(pos, b)], ty, w.L, [[v["x"], v["y"]] for v in m["vents_cfg"]], (6, 6), 6, n_null=400, n_boot=10)
+    print(f"patches {o / e:.3f}, exp-019's code {old['C']:.3f} ({o} against {old['neighbour_pairs_observed'][1]:.0f} neighbours)")
+    assert o == old["neighbour_pairs_observed"][1] and abs(e / old["neighbour_pairs_random"][1] - 1) < 0.02
+    return True
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("selftest", "stage-a", "stage-b"))
+    ap.add_argument("--jobs", type=int, default=4)
+    a = ap.parse_args()
+    sys.exit(0 if {"selftest": cmd_selftest}[a.cmd]() else 1)
