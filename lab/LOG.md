@@ -754,3 +754,8 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - Self-help fills the stock about four times faster. The stock was also about a fifth larger, against our prediction, but this gain fades through the whole run because the worlds without self-help are still filling. By the rule: unclear.
 - **Own error:** the mark for "still rising" was too coarse to catch this.
 - **Decision:** the four missing chemistries and the larger worlds are no longer the best use of more GPU time, since nothing passed that could be repeated. A short test that switches self-help off in filled worlds would answer the open half. It needs the owner's yes and its own plan.
+
+## 2026-12-27 14:34 — exp-027 stage a reviewed; a gap in our reasoning closed
+- Review: agree. Its own code gives the same stocks (docs/reviews/2026-12-27-exp-027-result.md).
+- **Own error, and the reviewer's:** the argument "self-help speeds up loading and loss alike" left out swaps, which it speeds up less. Counted from saved events: a tenth of the losses. So a lasting gain of up to about 1.1 is possible under the laws; the paper must not say that it cannot be.
+- **Decision:** the short test (self-help switched off in filled worlds) stays a question for the owner. Its plan must allow for a gain of 1.0 to 1.1, not only for zero.

@@ -1,0 +1,962 @@
+{
+ "2032": {
+  "lit": {
+   "load": 913,
+   "unload": 783,
+   "form": 1405,
+   "break": 1533,
+   "swap_in": 183,
+   "swap_out": 181,
+   "closes": true,
+   "mean_bonds": 9.05
+  },
+  "nohelp": {
+   "load": 716,
+   "unload": 679,
+   "form": 1184,
+   "break": 1202,
+   "swap_in": 150,
+   "swap_out": 160,
+   "closes": true,
+   "mean_bonds": 9.3
+  },
+  "dark": {
+   "load": 8,
+   "unload": 9,
+   "form": 28,
+   "break": 26,
+   "swap_in": 4,
+   "swap_out": 7,
+   "closes": true,
+   "mean_bonds": 2.05
+  }
+ },
+ "2225": {
+  "lit": {
+   "load": 25377,
+   "unload": 21609,
+   "form": 28063,
+   "break": 30235,
+   "swap_in": 9387,
+   "swap_out": 10585,
+   "closes": true,
+   "mean_bonds": 494.55
+  },
+  "nohelp": {
+   "load": 15074,
+   "unload": 13766,
+   "form": 18040,
+   "break": 18614,
+   "swap_in": 7594,
+   "swap_out": 8026,
+   "closes": true,
+   "mean_bonds": 361.55
+  },
+  "dark": {
+   "load": 323,
+   "unload": 347,
+   "form": 627,
+   "break": 572,
+   "swap_in": 239,
+   "swap_out": 280,
+   "closes": true,
+   "mean_bonds": 116.5
+  }
+ },
+ "2516": {
+  "lit": {
+   "load": 7181,
+   "unload": 5437,
+   "form": 3662,
+   "break": 4892,
+   "swap_in": 388,
+   "swap_out": 797,
+   "closes": true,
+   "mean_bonds": 127.2
+  },
+  "nohelp": {
+   "load": 3242,
+   "unload": 3056,
+   "form": 2678,
+   "break": 2703,
+   "swap_in": 327,
+   "swap_out": 405,
+   "closes": true,
+   "mean_bonds": 72.55
+  },
+  "dark": {
+   "load": 87,
+   "unload": 96,
+   "form": 59,
+   "break": 59,
+   "swap_in": 19,
+   "swap_out": 20,
+   "closes": true,
+   "mean_bonds": 7.15
+  }
+ },
+ "2629": {
+  "lit": {
+   "load": 8639,
+   "unload": 7550,
+   "form": 3813,
+   "break": 4301,
+   "swap_in": 744,
+   "swap_out": 1160,
+   "closes": true,
+   "mean_bonds": 209.85
+  },
+  "nohelp": {
+   "load": 6205,
+   "unload": 5652,
+   "form": 2687,
+   "break": 2816,
+   "swap_in": 577,
+   "swap_out": 749,
+   "closes": true,
+   "mean_bonds": 208.9
+  },
+  "dark": {
+   "load": 109,
+   "unload": 117,
+   "form": 39,
+   "break": 37,
+   "swap_in": 45,
+   "swap_out": 37,
+   "closes": true,
+   "mean_bonds": 17.6
+  }
+ },
+ "2677": {
+  "lit": {
+   "load": 24215,
+   "unload": 13704,
+   "form": 7210,
+   "break": 15883,
+   "swap_in": 523,
+   "swap_out": 1693,
+   "closes": true,
+   "mean_bonds": 801.8
+  },
+  "nohelp": {
+   "load": 4828,
+   "unload": 3638,
+   "form": 3517,
+   "break": 3863,
+   "swap_in": 274,
+   "swap_out": 499,
+   "closes": true,
+   "mean_bonds": 551.35
+  },
+  "dark": {
+   "load": 1684,
+   "unload": 1736,
+   "form": 1779,
+   "break": 1732,
+   "swap_in": 279,
+   "swap_out": 285,
+   "closes": true,
+   "mean_bonds": 131.45
+  }
+ },
+ "2868": {
+  "lit": {
+   "load": 38572,
+   "unload": 27716,
+   "form": 30085,
+   "break": 39583,
+   "swap_in": 4422,
+   "swap_out": 5573,
+   "closes": true,
+   "mean_bonds": 277.45
+  },
+  "nohelp": {
+   "load": 15549,
+   "unload": 13929,
+   "form": 17537,
+   "break": 18568,
+   "swap_in": 3425,
+   "swap_out": 3790,
+   "closes": true,
+   "mean_bonds": 241.05
+  },
+  "dark": {
+   "load": 675,
+   "unload": 701,
+   "form": 1106,
+   "break": 1079,
+   "swap_in": 132,
+   "swap_out": 156,
+   "closes": true,
+   "mean_bonds": 29.3
+  }
+ },
+ "2917": {
+  "lit": {
+   "load": 12932,
+   "unload": 9742,
+   "form": 1203,
+   "break": 2292,
+   "swap_in": 456,
+   "swap_out": 2133,
+   "closes": true,
+   "mean_bonds": 475.75
+  },
+  "nohelp": {
+   "load": 2855,
+   "unload": 1954,
+   "form": 621,
+   "break": 764,
+   "swap_in": 194,
+   "swap_out": 573,
+   "closes": true,
+   "mean_bonds": 348.65
+  },
+  "dark": {
+   "load": 1315,
+   "unload": 1351,
+   "form": 183,
+   "break": 161,
+   "swap_in": 288,
+   "swap_out": 271,
+   "closes": true,
+   "mean_bonds": 60.05
+  }
+ },
+ "3317": {
+  "lit": {
+   "load": 24954,
+   "unload": 22327,
+   "form": 12428,
+   "break": 13883,
+   "swap_in": 3050,
+   "swap_out": 3982,
+   "closes": true,
+   "mean_bonds": 256.5
+  },
+  "nohelp": {
+   "load": 15476,
+   "unload": 14560,
+   "form": 8312,
+   "break": 8653,
+   "swap_in": 2487,
+   "swap_out": 2820,
+   "closes": true,
+   "mean_bonds": 230.2
+  },
+  "dark": {
+   "load": 427,
+   "unload": 432,
+   "form": 121,
+   "break": 126,
+   "swap_in": 102,
+   "swap_out": 103,
+   "closes": true,
+   "mean_bonds": 26.05
+  }
+ },
+ "4094": {
+  "lit": {
+   "load": 21627,
+   "unload": 13392,
+   "form": 6140,
+   "break": 11459,
+   "swap_in": 757,
+   "swap_out": 3370,
+   "closes": true,
+   "mean_bonds": 340.0
+  },
+  "nohelp": {
+   "load": 11930,
+   "unload": 7862,
+   "form": 3573,
+   "break": 5747,
+   "swap_in": 514,
+   "swap_out": 2069,
+   "closes": true,
+   "mean_bonds": 366.6
+  },
+  "dark": {
+   "load": 1081,
+   "unload": 1138,
+   "form": 706,
+   "break": 650,
+   "swap_in": 380,
+   "swap_out": 375,
+   "closes": true,
+   "mean_bonds": 37.55
+  }
+ },
+ "4116": {
+  "lit": {
+   "load": 12128,
+   "unload": 10493,
+   "form": 7085,
+   "break": 8036,
+   "swap_in": 1172,
+   "swap_out": 1631,
+   "closes": true,
+   "mean_bonds": 234.95
+  },
+  "nohelp": {
+   "load": 6479,
+   "unload": 6077,
+   "form": 4828,
+   "break": 4886,
+   "swap_in": 991,
+   "swap_out": 1163,
+   "closes": true,
+   "mean_bonds": 167.4
+  },
+  "dark": {
+   "load": 200,
+   "unload": 179,
+   "form": 53,
+   "break": 64,
+   "swap_in": 23,
+   "swap_out": 36,
+   "closes": true,
+   "mean_bonds": 15.5
+  }
+ },
+ "4616": {
+  "lit": {
+   "load": 18372,
+   "unload": 16359,
+   "form": 9021,
+   "break": 10383,
+   "swap_in": 1836,
+   "swap_out": 2137,
+   "closes": true,
+   "mean_bonds": 347.95
+  },
+  "nohelp": {
+   "load": 7772,
+   "unload": 7191,
+   "form": 3802,
+   "break": 3957,
+   "swap_in": 1159,
+   "swap_out": 1275,
+   "closes": true,
+   "mean_bonds": 261.9
+  },
+  "dark": {
+   "load": 453,
+   "unload": 477,
+   "form": 113,
+   "break": 89,
+   "swap_in": 31,
+   "swap_out": 17,
+   "closes": true,
+   "mean_bonds": 35.7
+  }
+ },
+ "4714": {
+  "lit": {
+   "load": 97766,
+   "unload": 72605,
+   "form": 287707,
+   "break": 311900,
+   "swap_in": 12121,
+   "swap_out": 12425,
+   "closes": true,
+   "mean_bonds": 1648.05
+  },
+  "nohelp": {
+   "load": 38943,
+   "unload": 35022,
+   "form": 112320,
+   "break": 115292,
+   "swap_in": 7373,
+   "swap_out": 7525,
+   "closes": true,
+   "mean_bonds": 1638.25
+  },
+  "dark": {
+   "load": 449,
+   "unload": 457,
+   "form": 23283,
+   "break": 23366,
+   "swap_in": 904,
+   "swap_out": 871,
+   "closes": true,
+   "mean_bonds": 924.6
+  }
+ },
+ "5021": {
+  "lit": {
+   "load": 50676,
+   "unload": 45608,
+   "form": 44291,
+   "break": 48461,
+   "swap_in": 3638,
+   "swap_out": 3742,
+   "closes": true,
+   "mean_bonds": 870.7
+  },
+  "nohelp": {
+   "load": 25726,
+   "unload": 24241,
+   "form": 21191,
+   "break": 21924,
+   "swap_in": 2589,
+   "swap_out": 2667,
+   "closes": true,
+   "mean_bonds": 574.1
+  },
+  "dark": {
+   "load": 310,
+   "unload": 322,
+   "form": 356,
+   "break": 358,
+   "swap_in": 12,
+   "swap_out": 8,
+   "closes": true,
+   "mean_bonds": 102.1
+  }
+ },
+ "5269": {
+  "lit": {
+   "load": 15458,
+   "unload": 10462,
+   "form": 3746,
+   "break": 7791,
+   "swap_in": 1819,
+   "swap_out": 1992,
+   "closes": true,
+   "mean_bonds": 864.35
+  },
+  "nohelp": {
+   "load": 4658,
+   "unload": 3765,
+   "form": 3188,
+   "break": 3600,
+   "swap_in": 919,
+   "swap_out": 764,
+   "closes": true,
+   "mean_bonds": 597.85
+  },
+  "dark": {
+   "load": 1025,
+   "unload": 1018,
+   "form": 522,
+   "break": 492,
+   "swap_in": 261,
+   "swap_out": 278,
+   "closes": true,
+   "mean_bonds": 104.0
+  }
+ },
+ "5881": {
+  "lit": {
+   "load": 75976,
+   "unload": 61705,
+   "form": 88829,
+   "break": 100423,
+   "swap_in": 14340,
+   "swap_out": 16195,
+   "closes": true,
+   "mean_bonds": 1177.1
+  },
+  "nohelp": {
+   "load": 30329,
+   "unload": 26958,
+   "form": 40887,
+   "break": 42637,
+   "swap_in": 10545,
+   "swap_out": 11537,
+   "closes": true,
+   "mean_bonds": 865.8
+  },
+  "dark": {
+   "load": 1735,
+   "unload": 1773,
+   "form": 4195,
+   "break": 4153,
+   "swap_in": 636,
+   "swap_out": 611,
+   "closes": true,
+   "mean_bonds": 338.35
+  }
+ },
+ "6303": {
+  "lit": {
+   "load": 89313,
+   "unload": 79575,
+   "form": 72804,
+   "break": 81076,
+   "swap_in": 4675,
+   "swap_out": 5062,
+   "closes": true,
+   "mean_bonds": 1423.45
+  },
+  "nohelp": {
+   "load": 39402,
+   "unload": 36990,
+   "form": 31454,
+   "break": 32665,
+   "swap_in": 3477,
+   "swap_out": 3619,
+   "closes": true,
+   "mean_bonds": 1125.5
+  },
+  "dark": {
+   "load": 2417,
+   "unload": 2529,
+   "form": 1954,
+   "break": 1886,
+   "swap_in": 72,
+   "swap_out": 78,
+   "closes": true,
+   "mean_bonds": 312.55
+  }
+ },
+ "6528": {
+  "lit": {
+   "load": 27926,
+   "unload": 24550,
+   "form": 11601,
+   "break": 13310,
+   "swap_in": 2754,
+   "swap_out": 4103,
+   "closes": true,
+   "mean_bonds": 375.85
+  },
+  "nohelp": {
+   "load": 11645,
+   "unload": 10746,
+   "form": 5795,
+   "break": 6159,
+   "swap_in": 1983,
+   "swap_out": 2213,
+   "closes": true,
+   "mean_bonds": 275.8
+  },
+  "dark": {
+   "load": 588,
+   "unload": 613,
+   "form": 127,
+   "break": 115,
+   "swap_in": 101,
+   "swap_out": 94,
+   "closes": true,
+   "mean_bonds": 29.3
+  }
+ },
+ "6541": {
+  "lit": {
+   "load": 10009,
+   "unload": 5868,
+   "form": 5820,
+   "break": 8204,
+   "swap_in": 2286,
+   "swap_out": 3957,
+   "closes": true,
+   "mean_bonds": 120.1
+  },
+  "nohelp": {
+   "load": 4033,
+   "unload": 3278,
+   "form": 4104,
+   "break": 4348,
+   "swap_in": 1607,
+   "swap_out": 2047,
+   "closes": true,
+   "mean_bonds": 103.8
+  },
+  "dark": {
+   "load": 609,
+   "unload": 647,
+   "form": 857,
+   "break": 814,
+   "swap_in": 622,
+   "swap_out": 632,
+   "closes": true,
+   "mean_bonds": 33.05
+  }
+ },
+ "7272": {
+  "lit": {
+   "load": 49170,
+   "unload": 38086,
+   "form": 23993,
+   "break": 33483,
+   "swap_in": 3032,
+   "swap_out": 4254,
+   "closes": true,
+   "mean_bonds": 425.5
+  },
+  "nohelp": {
+   "load": 14719,
+   "unload": 13281,
+   "form": 12315,
+   "break": 13069,
+   "swap_in": 2334,
+   "swap_out": 2673,
+   "closes": true,
+   "mean_bonds": 304.15
+  },
+  "dark": {
+   "load": 1179,
+   "unload": 1206,
+   "form": 629,
+   "break": 627,
+   "swap_in": 109,
+   "swap_out": 92,
+   "closes": true,
+   "mean_bonds": 27.9
+  }
+ },
+ "7435": {
+  "lit": {
+   "load": 59812,
+   "unload": 43286,
+   "form": 63092,
+   "break": 76338,
+   "swap_in": 4653,
+   "swap_out": 6425,
+   "closes": true,
+   "mean_bonds": 1617.05
+  },
+  "nohelp": {
+   "load": 47162,
+   "unload": 32591,
+   "form": 42975,
+   "break": 54567,
+   "swap_in": 3723,
+   "swap_out": 5082,
+   "closes": true,
+   "mean_bonds": 1653.8
+  },
+  "dark": {
+   "load": 329,
+   "unload": 332,
+   "form": 1239,
+   "break": 1226,
+   "swap_in": 184,
+   "swap_out": 191,
+   "closes": true,
+   "mean_bonds": 153.35
+  }
+ },
+ "7716": {
+  "lit": {
+   "load": 2531,
+   "unload": 2349,
+   "form": 3121,
+   "break": 3261,
+   "swap_in": 377,
+   "swap_out": 407,
+   "closes": true,
+   "mean_bonds": 17.75
+  },
+  "nohelp": {
+   "load": 1755,
+   "unload": 1673,
+   "form": 1977,
+   "break": 2064,
+   "swap_in": 332,
+   "swap_out": 317,
+   "closes": true,
+   "mean_bonds": 14.25
+  },
+  "dark": {
+   "load": 12,
+   "unload": 17,
+   "form": 24,
+   "break": 21,
+   "swap_in": 5,
+   "swap_out": 5,
+   "closes": true,
+   "mean_bonds": 4.0
+  }
+ },
+ "7781": {
+  "lit": {
+   "load": 85528,
+   "unload": 59170,
+   "form": 191023,
+   "break": 212851,
+   "swap_in": 35661,
+   "swap_out": 39633,
+   "closes": true,
+   "mean_bonds": 1070.25
+  },
+  "nohelp": {
+   "load": 25930,
+   "unload": 23254,
+   "form": 68865,
+   "break": 70390,
+   "swap_in": 22032,
+   "swap_out": 22694,
+   "closes": true,
+   "mean_bonds": 877.2
+  },
+  "dark": {
+   "load": 853,
+   "unload": 868,
+   "form": 16348,
+   "break": 16296,
+   "swap_in": 2646,
+   "swap_out": 2694,
+   "closes": true,
+   "mean_bonds": 479.9
+  }
+ },
+ "8103": {
+  "lit": {
+   "load": 16184,
+   "unload": 13162,
+   "form": 2357,
+   "break": 3480,
+   "swap_in": 556,
+   "swap_out": 2051,
+   "closes": true,
+   "mean_bonds": 437.25
+  },
+  "nohelp": {
+   "load": 10866,
+   "unload": 8925,
+   "form": 1923,
+   "break": 2591,
+   "swap_in": 455,
+   "swap_out": 1328,
+   "closes": true,
+   "mean_bonds": 423.0
+  },
+  "dark": {
+   "load": 934,
+   "unload": 927,
+   "form": 87,
+   "break": 101,
+   "swap_in": 140,
+   "swap_out": 133,
+   "closes": true,
+   "mean_bonds": 38.8
+  }
+ },
+ "8246": {
+  "lit": {
+   "load": 42874,
+   "unload": 31601,
+   "form": 26276,
+   "break": 33774,
+   "swap_in": 6028,
+   "swap_out": 9179,
+   "closes": true,
+   "mean_bonds": 702.95
+  },
+  "nohelp": {
+   "load": 17785,
+   "unload": 15889,
+   "form": 15114,
+   "break": 15638,
+   "swap_in": 4637,
+   "swap_out": 5485,
+   "closes": true,
+   "mean_bonds": 515.5
+  },
+  "dark": {
+   "load": 1010,
+   "unload": 1025,
+   "form": 951,
+   "break": 907,
+   "swap_in": 417,
+   "swap_out": 415,
+   "closes": true,
+   "mean_bonds": 83.0
+  }
+ },
+ "8419": {
+  "lit": {
+   "load": 35725,
+   "unload": 22575,
+   "form": 32689,
+   "break": 40841,
+   "swap_in": 7989,
+   "swap_out": 12647,
+   "closes": true,
+   "mean_bonds": 462.4
+  },
+  "nohelp": {
+   "load": 14940,
+   "unload": 12919,
+   "form": 19611,
+   "break": 20322,
+   "swap_in": 5809,
+   "swap_out": 6852,
+   "closes": true,
+   "mean_bonds": 365.2
+  },
+  "dark": {
+   "load": 846,
+   "unload": 893,
+   "form": 2463,
+   "break": 2514,
+   "swap_in": 1557,
+   "swap_out": 1462,
+   "closes": true,
+   "mean_bonds": 115.6
+  }
+ },
+ "8715": {
+  "lit": {
+   "load": 15323,
+   "unload": 12450,
+   "form": 8449,
+   "break": 10509,
+   "swap_in": 1170,
+   "swap_out": 1696,
+   "closes": true,
+   "mean_bonds": 386.15
+  },
+  "nohelp": {
+   "load": 7140,
+   "unload": 6288,
+   "form": 4650,
+   "break": 4968,
+   "swap_in": 794,
+   "swap_out": 1031,
+   "closes": true,
+   "mean_bonds": 341.7
+  },
+  "dark": {
+   "load": 539,
+   "unload": 552,
+   "form": 388,
+   "break": 396,
+   "swap_in": 108,
+   "swap_out": 105,
+   "closes": true,
+   "mean_bonds": 70.8
+  }
+ },
+ "8821": {
+  "lit": {
+   "load": 15267,
+   "unload": 11261,
+   "form": 2850,
+   "break": 6163,
+   "swap_in": 325,
+   "swap_out": 422,
+   "closes": true,
+   "mean_bonds": 556.35
+  },
+  "nohelp": {
+   "load": 4453,
+   "unload": 3614,
+   "form": 2008,
+   "break": 2283,
+   "swap_in": 295,
+   "swap_out": 301,
+   "closes": true,
+   "mean_bonds": 404.5
+  },
+  "dark": {
+   "load": 399,
+   "unload": 414,
+   "form": 165,
+   "break": 154,
+   "swap_in": 8,
+   "swap_out": 5,
+   "closes": true,
+   "mean_bonds": 21.85
+  }
+ },
+ "8922": {
+  "lit": {
+   "load": 19894,
+   "unload": 17616,
+   "form": 5454,
+   "break": 6545,
+   "swap_in": 1427,
+   "swap_out": 2372,
+   "closes": true,
+   "mean_bonds": 262.3
+  },
+  "nohelp": {
+   "load": 14054,
+   "unload": 12493,
+   "form": 3860,
+   "break": 4566,
+   "swap_in": 1134,
+   "swap_out": 1722,
+   "closes": true,
+   "mean_bonds": 257.2
+  },
+  "dark": {
+   "load": 594,
+   "unload": 626,
+   "form": 72,
+   "break": 68,
+   "swap_in": 74,
+   "swap_out": 49,
+   "closes": true,
+   "mean_bonds": 16.7
+  }
+ },
+ "9913": {
+  "lit": {
+   "load": 169446,
+   "unload": 151049,
+   "form": 114023,
+   "break": 130779,
+   "swap_in": 7397,
+   "swap_out": 8104,
+   "closes": true,
+   "mean_bonds": 1189.7
+  },
+  "nohelp": {
+   "load": 55833,
+   "unload": 52490,
+   "form": 46073,
+   "break": 48483,
+   "swap_in": 5009,
+   "swap_out": 5033,
+   "closes": true,
+   "mean_bonds": 1040.25
+  },
+  "dark": {
+   "load": 6815,
+   "unload": 6934,
+   "form": 3150,
+   "break": 3013,
+   "swap_in": 123,
+   "swap_out": 119,
+   "closes": true,
+   "mean_bonds": 211.05
+  }
+ },
+ "10184": {
+  "lit": {
+   "load": 55344,
+   "unload": 48659,
+   "form": 38497,
+   "break": 43393,
+   "swap_in": 8359,
+   "swap_out": 9344,
+   "closes": true,
+   "mean_bonds": 874.35
+  },
+  "nohelp": {
+   "load": 19235,
+   "unload": 18072,
+   "form": 15841,
+   "break": 16267,
+   "swap_in": 5533,
+   "swap_out": 5750,
+   "closes": true,
+   "mean_bonds": 450.55
+  },
+  "dark": {
+   "load": 771,
+   "unload": 767,
+   "form": 385,
+   "break": 392,
+   "swap_in": 95,
+   "swap_out": 98,
+   "closes": true,
+   "mean_bonds": 81.15
+  }
+ }
+}

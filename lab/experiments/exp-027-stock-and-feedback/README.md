@@ -105,7 +105,7 @@ Chemistry 2032, 2 τ each: both sizes, lit, dark and no self-help. All checks pa
   - **Done:** 30 of 34 chemistries, all three worlds each. 24 of them were complete at the cap, 6 after it. Missing: 10216, 10564, 10733, 11336, the last in seed order.
   - **Used:** all 30. They are the first 30 in seed order and nobody had seen a result. The outcome for the 24 inside the cap is reported next to it.
   - **Stage b is not started.** By the plan it may only start if it ends inside ten hours. More GPU time is the owner's decision. Without b, row 2 cannot be reached, and any pass is row 3.
-- **Added after the result, deciding nothing:** `fade.py`, on how the gain changes with time.
+- **Added after the result, deciding nothing:** `fade.py`, on how the gain changes with time, and `routes.py`, on how stored bonds are made and lost.
 - **The "still rising" mark was too coarse.** It asks for the last 500 τ to be 10% above the mean of the last 1000 τ, which means growth of about 22% between the two halves. No world reached that, yet many were still filling (below).
 
 ## Result of stage a (2026-12-27 14:31; stage b was not run)
@@ -132,6 +132,17 @@ Chemistry 2032, 2 τ each: both sizes, lit, dark and no self-help. All checks pa
 
   - From 1000–1500 to 1500–2000 τ the stock with self-help stays level (0.99 [0.98, 1.01]). Without it, it still grows (1.07 [1.01, 1.12]), by more than 5% in 16 of 27. The ratio falls in 24 of 27.
   - This is what "faster, not larger" looks like when the slow worlds have not finished. **It is not shown.** The ratio may also settle a little above 1; in 5 chemistries it is still 1.25 or more.
+- **The plan's reasoning had a gap: swaps** (found while checking the review, 2026-12-27 14:34).
+  - The plan named loading and plain breaking. A stored bond can also be lost by a swap, a–b + c → a + b–c. Its barrier is lowered by the *average* of the help for the lost and the new bond (§6.3), and self-help acts on the lost one only, unless the new bond is of the same pair. So swaps can speed up less than loading, and then self-help does raise the stock.
+  - Counted from the saved events (`routes.py`; whole worlds with their hot vents, all 2000 τ; made minus lost equals the change in bonds exactly in all 90 worlds). Medians over the 27 chemistries:
+
+| Route by which a stored bond is lost | Share without self-help | Loss per bond, with / without |
+|---|---|---|
+| back into an excited atom | 0.50 | 1.68 |
+| plain breaking | 0.44 | 1.59 |
+| swap | 0.10 | 1.29 |
+
+  - Swaps do speed up less, but they are a tenth of the losses. If everything else ran faster by one factor, they could keep the stock higher by at most 1 / (1 − 0.10), about 1.1. The last 200 τ show 1.11 [1.02, 1.20]. **So a small lasting gain is possible under these laws, and a large one is not expected.**
 - **What would settle it:** take worlds that filled with self-help, switch it off, and run on. If self-help only sets the speed, the stock stays. That needs GPU time and its own plan.
 
 ### Question 2, does anything get built: **no pass, row 4**
