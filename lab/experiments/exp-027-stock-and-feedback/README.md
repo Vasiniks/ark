@@ -98,3 +98,6 @@ A stage starts only if the measured speed says that it ends inside ten GPU hours
 
 ## Smoke (2026-12-27 00:37 and 00:50, passed)
 Chemistry 2032, 2 τ each: both sizes, lit, dark and no self-help. All checks pass, and 2 τ in one piece equals 1 + 1 τ bit for bit. The start states of lit and no self-help differ only in the two table entries. 3500 steps/s for one small world, 2700 for a large one, start-up included (long runs: 3390 for one large world, about 8700 in total for two small ones). No result was looked at.
+
+## Deviations (added after launch; never edit the sections above)
+- **2026-12-27 01:00, before any result was looked at:** the control does not copy lit's bond numbers snapshot by snapshot. Each dark snapshot gets the *average* change from dark to lit for every type pair, over the judged time. The dark world's own scatter stays, which z needs. The code was committed this way before the first world had finished (8ac6db7).

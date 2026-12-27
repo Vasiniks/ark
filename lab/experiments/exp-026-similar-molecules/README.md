@@ -61,6 +61,7 @@ Row 4. In exp-025 energy changed almost nothing about large molecules. Neighbour
 
 ## Deviations (added after running; never edit the sections above)
 - The control used every third snapshot of a world, not all: 5 of 15 and 4 of 10. Said in the code, not in the plan.
+- The control does not copy lit's bond numbers snapshot by snapshot. Each dark snapshot gets the *average* change from dark to lit for every type pair, so the dark world's own scatter stays. The plan said it more simply.
 - Added after the result, deciding nothing: `control_error.py` and `rings.py`.
 
 ## Result
@@ -88,10 +89,10 @@ Row 4. In exp-025 energy changed almost nothing about large molecules. Neighbour
 
 **Spots:** one of 25 lit snapshots reached p = 0.002 (three of five in one world were needed), none of the dark ones; the lowest dark value is 0.024.
 
-- **Energy makes molecules less alike, not more.** In all five pairs lit is below dark, most in 1095, where stored bonds are ten times as many as in the dark and mix the molecules up. Random placement of the same bonds does the same, so this is mostly a matter of counting.
+- **With energy, large molecules are less alike, not more.** In all five pairs lit is below dark, most in 1095, where stored bonds are ten times as many as in the dark and mix the molecules up. Random placement of the same bonds does the same, so this is mostly a matter of counting.
 - **What is left in 1095** (looked at afterwards): lit molecules are 21% more alike than the control makes them, z 12, far below the mark of 50%.
-  - The control's own error is about 3% there.
-  - Putting the stored bonds elsewhere on lit's own positions leaves 12%. So there is a small real arrangement.
+  - The control's own error is about 3% there (measured on one dark snapshot).
+  - Putting the stored bonds elsewhere on lit's own positions leaves 12% (one snapshot). So there seems to be a small real arrangement.
   - The same test gives molecules 1.1% smaller than random placement (three snapshots). That is the direction of exp-020's open lead (3.5% there), and smaller.
   - We thought that stored bonds might close rings inside molecules more often than chance. **They do not:** the number of rings agrees within 0.2%. The cause is not known.
 - **What could have been seen** is in the table above: neighbours from 2% (1095), 10–15% (1007) and 30% (1016) of the large molecules, six to twelve relatives in one place. Family is coarse and cannot pass in 1016.

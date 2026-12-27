@@ -730,3 +730,10 @@ All 120 lit worlds pass the run checks (last at 10:51). 28 repeat their large mo
 - **The plan changed before launch.** The reviewer called "does it build something" a weak bet, since a stored bond makes no new catalyst. Working that out gave a sharper question with a control inside each chemistry: self-help should fill a stock faster and not make it larger.
 - **Pass marks of exp-026 lowered before any lit world was measured:** the self-test showed that no planted family could reach them in 1016.
 - Two reviews before launch: docs/reviews/2026-12-27-exp-026-027-plan.md.
+
+## 2026-12-27 01:00 — exp-026: no sign of similar molecules either (row 4), reviewed
+- Families, neighbourhoods and spots of similar molecules: nothing passes in the five saved pairs of worlds (1095, 1007, 1016). With energy, large molecules are less alike; random placement of the same bonds does the same.
+- **Left over, small:** in 1095 molecules are a little more alike than random placement makes them, far below the mark. The idea that stored bonds close rings more often than chance was tested and is wrong. Cause unknown; not followed up.
+- Review: agree (docs/reviews/2026-12-27-exp-026-result.md). Its own code gives the same shares.
+- **Decision:** it goes into the paper together with exp-027, not before, so that the text and its numbers are traced once.
+- exp-027, stage a, runs since 00:51. **Decision:** its results are not looked at until all 34 chemistries are done.
